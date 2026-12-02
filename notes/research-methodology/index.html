@@ -167,7 +167,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <h3>The normal (Gaussian) curve</h3>
 <p>A symmetric bell, fully defined by just two numbers: its mean (μ) and SD (σ). Mean = median = mode all sit at the peak. It matters because (a) many natural and psychological variables are roughly normal, and (b) the <b>sampling distribution of the mean</b> becomes normal even when the raw data isn't (CLT, below), which is what lets parametric tests work.</p>
 
-<div class="rule"><b>Rule of thumb — the 68–95–99.7 (empirical) rule.</b> In any normal distribution: ≈ <b>68%</b> of scores fall within ±1 SD of the mean, ≈ <b>95%</b> within ±2 SD (more precisely ±1.96 SD), ≈ <b>99.7%</b> within ±3 SD. So a score 2 SD above the mean beats about 97.5% of the distribution.</div>
+<div class="rule"><b>Rule of thumb — the 68–95–99.7 (empirical) rule.</b> In any normal distribution: ≈ <b>68%</b> of scores fall within ±1 SD of the mean, ≈ <b>95%</b> within ±2 SD (more precisely ±1.96 SD), ≈ <b>99.7%</b> within ±3 SD. So a score 2 SD above the mean (z = +2, T = 70) beats about 97.7% (roughly the 98th percentile); exactly 97.5% is z = 1.96.</div>
 
 <h3>z-scores — putting everything on one ruler</h3>
 <p>A <b>z-score</b> says how many SDs a value sits from its mean: <b>z = (x − μ) / σ</b>. It standardises any value onto the <b>standard normal</b> distribution (μ = 0, σ = 1), so scores from different scales become comparable and you can read off percentiles from a z-table. A z of +1.5 means "1.5 SDs above average."</p>
@@ -389,7 +389,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <li><b>Parallel-form (alternate-form):</b> two equivalent versions; correlate. Controls memory effects but you must prove the forms are truly equivalent.</li>
 <li><b>Split-half:</b> split the items in two (e.g. odd vs even), correlate the halves. Because you've halved the test, correct upward with the <b>Spearman-Brown prophecy formula</b> (longer tests are more reliable).</li>
 <li><b>Cronbach's alpha (α):</b> the average of all possible split-halves — the standard index of <b>internal consistency</b> (do the items hang together / measure one thing?). Rises with more items and with higher inter-item correlations. Acceptable ≈ .70–.95.</li>
-<li><b>Inter-rater reliability:</b> agreement between observers. <b>Cohen's kappa (κ)</b> for categorical ratings <i>corrects for chance agreement</i> (raw % agreement overstates it); a weighted/intraclass version is used for continuous ratings.</li>
+<li><b>Inter-rater reliability:</b> agreement between observers. <b>Cohen's kappa (κ)</b> for categorical ratings <i>corrects for chance agreement</i> (raw % agreement overstates it); <b>weighted kappa</b> is used for ordinal (ordered-category) ratings and the <b>intraclass correlation (ICC)</b> for continuous ratings.</li>
 </ul>
 
 <div class="nimhans"><b>NIMHANS pushes harder — interpreting Cronbach's alpha.</b> Alpha is <i>not</i> a measure of unidimensionality and a high alpha can simply mean you have many items. Above ~.95 suggests <b>redundancy</b> (items are near-duplicates), not excellence. Alpha also assumes tau-equivalence; modern psychometrics often prefers <b>McDonald's omega</b>. Know that alpha depends on test length and inter-item correlation, and report it with the construct it indexes.</div>
@@ -402,7 +402,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <li><b>Construct validity (Lee Cronbach and Paul Meehl, 1955):</b> does it truly tap the theoretical construct? Built from <b>convergent</b> evidence (correlates with measures it <i>should</i>) and <b>discriminant/divergent</b> evidence (does <i>not</i> correlate with unrelated measures).</li>
 </ul>
 
-<div class="why"><b>Reliability sets a ceiling on validity.</b> A test can't correlate with anything (be valid) more than it correlates with itself (is reliable). So unreliability caps validity, but the reverse fails: a test can be perfectly <b>reliable yet not valid</b> — a bathroom scale that always reads 5 kg heavy is perfectly consistent (reliable) but wrong (invalid). Reliability is necessary but not sufficient for validity.</div>
+<div class="why"><b>Reliability sets a ceiling on validity.</b> A test's validity coefficient can never exceed the <b>index of reliability</b>, the square root of its reliability (max validity = √r<sub>xx</sub>; e.g. r<sub>xx</sub> = .64 caps validity at .80). So unreliability caps validity, but the reverse fails: a test can be perfectly <b>reliable yet not valid</b> — a bathroom scale that always reads 5 kg heavy is perfectly consistent (reliable) but wrong (invalid). Reliability is necessary but not sufficient for validity.</div>
 
 <div class="trap"><b>They swap these:</b> reliable ≠ valid. Reliability = consistency; validity = accuracy/measuring the intended thing. A test can be reliable but not valid; it cannot be valid without being reliable. Also <b>concurrent</b> (criterion measured now) vs <b>predictive</b> (criterion in the future) — both are criterion validity.</div>
 
@@ -598,7 +598,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <thead><tr><th>Goal / design</th><th>Categorical (nominal) DV</th><th>Ordinal DV / non-normal</th><th>Interval-ratio DV (normal)</th></tr></thead>
 <tbody>
 <tr><td><b>One sample vs a known value</b></td><td>χ² goodness-of-fit</td><td>Wilcoxon signed-rank / sign test</td><td>One-sample t (z if σ known)</td></tr>
-<tr><td><b>2 independent groups</b></td><td>χ² independence (Fisher if cell &lt; 5)</td><td>Mann-Whitney U</td><td>Independent t</td></tr>
+<tr><td><b>2 independent groups</b></td><td>χ² independence (Fisher if any expected cell &lt; 5)</td><td>Mann-Whitney U</td><td>Independent t</td></tr>
 <tr><td><b>2 related/paired measures</b></td><td>McNemar</td><td>Wilcoxon signed-rank</td><td>Paired t</td></tr>
 <tr><td><b>≥ 3 independent groups</b></td><td>χ² (r × c)</td><td>Kruskal-Wallis H</td><td>One-way ANOVA → post-hoc</td></tr>
 <tr><td><b>≥ 3 related measures</b></td><td>Cochran's Q</td><td>Friedman</td><td>Repeated-measures ANOVA</td></tr>
