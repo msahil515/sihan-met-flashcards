@@ -194,7 +194,7 @@ The clarification about personally used Pragyan techniques is pending. Do not fi
 - <a id="source-n1"></a>**N1:** NIAAA, [Evidence-Based Treatment Options](https://www.niaaa.nih.gov/health-professionals-communities/core-resource-on-alcohol/recommend-evidence-based-treatment-know-options).
 - <a id="source-n2"></a>**N2:** NIAAA, [Screen and Assess Alcohol Use](https://www.niaaa.nih.gov/health-professionals-communities/core-resource-on-alcohol/screen-and-assess-use-quick-effective-methods).
 - <a id="source-n3"></a>**N3:** NIAAA, [Treatment for Alcohol Problems](https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/treatment-alcohol-problems-finding-and-getting-help).
-- <a id="source-n4"></a>**N4:** NIAAA, [COMBINE Behavioral Intervention Manual](https://www.niaaa.nih.gov/sites/default/files/NIAAA-combined-behavioral-intervention-manual.pdf), historical readiness framework.
+- <a id="source-n4"></a>**N4:** NIAAA, [Combined Behavioral Intervention Manual (COMBINE Monograph Series, Vol. 1)](https://www.niaaa.nih.gov/sites/default/files/NIAAA-combined-behavioral-intervention-manual.pdf), historical readiness framework.
 - <a id="source-a1"></a>**A1:** ASAM, [Alcohol Withdrawal Management Guideline](https://www.asam.org/quality-care/clinical-guidelines/alcohol-withdrawal-management-guideline).
 - <a id="source-a2"></a>**A2:** ASAM, [Clinical Practice Guideline on Alcohol Withdrawal Management](https://downloads.asam.org/sitefinity-production-blobs/docs/default-source/quality-science/the_asam_clinical_practice_guideline_on_alcohol-1.pdf?sfvrsn=ba255c2_0).
 - <a id="source-g1"></a>**G1:** NICE, [Alcohol-use disorders: diagnosis, assessment and management](https://www.nice.org.uk/guidance/cg115/chapter/Recommendations).
