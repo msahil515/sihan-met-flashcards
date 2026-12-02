@@ -349,6 +349,19 @@ const MOCKS = [
     tags: ["deep explanations", "100% real PYQ", "official key", "real distractors", "IHBAS 2024", "untimed practice"]
   },
   {
+    id: "ihbas-2026",
+    title: "IHBAS 2026: the 29 Nov paper (real paper)",
+    sub: "100 real Qs · the Master in Clinical Psychology entrance of 29 Nov 2026, Series A · official provisional key · untimed Practice + Full run",
+    path: "../take/screen.html?m=ihbas-2026",
+    total: 100,
+    storageKey: "ihbas-2026-results-v1",
+    sections: { disorders: 18, clinical: 13, physio: 11, dev: 11, social: 10, personality: 10, general: 9, assessment: 9, research: 9 },
+    blurb: "The paper IHBAS set on Sun 29 Nov 2026 for the Master in Clinical Psychology 2026-28 (you did not sit it), Series A, all 100 questions word for word from the booklet IHBAS posted that day. Series B, C and D are the same 100 questions in a different order. Every answer is the official provisional key IHBAS posted the same day; all 100 were checked and none looks wrong, and if the final key changes one it gets re-keyed here. More modern clinical and research items than the older IHBAS papers: DSM-5-TR criteria, exposure and inhibitory learning, motivational interviewing, DBT, metacognitive therapy, 5P formulation, and trial design (intention-to-treat, non-inferiority, reliable change, mediation, treatment fidelity), plus the usual cognition, personality, social, development and biopsych. Each question has the concept from scratch, why each wrong option is wrong, and where it sits in your Final Textbook.",
+    fresh: true,
+    deepExp: true,
+    tags: ["100% real PYQ", "official provisional key", "IHBAS 2026", "Series A", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "ihbas-2024-d",
     title: "IHBAS April 2024: MP-2024 Series D (real paper)",
     sub: "99 real Qs · the paper you filed as IHBAS April 2024 (coded MP-2024, Series D) · official signed key · untimed Practice + Full run",
@@ -1069,8 +1082,8 @@ const GROUPS = [
     sub: "2026 cycle closed — kept live as drill. Real Amity entrance papers (Mumbai 2021 M.Phil, 2023 M.A. Clinical Psychology); the interview brief is on the /archive/ page",
     members: ["amity-mumbai-2021", "amity-2023", "amity-recall"] },
   { id: "ihbas", title: "IHBAS Delhi",
-    sub: "Not sitting the 29 Nov 2026 entrance, kept as practice. IHBAS Delhi Master in Clinical Psychology entrance: 100 MCQs, 90 minutes, no negative marking, no interview. Mocks 1 and 2 first, then the real 2025, 2024 and 2020 papers with verified keys",
-    members: ["ihbas-mock-1", "ihbas-mock-2", "ihbas-2025", "ihbas-2024-d", "ihbas-2024", "ihbas-2020"] },
+    sub: "Not sitting the 29 Nov 2026 entrance, kept as practice. IHBAS Delhi Master in Clinical Psychology entrance: 100 MCQs, 90 minutes, no negative marking, no interview. Mocks 1 and 2 first, then the real 2026 (29 Nov, official provisional key), 2025, 2024 and 2020 papers with verified keys",
+    members: ["ihbas-mock-1", "ihbas-mock-2", "ihbas-2026", "ihbas-2025", "ihbas-2024-d", "ihbas-2024", "ihbas-2020"] },
   { id: "cip", title: "CIP Ranchi",
     sub: "CIP Ranchi M.Phil Clinical Psychology entrance: 100 MCQs in 60 minutes, 1 mark each, no negative marking. The real 2020 paper and the 2023 recall set",
     members: ["cip-2020", "cip-2023"] },
