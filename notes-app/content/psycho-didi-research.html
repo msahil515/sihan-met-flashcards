@@ -135,7 +135,7 @@
 
 <ul>
   <li><b>Random assignment:</b> giving every participant an equal chance of being in an experimental or control group.</li>
-  <li><b>Internal validity:</b> extent to which an experiment investigates what it is supposed to.</li>
+  <li><b>Internal validity:</b> extent to which the change in the DV can be put down to the IV and not to confounding variables (did the treatment really cause the effect?).</li>
   <li><b>External validity:</b> generalisability.</li>
   <li><b>Demand characteristics:</b> factors that influence a participant's behaviour based on what they think the purpose of the experiment is.</li>
   <li><b>Observer expectancy effect:</b> experimenter communicates expectations unintentionally (Pygmalion / Rosenthal effect).</li>
@@ -149,7 +149,7 @@
   <li><b>Effect size:</b> a quantitative measure of the magnitude of the experimental effect. The larger the effect size, the stronger the relationship between the two variables.</li>
   <li><b>Skewness:</b> a lopsided and asymmetrical curve because of extreme data.</li>
   <li><b>Kurtosis:</b> the term used to identify the degree of steepness or shallowness of a distribution.</li>
-  <li><b>Post hoc test:</b> "like a post mortem." Requires two conditions: a directional hypothesis and a significant F ratio.</li>
+  <li><b>Post hoc test:</b> "like a post mortem." Requires two conditions: three or more groups and a significant F ratio. It is chosen after seeing the data, when there was no specific (directional) prediction; specific predictions are tested with planned (a priori) comparisons instead.</li>
 </ul>
 
 <div class="trap"><b>Trap:</b> <b>Type I error</b> = null hypothesis is true but we reject it (alternate is false but we accept it) → "false alarm." <b>Type II error</b> = null hypothesis is false but we accept it (alternate is true but we reject it) → "miss." The significance level is the probability of making a Type I error.</div>
@@ -171,9 +171,9 @@
 <table class="t">
   <thead><tr><th>Feature</th><th>Parametric test</th><th>Non-parametric test</th></tr></thead>
   <tbody>
-    <tr><td>Assumptions</td><td>Generalizable; normal probability curve; uses mean; homogeneity of variance; probability sample; large sample size</td><td>Assumption-free test</td></tr>
+    <tr><td>Assumptions</td><td>Generalizable; normal probability curve; uses mean; homogeneity of variance; probability sample; large sample size</td><td>Distribution-free test (fewer, weaker assumptions; no normality needed)</td></tr>
     <tr><td>Test power</td><td>Higher</td><td>Low test power</td></tr>
-    <tr><td>Data type</td><td>Interval / ratio</td><td>Nominal data only</td></tr>
+    <tr><td>Data type</td><td>Interval / ratio</td><td>Nominal or ordinal (ranked) data</td></tr>
     <tr><td>Example</td><td>t-test, ANOVA</td><td>Chi square</td></tr>
   </tbody>
 </table>
@@ -246,9 +246,9 @@
 
 <h3>Experiment</h3>
 <ul>
-  <li><b>Experiment (lab):</b> complete control on secondary (error) variance, e.g. lab experiment.</li>
+  <li><b>Experiment (lab):</b> maximum control over secondary (extraneous) variance, e.g. lab experiment.</li>
   <li><b>Field experiment:</b> secondary variance just greater than lab experiment; happens in a real setting; difficult to control extraneous variables.</li>
-  <li><b>Quasi experiment:</b> secondary variance greatest; no random assignment; non-equivalent groups, e.g. ex post facto studies.</li>
+  <li><b>Quasi experiment:</b> secondary variance greatest; no random assignment; non-equivalent groups, e.g. a nonequivalent control-group or time-series design (ex post facto studies are non-experimental: the IV is not manipulated at all).</li>
 </ul>
 
 <h3>Correlation</h3>
@@ -278,7 +278,7 @@
     <tr><td><b>Non-participant</b></td><td>The observer stays outside the group.</td><td>Watching a classroom through a one-way mirror.</td></tr>
   </tbody>
 </table>
-<div class="why"><b>Survey vs observation:</b> standard textbooks (e.g. Baron; Ciccarelli &amp; White) treat the <b>survey method</b> as its own descriptive method: a large group is asked questions through questionnaires or interviews about their attitudes, opinions or behaviour. That is why attitude measurement sits in this box. Observation records what people do; a survey records what people say. Survey traps: the sample must be representative, and answers can be distorted by social desirability (people giving the "nice" answer).</div>
+<div class="why"><b>Survey vs observation:</b> standard textbooks treat the <b>survey method</b> as a descriptive method (Ciccarelli &amp; White list it as its own method; Baron files it under systematic observation, next to naturalistic observation): a large group is asked questions through questionnaires or interviews about their attitudes, opinions or behaviour. That is why attitude measurement sits in this box. Observation records what people do; a survey records what people say. Survey traps: the sample must be representative, and answers can be distorted by social desirability (people giving the "nice" answer).</div>
 
 <h3>Special Designs</h3>
 <h4>Longitudinal design</h4>
@@ -332,13 +332,13 @@
   <tbody>
     <tr><td><b>Single sample</b></td><td>To verify whether the sample belongs to the population.</td><td>N − 1</td><td>Wilcoxon signed rank test, Kolmogorov–Smirnov test</td></tr>
     <tr><td><b>Paired sample</b></td><td>Studying a sample 2 times (pre-test and post-test).</td><td>N − 1</td><td>Wilcoxon signed rank test</td></tr>
-    <tr><td><b>Matched samples</b></td><td>Meant to be a repeated-measures test, but due to participant attrition, their characteristics are matched with new participants.</td><td>N − 1</td><td>Wilcoxon signed rank test</td></tr>
+    <tr><td><b>Matched samples</b></td><td>Two different groups whose members are paired (matched) on a variable that affects the DV, such as age or IQ, with one member of each pair in each condition; analysed like paired scores (N = number of pairs).</td><td>N − 1</td><td>Wilcoxon signed rank test</td></tr>
     <tr><td><b>Independent samples</b></td><td>Between-groups test.</td><td>N − 2</td><td>Mann-Whitney U test</td></tr>
   </tbody>
 </table>
 
 <h3>ANOVA</h3>
-<p><b>ANOVA</b> is used to compare two or more factors, i.e., the effect of two independent variables on a single dependent variable.</p>
+<p><b>ANOVA</b> compares the means of two or more groups (the levels of one or more independent variables) on a single dependent variable; the diagram's "two or more factors, i.e., the effect of two independent variables" fits only the <b>two-way</b> ANOVA.</p>
 <table class="t">
   <thead><tr><th>Type</th><th>Description</th><th>Degrees of freedom</th><th>Non-parametric equivalent</th></tr></thead>
   <tbody>
@@ -406,7 +406,7 @@
 <div class="trap"><b>Trap:</b> the Kaiser–Guttman rule (Louis Guttman, 1954; Henry Kaiser, 1960) keeps every factor with an eigenvalue greater than 1; the scree test keeps the factors above the elbow. The two rules can give different numbers, as in this plot, so researchers also check whether the factors make theoretical sense. Spotting the elbow is a judgement call, which is the scree test's main weakness.</div>
 
 <h3>Factor Rotation</h3>
-<p>Allows us to decide if a second round of FA is required.</p>
+<p>Rotation turns the factor axes toward <b>simple structure</b> (L. L. Thurstone): each variable loads highly on one factor and near zero on the others, so the factors are easier to interpret; the total variance explained does not change. (An oblique rotation's correlated factors can then be factor-analysed again as second-order factors, which is what the PDF's "second round of FA" refers to.)</p>
 <table class="t">
   <thead><tr><th>Rotation</th><th>Result</th><th>Angle</th><th>Types</th></tr></thead>
   <tbody>
@@ -424,12 +424,12 @@
 <ul>
   <li><b>Simple (bivariate) regression:</b> Y = a + bx + E.</li>
   <li><b>Multiple regression:</b> Y = a + b1x1 + b2x2 + b3x3 + E, where b = partial slope.</li>
-  <li>The regression coefficient is indicated by <b>β</b>.</li>
-  <li><b>R</b> = geometric mean of partial correlation (range 0–1).</li>
+  <li>The <b>standardised</b> regression coefficient (beta weight, in z-score units) is indicated by <b>β</b>; b is the unstandardised coefficient in raw units.</li>
+  <li><b>R</b> (multiple correlation) = the correlation between the observed Y and the predicted Y (range 0–1). The "geometric mean" rule is about simple r: r = √(byx × bxy), the geometric mean of the two regression coefficients.</li>
   <li><b>Variance</b> = R × R × 100%.</li>
 </ul>
 <h3>Partial correlation</h3>
-<p>Studying a single correlation in a multiple correlation matrix by removing the impact of other correlations.</p>
+<p>Studying a single correlation in a multiple correlation matrix by removing (partialling out) the effect of the other variables from both variables (the semi-partial or part correlation removes it from one only).</p>
 
 <h2 class="sec" id="reliability">9 · Reliability</h2>
 <div class="bfigs pd-figs"><figure class="bfig" id="pd-p013-a"><a href="/sihan-met-flashcards/notes/psycho-didi-figs/p013-a.webp" target="_blank" rel="noopener"><img src="/sihan-met-flashcards/notes/psycho-didi-figs/p013-a.webp" width="2480" height="1729" style="max-width:1488px" loading="lazy" decoding="async" onerror="this.closest('figure').classList.add('pd-off')" alt="Reliability and validity"></a><figcaption><b>Reliability and validity.</b> A reliability diagram linking test-retest, parallel forms, inter-rater, split half and internal consistency (with its three methods), above a validity wheel and a list of threats to validity. <span>Psycho Didi notes &middot; p.&nbsp;13</span></figcaption></figure></div>
@@ -442,14 +442,14 @@
   <thead><tr><th>Method</th><th>Description</th><th>Notes / Formula</th></tr></thead>
   <tbody>
     <tr><td><b>Test–retest</b></td><td>Give the test to the same group after some time gap, and correlate the two tests (2 administrations).</td><td>Source of error: practice effect, time sampling error, carryover effects.</td></tr>
-    <tr><td><b>Parallel / equivalent forms</b></td><td>Correlate the new test with a previous version of the test or a similar test.</td><td>Can be done with or without a time gap.</td></tr>
+    <tr><td><b>Parallel / equivalent forms</b></td><td>Give two equivalent forms of the same test (same content, difficulty, mean and SD) to the same group and correlate them (coefficient of equivalence). Correlating a new test with a different, similar test is concurrent validity, not reliability.</td><td>Can be done with or without a time gap.</td></tr>
     <tr><td><b>Split half</b></td><td>Comparing the first half of the score with the 2nd half; odd-even method may be used.</td><td>Formula: r = 2r / (1 + r), i.e. full-test r = 2 × (half-test r) / (1 + half-test r). This is the Spearman–Brown formula with K = 2: each half is only half as long as the real test, so the raw correlation between halves underestimates reliability. Example: halves correlate .60, so full-test reliability = 1.20 / 1.60 = .75. Works for any item format.</td></tr>
     <tr><td><b>Internal consistency</b></td><td>Correlating performance on each item with overall performance across participants.</td><td>Methods (as in the diagram): Cronbach's alpha, Kuder–Richardson, Spearman–Brown correction.</td></tr>
     <tr><td><b>Kuder–Richardson method</b></td><td>Internal consistency for dichotomous items.</td><td>Similar to Cronbach's alpha but can only be used for dichotomous items.</td></tr>
     <tr><td><b>Inter-rater</b></td><td>Agreement of raters with regards to performance of participants.</td><td>Cohen's kappa is used (r should be &gt; .8).</td></tr>
   </tbody>
 </table>
-<div class="rule"><b>Key — Spearman–Brown correction:</b> used to correct for the effect of the length of the test. Formula: Kr / (1 + (K − 1)r), where K = test length; r = correlation.</div>
+<div class="rule"><b>Key — Spearman–Brown correction:</b> used to correct for the effect of the length of the test. Formula: Kr / (1 + (K − 1)r), where K = the factor by which the test length changes (new length / old length, so K = 2 when the test is doubled); r = the original reliability (correlation).</div>
 <div class="rule"><b>Key — Cronbach's alpha:</b> average of all possible split halves; applicable to dichotomous and polytomous items.</div>
 <h4>The three internal consistency methods</h4>
 <p>In the diagram, Cronbach's alpha, Spearman–Brown and Kuder–Richardson all branch off <b>internal consistency</b> as its methods: each estimates reliability from a <b>single administration</b> by checking whether the items of one test hang together.</p>
@@ -473,10 +473,10 @@
 <table class="t">
   <thead><tr><th>Validity</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td><b>Face validity</b></td><td>What a judge or expert thinks about the test; how much a test appears to be accurate (MMPI (Starke Hathaway and J. Charnley McKinley, 1943) has poor face validity).</td></tr>
+    <tr><td><b>Face validity</b></td><td>How valid the test looks on the surface to test-takers and other untrained observers; how much a test appears to be accurate (not a technical form of validity; expert judgement of the items is content validity) (MMPI (Starke Hathaway and J. Charnley McKinley, 1943) has poor face validity).</td></tr>
     <tr><td><b>Content validity</b></td><td>Items are relevant and representative of the target construct.</td></tr>
     <tr><td><b>Construct validity</b></td><td>Used to validate a theory. Comparing a new test with another test that correlates to the same construct. The extent to which the test measures the theoretical trait (construct) it claims to, such as anxiety or intelligence (Lee Cronbach and Paul Meehl, 1955).</td></tr>
-    <tr><td><b>Criterion validity</b></td><td>The extent to which the test fulfills the criteria made by another source.</td></tr>
+    <tr><td><b>Criterion validity</b></td><td>The extent to which test scores correlate with an external criterion, an independent measure of the same trait or outcome (e.g. job performance); sub-types concurrent and predictive.</td></tr>
   </tbody>
 </table>
 <div class="trap"><b>Trap:</b> "refers to the accuracy of the test" defines <b>validity as a whole</b> (the centre of the wheel), not construct validity alone. The confusion has a source: the modern unified view (Samuel Messick, 1989) treats all validity evidence as ultimately evidence for construct validity. For an MCQ asking for the general definition, answer "validity".</div>
@@ -497,7 +497,7 @@
 <table class="t">
   <thead><tr><th>Internal threats</th><th>External threats</th></tr></thead>
   <tbody>
-    <tr><td>Confounding variables; selection bias; test-taker history; maturation; repeated testing; mortality; diffusion; compensatory rivalry; experimenter bias</td><td>Generalizability; aptitude-treatment interaction; situations; pre-test effect; post-test effect; Rosenthal effect</td></tr>
+    <tr><td>Confounding variables; selection bias; history (outside events between pre-test and post-test); maturation; repeated testing; mortality; diffusion; compensatory rivalry; experimenter bias</td><td>Generalizability; aptitude-treatment interaction; situations; pre-test effect; post-test effect; Rosenthal effect</td></tr>
   </tbody>
 </table>
 
@@ -510,7 +510,7 @@
 <table class="t">
   <thead><tr><th>Score</th><th>Use</th><th>Mean</th><th>SD</th></tr></thead>
   <tbody>
-    <tr><td><b>Z score</b></td><td>Normal data (always preferred)</td><td>0</td><td>1</td></tr>
+    <tr><td><b>Z score</b></td><td>Base standard score for any distribution (z keeps the shape; normal-curve percentiles only if the data are normal)</td><td>0</td><td>1</td></tr>
     <tr><td><b>T score</b></td><td>Clinical setting (non-normal)</td><td>50</td><td>10</td></tr>
     <tr><td><b>Sten</b></td><td>Standard ten</td><td>5.5</td><td>2</td></tr>
     <tr><td><b>Stanine</b></td><td>Standard nine</td><td>5</td><td>2</td></tr>
