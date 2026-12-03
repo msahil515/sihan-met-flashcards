@@ -170,7 +170,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <div class="rule"><b>Rule of thumb — the 68–95–99.7 (empirical) rule.</b> In any normal distribution: ≈ <b>68%</b> of scores fall within ±1 SD of the mean, ≈ <b>95%</b> within ±2 SD (more precisely ±1.96 SD), ≈ <b>99.7%</b> within ±3 SD. So a score 2 SD above the mean (z = +2, T = 70) beats about 97.7% (roughly the 98th percentile); exactly 97.5% is z = 1.96.</div>
 
 <h3>z-scores — putting everything on one ruler</h3>
-<p>A <b>z-score</b> says how many SDs a value sits from its mean: <b>z = (x − μ) / σ</b>. It standardises any value onto the <b>standard normal</b> distribution (μ = 0, σ = 1), so scores from different scales become comparable and you can read off percentiles from a z-table. A z of +1.5 means "1.5 SDs above average."</p>
+<p>A <b>z-score</b> says how many SDs a value sits from its mean: <b>z = (x − μ) / σ</b>. It rescales any value to mean 0 and SD 1 without changing the distribution's shape (only normal data become the <b>standard normal</b>, μ = 0, σ = 1), so scores from different scales become comparable, and for normal data you can read off percentiles from a z-table. A z of +1.5 means "1.5 SDs above average."</p>
 
 <h3>Standard scores built on z</h3>
 <p>Test-makers rescale z so there are no negatives or decimals, but the information is identical:</p>
@@ -288,7 +288,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <p style="text-align:center;font-size:16px;"><b>F = between-groups variance / within-groups variance</b> (= MS<sub>between</sub> / MS<sub>within</sub>)</p>
 <p>If H₀ is true (all means equal), both estimate the same error variance and F ≈ 1. A real effect inflates the numerator, pushing F &gt; 1. A significant F says "<b>at least one</b> mean differs" — it does <i>not</i> say which, so you follow with <b>post-hoc tests</b> (Tukey HSD, Bonferroni, Scheffé) to find the specific pairs.</p>
 <ul>
-<li><b>One-way ANOVA:</b> one factor with ≥ 3 levels.</li>
+<li><b>One-way ANOVA:</b> one factor with 2 or more levels (normally used for 3+; with only 2 groups it gives the same answer as the independent t, F = t²).</li>
 <li><b>Factorial (e.g. two-way) ANOVA:</b> two or more factors at once (drug × dose). It tests each factor's <b>main effect</b> plus their <b>interaction</b>.</li>
 <li><b>Repeated-measures ANOVA:</b> the within-subjects version (same people across ≥ 3 conditions/times). Adds the <b>sphericity</b> assumption (equal variances of the differences; corrected with Greenhouse-Geisser).</li>
 <li><b>ANCOVA:</b> ANOVA with a continuous <b>covariate</b> statistically removed first (e.g. comparing post-test scores while adjusting for pre-test), which reduces error variance and controls a confound.</li>
@@ -531,7 +531,7 @@ Built from <b>A. K. Singh, <i>Tests, Measurements and Research Methods in Behavi
 <thead><tr><th>Approach</th><th>Aim</th><th>Hallmark</th></tr></thead>
 <tbody>
 <tr><td><b>Thematic analysis</b> (Braun &amp; Clarke)</td><td>Identify patterned <b>themes</b> of meaning</td><td>6 phases; flexible, paradigm-free</td></tr>
-<tr><td><b>Grounded theory</b> (Glaser &amp; Strauss)</td><td>Build a <b>theory</b> from the data</td><td>Constant comparison, theoretical sampling, open→axial→selective coding, saturation</td></tr>
+<tr><td><b>Grounded theory</b> (Glaser &amp; Strauss)</td><td>Build a <b>theory</b> from the data</td><td>Constant comparison, theoretical sampling, open→axial→selective coding (Strauss &amp; Corbin 1990; Glaser rejected axial coding), saturation</td></tr>
 <tr><td><b>IPA</b> (Smith)</td><td>How individuals make sense of <b>lived experience</b></td><td>Small homogeneous sample, double hermeneutic</td></tr>
 <tr><td><b>Content analysis</b></td><td>Systematically categorise text</td><td>Can be qualitative <i>or</i> quantitative (counts codes)</td></tr>
 <tr><td><b>Discourse analysis</b></td><td>How <b>language constructs</b> reality</td><td>Examines power, rhetoric in talk/text</td></tr>

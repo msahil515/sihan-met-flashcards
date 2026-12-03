@@ -126,7 +126,7 @@
 </ul>
 <p>There is usually a <strong>trade-off</strong>: tight lab control boosts internal validity, but the artificial setting can hurt external/ecological validity.</p>
 
-<h3>Threats to internal validity (Campbell &amp; Stanley)</h3>
+<h3>Threats to internal validity (Campbell &amp; Stanley 1963 list the first 7 plus selection-maturation interaction; the last 3 are not on their internal list)</h3>
 <ul>
 <li><strong>History:</strong> an outside event happens during the study and affects the DV.</li>
 <li><strong>Maturation:</strong> participants naturally change over time (grow, tire, heal) regardless of the IV.</li>
@@ -136,7 +136,7 @@
 <li><strong>Selection bias:</strong> groups differ <em>before</em> the study (the core flaw of non-randomised designs).</li>
 <li><strong>Attrition (mortality):</strong> participants drop out non-randomly, leaving an unrepresentative remainder.</li>
 <li><strong>Diffusion of treatment:</strong> the control group learns from / is contaminated by the experimental group.</li>
-<li><strong>Hawthorne effect:</strong> simply being observed changes behaviour.</li>
+<li><strong>Hawthorne effect:</strong> simply being observed changes behaviour (Campbell and Stanley file this under EXTERNAL validity, as reactive effects of experimental arrangements).</li>
 <li><strong>Demand characteristics:</strong> subjects guess the hypothesis and play along.</li>
 </ul>
 <div class="callout trap"><div class="co-h">Trap</div><p>Maturation (internal, natural change <em>within</em> people) vs history (an external <em>event</em>). And regression to the mean is mistaken for a treatment effect whenever extreme groups are retested without a control group.</p></div>
@@ -216,13 +216,13 @@
 
 <h3>Validity — are you measuring the right thing?</h3>
 <ul>
-<li><strong>Face validity:</strong> does it <em>look</em> like it measures the construct, to a layperson? Weakest, most superficial — informally a subset of content validity.</li>
+<li><strong>Face validity:</strong> does it <em>look</em> like it measures the construct, to a layperson? Weakest, most superficial; not a technical form of validity and not part of content validity (experts judging item coverage = content validity).</li>
 <li><strong>Content validity:</strong> do the items cover the full domain of the construct (a maths test sampling all topics)? Judged by experts / a blueprint.</li>
 <li><strong>Criterion validity:</strong> does the test correlate with an external criterion? Two flavours by timing — <strong>concurrent</strong> (criterion measured <em>now</em>, e.g. a new depression scale vs an established one today) and <strong>predictive</strong> (criterion measured <em>later</em>, e.g. an entrance exam predicting future grades).</li>
 <li><strong>Construct validity:</strong> does it truly tap the theoretical construct? Built from <strong>convergent</strong> evidence (correlates with measures it <em>should</em>) and <strong>discriminant/divergent</strong> evidence (does <em>not</em> correlate with unrelated measures). Includes <strong>factorial validity</strong>.</li>
 </ul>
 
-<div class="callout key"><div class="co-h">High-yield</div><p><strong>Reliability sets a ceiling on validity.</strong> A test cannot correlate with anything (be valid) more than it correlates with itself (is reliable). The validity ceiling is <strong>max validity = √reliability</strong> (assuming a perfectly reliable criterion): r<sub>xx</sub> = 0.81 → max validity = 0.90. So unreliability caps validity, but the reverse fails — a test can be perfectly <strong>reliable yet not valid</strong>: a bathroom scale that always reads 5 kg heavy is consistent (reliable) but wrong (invalid). Reliability is necessary but not sufficient for validity.</p></div>
+<div class="callout key"><div class="co-h">High-yield</div><p><strong>Reliability sets a ceiling on validity.</strong> A test cannot correlate with any criterion (be valid) more than it correlates with its own true scores (the index of reliability); validity can exceed r<sub>xx</sub> itself, but never √r<sub>xx</sub>. The validity ceiling is <strong>max validity = √reliability</strong> (assuming a perfectly reliable criterion): r<sub>xx</sub> = 0.81 → max validity = 0.90. So unreliability caps validity, but the reverse fails — a test can be perfectly <strong>reliable yet not valid</strong>: a bathroom scale that always reads 5 kg heavy is consistent (reliable) but wrong (invalid). Reliability is necessary but not sufficient for validity.</p></div>
 
 <div class="callout trap"><div class="co-h">Trap</div><p>Reliable ≠ valid. Reliability = consistency; validity = accuracy/measuring the intended thing. A test can be reliable but not valid; it cannot be valid without being reliable. Also <strong>concurrent</strong> (criterion measured now) vs <strong>predictive</strong> (criterion in the future) — both are criterion validity.</p></div>
 
@@ -297,7 +297,7 @@
 <div class="callout key"><div class="co-h">High-yield</div><p>The <strong>68–95–99.7 (empirical) rule.</strong> In any normal distribution: ≈ <strong>68%</strong> of scores fall within ±1 SD of the mean, ≈ <strong>95%</strong> within ±2 SD (more precisely ±1.96 SD), ≈ <strong>99.7%</strong> within ±3 SD. So a score 2 SD above the mean beats about 97.7% of the distribution (97.5% is 1.96 SD).</p></div>
 
 <h3>z-scores — putting everything on one ruler</h3>
-<p>A <strong>z-score</strong> says how many SDs a value sits from its mean: <strong>z = (x − μ) / σ</strong>. It standardises any value onto the <strong>standard normal</strong> distribution (μ = 0, σ = 1), so scores from different scales become comparable and you can read off percentiles from a z-table. A z of +1.5 means "1.5 SDs above average."</p>
+<p>A <strong>z-score</strong> says how many SDs a value sits from its mean: <strong>z = (x − μ) / σ</strong>. It rescales any value to mean 0 and SD 1 without changing the distribution's shape (only normal data become the <strong>standard normal</strong>, μ = 0, σ = 1), so scores from different scales become comparable, and for normal data you can read off percentiles from a z-table. A z of +1.5 means "1.5 SDs above average."</p>
 
 <h3>Standard scores built on z</h3>
 <p>Test-makers rescale z so there are no negatives or decimals, but the information is identical:</p>
@@ -376,7 +376,8 @@
 <tr><td><strong>Cohen's d</strong></td><td>Standardised mean difference (t-tests)</td><td>0.2 / 0.5 / 0.8</td></tr>
 <tr><td><strong>Hedges' g</strong></td><td>Like d, corrected for small n</td><td>Same as d</td></tr>
 <tr><td><strong>Pearson r</strong></td><td>Correlation</td><td>0.10 / 0.30 / 0.50</td></tr>
-<tr><td><strong>r² / eta² (η²) / partial η²</strong></td><td>Proportion of variance explained (ANOVA)</td><td>0.01 / 0.06 / 0.14</td></tr>
+<tr><td><strong>eta² (η²) / partial η²</strong></td><td>Proportion of variance explained (ANOVA)</td><td>0.01 / 0.06 / 0.14</td></tr>
+<tr><td><strong>r²</strong></td><td>Variance shared (correlation)</td><td>0.01 / 0.09 / 0.25 (r .10/.30/.50 squared)</td></tr>
 <tr><td><strong>Odds ratio (OR)</strong></td><td>Categorical (case-control)</td><td>1.5 / 2.5 / 4.3</td></tr>
 </tbody>
 </table>
@@ -413,7 +414,7 @@
 <p><strong>F = between-groups variance / within-groups variance = MS<sub>between</sub> / MS<sub>within</sub></strong></p>
 <p>If H₀ is true (all means equal), both estimate the same error variance and F ≈ 1. A real effect inflates the numerator, pushing F &gt; 1. A significant F says "<strong>at least one</strong> mean differs" — it does <em>not</em> say which, so you follow with <strong>post-hoc tests</strong>.</p>
 <ul>
-<li><strong>One-way ANOVA:</strong> one factor with ≥ 3 levels.</li>
+<li><strong>One-way ANOVA:</strong> one factor with 2 or more levels (normally used for 3+; with only 2 groups it gives the same answer as the independent t, F = t²).</li>
 <li><strong>Factorial (e.g. two-way) ANOVA:</strong> two or more factors at once (drug × dose). Tests each factor's <strong>main effect</strong> plus their <strong>interaction</strong>.</li>
 <li><strong>Repeated-measures ANOVA:</strong> the within-subjects version (same people across ≥ 3 conditions/times). Adds the <strong>sphericity</strong> assumption (equal variances of the differences; corrected with Greenhouse-Geisser).</li>
 <li><strong>ANCOVA:</strong> ANOVA with a continuous <strong>covariate</strong> statistically removed first (e.g. comparing post-test scores while adjusting for pre-test), which reduces error variance and controls a confound.</li>
@@ -480,7 +481,7 @@
 <li><strong>Goodness-of-fit:</strong> does one categorical variable's distribution match an expected one (e.g. are births evenly spread across months)?</li>
 <li><strong>Test of independence:</strong> are two categorical variables associated (e.g. smoking × diagnosis in a contingency table)?</li>
 </ul>
-<p><strong>Assumptions:</strong> independent observations and <strong>expected count ≥ 5</strong> in (almost) every cell. If a 2×2 table has any expected cell &lt; 5, use <strong>Fisher's exact test</strong>. For <em>paired</em> categorical data (same people, before/after yes-no) use <strong>McNemar's test</strong>; for ≥ 3 related categorical measures, <strong>Cochran's Q</strong>.</p>
+<p><strong>Assumptions:</strong> independent observations and <strong>expected count ≥ 5</strong> in (almost) every cell. If a 2×2 table has any expected cell &lt; 5, use <strong>Fisher's exact test</strong>. For <em>paired</em> categorical data (same people, before/after yes-no) use <strong>McNemar's test</strong>; for ≥ 3 related yes-no (dichotomous) measures, <strong>Cochran's Q</strong>.</p>
 
 <div class="callout trap"><div class="co-h">Trap</div><p>Wilcoxon signed-rank (paired/related) vs Mann-Whitney U (independent groups) — same pairing logic as paired-vs-independent t. Also Kruskal-Wallis (independent, ≥ 3) vs Friedman (related, ≥ 3).</p></div>
 
@@ -599,7 +600,7 @@
 <thead><tr><th>Approach</th><th>Aim</th><th>Hallmark</th></tr></thead>
 <tbody>
 <tr><td><strong>Thematic analysis</strong> (Braun &amp; Clarke)</td><td>Identify patterned <strong>themes</strong> of meaning</td><td>6 phases; flexible, paradigm-free</td></tr>
-<tr><td><strong>Grounded theory</strong> (Glaser &amp; Strauss)</td><td>Build a <strong>theory</strong> from the data</td><td>Constant comparison, theoretical sampling, open→axial→selective coding, saturation</td></tr>
+<tr><td><strong>Grounded theory</strong> (Glaser &amp; Strauss)</td><td>Build a <strong>theory</strong> from the data</td><td>Constant comparison, theoretical sampling, open→axial→selective coding (Strauss &amp; Corbin 1990; Glaser rejected axial coding), saturation</td></tr>
 <tr><td><strong>Phenomenology / IPA</strong> (Husserl, Giorgi; Smith)</td><td>How individuals make sense of <strong>lived experience</strong></td><td>Small homogeneous sample, bracketing, double hermeneutic</td></tr>
 <tr><td><strong>Ethnography</strong></td><td>Describe a culture/community</td><td>Participant observation, thick description</td></tr>
 <tr><td><strong>Narrative analysis</strong></td><td>Make sense of life stories</td><td>Story structure across a life</td></tr>
