@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYQ order — Library</title>
+<link rel="stylesheet" href="../../notes-style.css">
+<link rel="stylesheet" href="/sihan-met-flashcards/notes/term-popover.css">
+<link rel="stylesheet" href="../book.css">
+<link rel="stylesheet" href="../reader.css">
+<style>
+
+  .wrap{max-width:min(1020px,95vw)}
+  nav{font-family:var(--sans)}
+  .updated{font-family:var(--sans);font-size:12px;color:var(--muted);margin:-2px 0 12px}
+
+  .rules{border:1px solid rgba(210,153,34,.42);background:rgba(210,153,34,.08);border-radius:11px;
+    padding:14px 17px;margin:20px 0 6px;font-family:var(--sans);font-size:13.8px;color:var(--ink2);line-height:1.5}
+  .rules h2{margin:0 0 8px;font-size:15px;color:var(--text);letter-spacing:.02em}
+  .rules p{margin:0 0 9px} .rules p:last-child{margin:0}
+  .rules b{color:var(--text)}
+
+  .bar{font-family:var(--sans);margin:20px 0 4px}
+  .bar .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .bar .lab b{color:var(--text)}
+  .track{height:9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);overflow:hidden}
+  .fill{height:100%;width:0;background:var(--accent);transition:width .25s ease}
+
+  .step{display:flex;gap:0;margin:16px 0;border:1px solid var(--border);border-radius:11px;
+    background:var(--panel);overflow:hidden;font-family:var(--sans)}
+  .step.done{opacity:.62}
+  .rail{flex:none;width:54px;background:var(--panel-2);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;align-items:center;padding:13px 0;gap:9px}
+  .rail .n{font-size:23px;font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .rail input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+  .body{flex:1;min-width:0;padding:13px 16px 14px}
+  .body h3{margin:0 0 4px;font-size:17px;line-height:1.25;color:var(--text);font-family:var(--sans)}
+  .step.done .body h3{text-decoration:line-through}
+  .meta{font-size:11.8px;color:var(--muted);margin:0 0 9px;line-height:1.5}
+  .meta b{color:var(--ink2)}
+  .why{font-size:13.8px;color:var(--ink2);line-height:1.55;margin:0 0 9px}
+  .why b{color:var(--text)}
+  .watch{font-size:12.8px;color:var(--ink2);line-height:1.5;margin:0 0 11px;padding:9px 12px;
+    background:var(--panel-2);border-radius:8px;border-left:3px solid var(--accent-dim)}
+  .watch b{color:var(--text)}
+  .acts{display:flex;gap:7px;flex-wrap:wrap}
+  .acts a{display:inline-block;font-size:12.5px;font-weight:700;text-decoration:none;border-radius:999px;
+    padding:6px 13px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink2)}
+  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)!important}
+  .acts a:hover{text-decoration:none;border-color:var(--accent)}
+
+  .chip{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.03em;color:#fff;border-radius:4px;
+    padding:3px 6px;white-space:nowrap;vertical-align:2px;margin-left:6px}
+  .c-live{background:#278449} .c-wait{background:#d29922;color:#1b1b1b} .c-build{background:#c0392b}
+  .c-drill{background:#3c7aa7} .c-last{background:#6b7280}
+
+  h3.sh{font-family:var(--sans);margin:34px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--accent-dim);font-size:19px}
+  .after{font-family:var(--sans);font-size:13.6px;color:var(--ink2);line-height:1.55}
+  .after ul{padding-left:18px;margin:8px 0 0}
+  .after li{margin:6px 0}
+  .after b{color:var(--text)}
+  .after a{color:var(--accent);text-decoration:none;font-weight:600}
+  .after a:hover{text-decoration:underline}
+  .note{font-family:var(--sans);font-size:13.4px;color:var(--ink2);background:var(--panel);
+    border:1px solid var(--border);border-radius:9px;padding:13px 16px;margin:16px 0;line-height:1.55}
+  .note b{color:var(--text)}
+  .reset{font-family:var(--sans);font-size:12.5px;font-weight:700;background:var(--panel);
+    border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 13px;cursor:pointer;margin-top:14px}
+  @media(max-width:620px){
+    .rail{width:44px} .rail .n{font-size:20px}
+    .body{padding:12px 13px 13px} .body h3{font-size:15.5px}
+  }
+
+</style>
+</head>
+<body class="nfe-reader">
+<article class="wrap nfe-article">
+<h1>PYQ order</h1>
+<p class="updated">Which past paper to sit first, second, third, and why that order. Built 26 July 2026, brought up to date 25 Nov 2026. JSS and DIMHANS are past, so the live set is <b>IHBAS</b> (entrance Sun 29 Nov), <b>CIP</b> and <b>RML&rsquo;s M.Phil test</b> (GGSIPU code 157), the last two with no 2026 notice yet. Everything is weighted toward IHBAS and CIP first, then RML and the closed cycles as volume. Tick a step off when you've finished it <i>and</i> read every explanation on it; the ticks save on this device.</p>
+
+<div class="rules">
+  <h2>Two rules for the whole run</h2>
+  <p><b>1. Don't move to the next paper until you've read every explanation on the one you just did.</b> Including the ones you got right by guessing. A guessed right answer is a miss you didn't get charged for. Every mock on the site shows the full explanation plus a trap line under each wrong option, so this is reading, not hunting.</p>
+  <p><b>2. IHBAS has no negative marking</b> (it had none in 2025; the 2026 prospectus isn&rsquo;t out yet). On the four IHBAS papers you attempt every question, never leave a blank. CIP has none either, but gives you only 60 minutes for 100. The site mocks are all scored +1 / &minus;0.25 so they stay comparable to each other, so your on-page score will read lower than the real exam would. Ignore the penalty on IHBAS papers and count attempted-and-right out of 100.</p>
+</div>
+
+<div class="bar">
+  <div class="lab"><span id="pcLab">0 of 7 done</span><b id="pcNum">0%</b></div>
+  <div class="track"><div class="fill" id="pcFill"></div></div>
+</div>
+
+<div class="step" data-k="1">
+  <div class="rail"><div class="n">1</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>IHBAS 2024<span class="chip c-live">START HERE</span></h3>
+    <p class="meta">100 Q &middot; real Booklet A, verbatim &middot; <b>official answer key</b> &middot; clean text layer &middot; full explanation + per-option trap on every question</p>
+    <p class="why">Top target, real paper, and the key is the institute's own, so nothing on it is my opinion. That combination exists on exactly one paper you own. <b>Sit it cold: full 100, no notes, one sitting.</b> Whatever it gives you is your true IHBAS baseline, and every later paper gets measured against it.</p>
+    <p class="watch"><b>Watch for:</b> about six items where the official key is academically debatable. They're flagged on the card and kept as the official letter anyway, because that's what the exam would have marked. Don't argue with them, just note them.</p>
+    <p class="acts"><a class="go" href="../../quiz/ihbas-2024/">Open IHBAS 2024</a><a href="../../take/screen.html?m=ihbas-2024">New look</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="2">
+  <div class="rail"><div class="n">2</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>IHBAS 2025<span class="chip c-live">LIVE</span></h3>
+    <p class="meta">100 Q &middot; Series A, verbatim off the booklet &middot; <b>all 100 match the official Set A key</b></p>
+    <p class="why">Most recent IHBAS sitting, so it's the closest thing you have to the paper you'll actually face. Every answer matches IHBAS's own Set A key. Q77 and Q86 used to disagree with it; both were fixed to the key on 20 Oct with their explanations rewritten, so <b>the whole paper counts now</b>.</p>
+    <p class="watch"><b>Watch for:</b> B, C and D series are the same key rotated (question 18&ndash;26 shifts), so if you ever get a different series booklet, the answers still hold once you rotate.</p>
+    <p class="acts"><a class="go" href="../../quiz/ihbas-2025/">Open IHBAS 2025</a><a href="../../take/screen.html?m=ihbas-2025">New look</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="3">
+  <div class="rail"><div class="n">3</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>IHBAS 2020 and April 2024 (Series D)<span class="chip c-live">LIVE</span></h3>
+    <p class="meta">2020: 92 Q &middot; from the Panwar IHBAS-2020 reproduction &middot; key vision-read off the marked copy &middot; 8 items dropped (one duplicate, rest unreadable) &middot; April 2024: 99 Q &middot; the MP-2024 Series D scan you filed as IHBAS April 2024 (no college printed, Q100&rsquo;s page missing) &middot; <b>official signed key</b></p>
+    <p class="why">The other two IHBAS sittings, and the point of doing them right after 1 and 2 is the pattern, not the score. <b>Four sittings back to back tells you exactly what IHBAS repeats</b>, which topics it returns to every year, and how it likes to phrase a stem. That's the single most valuable thing on this list and you only get it by doing them consecutively.</p>
+    <p class="watch"><b>Do these after 1 and 2, not before.</b> If you space them out you lose the comparison and it becomes just another mock. When you finish, list the topics that showed up in two or more of the four; that list is your IHBAS revision priority.</p>
+    <p class="acts"><a class="go" href="../../quiz/ihbas-2020/">Open IHBAS 2020</a><a href="../../take/screen.html?m=ihbas-2020">New look</a><a href="../../take/screen.html?m=ihbas-2024-d">April 2024 Series D</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="4">
+  <div class="rail"><div class="n">4</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>CIP 2020 and the 2023 recall set<span class="chip c-live">LIVE</span></h3>
+    <p class="meta">2020: 100 Q &middot; CIP&rsquo;s own paper, word for word off pp 43&ndash;54 of the 76-page Panwar pack &middot; key from the pack&rsquo;s worked answers for Q1&ndash;89, Q90&ndash;100 set from standard texts (that page is missing from the pack) &middot; 2023: 79 Q &middot; one on every topic students recalled &middot; keyed from standard texts</p>
+    <p class="why">CIP 2020 is the only real CIP paper you own, and CIP Ranchi is a live target. It goes after the IHBAS block so it doesn&rsquo;t break that comparison. No CIP 2023 paper exists, only the list of topics students made after the exam, so the 2023 set tells you <b>what CIP asked</b>, not how it words it.</p>
+    <p class="watch"><b>Sit CIP 2020 in 60 minutes.</b> The real CIP paper is 100 MCQs in 60 minutes, 1 mark each, no negative marking, so speed matters more here than on IHBAS.</p>
+    <p class="acts"><a class="go" href="../../take/screen.html?m=cip-2020">Open CIP 2020</a><a href="../../take/screen.html?m=cip-2023">CIP 2023 set</a><a href="../#/read/syllabus-hub?at=cip">CIP syllabus</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="5">
+  <div class="rail"><div class="n">5</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>SGT PYQ Master Mock<span class="chip c-drill">BEST GAP FINDER</span></h3>
+    <p class="meta">100 Q &middot; real past-paper questions pulled from across all ten PYQ mocks &middot; re-sorted into seven general-psych areas &middot; source badge on every card</p>
+    <p class="why">SGT's own cycle is closed, but this isn't an SGT paper, it's <b>100 real questions harvested from every PYQ on the site and re-sorted by subject area</b>. That shape is what makes it the best single diagnostic you own: your score per area tells you where the leak is, in one sitting, using questions that real examiners actually set. Every card names which paper it came from, so any miss traces straight back to a full paper you can go re-read.</p>
+    <p class="watch"><b>After this one, open the <a href="../../results/gap-map/" style="color:var(--accent);text-decoration:none;font-weight:700">Gap Map</a>.</b> It reads every attempt on the device and ranks your weakest topics across all mocks at once. This is the point in the run where that page has enough data to be worth anything.</p>
+    <p class="acts"><a class="go" href="../../quiz/sgt-pyq/">Open SGT PYQ Master</a><a href="../../take/screen.html?m=sgt-pyq">New look</a><a href="../../results/gap-map/">Gap Map</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="6">
+  <div class="rail"><div class="n">6</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>RML 2020 to 2025<span class="chip c-drill">VOLUME</span></h3>
+    <p class="meta">6 papers &middot; 570 Q total &middot; 100 each except 2023 (70) &middot; all verbatim, full-depth answers &middot; 2020, 2022, 2024 and 2025 checked against GGSIPU&rsquo;s own keys</p>
+    <p class="why">RML&rsquo;s 13 M.Phil seats are filled through GGSIPU&rsquo;s own M.Phil test (code 157), and these are that paper. The 2026-27 round isn&rsquo;t announced yet, so it can still come. Either way it's <b>the biggest practice bank on the site and the subject spread is the same general psychology IHBAS tests</b>. Six full papers in a row is where speed and recall get built. Order them newest first: 2025, 2024, 2023, 2022, 2021, 2020, because the recent ones are closest in style to what's still being set.</p>
+    <p class="watch"><b>One a day, not six in a week.</b> Rule 1 still applies: every explanation read before the next paper. Six papers with the explanations read beats twelve papers skimmed. The real paper has no negative marking, so again, on-site score reads lower than the real thing.</p>
+    <p class="acts"><a class="go" href="../../quiz/rml-2025/">RML 2025</a><a href="../../quiz/rml-2024/">2024</a><a href="../../quiz/rml-2023/">2023</a><a href="../../quiz/rml-2022/">2022</a><a href="../../quiz/rml-2021/">2021</a><a href="../../quiz/rml-2020/">2020</a><a href="../../rml-latest/">RML hub</a></p>
+  </div>
+</div>
+
+<div class="step" data-k="7">
+  <div class="rail"><div class="n">7</div><input type="checkbox" title="Mark done"></div>
+  <div class="body">
+    <h3>Amity 2023 and JEMAS(PG) 2025<span class="chip c-last">LAST</span></h3>
+    <p class="meta">Amity: 96 Q, real paper, cycle closed &middot; JEMAS: 100 Q, the full paper, verbatim, <b>no official key</b></p>
+    <p class="why">Last on purpose, for two different reasons. <b>Amity is a different flavour</b> of paper, M.A. entrance rather than M.Phil, heavier on Indian psychology, so it's useful breadth but it won't sharpen you for IHBAS. <b>JEMAS has no answer key yet</b>, so its answers are mine from standard sources, not an examiner's, and two items are flagged as debatable. Fine as practice, wrong thing to build your confidence on.</p>
+    <p class="watch"><b>Send me the JEMAS key if you can get it</b> and it moves up the list.</p>
+    <p class="acts"><a class="go" href="../../quiz/amity-2023/">Amity 2023</a><a href="../../take/screen.html?m=jemas-2025">JEMAS 2025</a></p>
+  </div>
+</div>
+
+<h3 class="sh">What that adds up to</h3>
+<p class="after">Seven steps, <b>fifteen papers, about 1,440 questions</b>, and all but two of them are real exams somebody actually sat (the SGT Master is real questions pulled from many papers, and the CIP 2023 set is built off a recall list). At one paper a day with the explanations properly read, that's a bit over two weeks of work. Do not compress it. The reading is the part that moves your score.</p>
+
+<h3 class="sh">After the run, not during it</h3>
+<p class="after">These are all on the site and all worth doing, but they're built questions, not real papers, so they don't belong inside the PYQ run:</p>
+<ul class="after">
+  <li><b><a href="../../quiz/systems-theories/">Systems &amp; Theories (119 Q)</a></b> &mdash; the Panwar unit bank with the book's own key. Straight common-section drilling, and the common section is where your gap has always been. Best single follow-up.</li>
+  <li><b><a href="../../take/screen.html?m=diagnostic-2">Gap Diagnostic 2 (60 Q)</a></b> &mdash; real past-paper questions weighted to the subjects your 39 misses came from, none from a paper you have sat. Sit it once.</li>
+  <li><b><a href="../../quiz/pyq-real-2025/">NIMHANS 2025 (59 Q)</a></b> and <b><a href="../../quiz/pyq-real-2024/">2024 (100 Q)</a></b> &mdash; real verbatim papers, but that cycle closed in June. Content still transfers.</li>
+  <li><b><a href="../../quiz/pep-mock-1/">Pep mocks</a></b>, <b><a href="../../quiz/met-mock-5/">MET mocks</a></b>, <b><a href="../../quiz/flight-mock-100/">Flight Mock 100</a></b> &mdash; authored full-length practice. Use for pacing, not for pattern.</li>
+  <li><b><a href="../../quiz/practice/">Practice mode</a></b> &mdash; a question you get right without guessing retires for good; guessed and missed ones stay in rotation. Run it in the gaps between papers.</li>
+</ul>
+
+<div class="note"><b>Papers not on this list at all.</b> Every real past paper on the <a href="../#/read/pyq-list" style="color:var(--accent);text-decoration:none;font-weight:700">PYQ Library</a> is built into a mock except four, and all four are NFSU, which is off your list. The rest (Gurugram, GMCH, RINPAS, PGIBAMS, the other JEMAS years, NIMHANS and more) are in the Tests app as extra volume once this run is done.</div>
+
+<button class="reset" id="resetBtn">Clear all ticks</button>
+
+
+<script>
+const KEY = "pyq-order-done-v1";
+const steps = [...document.querySelectorAll(".step")];
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { done = {}; }
+
+function paint(){
+  let n = 0;
+  for (const s of steps){
+    const on = !!done[s.dataset.k];
+    s.classList.toggle("done", on);
+    s.querySelector("input").checked = on;
+    if (on) n++;
+  }
+  const pc = Math.round(n / steps.length * 100);
+  document.getElementById("pcLab").textContent = n + " of " + steps.length + " done";
+  document.getElementById("pcNum").textContent = pc + "%";
+  document.getElementById("pcFill").style.width = pc + "%";
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){} }
+
+for (const s of steps){
+  s.querySelector("input").addEventListener("change", e => {
+    if (e.target.checked) done[s.dataset.k] = 1; else delete done[s.dataset.k];
+    save(); paint();
+  });
+}
+document.getElementById("resetBtn").addEventListener("click", () => { done = {}; save(); paint(); });
+paint();
+</script>
+</article>
+<script src="/sihan-met-flashcards/notes/term-popover.js" defer></script>
+</body>
+</html>

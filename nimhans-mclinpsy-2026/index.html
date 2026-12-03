@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "nimhans-mclinpsy-2026" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/nimhans-mclinpsy-2026"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/nimhans-mclinpsy-2026"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -27,7 +32,7 @@
   .you{border:1px solid rgba(201,138,31,.45);background:rgba(201,138,31,.10);border-radius:10px;
     padding:14px 18px;margin:14px 0 18px;font-family:var(--sans);font-size:15px;line-height:1.65}
   .you b{color:var(--text)}
-  .you .big{font-size:30px;font-weight:800;color:#d8932a;font-variant-numeric:tabular-nums}
+  .you .big{font-size:30px;font-weight:800;color:var(--night-amber,#8a6a1d);font-variant-numeric:tabular-nums}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
   .card{border:1px solid var(--border);background:var(--panel-2);border-radius:9px;padding:10px 12px;font-family:var(--sans)}
   .card-sihan{border-color:rgba(201,138,31,.55);background:rgba(201,138,31,.10)}
@@ -54,8 +59,8 @@
   td.sc{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;color:var(--text)}
   td.app{font-family:var(--mono,monospace);font-size:12.5px;color:var(--text)}
   tr.sihan td{background:rgba(201,138,31,.16)!important;border-top:2px solid #d8932a;border-bottom:2px solid #d8932a}
-  tr.sihan td.app{font-weight:800;color:#e0a23a}
-  .tag{display:inline-block;font-size:10px;font-weight:800;color:#d8932a;border:1px solid rgba(201,138,31,.5);
+  tr.sihan td.app{font-weight:800;color:var(--night-amber,#8a6a1d)}
+  .tag{display:inline-block;font-size:10px;font-weight:800;color:var(--night-amber,#8a6a1d);border:1px solid rgba(201,138,31,.5);
     border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:middle}
   .why{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:10px 16px;margin:18px 0;
     border-radius:0 6px 6px 0;font-family:var(--sans);font-size:13.5px;line-height:1.65}

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "amity-syllabus" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/amity-syllabus"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/amity-syllabus"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -25,7 +30,7 @@
     border-radius:8px;padding:14px 18px;margin:18px 0 6px}
   .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:var(--sans);font-size:13px}
   .chip{background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--ink2)}
-  .chip b{color:#14161b}
+  .chip b{color:var(--night-ink,#14161b)}
   .toc{font-family:var(--sans);font-size:14px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:14px 18px;margin:18px 0}
   .toc a{display:inline-block;margin:3px 14px 3px 0;color:var(--accent);text-decoration:none}
@@ -40,7 +45,7 @@
   .spec-coun{background:#e7e0f3;color:#5a3f8a;border:1px solid #cdbfe6}
   .spec-core{background:#dcefe2;color:#1f6b3a;border:1px solid #b9ddc6}
   .mod{margin:8px 0}
-  .mod b{color:#14161b}
+  .mod b{color:var(--night-ink,#14161b)}
   .clin-focus{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:10px 16px;margin:16px 0;border-radius:0 6px 6px 0}
   .src{font-size:13px;color:var(--muted)}
 </style>

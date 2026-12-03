@@ -40,7 +40,8 @@
       sub: "The DIMHANS plan, every college's pattern and syllabus, your dissertation and the viva answers",
       books: ["dimhans-plan", "last-minute-revision", "syllabus-hub", "six-areas", "rci-syllabus",
               "dissertation", "dissertation-spoken", "personality-viva", "interview-brief",
-              "dissertation-results", "dissertation-hypotheses", "study-plan", "what-to-watch",
+              "dissertation-results", "dissertation-hypotheses", "pyq-order", "pyq-list",
+              "nimhans-mclinpsy-2026", "nimhans-cutoff", "ihbas-cutoff", "study-plan", "what-to-watch",
               "flare-study", "clinical-refs"] },
     { key: "final", name: "Final Textbook", short: "Final",
       acc: "#155F6B", ink: "#155F6B", night: "#74C3CE",
@@ -80,7 +81,9 @@
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
     sub: "Amity, RML, SGT, the Manipal viva sheet and the St John's, JSS and IHBAS prep. Closed cycles, every page kept.",
-    books: ["amity", "rml-study-material", "sgt-study-material", "manipal-viva", "st-johns", "jss-interview", "ihbas-vs-rml"] };
+    books: ["amity", "amity-task", "amity-study-pack", "amity-syllabus", "rml-study-material", "rml-task",
+            "rml-2020-cutoff", "rml-2020-nine", "sgt-study-material", "manipal-viva", "manipal-interview",
+            "st-johns", "jss-interview", "ihbas-vs-rml", "ihbas-last-days", "pyq-coverage"] };
   var GROUPS = {};
 
   /* the line printed at the foot of each cover: which set the book came from */

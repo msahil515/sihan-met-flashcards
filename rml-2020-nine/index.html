@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "rml-2020-nine" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/rml-2020-nine"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/rml-2020-nine"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -37,7 +42,7 @@
   .you{border:1px solid rgba(201,138,31,.45);background:rgba(201,138,31,.10);border-radius:10px;
     padding:14px 18px;margin:14px 0 18px;font-family:var(--sans);font-size:14.5px;line-height:1.7;color:var(--muted)}
   .you b{color:var(--text)}
-  .you .big{font-size:21px;font-weight:800;color:#d8932a;font-variant-numeric:tabular-nums}
+  .you .big{font-size:21px;font-weight:800;color:var(--night-amber,#8a6a1d);font-variant-numeric:tabular-nums}
   .why{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:11px 16px;margin:16px 0;
     border-radius:0 6px 6px 0;font-family:var(--sans);font-size:13.5px;line-height:1.7;color:var(--muted)}
   .why b{color:var(--text)}
@@ -57,7 +62,7 @@
     border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums}
   .msec{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .mv{margin-left:auto;font-size:12px;color:var(--muted)}
-  .mv .bad{color:var(--night-bad,#e06c6c);font-weight:800}
+  .mv .bad{color:var(--night-bad,#a83232);font-weight:800}
   .mv .ok{color:var(--good);font-weight:800}
   .mq{font-size:15.5px;line-height:1.6;color:var(--text);margin:0 0 11px}
   .mopts{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
@@ -71,7 +76,7 @@
   .mo.picked .mk{background:#c04a4a;border-color:#c04a4a;color:#fff}
   .mo .mtag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
   .mo.right .mtag{color:var(--good)}
-  .mo.picked .mtag{color:var(--night-bad,#e06c6c)}
+  .mo.picked .mtag{color:var(--night-bad,#a83232)}
 
   .exp{border-top:1px solid var(--border);padding-top:13px}
   .exp-answer{display:flex;flex-wrap:wrap;align-items:center;gap:11px;background:rgba(46,160,67,.09);

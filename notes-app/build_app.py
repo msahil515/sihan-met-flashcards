@@ -85,6 +85,28 @@ BOOKS = [
     dict(slug="clinical-refs", shelf="plans", kind="page", src="clinical-refs",
          short="Foundations of Clinical Psychology: the Four References",
          blurb="The four references you forwarded, each with the correct citation and where to get it."),
+    # second batch, moved 3 Dec 2026: papers, cut-offs and results
+    dict(slug="pyq-order", shelf="plans", kind="page", src="pyq-order", keep_js=True,
+         short="Which Paper to Solve First",
+         blurb="Which past paper to sit first, second and third, and why that order. Tick a step off when you finish it; the ticks save on this device."),
+    dict(slug="pyq-list", shelf="plans", kind="page", src="pyq-list", keep_js=True,
+         short="PYQ Library: Every Paper You Have",
+         blurb="Every past paper in your material: college, year, where it came from, pages, whether there's an answer key, and whether it's built into a mock yet."),
+    dict(slug="nimhans-mclinpsy-2026", shelf="plans", kind="page", src="nimhans-mclinpsy-2026", keep_js=True,
+         short="NIMHANS 2026: Where Your 163 Lands",
+         blurb="Off the official merit list of the 29 to 31 May 2026 entrance: all 2,662 candidates by score, your rank (163, score 66.25) and how crowded the field is around your score."),
+    dict(slug="nimhans-cutoff", shelf="plans", kind="page", src="nimhans-cutoff", keep_js=True,
+         short="NIMHANS 2025: the Cut-offs",
+         blurb="Off the two official NIMHANS PDFs: every selected and waitlisted candidate matched to their merit score, the cut-off for each category, and your row (69, waitlist 1, Karnataka OBC)."),
+    dict(slug="ihbas-cutoff", shelf="plans", kind="page", src="ihbas-cutoff", keep_js=True,
+         short="IHBAS: Top Scores and Cut-offs",
+         blurb="Read off IHBAS's own lists: the October 2024 sitting (your paper), April 2024 and September 2025, with the top score and the last seat by category, and how the ties were broken."),
+    dict(slug="pyq-coverage", shelf="plans", kind="page", src="pyq-coverage",
+         short="PYQ Coverage: the 25 April Batch",
+         blurb="The 60 documents you sent on 25 April 2026, matched one by one against what was already a live mock."),
+    dict(slug="ihbas-last-days", shelf="plans", kind="page", src="ihbas",
+         short="IHBAS: the Last 4 Days",
+         blurb="The IHBAS entrance plan for 29 Nov 2026: paper, timing, centres and the last four days. You did not sit it; kept for the record."),
     # --- Final Exam Textbook: one book per chapter, listed in merged/final-books.json by /tmp/fx_book/build/ship.py ---
     *[dict(slug=x["slug"], shelf="final", kind="merged", css="textbook.css", search_cap=60000, short=x["short"], blurb=x["blurb"])
       for x in (json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "merged", "final-books.json")))
@@ -294,6 +316,28 @@ BOOKS = [
     dict(slug="jss-interview", shelf="interview", kind="page", src="jss-interview", keep_js=True,
          short="JSS Interview Prep",
          blurb="JSS Mysuru viva (27 to 28 Oct): what goes wrong in an interview and the fix, openers, dissertation pushes, your clinical work, case vignettes, ethics, RCI and MHCA, first-sentence viva concepts, and your questions for them."),
+    dict(slug="manipal-interview", shelf="interview", kind="page", src="manipal", keep_js=True,
+         short="Manipal: Interview and Departmental Test",
+         blurb="Manipal MAHE M.A. Clinical Psychology session (7 Aug 2026, MS Teams): model answers built from your M.Sc, your dissertation and your YourDOST clients, plus the departmental test."),
+    # closed cycles, moved 3 Dec 2026 (shown on the Archive shelf, see app.js)
+    dict(slug="rml-task", shelf="rml", kind="page", src="rml",
+         short="The RML Task: Syllabus, Depth, Timeline",
+         blurb="RML / ABVIMS MA Clinical Psychology through GGSIPU: the full syllabus with a prep section, the depth the entrance goes to, what the forums say, and the timeline. Carries the 23 Nov correction that CET-166 never led to RML."),
+    dict(slug="rml-2020-cutoff", shelf="rml", kind="page", src="rml-2020-cutoff", keep_js=True,
+         short="RML 2020: Top Score and Cut-off",
+         blurb="Off GGSIPU's full mark-wise merit list for code 157 in 2020: all 426 candidates, the top score (360 / 400), the cut-off (344), and a converter that puts your mock score on the real 2020 scale."),
+    dict(slug="rml-2020-nine", shelf="rml", kind="page", src="rml-2020-nine", keep_js=True,
+         short="RML 2020: the Nine You Missed",
+         blurb="The nine questions you missed on the real RML 2020 paper, each taken apart: the answer, why your pick pulled you, every option settled, plus a social-work primer from scratch."),
+    dict(slug="amity-task", shelf="amity", kind="page", src="amity",
+         short="The Amity Task: Jaipur and Noida",
+         blurb="The one-page brief for both Amity campuses: full syllabus, PYQ depth off the paper you sat, what the forums say, the timeline, and the interview."),
+    dict(slug="amity-study-pack", shelf="amity", kind="page", src="amity-study-pack",
+         short="Amity Entrance Study Pack",
+         blurb="Aimed at the Amity MA Clinical entrance: the topic patterns people reported, the English and aptitude part, and the interview."),
+    dict(slug="amity-syllabus", shelf="amity", kind="page", src="amity-syllabus",
+         short="Amity Jaipur: the Full MA Syllabus",
+         blurb="The official Amity (AIBAS) MA Clinical / Counselling syllabus, topic by topic across both years."),
 ]
 
 GATE_STYLE = "html.gate-locked body{display:none!important}"
@@ -345,7 +389,9 @@ def extract_note(html_text, keep_js=False):
     m = re.match(r'<div\s+class="wrap"\s*>', bs, re.I)
     if m:
         inner = bs[m.end():]
-        ci = inner.rfind("</div>")
+        # the wrap's own closing tag, not a "</div>" inside a kept script
+        masked = re.sub(r"<script[^>]*>.*?</script>", lambda s: " " * len(s.group(0)), inner, flags=re.S | re.I)
+        ci = masked.rfind("</div>")
         if ci != -1:
             inner = inner[:ci] + inner[ci + len("</div>"):]
         body = inner

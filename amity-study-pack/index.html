@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "amity-study-pack" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/amity-study-pack"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/amity-study-pack"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -25,7 +30,7 @@
     border-radius:8px;padding:14px 18px;margin:18px 0 6px}
   .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:var(--sans);font-size:13px}
   .chip{background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--ink2)}
-  .chip b{color:#14161b}
+  .chip b{color:var(--night-ink,#14161b)}
   .toc{font-family:var(--sans);font-size:14px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:14px 18px;margin:18px 0}
   .toc a{display:inline-block;margin:3px 14px 3px 0;color:var(--accent);text-decoration:none}
@@ -36,19 +41,19 @@
   .mod{margin:8px 0}
   .focus{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:10px 16px;margin:16px 0;border-radius:0 6px 6px 0}
   .warn{border-left:3px solid #c2701a;background:rgba(194,112,26,.08);padding:10px 16px;margin:16px 0;border-radius:0 6px 6px 0}
-  .warn b{color:#8a4e0f}
+  .warn b{color:var(--night-amber,#8a4e0f)}
   .src{font-size:13px;color:var(--muted)}
   .src a{color:var(--accent)}
   table.t{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.5px;margin:14px 0}
   table.t th,table.t td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
-  table.t th{background:var(--panel-2);color:#14161b;font-weight:700}
-  table.t td b{color:#14161b}
+  table.t th{background:var(--panel-2);color:var(--night-ink,#14161b);font-weight:700}
+  table.t td b{color:var(--night-ink,#14161b)}
   .cl{margin:10px 0;padding-left:2px}
-  .cl b{color:#14161b}
+  .cl b{color:var(--night-ink,#14161b)}
   .cl .ans{color:var(--ink2);display:block;margin-top:2px}
-  .cl .trap{color:#8a4e0f;display:block;margin-top:2px;font-size:13.5px}
+  .cl .trap{color:var(--night-amber,#8a4e0f);display:block;margin-top:2px;font-size:13.5px}
   .qa{margin:12px 0}
-  .qa .q{color:#14161b;font-weight:600}
+  .qa .q{color:var(--night-ink,#14161b);font-weight:600}
   .qa .a{color:var(--ink2);display:block;margin-top:3px}
   .pin{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.04em;
     text-transform:uppercase;padding:2px 8px;border-radius:5px;margin-left:6px;background:#dce9f7;color:#1d4e89;border:1px solid #b8d0ee}

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "pyq-order" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/pyq-order"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/pyq-order"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -55,7 +60,7 @@
   .acts{display:flex;gap:7px;flex-wrap:wrap}
   .acts a{display:inline-block;font-size:12.5px;font-weight:700;text-decoration:none;border-radius:999px;
     padding:6px 13px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink2)}
-  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)!important}
   .acts a:hover{text-decoration:none;border-color:var(--accent)}
 
   .chip{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.03em;color:#fff;border-radius:4px;

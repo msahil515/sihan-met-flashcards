@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "pyq-coverage" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/pyq-coverage"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/pyq-coverage"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -27,7 +32,7 @@
   .stat{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:12px 14px}
   .stat .n{font-size:26px;font-weight:800;line-height:1}
   .stat .l{font-size:12px;color:var(--muted);margin-top:5px}
-  .stat.built .n{color:#2f9e57} .stat.tgt .n{color:#d29922} .stat.oth .n{color:var(--accent)} .stat.ref .n{color:#8b7ad0}
+  .stat.built .n{color:var(--night-good,#1f6b3a)} .stat.tgt .n{color:var(--night-amber,#8a6a1d)} .stat.oth .n{color:var(--accent)} .stat.ref .n{color:#8b7ad0}
   .secthead{font-family:var(--sans);margin:34px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent-dim);
     display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .secthead h2{margin:0;font-size:20px}

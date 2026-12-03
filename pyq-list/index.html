@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "pyq-list" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/pyq-list"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/pyq-list"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -25,8 +30,8 @@
   .stat{flex:1;min-width:104px;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:11px 13px}
   .stat .n{font-size:25px;font-weight:800;line-height:1}
   .stat .l{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.3}
-  .stat.all .n{color:var(--accent)} .stat.built .n{color:#2f9e57}
-  .stat.part .n{color:#d29922} .stat.queue .n{color:var(--night-bad,#c0392b)} .stat.keyed .n{color:#2f9e57}
+  .stat.all .n{color:var(--accent)} .stat.built .n{color:var(--night-good,#1f6b3a)}
+  .stat.part .n{color:var(--night-amber,#8a6a1d)} .stat.queue .n{color:var(--night-bad,#c0392b)} .stat.keyed .n{color:var(--night-good,#1f6b3a)}
 
   /* ---- red build-queue block ---- */
   .queuebox{border:1px solid rgba(192,57,43,.45);background:rgba(192,57,43,.06);border-radius:11px;
@@ -43,7 +48,7 @@
   .qrow .body{flex:1}
   .qrow .body b{color:var(--text)}
   .qrow .body .meta{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
-  .qrow .body .meta em{font-style:normal;color:#2f9e57;font-weight:700}
+  .qrow .body .meta em{font-style:normal;color:var(--night-good,#1f6b3a);font-weight:700}
 
   /* ---- library table ---- */
   .filters{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 2px;font-family:var(--sans)}

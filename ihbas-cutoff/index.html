@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "ihbas-cutoff" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/ihbas-cutoff"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/ihbas-cutoff"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -27,7 +32,7 @@
   .you{border:1px solid rgba(201,138,31,.45);background:rgba(201,138,31,.10);border-radius:10px;
     padding:14px 18px;margin:14px 0 18px;font-family:var(--sans);font-size:15px;line-height:1.65}
   .you b{color:var(--text)}
-  .you .big{font-size:21px;font-weight:800;color:#d8932a;font-variant-numeric:tabular-nums}
+  .you .big{font-size:21px;font-weight:800;color:var(--night-amber,#8a6a1d);font-variant-numeric:tabular-nums}
   .legend{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:10px 0 4px;line-height:1.7}
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 8px;border:1px solid var(--border);border-radius:10px}
   table.cut{border-collapse:collapse;width:100%;min-width:560px;font-family:var(--sans);font-size:13.5px}
@@ -49,7 +54,7 @@
   .conv-out{font-size:14px;line-height:1.7;margin:10px 0 0}
   .conv-out b{color:var(--text)}
   .in{color:var(--good);font-weight:800}
-  .tie{color:#d8932a;font-weight:800}
+  .tie{color:var(--night-amber,#8a6a1d);font-weight:800}
   .out{color:var(--muted)}
 </style>
 <script src="/sihan-met-flashcards/take/theme.js"></script>

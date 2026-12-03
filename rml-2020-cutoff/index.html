@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "rml-2020-cutoff" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/rml-2020-cutoff"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/rml-2020-cutoff"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -27,7 +32,7 @@
   .you{border:1px solid rgba(201,138,31,.45);background:rgba(201,138,31,.10);border-radius:10px;
     padding:14px 18px;margin:14px 0 18px;font-family:var(--sans);font-size:15px;line-height:1.65}
   .you b{color:var(--text)}
-  .you .big{font-size:21px;font-weight:800;color:#d8932a;font-variant-numeric:tabular-nums}
+  .you .big{font-size:21px;font-weight:800;color:var(--night-amber,#8a6a1d);font-variant-numeric:tabular-nums}
   .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
   .card{border:1px solid var(--border);background:var(--panel-2);border-radius:9px;padding:10px 12px;font-family:var(--sans)}
   .card-sihan{border-color:rgba(201,138,31,.55);background:rgba(201,138,31,.10)}
@@ -55,8 +60,8 @@
   .p-sel{background:rgba(46,160,67,.16);color:var(--good);border:1px solid rgba(46,160,67,.35)}
   .p-wl{background:rgba(120,120,130,.16);color:var(--muted);border:1px solid var(--border)}
   tr.sihan td{background:rgba(201,138,31,.14)!important;border-top:2px solid #d8932a;border-bottom:2px solid #d8932a}
-  tr.sihan td.nm{font-weight:800;color:#e0a23a}
-  .tag{display:inline-block;font-size:10px;font-weight:800;color:#d8932a;border:1px solid rgba(201,138,31,.5);
+  tr.sihan td.nm{font-weight:800;color:var(--night-amber,#8a6a1d)}
+  .tag{display:inline-block;font-size:10px;font-weight:800;color:var(--night-amber,#8a6a1d);border:1px solid rgba(201,138,31,.5);
     border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:middle}
   .why{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:10px 16px;margin:18px 0;
     border-radius:0 6px 6px 0;font-family:var(--sans);font-size:13.5px;line-height:1.65}
@@ -73,7 +78,7 @@
   .off b.lab,.hear b.lab{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
     padding:1px 7px;border-radius:20px;margin-right:8px;vertical-align:1px}
   .off b.lab{background:rgba(46,160,67,.18);color:var(--good);border:1px solid rgba(46,160,67,.4)}
-  .hear b.lab{background:rgba(201,138,31,.15);color:#d8932a;border:1px solid rgba(201,138,31,.45)}
+  .hear b.lab{background:rgba(201,138,31,.15);color:var(--night-amber,#8a6a1d);border:1px solid rgba(201,138,31,.45)}
   .conv{border:1px solid var(--border);background:var(--panel-2);border-radius:11px;padding:14px 16px;margin:10px 0 6px;font-family:var(--sans)}
   .conv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
   .conv-row label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.04em;
@@ -89,9 +94,9 @@
   .v-in{border-color:rgba(46,160,67,.5)!important;background:rgba(46,160,67,.09)!important}
   .v-in .big{color:var(--good)!important}
   .v-out{border-color:rgba(180,60,60,.45)!important;background:rgba(180,60,60,.08)!important}
-  .v-out .big{color:#e06c6c!important}
+  .v-out .big{color:var(--night-bad,#a83232)!important}
   .nb{font-size:12.5px;color:var(--muted);line-height:1.9;margin:10px 0 0}
-  .nb .me{color:#e0a23a;font-weight:800}
+  .nb .me{color:var(--night-amber,#8a6a1d);font-weight:800}
   .nb code{font-family:var(--mono,monospace);color:var(--text);font-size:12px}
 </style><script src="/sihan-met-flashcards/take/theme.js"></script>
 <link rel="stylesheet" href="/sihan-met-flashcards/revamp-skin.css">
