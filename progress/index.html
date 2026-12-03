@@ -67,15 +67,15 @@
   .roll .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
   .ans { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
   .opt {
-    font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+    font: inherit; font-size: 16px; text-align: left; cursor: pointer;
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 9px; padding: 9px 12px; min-height: 40px;
+    border-radius: 9px; padding: 9px 12px; min-height: 44px;
   }
   .opt b { color: var(--accent); margin-right: 6px; }
   .opt.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
   .opt.on b { color: #fff; }
   .ask {
-    display: block; width: 100%; box-sizing: border-box; margin-top: 9px; font: inherit; font-size: 14px;
+    display: block; width: 100%; box-sizing: border-box; margin-top: 9px; font: inherit; font-size: 16px;
     background: var(--panel-2); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 8px; padding: 9px 11px;
   }
   .sendbar {
@@ -329,7 +329,7 @@ var TASKS = [
       n: "One hub with all four. JSS's nine-subject syllabus quoted verbatim off the brochure, IHBAS's 100-question blueprint checked against 292 real questions from its own 2020/2024/2025 papers, CIP rebuilt from the real 2020 paper with all 100 items classified.",
       link: "../syllabus/", linkText: "Syllabus hub" },
     { t: "DIMHANS: RCI-approved course confirmed", pct: 100, tag: "live",
-      n: "Confirmed off the 25-05-2026 RCI list, and again by DIMHANS's own 2026-27 notice of 7 Nov 2026: Master of Clinical Psychology, approved by RCI, affiliated to RGUHS, 5 seats, <b>Karnataka domicile only</b>. Forms closed 17 Nov and the exam was 19 Nov.",
+      n: "Confirmed off the 25-05-2026 RCI list, and again by DIMHANS's own 2026-27 notice of 7 Nov 2026: Master of Clinical Psychology, approved by RCI, affiliated to RGUHS, 5 seats, <b>Karnataka domicile only</b>. The older notice listed 19 Nov. You reported exam 7 Dec 2026 and interview 10 Dec 2026; the revised official notice could not be reached to verify the change.",
       link: "../syllabus/#dimhans", linkText: "DIMHANS" },
     { t: "RML (CET-166) textbook, 15 chapters", pct: 100, tag: "live",
       n: "Full sections across the CET-166 paper, plus the social-work strand as section 13 after four of your nine RML 2020 misses turned out to be social work. Heads up: CET-166 never led to RML (see the RML card above); for RML's own M.Phil test, the RML 2020 to 2025 mocks are the right practice.",
@@ -444,10 +444,11 @@ function pctColor(pct){
 
 /* Tap-to-answer. Picks are kept on this device (key -> {o: option index, x: typed text}),
    then sent on WhatsApp as "1a 2b ..." codes, numbered the same as the list in the chat. */
-var AKEY = "progress-answers-v1";
-var ANS = (function(){ try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch (e) { return {}; } })();
+var AKEY = "progress-answers-v2";
+var ANS = (function(){ try { var value = JSON.parse(localStorage.getItem(AKEY)); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
 function saveAns(){ try { localStorage.setItem(AKEY, JSON.stringify(ANS)); } catch (e) {} }
 function optLabel(o){ return typeof o === "string" ? o : o.l; }
+function validAns(it){ var a = ANS[it.k]; return a && Number.isInteger(a.o) && a.o >= 0 && it.opts[a.o] !== undefined && a.label === optLabel(it.opts[a.o]) && typeof a.x === "string"; }
 var refreshBar = function(){};
 
 var board = document.getElementById("board");
@@ -489,7 +490,7 @@ function askHtml(card, it){
     b.appendChild(document.createTextNode(optLabel(o)));
     b.onclick = function(){
       var a = ANS[it.k];
-      if (a && a.o === j) delete ANS[it.k]; else ANS[it.k] = { o: j, x: "" };
+      if (a && a.o === j) delete ANS[it.k]; else ANS[it.k] = { o: j, x: "", label: optLabel(o) };
       saveAns(); paint();
     };
     box.appendChild(b);
@@ -500,10 +501,10 @@ function askHtml(card, it){
   card.appendChild(box);
   card.appendChild(input);
   function paint(){
-    var a = ANS[it.k], o = a ? it.opts[a.o] : null;
-    [].forEach.call(box.children, function(b, j){ b.classList.toggle("on", !!a && a.o === j); });
+    var a = validAns(it) ? ANS[it.k] : null, o = a ? it.opts[a.o] : null;
+    [].forEach.call(box.children, function(b, j){ b.classList.toggle("on", !!a && a.o === j); b.setAttribute("aria-pressed", String(!!a && a.o === j)); });
     input.style.display = o && o.ask ? "block" : "none";
-    if (o && o.ask) { input.placeholder = o.ask; input.value = a.x || ""; }
+    if (o && o.ask) { input.placeholder = o.ask; input.setAttribute("aria-label", it.t + ": " + o.ask); input.value = a.x || ""; }
     refreshBar();
   }
   paint();
@@ -512,10 +513,10 @@ function askHtml(card, it){
 function sendBar(host, qs){
   var bar = document.createElement("div");
   bar.className = "sendbar";
-  bar.innerHTML = '<div class="sum"></div><div class="row"><a class="wa">Send on WhatsApp</a><button type="button" class="cp">Copy</button></div>';
+  bar.innerHTML = '<p style="font-size:14px">Picks are drafts on this device. Review below, then open WhatsApp and press Send in our chat. Nothing is submitted just by tapping an answer.</p><pre class="reply-preview" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px"></pre><div class="sum"></div><div class="row"><a class="wa">Send on WhatsApp</a><button type="button" class="cp">Copy</button></div>';
   host.appendChild(bar);
   var sum = bar.querySelector(".sum"), wa = bar.querySelector(".wa"), cp = bar.querySelector(".cp");
-  function picked(){ return qs.filter(function(it){ var a = ANS[it.k]; return a && it.opts[a.o] !== undefined; }); }
+  function picked(){ return qs.filter(function(it){ var a = ANS[it.k]; return validAns(it); }); }
   function text(){
     var ps = picked();
     return "Waiting on you answers: " + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" ") + "\n" +
@@ -531,13 +532,19 @@ function sendBar(host, qs){
       : "Tap an answer on any card above, then send. You don't have to answer all " + qs.length + ".";
     wa.classList.toggle("off", !ps.length);
     cp.classList.toggle("off", !ps.length);
-    wa.href = "https://wa.me/?text=" + encodeURIComponent(text());
+    cp.disabled = !ps.length;
+    wa.setAttribute("aria-disabled", String(!ps.length));
+    wa.tabIndex = ps.length ? 0 : -1;
+    bar.querySelector(".reply-preview").textContent = ps.length ? text() : "No answers selected.";
+    if (ps.length) wa.href = "https://wa.me/?text=" + encodeURIComponent(text()); else wa.removeAttribute("href");
   };
+  wa.onclick = function(event){ if (!picked().length) event.preventDefault(); };
   cp.onclick = function(){
+    if (!picked().length) return;
     var t = text();
     function done(){ cp.textContent = "Copied"; setTimeout(function(){ cp.textContent = "Copy"; }, 1800); }
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function(){ window.prompt("Copy this", t); });
-    else window.prompt("Copy this", t);
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function(){ cp.textContent = "Select and copy the review above"; });
+    else cp.textContent = "Select and copy the review above";
   };
   refreshBar();
 }
