@@ -1,5 +1,5 @@
 /* The plate: a colour-vision test plate (the dot circle from every perception chapter) with a number hidden in it.
-   Plate.draw(canvas, "4", { animate: true, label: "4 days to the DIMHANS entrance" })
+   Plate.draw(canvas, "4", { animate: true, label: "4 days to the DIMHANS entrance", theme: "night" })  (theme: force a palette)
    The figure dots are darker and warmer than the field, so the number reads by brightness too, not only by hue. */
 (function () {
   "use strict";
@@ -106,7 +106,7 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5), S = Math.round(css * dpr), R = S / 2;
     canvas.width = canvas.height = S;
     if (opt.label) { canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", opt.label); }
-    var theme = document.documentElement.getAttribute("data-theme") === "night" ? "night" : "day", pal = PAL[theme];
+    var theme = opt.theme || (document.documentElement.getAttribute("data-theme") === "night" ? "night" : "day"), pal = PAL[theme];
     var rand = rng(hash(String(text) + "|" + (opt.seed || "")));
     var inFig = text ? mask(R, String(text)) : function () { return false; };
     var dots = pack(R, rand).map(function (d) {
