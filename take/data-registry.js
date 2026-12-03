@@ -66,6 +66,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-social",
+    title: "UPSE Practice 5: Social Psychology",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by social psychology topic",
+    path: "../take/screen.html?m=upse-pt-social",
+    total: 50,
+    storageKey: "upse-pt-social-results-v1",
+    sections: { attribution: 9, cognition: 3, influence: 7, groups: 7, prosocial: 6, attitudes: 4, culture: 4, applied: 5, other: 5 },
+    blurb: "The Social Psychology practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 48. Q18 (culture and memory: enculturation vs own culture effect) and Q37 (critical socialization period vs sensitive period in puppies and kittens) are arguable and carry a key note, and so do a few loosely worded bank items (Q45 has Milgram's agentic shift written the wrong way round). Covers impression management, social perception and attribution (self-serving bias, discounting, noncommon effects, the just-world bias), groupthink, Tuckman's stages, social facilitation and interference, deindividuation, foot-in-the-door and door-in-the-face, Asch, Milgram and Zimbardo, stereotypes, stereotype vulnerability and the causes of prejudice, the minimal group and social identity, empathic joy, mere exposure, media violence and cultures of honour, the theory of planned behaviour, Thurstone's paired comparison and Osgood's semantic differential, culture and attention, McGregor's Theory Y, plus a few strays on test bias, the MSE and animal behaviour. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1139,7 +1152,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
