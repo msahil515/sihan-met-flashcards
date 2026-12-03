@@ -183,6 +183,19 @@ const MOCKS = [
     tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-mock-03",
+    title: "UPSE Mock 3: MClinPsy Mock Test 03",
+    sub: "100 Qs from your UPSE portal · UPSE's own key · +1 / -0.25 like the portal · results by subject · untimed Practice + Full run",
+    path: "../take/screen.html?m=upse-mock-03",
+    total: 100,
+    storageKey: "upse-mock-03-results-v1",
+    sections: { general: 35, assessment: 11, social: 7, personality: 5, physio: 12, dev: 6, clinical: 10, disorders: 6, research: 8 },
+    blurb: "MClinPsy Mock Test 03 from your UPS Education portal (MA Clinical Psychology (RCI) course), all 100 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this mock; take it here instead. On the portal it is 100 questions in 2 hours, 2 marks each and -0.5 for a wrong answer, which is the same +1 / -0.25 the site uses, so your net score x 2 is your portal score. A separate checker solved all 100 blind and matched UPSE on 96. The four it disagreed on are arguable and carry a key note on the card: Q36 (UPSE says Sternberg, Gardner and Galton all failed to turn their theories into a test; Gardner never built one, but Galton had his sensory tests and Sternberg built the STAT), Q45 (UPSE keys the friend's news about your scratched car as the best Schachter-Singer example; a racing heart with no known cause is the unexplained arousal the theory starts from), Q50 (UPSE keys maturation; 'time of ascendancy' is Erikson's epigenetic wording, so epigenesis has a fair claim) and Q56 (UPSE keys the later Oedipal phase for obsessive-compulsive character; most books say the anal stage, which is not an option). Q1, Q8, Q18, Q74, Q75, Q92 and Q98 are loosely worded and the cards say so; Q44's stem is cut short on the portal and its card says so. Obvious spelling slips in the raw bank are fixed (Q2, Q4, Q12, Q15, Q32, Q51, Q63, Q72, Q99 and others). 17 questions repeat from Mocks 1 and 2 with the same key (Q4, Q8, Q16, Q21, Q24, Q29, Q30, Q34, Q37, Q47, Q60, Q65, Q71, Q75, Q76, Q84, Q92). Covers all nine subjects: general and cognitive (sensation, perception, learning, memory, thinking, motivation, emotion, intelligence), assessment, social, personality, biopsych, developmental, clinical and therapy, psychopathology, and research and stats. Every card has the concept from scratch, why each wrong option is wrong and a Study this link to the right Final Textbook section.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1256,7 +1269,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. All 11 practice tests are in; the 100-question mocks come in one at a time",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02", "upse-mock-03"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
