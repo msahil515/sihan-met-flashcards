@@ -1,4 +1,4 @@
-/* Answer sheet: shared code for the tracker pages. Loaded in <head> so the theme is set before first paint.
+/* Shared code for the tracker pages. Loaded in <head> so the theme is set before first paint.
    Data comes from the same files the rest of the site already keeps up to date:
      admissions/watch.json   the colleges on the radar (dates off the official notices)
      news/news.json          the news board (refreshed 8 AM and 3 PM IST)
@@ -15,7 +15,7 @@
   function setTheme(t) {
     root.setAttribute("data-theme", t);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = t === "day" ? "#dfe6f1" : "#0a1022";
+    if (m) m.content = t === "day" ? "#e8ecf1" : "#0e1a22";
     document.querySelectorAll(".theme button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === t));
     });
@@ -233,7 +233,7 @@
       var ps = picked(), ns = noted(), on = !!(ps.length || ns.length);
       sum.innerHTML = ps.length ? ps.length + " of " + qs.length + " filled in: <b>" + ps.map(code).join(" ") + "</b>" + (ns.length ? ", notes on " + ns.length : "")
         : ns.length ? "Notes only, on " + ns.length + " of " + qs.length
-        : "Fill a bubble on any question you can answer. Nothing is sent until you press Send in WhatsApp.";
+        : "Pick an answer on any question you can. Nothing is sent until you press Send on WhatsApp.";
       prev.textContent = on ? text() : "";
       prev.hidden = !on;
       wa.classList.toggle("off", !on); cp.classList.toggle("off", !on);
