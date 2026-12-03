@@ -16,19 +16,11 @@
 <script src="../brain.js"></script>
 </head>
 <body class="wern">
-<div class="ribbon">Preview of the new look. The live site hasn't changed yet.</div>
-<nav class="lnav" id="lnav" aria-label="Pages">
+<div class="ribbon">Preview of the new look. The live site is unchanged.</div>
+<nav class="lnav" id="lnav" aria-label="Top">
   <div class="in-w">
     <a class="ttl" href="../">Sihan's prep</a>
-    <div class="links" id="links">
-      <a href="../admissions/">Admissions</a>
-      <a href="../news/" aria-current="page">News</a>
-      <a href="../progress/">Progress</a>
-      <a href="../#s-hipp">Apps</a>
-      <a href="../apps/">Downloads</a>
-    </div>
     <a class="cta" href="/sihan-met-flashcards/tests-app/">Tests</a>
-    <button class="tog" type="button" aria-expanded="false" aria-controls="links" aria-label="Show pages"><svg viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button>
   </div>
 </nav>
 
@@ -82,7 +74,7 @@
     var pins = (n.pinned || []).filter(function (p) { return p.deadline; });
     document.getElementById("pins").innerHTML = pins.map(function (p) {
       var ms = new Date(p.deadline).getTime() - now, st = CR.stateOf(ms), l = CR.left(ms);
-      return '<article class="sheet dl st-' + st + '"><span class="n">' + (ms > 0 ? l.n + "<small>" + l.u + " left</small>" : "0") + "</span>" +
+      return '<article class="sheet dl st-' + st + '" id="' + CR.newsKey(p) + '"><span class="n">' + (ms > 0 ? l.n + "<small>" + l.u + " left</small>" : "0") + "</span>" +
         "<div><h3>" + esc(p.title) + '</h3><p class="w">' + esc(CR.when(p.deadline)) + ". " + source(p.source) + "</p></div>" +
         '<span class="stamp st-' + st + '">' + (ms <= 0 ? "Passed" : ms <= CR.SOON ? "Closing soon" : "Open") + "</span></article>";
     }).join("");
@@ -95,7 +87,7 @@
       var m = f.date.slice(0, 7);
       if (m !== month) { month = m; h += '<h2 class="month" data-m="' + m + '">' + MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4) + "</h2>"; }
       var dp = CR.shortDay(f.date).split(" ");
-      h += '<div class="item" data-k="' + (KIND[f.category] || "notices") + '" data-m="' + m + '"><span class="d"><b>' + esc(dp[0]) + "</b><span>" + esc(dp[1]) + "</span></span>" +
+      h += '<div class="item" id="' + CR.newsKey(f) + '" data-k="' + (KIND[f.category] || "notices") + '" data-m="' + m + '"><span class="d"><b>' + esc(dp[0]) + "</b><span>" + esc(dp[1]) + "</span></span>" +
         '<details><summary><span class="cat">' + esc(f.category) + '</span><span class="ttl">' + esc(f.title) + '</span><span class="more">Read</span></summary>' +
         (f.auto ? '<p class="auto">Found by the auto-check, not read by hand yet.</p>' : "") +
         '<p class="body">' + esc(f.body) + "</p>" + source(f.source) + "</details></div>";
@@ -117,6 +109,18 @@
       });
       box.querySelectorAll(".month").forEach(function (mh) { mh.hidden = !shown[mh.getAttribute("data-m")]; });
     });
+
+    // a link from home or a search result opens that item
+    function openHash() {
+      var it = location.hash && document.getElementById(location.hash.slice(1));
+      if (!it) return;
+      if (!it.classList.contains("item")) { it.scrollIntoView(); return; }
+      if (it.hidden) chips.querySelector('[data-f="all"]').click();
+      it.querySelector("details").open = true;
+      it.scrollIntoView();
+    }
+    openHash();
+    addEventListener("hashchange", openHash);
   }).catch(function (e) {
     document.getElementById("feed").innerHTML = '<p class="err">Couldn\'t load the news (' + esc(e.message) + "). Pull down to reload.</p>";
   });

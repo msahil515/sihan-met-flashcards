@@ -8,16 +8,45 @@
   var BASE = "/sihan-met-flashcards/";
   var DAY = 864e5, HOUR = 36e5, MIN = 6e4, SOON = 7 * DAY;
 
-  /* ---- every page: the slim bar's menu on the phone, and the page's own brain region lit up top ----
+  // where these pages live (the folder cr.js is in), so the links still work when the preview becomes the live site
+  var ROOT = (document.currentScript && document.currentScript.src || "").replace(/[^\/]*$/, "") || location.origin + BASE;
+  ROOT = new URL(ROOT).pathname;
+
+  /* ---- every page: the bottom tab bar, search, back to top, and the page's own brain region lit up top ----
      Dark only, like the launch page, so there is no day / night switch. */
   // the brain view that shows each region best (same as the home scroll)
   var VIEW = { amyg: [0.2, 0.08], pfc: [-0.55, 0.12], wern: [-0.02, 0.05], hipp: [0.34, 0.12] };
+  var ICON = {
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
+    adm: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    news: '<path d="M5 4.5h11a1.5 1.5 0 011.5 1.5v13.5H6.5A1.5 1.5 0 015 18z"/><path d="M17.5 9H19v9a1.5 1.5 0 01-3 0M8 8.5h6M8 12h6M8 15.5h4"/>',
+    prog: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.3"/>',
+    apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+    find: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
+  var TABS = [["", "Home", "home", "var(--acc)"], ["admissions/", "Admissions", "adm", "var(--amyg)"], ["news/", "News", "news", "var(--wern)"],
+    ["progress/", "Progress", "prog", "var(--pfc)"], ["apps/", "Apps", "apps", "var(--hipp)"]];
   document.addEventListener("DOMContentLoaded", function () {
-    var nav = document.getElementById("lnav"), tog = nav && nav.querySelector(".tog");
-    if (tog) {
-      tog.onclick = function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); };
-      nav.querySelectorAll(".links a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); }); });
+    var here = location.pathname.replace(/index\.html$/, "");
+    document.body.insertAdjacentHTML("beforeend", '<nav class="tabbar" aria-label="Pages">' + TABS.map(function (t) {
+      return '<a href="' + ROOT + t[0] + '" style="--c:' + t[3] + '"' + (here === ROOT + t[0] ? ' aria-current="page"' : "") + ">" + svg(t[2]) + t[1] + "</a>";
+    }).join("") + '</nav><button class="totop" type="button" aria-label="Back to top">' + svg("up") + "</button>");
+    var up = document.querySelector(".totop");
+    up.onclick = function () { scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+    var upOn = false;
+    addEventListener("scroll", function () { var on = scrollY > innerHeight * 1.2; if (on !== upOn) { upOn = on; up.classList.toggle("on", on); } }, { passive: true });
+    var cta = document.querySelector(".lnav .cta");
+    if (cta) {
+      cta.insertAdjacentHTML("beforebegin", '<button class="srch" type="button" aria-label="Search" aria-haspopup="dialog">' + svg("find") + "<span>Search</span><kbd>/</kbd></button>");
+      cta.previousElementSibling.onclick = function () { openSearch(""); };
     }
+    addEventListener("keydown", function (e) {
+      var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+      if (!typing && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"))) { e.preventDefault(); openSearch(""); }
+    });
+
     var cv = document.querySelector("canvas.ph-brain"), reg = cv && cv.getAttribute("data-reg");
     if (!cv || !window.Brain || !VIEW[reg]) return;
     var B = Brain.create(cv);
@@ -269,6 +298,162 @@
     }).catch(function () {});
     return Promise.all([dates, tasks, news]).then(function () { return out; });
   }
+  // A news item's anchor on the news page (a few old items have no id, so their title stands in)
+  function newsKey(f) {
+    if (f.id) return "n-" + String(f.id).replace(/[^\w-]/g, "");
+    var h = 0, s = (f.date || "") + (f.title || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return "n-x" + (h >>> 0).toString(36);
+  }
+
+  /* ---- search: colleges, news, Library chapters, progress cards and the pages themselves, as you type ---- */
+  var LIB = BASE + "notes-app/";
+  var PAGES = [
+    ["Home", "Countdown, closing soon, the plan, your numbers", "", "start front", "var(--acc)"],
+    ["Admissions", "Every college on your radar, with dates", "admissions/", "colleges tracker deadlines forms", "var(--amyg)"],
+    ["News", "Notices, results and date changes", "news/", "notices results updates", "var(--wern)"],
+    ["Progress", "Waiting on you, still owed, done", "progress/", "tasks board owed done", "var(--pfc)"],
+    ["Waiting on you", "Questions that need your answer", "progress/#waiting", "answer questions reply", "var(--pfc)"],
+    ["Apps and downloads", "Install Tests, Name Lock, Library, Textbook Library; PDFs", "apps/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
+    ["Tests app", "Every mock and past paper", BASE + "tests-app/", "mocks pyq past papers quiz exam", "var(--tests)"],
+    ["Name Lock", "Who said what, and the DIMHANS interview world", BASE + "name-lock/app/index.html", "names theorists interview world flip cards", "var(--namelock)"],
+    ["Library", "All your notes and reading", LIB, "notes reading chapters books", "var(--library)"],
+    ["Textbook Library", "Pinel, Schultz, Eysenck, Final Textbook", "https://msahil515.github.io/sihan-psych-notes/", "textbooks books", "var(--textbooks)"],
+    ["Full RCI tracker", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/", "rci colleges fees all", "var(--amyg)"],
+    ["Sync devices", "Bring the tab's and phone's progress together", BASE + "sync/", "sync code devices", "var(--grey)"]
+  ];
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " "); }
+  var IDX = null, IDXP = null;
+  function buildIndex() {
+    if (IDXP) return IDXP;
+    var out = { Pages: [], Colleges: [], News: [], Library: [], Progress: [] };
+    out.Pages = PAGES.map(function (p) {
+      return { t: p[0], s: p[1], h: /^(https?:|\/)/.test(p[2]) ? p[2] : ROOT + p[2], k: p[3], c: p[4] };
+    });
+    var now = Date.now();
+    var cols = getJSON("admissions/watch.json").then(function (w) {
+      out.Colleges = w.colleges.map(function (c) {
+        var st = collegeState(c, now), s = st.next ? st.word + ". " + st.next.label + ", " + when(st.next.at, st.next.allday) : st.word + ". " + st.text;
+        return { t: c.name, s: s, h: ROOT + "admissions/#" + c.id, k: [c.short, c.id, c.course, (c.facts || []).join(" ")].join(" "), c: "var(--" + st.s + ")" };
+      });
+    });
+    var news = getJSON("news/news.json").then(function (n) {
+      var seen = {};
+      (n.pinned || []).concat((n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; })).forEach(function (f) {
+        var key = newsKey(f);
+        if (seen[key]) return; seen[key] = 1;
+        out.News.push({ t: f.title, s: shortDay(f.date) + (f.category ? ", " + f.category.toLowerCase() : ""), h: ROOT + "news/#" + key, k: f.body || "", c: "var(--wern)" });
+      });
+    });
+    var lib = fetch(LIB + "manifest.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (m) {
+      (m.shelves || []).forEach(function (sh) {
+        (sh.chapters || []).forEach(function (ch) {
+          out.Library.push({ t: ch.title, s: sh.name, h: LIB + "#/read/" + ch.slug, k: (ch.short || "") + " " + (ch.blurb || ""), c: "var(--library)" });
+        });
+      });
+    });
+    var tasks = getTasks().then(function (t) {
+      [["Waiting on you", "waiting"], ["Still owed", "owed"], ["Live watch", "watch"], ["Live now", "done"]].forEach(function (g) {
+        group(t, g[0]).g.items.forEach(function (it) {
+          out.Progress.push({ t: plain(it.t), s: g[0] === "Live now" ? "Done" : g[0], h: ROOT + "progress/#" + g[1], k: plain(it.n || ""), c: "var(--pfc)" });
+        });
+      });
+    });
+    // one source failing (offline, a moved file) still leaves the rest searchable
+    IDXP = Promise.all([cols, news, lib, tasks].map(function (p) { return p.catch(function () {}); })).then(function () {
+      Object.keys(out).forEach(function (g) { out[g].forEach(function (x) { x.nt = norm(x.t); x.nk = norm(x.s + " " + x.k); }); });
+      IDX = out; return out;
+    });
+    return IDXP;
+  }
+  var GROUPS = [["Pages", "Pages and apps", 6], ["Colleges", "Colleges", 6], ["News", "News", 6], ["Library", "Library chapters", 10], ["Progress", "Progress board", 6]];
+  function find(q) {
+    var words = norm(q).trim().split(" ").filter(Boolean), res = [];
+    GROUPS.forEach(function (g) {
+      var hits = [];
+      (IDX ? IDX[g[0]] : []).forEach(function (x, i) {
+        var inT = 0, all = true;
+        words.forEach(function (w) { if (x.nt.indexOf(w) >= 0) inT++; else if (x.nk.indexOf(w) < 0) all = false; });
+        if (!all) return;
+        var score = (x.nt.indexOf(words.join(" ")) === 0 ? 4 : 0) + (inT === words.length ? 2 : inT ? 1 : 0);
+        hits.push({ x: x, sc: score, i: i });
+      });
+      hits.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+      if (hits.length) res.push({ name: g[1], max: g[2], hits: hits, best: hits[0].sc, o: res.length });
+    });
+    // the group with the closest match goes first; ties keep the usual order
+    return res.sort(function (a, b) { return b.best - a.best || a.o - b.o; });
+  }
+  // light up the typed words in a result's title (norm() leaves only a-z and 0-9, so the words are safe in a RegExp)
+  function mark(text, q) {
+    var w = norm(q).trim().split(" ").filter(function (x) { return x.length > 1; });
+    if (!w.length) return esc(text);
+    return String(text).split(new RegExp("(" + w.join("|") + ")", "i")).map(function (part, i) {
+      return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part);
+    }).join("");
+  }
+  var SD = null;
+  function openSearch(q) {
+    if (!SD) {
+      SD = document.createElement("div");
+      SD.className = "sd"; SD.hidden = true;
+      SD.setAttribute("role", "dialog"); SD.setAttribute("aria-modal", "true"); SD.setAttribute("aria-label", "Search");
+      SD.innerHTML = '<div class="sd-in"><div class="sd-bar">' + svg("find") + '<input type="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="College, news, a Library chapter" aria-label="Search" aria-controls="sd-res">' +
+        '<button class="sd-x" type="button">Close</button></div><div class="sd-res" id="sd-res"></div></div>';
+      document.body.appendChild(SD);
+      var input = SD.querySelector("input"), box = SD.querySelector(".sd-res"), sel = 0;
+      var paint = function () {
+        var q = input.value, h = "";
+        if (!q.trim()) {
+          h = "<h4>Go to</h4>" + (IDX || { Pages: [] }).Pages.map(hit).join("") + (IDX ? "" : '<p class="sd-none">Loading</p>');
+        } else {
+          var r = find(q);
+          h = r.length ? r.map(function (g) {
+            return "<h4>" + g.name + (g.hits.length > g.max ? " (" + g.max + " of " + g.hits.length + ")" : "") + "</h4>" + g.hits.slice(0, g.max).map(function (y) { return hit(y.x); }).join("");
+          }).join("") : '<p class="sd-none">' + (IDX ? "Nothing for “" + esc(q) + "”. Try a college, a topic or a book." : "Loading") + "</p>";
+        }
+        box.innerHTML = h; sel = 0; select(0);
+        function hit(x) { return '<a class="hit" href="' + esc(x.h) + '" style="--c:' + x.c + '"><i></i><b>' + mark(x.t, q) + "</b><span>" + esc(x.s) + "</span></a>"; }
+      };
+      var select = function (k) {
+        var hs = box.querySelectorAll(".hit");
+        if (!hs.length) return;
+        sel = (k + hs.length) % hs.length;
+        hs.forEach(function (a, j) { a.classList.toggle("sel", j === sel); });
+        hs[sel].scrollIntoView({ block: "nearest" });
+      };
+      input.addEventListener("input", paint);
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); select(sel - 1); }
+        else if (e.key === "Enter") { var a = box.querySelectorAll(".hit")[sel]; if (a) { e.preventDefault(); a.click(); } }
+      });
+      SD.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
+      SD.querySelector(".sd-x").onclick = closeSearch;
+      SD.addEventListener("click", function (e) {
+        if (e.target === SD) closeSearch();
+        else if (e.target.closest(".hit")) closeSearch(true);
+      });
+      // the phone's back gesture closes search instead of leaving the page
+      addEventListener("popstate", function () { if (!SD.hidden) closeSearch(true); });
+      SD.paint = paint;
+    }
+    if (SD.hidden) {
+      SD.hidden = false;
+      document.documentElement.classList.add("sd-open");
+      try { history.pushState({ sd: 1 }, ""); } catch (e) {}
+    }
+    var inp = SD.querySelector("input");
+    inp.value = q || ""; SD.paint(); inp.focus();
+    buildIndex().then(function () { if (!SD.hidden) SD.paint(); });
+  }
+  function closeSearch(leaving) {
+    if (!SD || SD.hidden) return;
+    SD.hidden = true;
+    document.documentElement.classList.remove("sd-open");
+    if (!leaving && history.state && history.state.sd) history.back();
+  }
+
   var APPS = [
     { id: "tests", name: "Tests", what: "Every mock and past paper", icon: BASE + "tests-app/icon.svg", url: BASE + "tests-app/" },
     { id: "namelock", name: "Name Lock", what: "Who said what, and the interview world", icon: BASE + "name-lock/app/icons/icon-180.png", url: BASE + "name-lock/app/index.html" },
@@ -280,6 +465,7 @@
     BASE: BASE, DAY: DAY, HOUR: HOUR, MIN: MIN, SOON: SOON,
     when: when, shortDay: shortDay, parts: parts, left: left, stateOf: stateOf,
     collegeState: collegeState, deadlines: deadlines, nextExam: nextExam, STATE_WORD: STATE_WORD,
-    getJSON: getJSON, getTasks: getTasks, group: group, fixLinks: fixLinks, esc: esc, plain: plain, answerSheet: answerSheet, homeData: homeData, APPS: APPS
+    getJSON: getJSON, getTasks: getTasks, group: group, fixLinks: fixLinks, esc: esc, plain: plain, answerSheet: answerSheet, homeData: homeData, APPS: APPS,
+    ROOT: ROOT, newsKey: newsKey, openSearch: openSearch
   };
 })();

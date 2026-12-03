@@ -12,7 +12,6 @@
 .sheet-pad { padding: 10px 30px 28px; }
 .loading, .empty { color: var(--grey); padding: 14px 0; }
 .err { padding: 14px 0; }
-.lnav .links a[aria-current="page"] { color: #fff; font-weight: 600; }
 
 /* ---------- page head: the region, the title, the brain ---------- */
 .ph { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); align-items: center; gap: 0 24px; padding: 36px 0 30px; }
@@ -83,6 +82,8 @@
 .ticket.shut .final { color: var(--grey); font-size: 15px; flex-basis: 100%; }
 .ticket.shut .stamp { margin-left: auto; }
 .foot-link { margin: 30px 0 0; }
+.ticket:target, .item:target details, .dl:target { box-shadow: 0 0 0 2px var(--rc), 0 0 30px color-mix(in srgb, var(--rc) 40%, transparent); }
+.ticket, .item, .dl { scroll-margin-top: calc(var(--nav) + 16px); }
 
 /* ---------- news ---------- */
 .stampline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--grey); font-size: 15px; margin: -10px 0 26px; }

@@ -18,19 +18,11 @@
 <script src="brain.js"></script>
 </head>
 <body>
-<div class="ribbon">Preview of the new look. The live site hasn't changed yet.</div>
-<nav class="lnav" id="lnav" aria-label="Pages">
+<div class="ribbon">Preview of the new look. The live site is unchanged.</div>
+<nav class="lnav" id="lnav" aria-label="Top">
   <div class="in-w">
     <a class="ttl" href="./">Sihan's prep</a>
-    <div class="links" id="links">
-      <a href="admissions/">Admissions</a>
-      <a href="news/">News</a>
-      <a href="progress/">Progress</a>
-      <a href="#s-hipp">Apps</a>
-      <a href="apps/">Downloads</a>
-    </div>
     <a class="cta" href="/sihan-met-flashcards/tests-app/">Tests</a>
-    <button class="tog" type="button" aria-expanded="false" aria-controls="links" aria-label="Show pages"><svg viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button>
   </div>
 </nav>
 
@@ -47,7 +39,9 @@
           <p class="when" id="hero-when">&nbsp;</p>
           <div class="clock" id="clock" role="timer" aria-live="off"></div>
           <div class="acts" id="hero-acts"></div>
-          <div class="chips" id="chips"></div>
+          <nav class="jumps" aria-label="Jump to a part">
+            <a href="#s-amyg" style="--c:var(--amyg)">Closing soon</a><a href="#s-pfc" style="--c:var(--pfc)">The plan</a><a href="#s-wern" style="--c:var(--wern)">News</a><a href="#s-hipp" style="--c:var(--hipp)">Apps</a><a href="#specs" style="--c:#fff">Your numbers</a><a href="#compare" style="--c:#fff">Colleges</a><a href="#waiting" style="--c:var(--acc)">Waiting on you</a>
+          </nav>
         </div>
       </article>
 
@@ -126,6 +120,10 @@
   </section>
 </main>
 
+<nav class="rail" id="rail" aria-label="Parts of this page">
+  <a href="#s-top" style="--c:var(--acc)"><span>Top</span></a><a href="#s-amyg" style="--c:var(--amyg)"><span>Closing soon</span></a><a href="#s-pfc" style="--c:var(--pfc)"><span>The plan</span></a><a href="#s-wern" style="--c:var(--wern)"><span>News</span></a><a href="#s-hipp" style="--c:var(--hipp)"><span>Library and apps</span></a><a href="#specs" style="--c:#fff"><span>Your numbers</span></a><a href="#compare" style="--c:#fff"><span>Colleges</span></a><a href="#waiting" style="--c:var(--acc)"><span>Waiting on you</span></a>
+</nav>
+
 <footer class="foot">
   <div class="in-w">
     <a href="admissions/">Admissions</a><a href="news/">News</a><a href="progress/">Progress</a><a href="apps/">Downloads</a>
@@ -168,9 +166,17 @@
     else B.focus(b.reg, b.reg ? ss((f - 0.55) / 0.25) : 0);
     B.draw();
   }
+  var rail = [].slice.call(document.querySelectorAll("#rail a")), railOn = -1;
+  function railMark() {
+    var k = 0, mid = innerHeight * 0.45;
+    rail.forEach(function (a, i) { var t = document.getElementById(a.getAttribute("href").slice(1)); if (t && t.getBoundingClientRect().top <= mid) k = i; });
+    if (k === railOn) return;
+    if (railOn >= 0) { rail[railOn].classList.remove("on"); rail[railOn].removeAttribute("aria-current"); }
+    rail[k].classList.add("on"); rail[k].setAttribute("aria-current", "true"); railOn = k;
+  }
   var pending = false;
-  function onScroll() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; place(); }); }
-  layout(); place();
+  function onScroll() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; place(); railMark(); }); }
+  layout(); place(); railMark();
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", function () { layout(); place(); });
   document.fonts.ready.then(place);
@@ -249,14 +255,13 @@
       return '<a class="row st-' + st.s + '" href="admissions/#' + esc(x.c.id) + '"><span class="t">' + esc(x.c.name) + '</span><span class="s">' + s + "</span>" + n + "</a>";
     }).join("");
 
-    // chips on the opener: what closes next, and what's waiting on him
-    var chips = "";
-    if (soon[0]) { var l0 = CR.left(soon[0].ms); chips += '<a class="chip" href="#s-amyg" style="--c:var(--warn)"><i></i><span><b>' + esc(soon[0].c.short || soon[0].c.name) + ":</b> " + esc(soon[0].e.label.toLowerCase()) + ", " + l0.n + " " + l0.u + " left</span></a>"; }
-    tasksP.then(function (t) {
-      var W = t ? CR.group(t, "Waiting on you").g.items : [];
-      if (W.length) $("chips").insertAdjacentHTML("beforeend", '<a class="chip" href="#waiting" style="--c:var(--acc)"><i></i><span><b>' + W.length + "</b> waiting on you</span></a>");
-    });
-    $("chips").innerHTML = chips;
+    // counts on the jump row: deadlines this week, and questions waiting on him
+    function badge(href, n, what) {
+      var a = document.querySelector('.jumps a[href="' + href + '"]');
+      if (a && n) { a.insertAdjacentHTML("beforeend", '<b class="bd">' + n + "</b>"); a.setAttribute("aria-label", a.firstChild.textContent + ": " + n + " " + what); }
+    }
+    badge("#s-amyg", soon.length, soon.length === 1 ? "deadline this week" : "deadlines this week");
+    tasksP.then(function (t) { if (t) badge("#waiting", CR.group(t, "Waiting on you").g.items.length, "questions"); });
 
     // the plan (prefrontal cortex)
     var rows = "";
@@ -278,7 +283,7 @@
     var inPlay = states.filter(function (x) { return x.st.s !== "stop" && x.c.compare; });
     var R = [["Next date", null], ["Seats", "seats"], ["Paper", "paper"], ["Wrong answer", "wrong"], ["Selection", "select"], ["Fee", "fee"], ["Where", "where"]];
     var h = "<thead><tr><th></th>" + inPlay.map(function (x) {
-      return '<th class="st-' + x.st.s + '"><span class="nm">' + esc(x.c.name.split(" ")[0]) + '</span><span class="stt">' + esc(x.st.word) + "</span></th>";
+      return '<th class="st-' + x.st.s + '"><a class="nm" href="admissions/#' + esc(x.c.id) + '">' + esc(x.c.name.split(" ")[0]) + '</a><span class="stt">' + esc(x.st.word) + "</span></th>";
     }).join("") + "</tr></thead><tbody>";
     R.forEach(function (r) {
       h += "<tr><th scope=\"row\">" + r[0] + "</th>" + inPlay.map(function (x) {
@@ -338,7 +343,7 @@
     var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     $("news-lead").innerHTML = (feed[0] ? "<b>Latest: " + esc(CR.shortDay(feed[0].date)) + ".</b> " : "") + (n.last_refreshed ? "Checked " + esc(CR.when(n.last_refreshed)) + " IST." : "");
     $("news-rows").innerHTML = feed.slice(0, 3).map(function (it) {
-      return '<a class="row" href="news/"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(CR.shortDay(it.date)) + (it.category ? ", " + esc(it.category.toLowerCase()) : "") + "</span></a>";
+      return '<a class="row" href="news/#' + CR.newsKey(it) + '"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(CR.shortDay(it.date)) + (it.category ? ", " + esc(it.category.toLowerCase()) : "") + "</span></a>";
     }).join("");
   }).catch(function () { $("news-lead").innerHTML = '<span class="err">Couldn\'t load the news. Pull down to reload.</span>'; });
 
