@@ -1,6 +1,19 @@
 // Full mock registry (MOCKS + GROUPS), ported verbatim from tests/index.html.
 const MOCKS = [
   {
+    id: "dimhans-mock-1",
+    title: "DIMHANS Mock 1 (7 Dec entrance)",
+    sub: "100 real past-paper Qs you have not sat · the DIMHANS paper: 90 minutes, +1 / -0.25 · 9 subjects · results by subject · untimed Practice",
+    path: "../take/screen.html?m=dimhans-mock-1",
+    total: 100,
+    storageKey: "dimhans-mock-1-results-v1",
+    sections: { general: 15, assessment: 12, social: 10, personality: 10, physio: 10, dev: 10, clinical: 11, disorders: 12, research: 10 },
+    blurb: "Built for the DIMHANS Master of Clinical Psychology entrance on Mon 7 Dec: 100 MCQs in 90 minutes, -0.25 for a wrong answer, blanks score 0, the same as the 7 Nov notice. No DIMHANS paper exists anywhere, so all 100 are genuine past-paper questions you have not seen, from other M.Phil and M.A. entrances (GMCH 2024 8, GMCH 2025 8, IMHANS 2021 8, IMHANS 2025 7, JEMAS 2022 7, M.Phil CP 2021 7, PGIBAMS 2023 6, RML 2024 5 and more). None repeats a question from any other mock on the site: the papers you have sat, the mocks built from them, and NIMHANS 2024, NIMHANS 2025 and IHBAS 2026, which stay separate so they are fresh practice too. Split across the nine core subjects: general and cognitive 15, assessment 12, social 10, personality 10, biopsych 10, developmental 10, clinical and therapy 11, psychopathology 12, research and stats 10. Every key was solved blind by two separate checkers and both had to match; anything either one flagged or was unsure of was left out. One question per concept. The site scores +1 / -0.25 like the real paper, so your net score is your DIMHANS score; 50 net qualifies. Sit it in 90 minutes and answer every question where you can rule out at least one option. Every card has its source paper, the concept from scratch, why each wrong option is wrong and a Study this button. The plan to the 7th is on the DIMHANS page (dimhans/). Independent storage.",
+    fresh: true,
+    deepExp: true,
+    tags: ["100% real PYQ", "DIMHANS", "100 Q", "-0.25 like the real paper", "none seen before", "source-badged", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1069,6 +1082,9 @@ const MOCKS = [
 ];
 
 const GROUPS = [
+  { id: "dimhans", title: "DIMHANS Dharwad (7 Dec)",
+    sub: "DIMHANS Master of Clinical Psychology entrance Mon 7 Dec: 100 MCQs, 90 minutes, -0.25 per wrong, 50 net to qualify, interview Thu 10 Dec. Plan on the DIMHANS page, interview in Name Lock",
+    members: ["dimhans-mock-1"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
