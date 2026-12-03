@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "pinel-figures" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/pinel-figures"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/pinel-figures"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -44,8 +49,8 @@
   .card a.shot{display:block;background:#fff;line-height:0}
   .card img{width:100%;height:170px;object-fit:contain;object-position:center;background:#fff}
   .card .meta{padding:9px 11px 11px;font-family:var(--sans)}
-  .card .lab{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#f0a37c}
-  .card .lab.tbl{color:#7fc4a8}
+  .card .lab{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--night-amber,#9A4E1F)}
+  .card .lab.tbl{color:var(--night-good,#2F6B52)}
   .card .cap{font-size:13px;color:var(--text);line-height:1.4;margin:4px 0 5px}
   .card .sec{font-size:11.5px;color:var(--muted);line-height:1.35}
   .empty{font-family:var(--sans);color:var(--muted);padding:26px 0}

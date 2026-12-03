@@ -15,56 +15,55 @@
 <body class="nfe-reader">
 <article class="wrap nfe-article">
 <style>
-
   .lede{color:var(--ink2);font-size:16px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:14px 18px;margin:18px 0 6px}
   .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:var(--sans);font-size:13px}
   .chip{background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--ink2)}
-  .chip b{color:#14161b}
+  .chip b{color:var(--night-ink,#14161b)}
   .toc{font-family:var(--sans);font-size:14px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:14px 18px;margin:18px 0}
   .toc a{display:inline-block;margin:3px 14px 3px 0;color:var(--accent);text-decoration:none}
   .toc a:hover{text-decoration:underline}
   .yr{margin-top:40px;border-top:3px solid var(--accent-dim);padding-top:6px}
   .qa{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:4px 18px 14px;margin:16px 0}
-  .qa .q{font-family:var(--sans);font-weight:700;color:#14161b;margin:14px 0 6px;font-size:15.5px}
+  .qa .q{font-family:var(--sans);font-weight:700;color:var(--night-ink,#14161b);margin:14px 0 6px;font-size:15.5px}
   .qa .q::before{content:attr(data-n) "  ";color:var(--accent);font-weight:800}
   .qa .a{margin:0 0 6px;line-height:1.62}
-  .qa .a::before{content:"Say:  ";font-family:var(--sans);font-weight:700;color:#1f6b3a;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  .qa .a::before{content:"Say:  ";font-family:var(--sans);font-weight:700;color:var(--night-good,#1f6b3a);font-size:12px;letter-spacing:.03em;text-transform:uppercase}
   .qa .push{margin:0 0 6px;line-height:1.6;font-size:15px;color:var(--ink2);
     border-left:2px solid var(--accent-dim);padding-left:12px}
-  .qa .push::before{content:"Then they push:  ";font-family:var(--sans);font-weight:700;color:#1d4e89;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+  .qa .push::before{content:"Then they push:  ";font-family:var(--sans);font-weight:700;color:var(--night-blue,#1d4e89);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
   .qa .why{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.55}
-  .qa .why::before{content:"Why this works:  ";font-family:var(--sans);font-weight:700;color:#8a6a1d;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+  .qa .why::before{content:"Why this works:  ";font-family:var(--sans);font-weight:700;color:var(--night-amber,#8a6a1d);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
   .trap{border-left:3px solid #c0392b;background:rgba(192,57,43,.06);padding:10px 16px;margin:14px 0;border-radius:0 6px 6px 0}
-  .trap b{color:#8a1d1d}
+  .trap b{color:var(--night-bad,#8a1d1d)}
   .clin-focus{border-left:3px solid var(--accent);background:rgba(61,111,208,.06);padding:10px 16px;margin:16px 0;border-radius:0 6px 6px 0}
   .verify{border-left:3px solid #8a6a1d;background:rgba(230,180,40,.09);padding:10px 16px;margin:16px 0;border-radius:0 6px 6px 0}
-  .verify b{color:#8a6a1d}
+  .verify b{color:var(--night-amber,#8a6a1d)}
   table.nums{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.5px;margin:14px 0}
   table.nums th,table.nums td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
-  table.nums th{background:var(--panel-2);color:#14161b}
+  table.nums th{background:var(--panel-2);color:var(--night-ink,#14161b)}
   .src{font-size:13px;color:var(--muted)}
   .bar{position:sticky;top:0;z-index:20;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:10px 14px;margin:16px 0;font-family:var(--sans);font-size:14px;
     display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .bar button{font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border:1px solid var(--border);
     border-radius:6px;background:#fff;color:#14161b;cursor:pointer}
-  .bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bar button.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
   .bar span.hint{color:var(--muted);font-size:13px}
-  body.drill .qa .a,body.drill .qa .push,body.drill .qa .why{display:none}
+  body.drill .qa .a,body.drill .qa .push,body.drill .qa .why,body.drill .qa table{display:none}
   body.drill .qa.open .a,body.drill .qa.open .push,body.drill .qa.open .why{display:block}
+  body.drill .qa.open table{display:table}
   body.drill .qa{cursor:pointer}
   body.drill .qa .q::after{content:"   tap to reveal";font-family:var(--sans);font-weight:500;
     font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
   body.drill .qa.open .q::after{content:""}
-
 </style>
 <h1>The Full Manipal Viva Sheet</h1>
-<p style="color: var(--muted); font-size: 14px; margin-top:-6px;">141 questions with model answers, word for word, in the order a clinical psychology panel actually walks through them. Built 6 Aug 2026 for the MAHE / MCHP <b>M.A. Clinical Psychology</b> department session on <b>7 August 2026</b>, App No 126202084. This is the answers page. The logistics, the slot finder and tonight's checklist are on the <a href="../#/read/manipal-interview">Manipal sheet</a>.</p>
+<p style="color: var(--muted); font-size: 14px; margin-top:-6px;">179 questions with model answers, word for word, in the order a clinical psychology panel actually walks through them. Built 6 Aug 2026 for the MAHE / MCHP <b>M.A. Clinical Psychology</b> department session on <b>7 August 2026</b>, App No 126202084. This is the answers page. The logistics, the slot finder and tonight's checklist are on the <a href="../#/read/manipal-interview">Manipal sheet</a>.</p>
 
 <div class="meta-row">
-  <span class="chip">Questions <b>141</b></span>
+  <span class="chip">Questions <b>179</b></span>
   <span class="chip">Format <b>Q → model answer → the follow-up</b></span>
   <span class="chip">Answer length <b>20 to 40 seconds</b></span>
   <span class="chip">Drill mode <b>hides every answer</b></span>
@@ -85,15 +84,19 @@ Jump to:
 <a href="#shape">0 · The shape of an answer</a>
 <a href="#open">1 · Openers</a>
 <a href="#bank">2 · Definitions Bank</a>
+<a href="../#/read/personality-viva">Personality, in full ↗</a>
 <a href="#defs">3 · Core definitions</a>
 <a href="#mse">4 · MSE and assessment</a>
 <a href="#psycho">5 · Psychometrics</a>
 <a href="#path">6 · Psychopathology</a>
 <a href="#therapy">7 · Therapy schools</a>
+<a href="#aba">7b · Applied Behaviour Analysis</a>
 <a href="#dev">8 · Development and psychodynamics</a>
 <a href="#ethics">9 · Ethics and law</a>
 <a href="#stats">10 · Stats and methods</a>
 <a href="#diss">11 · Dissertation defence</a>
+<a href="#sexcomp">11b · Sexual compulsivity</a>
+<a href="#perceived">11c · Perceived control</a>
 <a href="#vign">12 · Vignettes</a>
 <a href="#curve">13 · Curveballs and the close</a>
 </div>
@@ -678,7 +681,10 @@ Jump to:
 <p class="a">"That disorder arises from the interaction of a predisposing vulnerability, genetic, biological or psychological, with environmental stress. Neither alone is sufficient in most cases, a high diathesis needs little stress to precipitate an episode and a low diathesis needs a great deal. It's the model underneath the 4 Ps formulation, predisposing factors are the diathesis, precipitating factors are the stress, and it's why I'd never explain a presentation with only one of the two."</p>
 </div>
 
+
 <h2 id="therapy" class="yr">7 · Therapy schools</h2>
+
+<p style="color:var(--muted);font-size:14px">Behaviour therapy gets its own full section straight after this one: <a href="#aba">7b · Applied Behaviour Analysis</a>, ABC, the four functions, the technique list, Lovaas and the ethics fight.</p>
 
 <div class="qa" data-notap>
 <p class="q" data-n="Q91">Carl Rogers' core conditions.</p>
@@ -756,6 +762,120 @@ Jump to:
 <div class="qa" data-notap>
 <p class="q" data-n="Q104">What is psychosocial rehabilitation?</p>
 <p class="a">"The set of interventions that restore functioning and community participation in people with severe mental illness, as distinct from symptom reduction. Components: psychoeducation, social skills training, cognitive retraining, vocational training and supported employment, family intervention, and case management with community follow-up. It matters most where negative symptoms and cognitive deficits, not positive symptoms, are driving the disability, and in the Indian setting the District Mental Health Programme is the delivery arm."</p>
+</div>
+
+<h2 id="aba" class="yr">7b · Applied Behaviour Analysis, in full</h2>
+
+<p>ABA is the one therapy school a clinical panel can question you on from four directions at once: the learning theory behind it, the technical vocabulary, the autism evidence base, and the ethics fight. Most candidates can say "it's behaviour therapy for autism" and then fall apart on the second question. This section is built so that every one of those four doors is already open. Cards are lettered <b>ABA1 to ABA14</b> so the numbering of the rest of the sheet is untouched.</p>
+
+<div class="clin-focus">
+<b>The one line to hold on to.</b> ABA is not a technique, it is operant conditioning applied to socially significant behaviour, and every technique in it is one of two moves: change what comes <i>before</i> the behaviour, or change what comes <i>after</i> it. If you can say that, and then say that you assess the <i>function</i> of a behaviour before you ever try to change it, you have the concept. And on the ethics question, the mature answer is both sides: evidence-based for skill acquisition, seriously criticised by autistic adults for targeting compliance. Defending it flatly is the wrong answer, and so is dismissing it.
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA1">What is ABA?</p>
+<p class="a">"Applied Behaviour Analysis is the clinical application of operant conditioning, Skinner's learning principles, to change behaviour that is socially significant for the person. The word applied is doing work there: it means the target has to matter in the person's real life, not just be convenient to measure. It is most associated with autism intervention, where Lovaas's 1987 study is the landmark, but the principles are general and are used well beyond autism. The defining commitment is that behaviour is a function of its environment, so you change behaviour by changing the antecedents and the consequences around it, and you measure whether it worked."</p>
+<p class="push">If they want the formal definition, give them <b>Baer, Wolf and Risley, 1968</b>, "Some current dimensions of applied behavior analysis", which is the founding paper and defines the field by seven dimensions: <b>applied</b>, socially significant targets; <b>behavioural</b>, observable and measurable, not inferred; <b>analytic</b>, you demonstrate experimental control over the behaviour, usually with single-case designs; <b>technological</b>, the procedure is described precisely enough that another person can replicate it; <b>conceptually systematic</b>, the procedures are derived from behavioural principles rather than invented ad hoc; <b>effective</b>, the change is large enough to matter clinically, not just statistically; and <b>generality</b>, the change holds across settings, people and time. Knowing that there are seven and being able to name four or five of them is a strong answer, because it shows you have read the field's own definition rather than a summary of it.</p>
+<p class="why">Opening with "the clinical application of operant conditioning" gives them the theory, the founder and the scope in one sentence, and it stops the answer sounding like a description of autism services.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA2">Explain the three-term contingency.</p>
+<p class="a">"ABC. Antecedent, what happens immediately before the behaviour, the trigger or the cue. Behaviour, what the person actually does, described so specifically that two observers would count it the same way. Consequence, what happens immediately after, which either strengthens or weakens the behaviour in the future. That is the unit of analysis in behaviour therapy: you never look at a behaviour on its own, you look at the contingency it sits in. And clinically it is also the assessment tool, because ABC recording over a week is usually what tells you why the behaviour is happening."</p>
+<p class="push">Two elaborations they may fish for. First, the <b>discriminative stimulus, S-D</b>: an antecedent that signals that reinforcement is available for a particular behaviour, which is how behaviour comes under stimulus control. The S-delta is the signal that reinforcement is not available. A child who asks for sweets only from the grandmother has learned a discriminative stimulus. Second, the <b>four-term contingency</b>: add the <b>motivating operation</b> in front, Michael's term, which is anything that momentarily changes how valuable a consequence is. Food is only a reinforcer if the child is hungry, that is an establishing operation; a child who has just eaten is satiated, which is an abolishing operation. That is why the same reinforcer works on Monday and fails on Tuesday, and it is a genuinely clinical point, not a piece of jargon.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA3">Reinforcement and punishment: give me the four.</p>
+<p class="a">"Two dimensions. Does the behaviour go up or down in future, and did something get added or taken away. Positive reinforcement, add something the person wants, behaviour goes up, praise for finishing homework. Negative reinforcement, remove something aversive, behaviour goes up, taking a painkiller removes the headache so you take it again. Positive punishment, add something aversive, behaviour goes down. Negative punishment, remove something desired, behaviour goes down, response cost or losing screen time. The word positive means added and negative means removed, they are not value judgements."</p>
+<table class="nums">
+<tr><th></th><th>Stimulus added</th><th>Stimulus removed</th></tr>
+<tr><td><b>Behaviour increases</b></td><td>Positive reinforcement: praise, tokens, attention</td><td>Negative reinforcement: escape from a demand, avoidance of a feared situation</td></tr>
+<tr><td><b>Behaviour decreases</b></td><td>Positive punishment: reprimand, overcorrection, aversives</td><td>Negative punishment: response cost, time-out from reinforcement</td></tr>
+</table>
+<p class="push">The trap, and it is the commonest error in the room: <b>negative reinforcement is not punishment</b>. It increases behaviour. It is also the single most clinically important quadrant, because avoidance in every anxiety disorder is maintained by negative reinforcement, escape from the feared situation reduces anxiety, so the escape gets stronger. That is the mechanism exposure therapy is designed to break, and it is why saying "avoidance is negatively reinforced" earns you marks in an anxiety question too. Two more distinctions worth having ready: <b>time-out</b> is time out <i>from reinforcement</i>, so it only works if the setting the child is being removed from was reinforcing in the first place; and <b>escape extinction</b> means no longer letting the behaviour buy escape.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA4">What is a functional behaviour assessment, and what are the functions?</p>
+<p class="a">"Before you change a behaviour you find out what the behaviour is getting the person, because the same behaviour can serve completely different functions in two children and needs completely different treatment. There are four functions. <b>Attention</b>, social positive reinforcement. <b>Escape or avoidance</b> of a demand or a situation, negative reinforcement. <b>Tangible</b>, access to an item or activity. And <b>sensory or automatic</b> reinforcement, where the behaviour is reinforcing in itself and needs no other person present. The assessment runs in three tiers: indirect, interviews and rating scales; descriptive, direct ABC observation in the natural setting; and experimental, a functional analysis where you systematically present each condition and see which one produces the behaviour."</p>
+<p class="push">Name the study for the experimental tier: <b>Iwata and colleagues, 1982</b>, republished in 1994, the functional analysis methodology developed for self-injurious behaviour, which is the paper that turned "why is he doing this" from an opinion into an experiment. The standard conditions are attention, demand, alone, tangible and a play control condition. Then the clinical punchline, which is what they actually want: <b>the function dictates the treatment</b>. If the screaming is attention-maintained, you plan differential reinforcement and planned ignoring. If it is escape-maintained, you cannot use time-out, because time-out delivers exactly what the behaviour was for. If it is automatic, you look at sensory alternatives and enrichment. Get the function wrong and a technically correct intervention makes the behaviour worse.</p>
+<p class="why">"Four functions, and the function dictates the treatment" is the single highest-yield sentence in this section. It is also the standard MCQ item, so it earns twice.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA5">A child screams during class and the teacher sends him out. He keeps doing it. What is the function, and why does sending him out make it worse?</p>
+<p class="a">"The function is escape. The screaming is getting him out of the classroom demand, and removal of that demand is exactly what he wants, so sending him out is <b>negative reinforcement</b>, not punishment. The teacher believes she is punishing the behaviour; functionally she is reinforcing it, because reinforcement is defined by its effect on future behaviour, and the behaviour is increasing. That is the diagnostic evidence. The intervention is escape extinction plus functional communication training: the screaming stops buying escape, the demand is followed through, usually at a reduced level, and at the same time he is taught an acceptable way to get the same outcome, asking for a break or handing over a break card, which is reinforced immediately and generously."</p>
+<p class="push">Add the two refinements if they push. First, <b>you always give the replacement behaviour before or alongside extinction</b>, never extinction alone, because a child stripped of the only method he has for escaping an intolerable demand will escalate. That is <b>functional communication training</b>, Carr and Durand, 1985. Second, look upstream at the antecedent, because escape-maintained behaviour usually means the work is genuinely too hard, too long or too unclear: task modification, breaking the task down, behavioural momentum with easy requests first, offering choice, and non-contingent breaks on a schedule all reduce the motivation for escape before the behaviour ever occurs. And name the trap explicitly, because it is the whole point of the vignette: <b>whether something is a punisher is an empirical question, not an intention.</b> If the behaviour is going up, whatever you did was a reinforcer.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA6">Name the main ABA techniques.</p>
+<p class="a">"<b>Discrete trial training</b>, teaching in short structured trials. <b>Shaping</b>, reinforcing successive approximations to a target behaviour. <b>Chaining</b>, teaching a sequence link by link, forward, backward or total task. <b>Task analysis</b>, breaking a skill into its component steps first, which is what makes chaining possible. <b>Prompting and prompt fading</b>, providing help and then systematically withdrawing it. <b>Token economy</b>, conditioned reinforcers exchanged for backup reinforcers. <b>Differential reinforcement</b>, reinforcing an alternative behaviour while withholding reinforcement from the problem behaviour. And <b>extinction</b>, discontinuing the reinforcement that was maintaining it. All operant, all derived from the same principles."</p>
+<p class="push">The detail behind the names, because "differential reinforcement" and "extinction" are where they will push. Differential reinforcement has variants worth naming: <b>DRA</b>, reinforce a specific alternative behaviour; <b>DRI</b>, reinforce a behaviour physically incompatible with the problem one, hands in pockets instead of hitting; <b>DRO</b>, reinforce the absence of the behaviour for a set interval; <b>DRL</b>, reinforce a lower rate, which is the one to use when the behaviour is acceptable but excessive, like hand-raising twenty times a lesson. On extinction, know the side effects and volunteer them: the <b>extinction burst</b>, a temporary increase in the frequency, intensity and variability of the behaviour before it declines, often with an emotional response; <b>spontaneous recovery</b> later; and the fact that intermittently reinforced behaviour is far more resistant to extinction, which is why an adult who gives in on the fifteenth scream has taught a schedule that is very hard to undo. On prompting, know the hierarchy, physical to gestural to verbal to positional, and the two directions, <b>most-to-least</b> which is errorless and used for new or risky skills, and <b>least-to-most</b> which promotes independence, plus <b>time delay</b> as the standard fading method. And know the reason prompt fading is non-negotiable: <b>prompt dependency</b>, where the child performs perfectly with an adult beside them and not at all without one.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA7">Walk me through a discrete trial.</p>
+<p class="a">"Five parts. The <b>discriminative stimulus</b>, a clear short instruction, 'touch red'. A <b>prompt</b> if needed, faded across trials. The child's <b>response</b>. The <b>consequence</b>, immediate reinforcement for a correct response, or a correction procedure for an error. Then a brief <b>inter-trial interval</b> before the next trial. Trials are massed, data are recorded on every single trial, and the teaching decision at the end of the session is made off those data rather than off impression."</p>
+<p class="push">The contrast they are usually setting up: DTT is <b>adult-led, massed-trial, contrived</b> teaching, which is efficient for acquiring discrete skills but historically produced poor generalisation to the natural environment and rote responding. Naturalistic teaching is <b>child-led</b>, uses the child's own motivation, and embeds trials in play and routines, which generalises far better but is slower to acquire specific targets. The honest clinical answer is that they are complementary: DTT to establish a skill, naturalistic teaching to make it real. Name <b>incidental teaching</b>, Hart and Risley, as the original naturalistic method.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA8">Tell me about Lovaas 1987.</p>
+<p class="a">"Ivar Lovaas, 1987, in the Journal of Consulting and Clinical Psychology. Nineteen young children with autism received intensive behavioural treatment, over forty hours a week, one to one, for two or more years, against two control groups. He reported that forty-seven percent of the intensive group achieved normal intellectual and educational functioning, defined as an average IQ and successful first-grade placement in a mainstream classroom, against two percent of controls. McEachin, Smith and Lovaas followed them up in 1993 and reported the gains had largely held. That study is why early intensive behavioural intervention became the dominant model of autism intervention."</p>
+<p class="push">Now criticise it, because that is the actual test. Assignment to groups was <b>not randomised</b>, it was based on staff availability, so selection bias cannot be excluded. The primary outcome was <b>IQ and school placement</b>, which is a measure of test performance and normative appearance rather than of quality of life. The original programme <b>included aversives</b>, including shouted "no" and slaps, which would not pass an ethics committee today and which Lovaas himself moved away from. The sample was small and the treatment dose, forty hours a week of one-to-one therapy for a preschooler, is neither replicable at scale nor obviously proportionate. Later meta-analyses of early intensive behavioural intervention find <b>real but more modest</b> effects, typically moderate gains in IQ, adaptive behaviour and language, with wide variation between children and few high-quality randomised trials. So the honest sentence is: it is the landmark study and it is methodologically weak by current standards, and both halves of that are true.</p>
+<p class="why">Naming a landmark and then critiquing it unprompted is exactly the move that separates a postgraduate answer from an undergraduate one. Say the finding, then say what is wrong with it, without being asked.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA9">Is ABA ethical? Autistic adults say it is harmful.</p>
+<p class="a">"I would give both sides, because both are real. ABA is one of the most researched behavioural interventions there is, and the evidence for <b>skill acquisition</b>, communication, self-care, safety behaviours and reduction of genuinely dangerous behaviour like self-injury, is good. The criticism from autistic self-advocates is also substantive: that it targets <b>compliance and normalisation</b> rather than the person's own goals, that making a child look non-autistic is a cosmetic outcome rather than a clinical one, that suppressing harmless self-stimulation removes a self-regulation strategy the person needs, that it can teach a child that their no is not respected, which is a safeguarding concern, and that the field historically used aversives, in a few settings still does. I would say the criticism has changed the field for the better and that the version of ABA I would practise is not the version of it from 1987."</p>
+<p class="push">The specifics, if they want them. <b>Stimming</b>: it usually serves an automatic reinforcement or self-regulation function, so unless it is injurious or genuinely blocks learning, targeting it is treating an observer's discomfort, not the child's problem. <b>Aversives</b>: the Judge Rotenberg Center in the United States is the standing example and it is an outlier condemned by most of the field. <b>The trauma claim</b>: Kupferstein, 2018, reported a high rate of PTSD symptoms in people exposed to ABA; it is a retrospective online survey with self and caregiver report, non-blinded, with no diagnostic assessment, so it is not strong evidence, and the intellectually honest position is that it is not adequate evidence <i>and</i> that the absence of good long-term outcome data on wellbeing is itself an indictment of the field. <b>Consent and assent</b>: modern practice frameworks require ongoing <i>assent</i> from the child, not just parental consent, and treat withdrawal of assent as a signal to stop. And <b>social validity</b>, which was in Baer, Wolf and Risley's own 1968 dimensions, asks whether the goals matter to the person and the family, so the criticism can be made from inside the field's own founding principles.</p>
+<p class="why">The panel is not testing your opinion, it is testing whether you can hold a contested evidence base without collapsing into either advocacy or dismissal. Give the evidence, give the criticism, then say what you would do.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA10">So what does modern ABA look like?</p>
+<p class="a">"It has moved towards <b>naturalistic developmental behavioural interventions</b>, which fuse behavioural teaching with developmental science. The best known is the <b>Early Start Denver Model</b>, Rogers and Dawson, for toddlers, delivered in play and daily routines, with a randomised controlled trial in 2010 reporting gains in IQ, language and adaptive behaviour. Also <b>pivotal response treatment</b>, the Koegels, which targets pivotal areas like motivation and responding to multiple cues rather than teaching behaviours one at a time. The other shifts: away from punishment and aversives entirely, towards <b>functional communication training</b> rather than suppression, towards goals set with the family and the person rather than for them, towards assent-based practice, and towards fewer hours delivered in natural settings rather than forty hours at a table."</p>
+<p class="push">The framing sentence to land on: the criticisms are mostly criticisms of <b>how ABA was practised</b>, not of operant learning principles, which are simply how learning works and are not optional. So the field's answer has been to keep the principles and change the goals, the setting and the consent model. If they ask what you would personally do with an autistic child: target communication, safety and skills the family and the child actually want, never target stimming for its own sake, get assent, work in natural settings, and measure quality of life rather than normality.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA11">Difference between ABA and CBT?</p>
+<p class="a">"The dimension they differ on is where the intervention acts. ABA is <b>behavioural</b>: it works entirely on observable behaviour and the environmental contingencies around it, and it makes no claim about what the person is thinking. CBT is <b>cognitive-behavioural</b>: it works on the appraisal as well, so it needs a person with the verbal and metacognitive capacity to identify a thought, evaluate it and test it. So the split by population follows from that. For a young child with autism and limited language, ABA, because the behavioural route does not depend on verbal mediation. For an adult with anxiety, CBT, because the maintaining mechanism is a belief about threat that has to be tested."</p>
+<p class="push">Two nuances that make the answer better than a two-column contrast. First, they share ancestry and they share mechanisms: exposure in CBT is a behavioural procedure, it works on extinction of a conditioned response and on breaking the negative reinforcement of avoidance, so the behavioural half of CBT is the same learning theory. Second, they are not mutually exclusive by diagnosis: a verbally able autistic adolescent with anxiety can have adapted CBT, and behavioural parent training for a child with ADHD is contingency management delivered through the parent. The clean version is: ABA changes the contingency, CBT changes the appraisal and the contingency.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA12">Where is ABA used apart from autism?</p>
+<p class="a">"Widely, and saying so protects you from sounding like ABA equals autism. <b>Token economies</b> on psychiatric inpatient and rehabilitation wards, Ayllon and Azrin, 1968. <b>Contingency management</b> in substance use, where verified abstinence earns vouchers, which has some of the strongest effect sizes in the addictions literature. <b>Behavioural parent training</b> for ADHD and oppositional behaviour, which is contingency management delivered by the parent. <b>Habit reversal training</b> for tics and trichotillomania. <b>Organisational behaviour management</b> in workplace safety. Behavioural approaches in intellectual disability, acquired brain injury rehabilitation, feeding disorders and paediatric adherence. And in classrooms generally, through positive behaviour support."</p>
+<p class="push">If they ask about India specifically, be careful and be accurate: there is no Indian statutory certification equivalent to the BCBA credential, ABA-based work is delivered here mainly by clinical psychologists, special educators and trained therapists within early intervention and school settings, and access is uneven and largely private. Say that as a limitation of the service landscape rather than making a claim about regulation you cannot back.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA13">The commonest criticism is that gains do not generalise. What do you do about that?</p>
+<p class="a">"Generalisation has to be programmed, not hoped for. That is Stokes and Baer, 1977, 'An implicit technology of generalization', which is still the reference. The methods: <b>teach loosely</b>, varying instructions, materials and tone rather than teaching one rigid version; use <b>multiple exemplars</b> and multiple therapists and settings; <b>program common stimuli</b>, deliberately putting features of the natural setting into the teaching setting; and above all <b>recruit natural contingencies</b>, meaning choose targets that the real world will reinforce on its own, because a skill that the environment maintains does not need a programme behind it. Maintenance over time is handled by thinning the reinforcement schedule towards intermittent, which is more resistant to extinction, and by delayed reinforcement."</p>
+<p class="push">This is also the honest answer to the criticism of DTT: rote, prompt-dependent, setting-bound responding is a real failure mode and the profession's response to it is the naturalistic turn in ABA10. And it links straight back to <b>generality</b>, the seventh of Baer, Wolf and Risley's dimensions, so you can close the loop back to ABA1 if you want to sound like you own the whole field rather than a list.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="ABA14">Quick terms they can fire at you.</p>
+<table class="nums">
+<tr><th>Term</th><th>Say this</th></tr>
+<tr><td>Discriminative stimulus (S-D)</td><td>An antecedent signalling that reinforcement is available for a behaviour; how behaviour comes under stimulus control.</td></tr>
+<tr><td>Motivating operation</td><td>Anything that momentarily alters the value of a reinforcer. Deprivation establishes, satiation abolishes.</td></tr>
+<tr><td>Premack principle</td><td>A high-probability behaviour can reinforce a low-probability one. Homework first, then play. Grandma's rule.</td></tr>
+<tr><td>Behavioural momentum</td><td>Deliver two or three easy, high-compliance requests before the hard one to raise the odds of compliance.</td></tr>
+<tr><td>Schedules of reinforcement</td><td>Fixed and variable, ratio and interval. Continuous for acquisition, intermittent for maintenance. Variable ratio produces the highest, steadiest rate and is the most resistant to extinction.</td></tr>
+<tr><td>Shaping vs chaining</td><td>Shaping builds <i>one</i> behaviour through successive approximations. Chaining links <i>several</i> already-learned steps into a sequence.</td></tr>
+<tr><td>Forward vs backward chaining</td><td>Forward teaches step one first. Backward teaches the last step first so the child always completes the task, which gets the natural reinforcer immediately.</td></tr>
+<tr><td>Errorless learning</td><td>Prompt immediately, before an error can occur, then fade. Used where errors are costly or the learner has a history of failure.</td></tr>
+<tr><td>Response cost</td><td>Removing an earned reinforcer contingent on the behaviour. Negative punishment. Usual partner of a token economy.</td></tr>
+<tr><td>Non-contingent reinforcement</td><td>Delivering the maintaining reinforcer on a time schedule, independent of the behaviour, so the behaviour no longer needs to be emitted to get it.</td></tr>
+<tr><td>Social validity</td><td>Do the goals, procedures and outcomes matter to the client and their family? Part of the 1968 definition, and the field's own answer to the ethics critique.</td></tr>
+<tr><td>Single-case designs</td><td>ABAB reversal, multiple baseline across behaviours, settings or participants, changing criterion, alternating treatments. How the "analytic" dimension is demonstrated.</td></tr>
+</table>
 </div>
 
 <h2 id="dev" class="yr">8 · Development and psychodynamics</h2>
@@ -930,6 +1050,243 @@ Jump to:
 <tr><td>What would you do differently?</td><td>A full-length personality measure, a stratified or probability sample, and at minimum two time points so something directional can be said.</td></tr>
 <tr><td>Where would you take it next?</td><td>Towards the clinical end: whether the sexual compulsivity finding holds in a help-seeking sample, and whether it behaves like other behavioural addictions on impulse-control measures. That's the line I'd want to continue here.</td></tr>
 </table>
+
+<h2 id="sexcomp" class="yr">11b · Sexual compulsivity, defined</h2>
+
+<p>This is the single construct your dissertation stands on, and it is the one word in your title a panel can interrogate for ten minutes without ever touching your statistics. It carried your biggest result: sexual compulsivity predicted <b>whether</b> people consumed, <b>how often</b> they consumed, and <b>how little control</b> they felt they had. If you cannot define it cleanly, every number that follows sounds borrowed.</p>
+
+<div class="clin-focus">
+<b>The one line to hold on to.</b> It is not how much someone consumes, it is how little control they have over it. Compulsivity is a property of the <i>regulation</i> of the behaviour, not of its <i>quantity</i>. That single distinction is your whole clinical point, and it is why compulsivity predicted all three of your outcomes while raw consumption on its own did not tell the same story.
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC1">Define sexual compulsivity.</p>
+<p class="a">"Sexual compulsivity is a persistent, intrusive pattern of sexual thoughts, urges and behaviour that the person experiences as being outside their control, which they continue despite adverse consequences, and which typically functions to regulate distress rather than to obtain pleasure. The three defining features are loss of control, preoccupation, and continuation despite harm. It sits on the impulse-control side of sexual behaviour, not on the appetite side, so it is defined by the regulation of the behaviour rather than by its frequency."</p>
+<p class="push">Break the definition into its parts and defend each one. <b>Loss of control</b> means repeated unsuccessful efforts to reduce, stop or restrict the behaviour, which is the criterion that does most of the diagnostic work. <b>Preoccupation</b> means the sexual thoughts and planning become a central organising focus of the person's life, crowding out health, relationships, work and other interests. <b>Continuation despite harm</b> means the behaviour persists through relationship breakdown, occupational or academic consequences, financial or legal cost, or health risk. Add the fourth feature that separates it from ordinary high desire: <b>diminished satisfaction</b>. People with compulsive sexual behaviour frequently report that they continue while deriving little or no pleasure, which is the wanting-without-liking pattern, and it is the strongest single argument that this is a dysregulation and not an appetite.</p>
+<p class="why">Answering in three named features rather than one vague sentence lets the panel score you immediately, and it gives them three doors to push on that you have already prepared.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC2">So is it a sexual addiction?</p>
+<p class="a">"The safe and correct answer is no, not as a diagnosis. DSM-5-TR has no sexual addiction and no hypersexual disorder. Hypersexual disorder was formally proposed for DSM-5 and was rejected. ICD-11 does recognise it, as Compulsive Sexual Behaviour Disorder, 6C72, and it is classified under impulse control disorders, alongside kleptomania, pyromania and intermittent explosive disorder, not under disorders due to addictive behaviours where gambling and gaming sit. So the nosology deliberately calls it compulsive, not addictive, and that placement was itself an evidence-based decision, not an accident of filing."</p>
+<p class="push">Why the addiction label was withheld. The working group's position, argued by Kraus, Voon and Potenza, is that the field does not yet have consistent evidence for the core addiction markers in sexual behaviour: tolerance and withdrawal are inconsistently demonstrated, longitudinal and treatment data are thin, and much of the neuroimaging is cross-sectional. Placing it under impulse control disorders was the conservative choice that gives clinicians a code without prejudging the mechanism. If they push you the other way, concede the evidence that supports an addiction reading honestly: cue reactivity studies show ventral striatal, dorsal anterior cingulate and amygdala activation to sexual cues resembling drug-cue reactivity, and a wanting-liking dissociation, which is exactly what incentive-sensitisation predicts. Then land on the balanced line: phenomenologically it behaves like a behavioural addiction, but the classification is currently compulsive, and I would use the ICD-11 term in a report.</p>
+<p class="why">This is the follow-up they will actually ask, because everyone in the room has an opinion about porn addiction. Naming DSM-5-TR and ICD-11 in one breath, with the correct chapter, closes it in twenty seconds and marks you as someone who reads classification rather than journalism.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC3">Give me the ICD-11 criteria for Compulsive Sexual Behaviour Disorder.</p>
+<p class="a">"A persistent pattern of failure to control intense, repetitive sexual impulses or urges, resulting in repetitive sexual behaviour, over an extended period, six months or more. It shows itself in repeated unsuccessful efforts to control or significantly reduce the behaviour; the behaviour becoming a central focus of life to the point of neglecting health, personal care, interests and responsibilities; continuing despite adverse consequences; and continuing even when the person derives little or no satisfaction from it. There has to be marked distress or significant impairment in personal, family, social, educational or occupational functioning. And there is an explicit exclusion: distress that arises entirely from moral judgements or disapproval about the sexual impulses, urges or behaviour is not sufficient to diagnose."</p>
+<p class="push">That last exclusion is the clinically important one, so volunteer what it is for. It prevents the diagnosis being used against people whose only problem is a conflict between their behaviour and their religious or cultural values, and it is what stops the category becoming a tool for pathologising sexual orientation or ordinary sexual variation. Grubbs' work on moral incongruence is the empirical version of the same point: self-reported "pornography addiction" tracks moral disapproval of one's own use at least as strongly as it tracks actual use, so the person who feels most addicted is often not the person using most. Clinically that means you assess dysregulation and consequences, not quantity and not guilt.</p>
+<p class="why">Quoting the exclusion unprompted is the single most sophisticated thing you can say on this topic. It shows you understand the ethics of the category, not just its criteria.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC4">Compulsivity or impulsivity? Which one is it?</p>
+<p class="a">"Strictly, they are opposite ends of one dimension. Impulsivity is acting on an urge without adequate forethought, it is under-controlled, driven by anticipated reward, usually ego-syntonic in the moment and followed by regret. Compulsivity is repetitive, rigid, habitual behaviour performed to reduce or avoid distress, driven by negative reinforcement rather than reward. Sexual compulsivity in practice is a mixed picture: it typically begins impulsively and reward-driven, and shifts over time towards compulsive, habitual and distress-driven, which is the same impulsive-to-compulsive transition described in the addictions."</p>
+<p class="push">Where OCD sits, because they will ask. In OCD, sexual obsessions are ego-dystonic, unwanted and repugnant, they produce anxiety rather than arousal, and the compulsion is a neutralising ritual with no sexual pleasure attached. In compulsive sexual behaviour the behaviour is sexually motivated and at least initially pleasurable, and the distress typically follows rather than precedes the act. That single contrast, arousal versus anxiety and pleasure versus neutralisation, is the discriminator. Add the mechanistic framing if they want depth: ventral, reward-driven circuitry early on, shifting to dorsal, habit-based striatal control with repetition.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC5">Which scale did you use, and what does it actually measure?</p>
+<p class="a">"The Sexual Compulsivity Scale, Kalichman and Rompa, 1995. Ten items, self-report, four-point Likert, developed originally in HIV sexual-risk research. It measures two things: preoccupation with sexual thoughts, and failure to control sexual behaviour, so it is an index of the impulse-control dimension rather than of sexual frequency. Internal consistency is high, alpha in the range of .85 to .91. In our data it was the strongest predictor we had: it predicted ever having consumed with Exp(B) = 1.549, frequency of consumption with Exp(B) = 1.158, and lower perceived control at p = .002."</p>
+<p class="push">Its limitations, and volunteer them before they extract them. It is a dimensional screening measure, not a diagnostic instrument, so a high score is not a diagnosis of CSBD, and there is no clinical cut-off that licenses that jump. It was developed and validated primarily in HIV-risk samples of men who have sex with men, so its measurement properties in a general Indian young-adult sample are an assumption I inherited rather than tested. And it is self-report on a taboo behaviour, so under-reporting is the likely direction of the error. If they ask what you would use instead or alongside: the Hypersexual Behavior Inventory for the Kafka criteria, the CSBD-19 or the Compulsive Sexual Behavior Disorder Scale for the ICD-11 construct specifically, and for pornography use specifically the Problematic Pornography Consumption Scale.</p>
+<p class="why">Naming the exact instrument, the year, the item count and the alpha, and then criticising your own measure before they do, is what separates a candidate who ran an analysis from one who understands what they measured.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC6">Who are the names behind this construct?</p>
+<p class="a">"Three lines of work. <b>Patrick Carnes</b>, 1983, <i>Out of the Shadows</i>, framed it as sexual addiction on a chemical-dependency model, which is where the twelve-step treatment tradition comes from. <b>Eli Coleman</b>, from 1991 onwards, reframed it as compulsive sexual behaviour and argued that the behaviour is driven by anxiety reduction rather than by sexual desire, and he separated paraphilic from non-paraphilic compulsive sexual behaviour. Coleman is the standard reference for the compulsivity framing and he chaired the thinking that fed into ICD-11. <b>Kalichman and Rompa</b>, 1995, gave the field the measure, the Sexual Compulsivity Scale, which is the one I used."</p>
+<p class="push">Add the fourth and fifth if they want more. <b>Martin Kafka</b>, 2010, proposed Hypersexual Disorder for DSM-5, a non-paraphilic condition defined by recurrent sexual fantasies, urges and behaviour used to cope with dysphoric mood or stress, with failed control efforts and disregard for harm; the DSM-5 field trial reported acceptable reliability and validity, and the criteria were still rejected in 2013, largely on concerns about insufficient evidence for the mechanism, risk of over-diagnosis and forensic misuse. <b>Bancroft and Janssen's</b> dual control model is the mechanistic account worth knowing: sexual response is the balance of a sexual excitation system and a sexual inhibition system, and out-of-control sexual behaviour is characteristically a problem of low inhibition rather than high excitation, with negative mood raising rather than lowering sexual interest in a subgroup of people. That model explains the distress-regulation function in your definition, so it is the one to reach for if they ask "but why would someone do it when it makes them feel worse".</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC7">What would you rule out before calling something sexual compulsivity?</p>
+<p class="a">"I would not treat it as a primary condition until I have excluded the states that produce the same behaviour. A manic or hypomanic episode, where hypersexuality is a symptom and the diagnosis is bipolar disorder, not CSBD. Substance-induced hypersexuality, stimulants especially, and iatrogenic hypersexuality from dopamine agonists in Parkinson's disease, which is a well-documented impulse-control syndrome. Neurological causes: frontal and temporal lobe damage, Klüver-Bucy syndrome, and frontotemporal dementia with disinhibition. A paraphilic disorder, where the issue is the object of arousal rather than the control of it. And obsessive-compulsive disorder with sexual obsessions, which is ego-dystonic and anxiety-driven. Then the one that is not pathology at all: high sexual desire with no impairment, and distress arising only from moral disapproval, which ICD-11 explicitly says is not enough."</p>
+<p class="push">What co-occurs with it, since they may ask about comorbidity rather than differential. Mood and anxiety disorders, substance use disorders, ADHD, and personality pathology, with high rates of childhood adversity and attachment difficulty in clinical samples. Say the practical implication: because the behaviour so often functions as affect regulation, you treat the mood, trauma or substance problem in parallel rather than treating the sexual behaviour in isolation.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC8">How common is it?</p>
+<p class="a">"Estimates vary widely with the definition and the sample, broadly in the range of three to ten percent of adults, consistently higher in men. The most cited general-population figure is Dickenson and colleagues, 2018, a US national sample, where around ten percent of men and seven percent of women reported clinically relevant distress or impairment associated with difficulty controlling sexual feelings, urges and behaviours. I would report any of those numbers as estimates, because there is no single agreed operational definition behind them yet."</p>
+<p class="why">Hedging a prevalence figure out loud is a strength, not a weakness. The panel knows the estimates disagree, and saying so is more accurate than quoting one number with false confidence.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC9">How is it treated?</p>
+<p class="a">"There is no licensed pharmacological treatment and no single evidence-based protocol, so the honest answer is that the evidence base is limited and mostly small trials and case series. The psychological work is CBT-based: functional analysis of the behaviour chain, identifying the affective triggers it is regulating, stimulus control and access restriction, urge surfing and relapse prevention on the addictions model, and building alternative affect-regulation skills. Acceptance and commitment therapy has some of the better data for problematic pornography use specifically, because the target is the avoidance function rather than the frequency count. Then treat the comorbidity, mood, trauma, substance use, ADHD, because the behaviour is usually serving one of them. Pharmacologically, SSRIs and naltrexone are used off-label with modest evidence. And couple or relationship work where the harm is relational."</p>
+<p class="push">The thing to say last: the treatment goal is negotiated, not assumed. For most non-offending presentations the target is regaining control and reducing harm, not enforced abstinence, and imposing an abstinence goal on someone whose distress is really moral incongruence is a way of doing harm with a treatment plan.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC10">Then why does it matter in your study?</p>
+<p class="a">"Because it was the variable that carried the result. Sexual compulsivity correlated with ever having consumed at rho = .397, it predicted ever having consumed at Exp(B) = 1.549, p &lt; .001, it predicted frequency at an odds ratio of 1.12, p = .001, and it predicted lower perceived control at p = .002. Aggression correlated with consumption and with compulsivity at rho = .376, but it did not predict consumption in either regression; whether it runs through compulsivity is a mediation question I never tested. So the clinical reading of my data is that the risk marker is impulse control, not consumption volume, and that is a screening implication: you screen for dysregulation, not for use."</p>
+<p class="why">This is where your definition and your data meet. Saying the definition and then immediately showing that your own numbers behave the way the definition predicts is the strongest thirty seconds available to you in the whole defence.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="SC11">"So do you think pornography is harmful?"</p>
+<p class="a">"I would answer that as an empirical question rather than a moral one. Consumption on its own is common and, in most people, not associated with impairment. What my data point to is that the variable associated with poorer outcomes is compulsivity, the loss of control, not consumption in itself. So the clinically meaningful question is not whether someone uses, it is whether use has become dysregulated, whether it persists despite harm, and whether it is functioning as their main way of managing distress. That is also the responsible position for a clinician, because a moral framing drives exactly the population who most need help away from services."</p>
+<p class="why">This is a values probe as much as a knowledge probe. Answering it empirically, without either defending or condemning, is the answer a clinical panel is looking for.</p>
+</div>
+
+<div class="trap">
+<b>Trap 1 — defining it by frequency.</b> "Sexual compulsivity is when someone has a lot of sex or watches a lot of porn" fails the question. Frequency is neither necessary nor sufficient. Define it by control, preoccupation and persistence despite harm.
+</div>
+<div class="trap">
+<b>Trap 2 — saying "sex addiction" as if it were a diagnosis.</b> It is not in DSM-5-TR, and hypersexual disorder was proposed and rejected. If you use the word addiction, mark it as a model and not a code, and give ICD-11 CSBD as the actual diagnostic term.
+</div>
+<div class="trap">
+<b>Trap 3 — putting CSBD under addictions in ICD-11.</b> It is under <b>impulse control disorders</b>. Gambling and gaming are the ones under disorders due to addictive behaviours. Getting the chapter wrong undoes the credit for knowing the code.
+</div>
+<div class="trap">
+<b>Trap 4 — treating a high SCS score as a diagnosis.</b> The Sexual Compulsivity Scale is a dimensional screening measure with no diagnostic cut-off. In your own study it is a predictor variable, not a case definition, and you should say so before they say it for you.
+</div>
+<div class="trap">
+<b>Trap 5 — claiming causation.</b> Your design is cross-sectional. Compulsivity <i>predicted</i> and <i>was associated with</i> consumption. It did not cause it, and the direction could as easily run the other way.
+</div>
+
+<p><b>The neighbouring terms, one line each.</b> If they open the definition out into the family of words around it, these are the distinctions that get marked.</p>
+
+<table class="nums">
+<tr><th>Term</th><th>One line</th></tr>
+<tr><td>Sexual compulsivity</td><td>Persistent, intrusive sexual thoughts and behaviour experienced as uncontrollable, continued despite harm, functioning to regulate distress. Loss of control, not quantity.</td></tr>
+<tr><td>Hypersexuality</td><td>A descriptive term for abnormally increased sexual drive or activity. A <i>symptom</i>, seen in mania, substance use, dopamine agonist treatment and frontal or temporal lesions, not a diagnosis in itself.</td></tr>
+<tr><td>Hypersexual Disorder</td><td>Kafka's 2010 proposal for DSM-5: repetitive sexual fantasies, urges and behaviour used to cope with dysphoric mood or stress, with failed control and disregard of harm. Field-trialled, and <b>rejected</b> from DSM-5.</td></tr>
+<tr><td>Sexual addiction</td><td>Carnes' 1983 model applying chemical-dependency logic to sexual behaviour, with tolerance, withdrawal and escalation. A <b>model</b>, and the basis of twelve-step treatment. Not a diagnosis in DSM-5-TR or ICD-11.</td></tr>
+<tr><td>CSBD (ICD-11, 6C72)</td><td>Compulsive Sexual Behaviour Disorder. Persistent failure to control intense repetitive sexual impulses, six months or more, central focus of life, continued despite harm or little satisfaction, marked distress or impairment. Under <b>impulse control disorders</b>. Moral distress alone does not qualify.</td></tr>
+<tr><td>Out-of-control sexual behaviour</td><td>The deliberately non-diagnostic, non-pathologising term some clinicians prefer, describing the experience without committing to addiction or compulsion as a mechanism.</td></tr>
+<tr><td>Sexual impulsivity</td><td>Acting on sexual urges without forethought, reward-driven and under-controlled, regret afterwards. The early, appetitive end of the same dimension.</td></tr>
+<tr><td>Paraphilia</td><td>Intense, persistent sexual interest in atypical targets or activities. The <i>object</i> of arousal is unusual.</td></tr>
+<tr><td>Paraphilic disorder</td><td>A paraphilia that causes distress or impairment to the person, or harm or risk of harm to others. Paraphilia alone is not a disorder; that separation is a DSM-5 change worth naming.</td></tr>
+<tr><td>Compulsion</td><td>A repetitive behaviour or mental act performed to reduce distress or prevent a feared outcome, driven by negative reinforcement.</td></tr>
+<tr><td>Obsession</td><td>A recurrent, intrusive, unwanted thought, image or urge that is ego-dystonic and generates anxiety.</td></tr>
+<tr><td>Craving</td><td>A strong subjective urge to engage in the behaviour, typically cue-triggered. Related to incentive salience, "wanting", which can dissociate from "liking".</td></tr>
+<tr><td>Tolerance</td><td>Needing more of the behaviour, or more extreme content, for the same effect. Inconsistently demonstrated for sexual behaviour, which is one reason the addiction label was withheld.</td></tr>
+<tr><td>Moral incongruence</td><td>Grubbs' construct: distress arising from the clash between one's behaviour and one's own moral values. Predicts self-labelled "porn addiction" at least as strongly as actual use does. Explicitly excluded as a sole basis for CSBD.</td></tr>
+<tr><td>Ego-syntonic / ego-dystonic</td><td>Consistent with, or in conflict with, the person's self-image and values. Sexual compulsivity is typically syntonic in the moment and dystonic afterwards; OCD sexual obsessions are dystonic throughout.</td></tr>
+</table>
+
+<div class="clin-focus">
+<b>If you get thirty seconds and nothing else.</b> "Sexual compulsivity is a persistent, intrusive pattern of sexual thoughts and behaviour the person cannot control, continued despite adverse consequences, usually functioning to regulate distress. Loss of control, preoccupation, continuation despite harm. It is an impulse-control construct, not a frequency count. Measured by the Sexual Compulsivity Scale, Kalichman and Rompa 1995, which is what I used. There is no sexual addiction diagnosis in DSM-5-TR; ICD-11 has Compulsive Sexual Behaviour Disorder under impulse control disorders. In my data it was the strongest predictor of consumption, frequency and loss of perceived control."
+</div>
+
+
+<h2 id="perceived" class="yr">11c · Perceived control, the third outcome</h2>
+
+<p>Your dissertation has three outcomes, not one. <b>Ever consumed</b> (binary), <b>how often</b> (ordered), and <b>how much control the person felt they had</b> (ordered). The third is the one people forget to prepare, and it is the one a clinical panel finds most interesting, because loss of control is the clinical variable and frequency is not. This section is that outcome on its own: what measured it, what tested it, what came out, and the one place you can be caught.</p>
+
+<div class="trap">
+<b>The single most important line in this section.</b> Perceived control was <b>not</b> a separate published scale. Do not name a scale for it. It came from your own author-built consumption and screening section: a self-report item asking how much control the person feels over their use, scored on an ordered scale. If you invent a scale name under pressure and they look it up, everything else you said becomes suspect. The safe sentence is: <i>"a self-report item from the screening section I constructed."</i>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC1">What do you mean by perceived control in your study?</p>
+<p class="a">"Perceived control was the participant's own rating of how much control they felt they had over their pornography use. It is subjective, self-reported, and it is deliberately not a measure of how much they use. Someone can consume frequently and feel in control, and someone can consume rarely and feel they cannot stop. That gap is the clinically interesting variable, which is why we modelled it as an outcome in its own right rather than folding it into frequency."</p>
+<p class="push">"So it is a perception, not a behaviour?" &mdash; yes, and say so without flinching. "It is a perceived variable, and that is intentional. Distress and help-seeking in problematic use track the perception of lost control far more closely than they track the behavioural count. The behavioural count is my frequency variable, which I modelled separately."</p>
+<p class="why">You are pre-empting the objection instead of defending against it. A panel that hears you name the subjectivity yourself stops probing it.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC2">Which scale did you use to measure perceived control?</p>
+<p class="a">"It was not a separate published scale. It came from the consumption and screening section I constructed for this study &mdash; a self-report item on how much control the participant feels over their use, scored on an ordered scale. The three standardised instruments in the study were the BFI-10, the Buss-Perry short form, and the Sexual Compulsivity Scale. Perceived control was an author-built item, and I would report it as such."</p>
+<p class="push">"So you made it up?" &mdash; do not accept that framing, and do not get defensive either. "It was purpose-built for this study rather than borrowed, in the same way the consumption-habits items were. It is a single self-report item on an ordered scale, and I treat it as such in the analysis and in the limitations."</p>
+<p class="why">Owning an author-built item costs you nothing. Naming a scale that does not exist costs you the viva.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC3">Why did you not use a validated measure of perceived control?</p>
+<p class="a">"Two reasons, one practical and one about the sample. The survey already carried three instruments on a sensitive topic and had to stay short or we would lose people to drop-out, and that same logic is why we used the BFI-10 rather than the BFI-44. And most validated loss-of-control measures are embedded in problematic-use or addiction inventories designed for help-seeking or clinical samples, which our community sample was not. So we asked the control question directly in the screening section. The honest limitation is that a single author-built item has no published reliability or validity evidence behind it, and I would use a validated problematic-use measure if I ran it again."</p>
+<p class="why">Practical reason, sampling reason, then the limitation volunteered before they extract it. That order is what makes it sound like a decision rather than an oversight.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC4">How did you test it?</p>
+<p class="a">"Ordinal logistic regression, in SPSS. Same test I used for frequency, and for the same reason: the outcome is a set of ordered categories, not a continuous score. The predictors were the five BFI-10 traits, total aggression, sexual compulsivity, and the demographic variables."</p>
+<p class="push">"Why the same test as frequency?" &mdash; "Because both outcomes have the same measurement structure. Ordered categories with unknown, unequal spacing between them. The test is chosen by the level of measurement of the outcome, not by the topic of the variable."</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC5">Why not linear regression?</p>
+<p class="a">"Because linear regression assumes a continuous, roughly normally distributed outcome with equal intervals between values, and an ordinal variable meets none of those. The distance between 'a little control' and 'some control' is not the same quantity as the distance between 'some' and 'a lot', so the arithmetic mean of those codes is not a meaningful number. Linear regression would also predict impossible values, scores below the lowest category and above the highest, and its residuals would be structurally non-normal. Ordinal outcome, so ordinal logistic. That is the whole answer."</p>
+<p class="push">"What would you lose if you ran it as linear anyway?" &mdash; "Biased standard errors, so the p-values stop being trustworthy, and coefficients that pretend to an interval scale the data does not have. It would often give a similar-looking answer, which is precisely why it is a tempting mistake."</p>
+<p class="why">The four-word version, <i>ordinal outcome, ordinal logistic</i>, is what they are actually testing. The rest is there so you can keep going if they want more.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC6">What assumption does ordinal logistic regression make?</p>
+<p class="a">"The proportional odds assumption, also called parallel lines. It says each predictor has the same effect on the odds at every cut-point between the ordered categories, so instead of estimating a separate model for every threshold, you estimate one set of coefficients and a set of thresholds. It is tested in SPSS with the test of parallel lines, and if it is violated the alternatives are a multinomial model or a partial proportional odds model."</p>
+<p class="push">If they ask whether you tested it, answer honestly according to what your output shows. "That is reported in the model output" is safe; claiming a specific test result you have not checked is not.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC7">What came out on perceived control?</p>
+<p class="a">"Three significant predictors. <b>Sexual compulsivity</b> was the strongest, B = .126, p = .002, and it went in the direction of less perceived control. <b>Conscientiousness</b> significantly predicted perceived control, B = &minus;.349, p = .009. And <b>aggression</b> had a small significant effect, B = .059, p = .038, again in the direction of less control. The other four personality traits were not significant. So the pattern is the same one that runs through my whole dataset: the impulse-control variable carries the result, personality contributes one trait, and aggression is present but small."</p>
+<table class="nums">
+<tr><th>Predictor</th><th>Statistic</th><th>How to say it</th></tr>
+<tr><td>Sexual compulsivity</td><td><code>B = .126, p = .002</code></td><td>Significantly predicted <b>lower</b> perceived control. Your strongest effect here.</td></tr>
+<tr><td>Conscientiousness</td><td><code>B = &minus;.349, p = .009</code></td><td>Significantly predicted <b>more</b> perceived control. Control was coded 1 = complete to 4 = no control, so a negative B means more control.</td></tr>
+<tr><td>Aggression (BPAQ-SF total)</td><td><code>B = .059, p = .038</code></td><td>Small but significant, in the direction of slightly less control.</td></tr>
+<tr><td>Neuroticism, extraversion, openness, agreeableness</td><td>ns</td><td>Not significant. Say "did not reach significance", not "had no effect".</td></tr>
+</table>
+</div>
+
+<div class="verify">
+<b>Checked 24 Nov against your draft.</b> Conscientiousness came out at <b>B = &minus;.349</b>, a <i>negative</i> coefficient. Your control item (screening section) runs 1 = complete control, 2 = some control, 3 = little control, 4 = no control, so a higher code means <i>less</i> control, and a negative B means more conscientious people sat toward the complete-control end. Your own discussion reads it the same way. So the direction is safe to say: <b>"more conscientious people reported more control over their use, B = &minus;.349, p = .009."</b> The same coding is why compulsivity's positive B (.126) and aggression's (.059) mean less control.
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC8">Conscientiousness has a negative B. Does that mean more conscientious people felt <i>less</i> in control?</p>
+<p class="a">"No, the opposite. The control item was coded 1 for complete control up to 4 for no control, so a higher score means less control. A negative B means that as conscientiousness rises, people are less likely to be in the low-control categories, so more conscientious people felt more in control: B = &minus;.349, p = .009, odds ratio about .71. Of the five traits, it was the only one that predicted control, which fits it being the self-regulation and self-discipline trait."</p>
+<p class="push">If they push again: "The sign only means something against the coding, and on my item a higher code is less control." Saying the coding out loud is what shows you can read your own output.</p>
+<p class="why">Panels mark the honesty of an answer about your own data more heavily than they mark recall. Naming the coding first and the direction second shows you understand that a sign is meaningless without a codebook, which is exactly the point of the question.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC9">Sexual compulsivity predicting perceived control &mdash; isn't that circular? Both are about control.</p>
+<p class="a">"There is real conceptual overlap and I would acknowledge it rather than deny it. The Sexual Compulsivity Scale does include failure-to-control items. But the two are not the same construct: the SCS asks about sexual thoughts and behaviour in general, as a trait-level pattern, while my outcome item asks specifically about control over pornography use. So the finding is that a general dysregulation of sexual behaviour predicts a specific perceived loss of control over one behaviour within it. That is a meaningful relationship rather than a tautology, but the overlap is a limitation I would state, and a cleaner design would use two measures with less shared item content."</p>
+<p class="why">This is the sharpest question available on this variable and most candidates have not thought about it. Naming the overlap yourself, then drawing the general-versus-specific distinction, turns their strongest attack into your best answer.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC10">A single item has no reliability. How do you defend that?</p>
+<p class="a">"I cannot compute internal consistency on a single item, so there is no alpha to report for it, and I would not pretend otherwise. What I can say is that single-item measures of a concrete, directly experienced state are more defensible than single-item measures of a broad latent trait, because the participant is being asked something they can answer directly rather than something that has to be inferred from several indicators. It still stands as a limitation, and the correct fix is a validated multi-item problematic-use measure, which is what I would use in a replication."</p>
+<p class="push">"So how much weight would you put on that finding?" &mdash; "Less than on my frequency and ever-consumed findings, which used validated instruments throughout. I would present the perceived-control result as convergent with them rather than as standing alone."</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC11">Why measure perceived control at all, when you already had frequency?</p>
+<p class="a">"Because frequency is not the clinical variable. Nothing in DSM-5-TR or ICD-11 turns on how often a behaviour occurs; what turns the corner into disorder is impaired control, distress and functional impairment. ICD-11's Compulsive Sexual Behaviour Disorder is explicitly built on failure to control repetitive sexual behaviour, not on a frequency threshold. So if I only measured frequency, I would be measuring the thing that does not diagnose anybody. Perceived control is the variable that maps onto the clinical criterion, and having both let me show they behave differently."</p>
+<p class="why">This answer takes a methods question and turns it into a clinical one, which is the direction of travel a clinical psychology panel wants from you.</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC12">What does the perceived-control finding mean clinically?</p>
+<p class="a">"It supports screening for dysregulation rather than for use. The person to be concerned about is not the one who consumes most, it is the one whose compulsivity score is high and who reports that they cannot control it. That reframes the clinical question from 'how much do you watch' to 'what happens when you try to stop', which is a far more useful thing to ask in an intake. And the conscientiousness result points the same way: a self-regulation trait tracking a self-regulation outcome. It is consistent with a behavioural-addiction framing and against a moral one."</p>
+</div>
+
+<div class="qa" data-notap>
+<p class="q" data-n="PC13">What would you do differently on this variable?</p>
+<p class="a">"Three things. Replace the single author-built item with a validated problematic-use measure so the outcome has published psychometrics. Add at least a second time point, because a cross-sectional design cannot tell me whether low perceived control precedes heavy use or follows it, and clinically that ordering is the whole question. And choose a compulsivity measure with less item overlap with the control outcome, so the two constructs are cleanly separated."</p>
+</div>
+
+<h3>The two corrections from your own draft, while it is open</h3>
+
+<p>Two things a psychometrically literate panellist will test, and both are easy marks if you have them exactly right.</p>
+
+<table class="nums">
+<tr><th>Measure</th><th>The correct attribution</th><th>What they push with</th></tr>
+<tr><td><b>Sexual Compulsivity Scale</b></td><td><b>Kalichman and Rompa, 1995.</b> Ten items, self-report, developed in HIV sexual-risk research. Internal consistency <b>alpha .85 to .91</b>. Measures preoccupation with sexual thoughts and failure to control sexual behaviour.</td><td>"What is its reliability?" &rarr; alpha .85 to .91, and it carried my main finding, which is why the reliability matters.</td></tr>
+<tr><td><b>BFI-10</b></td><td><b>Rammstedt and John, 2007.</b> Ten items, two per trait, five-point Likert, some reverse-scored, measures OCEAN. <b>Not</b> Costa and McCrae.</td><td>"Why such a short measure?" &rarr; it is a validated 10-item version, chosen to keep an already sensitive survey short and reduce drop-out. Then own the reliability cost.</td></tr>
+</table>
+
+<div class="trap">
+<b>The Costa and McCrae trap.</b> Costa and McCrae gave the field the five-factor model and the NEO-PI-R. They did <b>not</b> write the BFI-10. The BFI lineage is John's, and the 10-item short form is <b>Rammstedt and John, 2007</b>. If the panel asks who your personality measure is by, the answer is Rammstedt and John. If they ask who the five-factor model is by, the answer is Costa and McCrae. Saying both names in the right places is the single cleanest way to sound like you know your instrument rather than just your textbook. The long version of the personality answer is on the <a href="../#/read/personality-viva">Personality page</a>.
+</div>
+
+<div class="clin-focus">
+<b>If you get thirty seconds and nothing else.</b> "Perceived control was my third outcome, alongside whether people consumed and how often. It was measured by a self-report item from the screening section I constructed, on an ordered scale, not by a separate published instrument, and I would report it as author-built. Because the outcome was ordered categories rather than a continuous score, I analysed it with ordinal logistic regression in SPSS, the same test I used for frequency. Sexual compulsivity significantly predicted lower perceived control, p = .002; conscientiousness significantly predicted perceived control, B = &minus;.349, p = .009; aggression had a small significant effect, p = .038; the other four traits did not reach significance. The clinical reading is that you screen for loss of control, not for volume of use."
+</div>
+
 
 <h2 id="vign" class="yr">12 · Vignettes</h2>
 

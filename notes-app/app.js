@@ -50,7 +50,7 @@
     { key: "biopsych", name: "Biopsych", short: "Biopsych",
       acc: "#C0462D", ink: "#A3361F", night: "#EC8E76",
       sub: "Neurons, the brain, neurotransmitters, sensation",
-      books: ["pinel", "biopsychology", "unit4-biopsych", "psycho-didi-biology"] },
+      books: ["pinel", "pinel-figures", "biopsychology", "unit4-biopsych", "psycho-didi-biology"] },
     { key: "cognitive", name: "Cognitive", short: "Cognitive",
       acc: "#1C7684", ink: "#155F6B", night: "#72C3CF",
       sub: "Attention, perception, memory, learning, thinking, intelligence",
@@ -73,16 +73,17 @@
               "assessment", "psych-tests", "psycho-didi-testing"] },
     { key: "prep", name: "Exam prep", short: "Exam prep",
       acc: "#CF721C", ink: "#9E500E", night: "#EFA75F",
-      sub: "Strategy, quick reference, systems and history, mock fixes, interview",
+      sub: "Strategy, quick reference, systems and history, your misses and gap maps, interview",
       books: ["master-guide", "high-yield-gaps", "nimhans-2026-paper", "concepts", "lookalikes", "textbook", "requested-topics", "systems-theories",
               "systems-theories-explained", "psycho-didi-history", "psycho-didi-cheatsheets", "mocks",
-              "exam-papers", "therapy-style"] }
+              "exam-papers", "therapy-style", "gap-map", "gap-analysis", "jss-misses", "missed-concepts",
+              "recall-14", "ihbas-2024-topics", "books"] }
   ];
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
     sub: "Amity, RML, SGT, the Manipal viva sheet and the St John's, JSS and IHBAS prep. Closed cycles, every page kept.",
     books: ["amity", "amity-task", "amity-study-pack", "amity-syllabus", "rml-study-material", "rml-task",
-            "rml-2020-cutoff", "rml-2020-nine", "sgt-study-material", "manipal-viva", "manipal-interview",
+            "rml-2020-cutoff", "rml-2020-nine", "rml-2020-wrong", "sgt-study-material", "sgt-plan", "manipal-viva", "manipal-interview",
             "st-johns", "jss-interview", "ihbas-vs-rml", "ihbas-last-days", "pyq-coverage"] };
   var GROUPS = {};
 

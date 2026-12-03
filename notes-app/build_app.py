@@ -49,6 +49,9 @@ SECTIONS = [
     ("mocks",     "Mocks & Weak Spots",    "Every debrief reorganised by what kept costing marks", "#be123c", "#831843"),
 ]
 
+TOPBAR = r'<div class="topbar">.*?</nav>\s*(?:<span class="countdown-chip"[^>]*>.*?</span>\s*)?</div>\s*</div>'  # the old site header on ../site.css pages
+SW_REG = r'<script>\s*if \("serviceWorker" in navigator\).*?</script>'  # the prep site's own service worker, never from inside the Library
+
 # ---- Books -------------------------------------------------------------
 # kind "merged"  -> merged/<slug>.html (inner article HTML, uses book.css classes)
 # kind "note"    -> notes/<src>/index.html (or notes/<src>.html), chrome stripped
@@ -107,6 +110,32 @@ BOOKS = [
     dict(slug="ihbas-last-days", shelf="plans", kind="page", src="ihbas",
          short="IHBAS: the Last 4 Days",
          blurb="The IHBAS entrance plan for 29 Nov 2026: paper, timing, centres and the last four days. You did not sit it; kept for the record."),
+    # third batch, moved 3 Dec 2026: misses, gap maps, books. css= the site.css parts (site-parts.css),
+    # js= data files the page's own script reads (paths as the page wrote them)
+    dict(slug="ihbas-2024-topics", shelf="mocks", kind="page", src="ihbas-2024-topics", keep_js=True,
+         short="IHBAS 2024: Every Topic, Rated and Studied",
+         blurb="All 100 questions of the real IHBAS 2024 paper and every one of their options, as 84 topics: what each question asked, the topics sitting in the wrong options, rated by you and taught."),
+    dict(slug="jss-misses", shelf="mocks", kind="page", src="jss-misses", css="site-parts.css", drop=[TOPBAR],
+         short="JSS Mock: Your 20 Misses",
+         blurb="Your JSS PYQ mock of 19 Oct: every one of the 20 misses taken apart, the answer, why your pick pulled you, and the concept from scratch. Arguable keys are flagged, not picked for you."),
+    dict(slug="missed-concepts", shelf="mocks", kind="page", src="missed-concepts", keep_js=True,
+         css="site-parts.css", drop=[TOPBAR], js=["../take/data-nimhans26.js?v=20261127-ugc13fc"],
+         short="NIMHANS 31 May: the 9 Concepts You Asked About",
+         blurb="Questions 36 to 41 and the rest you sent right after the NIMHANS paper on 31 May, each with the answer and the concept from scratch. Reads the same question file as the mock."),
+    dict(slug="recall-14", shelf="mocks", kind="page", src="recall-14", keep_js=True,
+         css="site-parts.css", drop=[TOPBAR], js=["../take/data-recall14.js?v=20261127-r14fc"],
+         short="Your 14 Recall Questions: the Why",
+         blurb="The 14 questions you typed from memory on 5 Aug, each with the answer, the concept from scratch and the trap. Reads the same question file as the recall mock."),
+    dict(slug="gap-analysis", shelf="mocks", kind="page", src="results/gap-analysis", css="site-parts.css", drop=[TOPBAR],
+         short="Gap Analysis: Every Paper, Every Miss",
+         blurb="Every attempt where your answers came through question by question (RML 2020, IHBAS, JSS): what you missed, the pattern behind it, and the name-to-idea questions counted paper by paper."),
+    dict(slug="gap-map", shelf="mocks", kind="page", src="results/gap-map", keep_js=True,
+         css="site-parts.css", drop=[TOPBAR], js=["../analysis/data.js"],
+         short="Gap Map: Your Misses Across Every Mock",
+         blurb="Reads the mocks you've attempted on this device and shows which holes show up again and again, by section and by topic, then builds the study list straight from your own misses."),
+    dict(slug="books", shelf="mocks", kind="page", src="books", css="site-parts.css", drop=[TOPBAR],
+         short="Entrance Books: What to Buy, What You Have",
+         blurb="The prep books and coaching for the RCI clinical psychology entrances: what each costs today, whether you already have it, and which Library book covers the same ground."),
     # --- Final Exam Textbook: one book per chapter, listed in merged/final-books.json by /tmp/fx_book/build/ship.py ---
     *[dict(slug=x["slug"], shelf="final", kind="merged", css="textbook.css", search_cap=60000, short=x["short"], blurb=x["blurb"])
       for x in (json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "merged", "final-books.json")))
@@ -285,9 +314,9 @@ BOOKS = [
          short="Cheat Sheets",
          blurb="The rapid-revision recall bank: who-did-what for theories, tests, therapies and experiments, the named effects, a compressed DSM table and the full discipline timeline, all as scannable tables."),
     # --- Interview Prep ---
-    dict(slug="manipal-viva", shelf="interview", kind="merged", search_cap=40000,
+    dict(slug="manipal-viva", shelf="interview", kind="merged", search_cap=40000, site="manipal-viva",
          short="The Full Manipal Viva Sheet",
-         blurb="All 141 viva questions with the model answer written word for word, in the order a clinical psychology panel actually walks through them: openers, the Definitions Bank, core definitions, MSE and assessment, psychometrics, psychopathology, therapy schools, ethics, research and the dissertation, and the closing questions. The Definitions Bank is the general-concept section, 29 of them, personality through conformity, each one as a single-line definition with the theorist attached and the follow-up they always push with. Every answer is built to one shape, definition then theorist then example then stop, because that is what gets marked in an oral. Drill mode hides every answer so you can say it out loud first and tap the card to check yourself."),
+         blurb="All 179 viva questions with the model answer written word for word, in the order a clinical psychology panel actually walks through them: openers, the Definitions Bank, core definitions, MSE and assessment, psychometrics, psychopathology, therapy schools, ethics, research and the dissertation, and the closing questions. The Definitions Bank is the general-concept section, 29 of them, personality through conformity, each one as a single-line definition with the theorist attached and the follow-up they always push with. Every answer is built to one shape, definition then theorist then example then stop, because that is what gets marked in an oral. Drill mode hides every answer so you can say it out loud first and tap the card to check yourself."),
     # old prep-site interview pages, moved here 3 Dec 2026 (kind "page")
     dict(slug="dissertation", shelf="interview", kind="page", src="dissertation",
          short="Your Dissertation: Interview Prep Sheet",
@@ -338,6 +367,17 @@ BOOKS = [
     dict(slug="amity-syllabus", shelf="amity", kind="page", src="amity-syllabus",
          short="Amity Jaipur: the Full MA Syllabus",
          blurb="The official Amity (AIBAS) MA Clinical / Counselling syllabus, topic by topic across both years."),
+    dict(slug="rml-2020-wrong", shelf="rml", kind="page", src="rml-2020-wrong", keep_js=True,
+         js=["data.js", "/sihan-met-flashcards/take/data-fig.js?v=20261121-fig"],
+         short="RML 2020: Your 364, and the Nine Behind It",
+         blurb="Whether your 364 was the x4 conversion or the result screen's own number, settled with the arithmetic, and the nine questions you missed, pulled off this device, each with the full answer and the trap."),
+    dict(slug="sgt-plan", shelf="sgt", kind="page", src="sgt-plan", keep_js=True,
+         css="site-parts.css", drop=[TOPBAR, SW_REG],
+         short="SGT: the 6-Day Battle Plan",
+         blurb="The SGT plan for 5 to 11 July: one spine instead of ten resources, the day-by-day blocks, the trap log and a checklist that saves on this device."),
+    dict(slug="pinel-figures", shelf="depth", kind="page", src="pinel-figures", keep_js=True,
+         short="Pinel Diagram Atlas",
+         blurb="Every diagram and table in Pinel and Barnes, Biopsychology 11e, lifted straight out of the book and laid out chapter by chapter, each tagged with its sub-section in the full-depth book. Search by caption, section or figure number; tap to open full size."),
 ]
 
 GATE_STYLE = "html.gate-locked body{display:none!important}"
@@ -405,23 +445,25 @@ def extract_note(html_text, keep_js=False):
 # A prep-site reading page that moved into the Library (kind "page"): the
 # original stays where it was, as this book's source and its archive copy, and
 # a redirect at the top of its <head> sends visitors to the chapter instead.
-MOVED = {b["src"]: b["slug"] for b in BOOKS if b["kind"] == "page"}
+# site= on a merged book: an old prep-site page whose content now lives in that book
+MOVED = {(b["src"] if b["kind"] == "page" else b["site"]): b["slug"]
+         for b in BOOKS if b["kind"] == "page" or b.get("site")}
 REDIRECT_MARK = "data-library-redirect"
 
-def redirect_block(slug):
-    url = "../notes-app/#/read/" + slug
+def redirect_block(slug, src):
+    url = "../" * (src.count("/") + 1) + "notes-app/#/read/" + slug
     return ('<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the\n'
             '     Library chapter "%s" and as the archive copy, and bounces on load. Edit it here, then run\n'
             '     notes-app/build_app.py. -->\n'
             '<script %s>location.replace("%s"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>\n'
             '<noscript><meta http-equiv="refresh" content="0;url=%s"></noscript>\n') % (slug, REDIRECT_MARK, url, url)
 
-def ensure_redirect(path, slug):
+def ensure_redirect(path, slug, src):
     raw = open(path, encoding="utf-8").read()
     if REDIRECT_MARK in raw:
         return
     m = re.search(r"<head[^>]*>\n?", raw, re.I)
-    raw = raw[:m.end()] + redirect_block(slug) + raw[m.end():]
+    raw = raw[:m.end()] + redirect_block(slug, src) + raw[m.end():]
     open(path, "w", encoding="utf-8").write(raw)
 
 def relink_moved(content):
@@ -431,7 +473,7 @@ def relink_moved(content):
         if not slug:
             return m.group(0)
         return 'href="../#/read/%s%s"' % (slug, "?at=" + m.group(2) if m.group(2) else "")
-    return re.sub(r'href="(?:(?:\.\./)+|/sihan-met-flashcards/)([a-z0-9-]+)/(?:index\.html)?(?:#([^"]*))?"',
+    return re.sub(r'href="(?:(?:\.\./)+|/sihan-met-flashcards/)([a-z0-9-]+(?:/[a-z0-9-]+)?)/(?:index\.html)?(?:#([^"]*))?"',
                   fix, content)
 
 READER_TMPL = """<!DOCTYPE html>
@@ -475,11 +517,13 @@ def main():
             title = strip_tags(tm.group(1)) if tm else b["short"]
             # a book's own <style> block is not text (word count, search snippet)
             plain = strip_tags(re.sub(r"<style[^>]*>.*?</style>", " ", content, flags=re.S | re.I))
+            if b.get("site"):
+                ensure_redirect(os.path.join(SITE, b["site"], "index.html"), slug, b["site"])
         else:  # passthrough note, or a moved prep-site page
             src = b["src"]
             if b["kind"] == "page":
                 p = os.path.join(SITE, src, "index.html")
-                ensure_redirect(p, slug)
+                ensure_redirect(p, slug, src)
             else:
                 p = os.path.join(NOTES, src, "index.html")
                 if not os.path.isfile(p):
@@ -489,6 +533,7 @@ def main():
             for pat in b.get("drop", []):
                 raw = re.sub(pat, "", raw, count=1, flags=re.S)
             title, styles, content, plain = extract_note(raw, keep_js=b.get("keep_js", False))
+            content = "".join('<script src="%s"></script>\n' % s for s in b.get("js", [])) + content
             content = rebase_links(content, os.path.dirname(p))
             # drill cards answer to a tap, so a tap on one must not turn the page
             content = content.replace('<div class="qa"', '<div class="qa" data-notap')

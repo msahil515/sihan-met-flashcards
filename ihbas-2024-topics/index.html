@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "ihbas-2024-topics" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/ihbas-2024-topics"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/ihbas-2024-topics"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -38,7 +43,7 @@
   .row .n{flex:0 0 26px;font-weight:800;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .row .t{flex:1;font-size:14px;line-height:1.45;color:var(--text)}
   .row .t a{color:inherit;text-decoration:none}
-  .star{color:#e0a43a;font-weight:800}
+  .star{color:var(--night-amber,#8A5A00);font-weight:800}
   .new{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;
     background:#7a5bd0;border-radius:5px;padding:1px 6px;vertical-align:2px}
   .rb button.cm{width:auto;padding:0 9px;font-size:15px}

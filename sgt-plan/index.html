@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "sgt-plan" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/sgt-plan"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/sgt-plan"></noscript>
 <meta charset="UTF-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -55,7 +60,7 @@
   .spine b { color: var(--text); }
   .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
   .cta { display: inline-block; padding: 11px 18px; border-radius: 9px; font-weight: 600; font-size: 14px; text-decoration: none; }
-  .cta.primary { background: #1f6feb; color: #fff; }
+  .cta.primary { background: #1f6feb; color: #fff !important; }
   .cta.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); }
 </style>
 <link rel="manifest" href="/sihan-met-flashcards/manifest.webmanifest">
@@ -242,7 +247,8 @@ const examDate = new Date('2026-07-11T00:00:00+05:30');
 function updateCountdown() {
   const ms = examDate - new Date();
   const d = ms > 0 ? Math.floor(ms / 86400000) : 0;
-  document.getElementById("countdownChip").textContent = "Prep 2026";
+  const chip = document.getElementById("countdownChip");
+  if (chip) chip.textContent = "Prep 2026";
   document.getElementById("heroDays").textContent = d;
 }
 
