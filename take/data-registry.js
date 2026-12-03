@@ -14,6 +14,19 @@ const MOCKS = [
     tags: ["100% real PYQ", "DIMHANS", "100 Q", "-0.25 like the real paper", "none seen before", "source-badged", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-motivation",
+    title: "UPSE Practice 1: Motivation and Emotion",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by motivation and emotion",
+    path: "../take/screen.html?m=upse-pt-motivation",
+    total: 50,
+    storageKey: "upse-pt-motivation-results-v1",
+    sections: { motivation: 25, emotion: 25 },
+    blurb: "The Motivation and Emotion practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 48; Q18 (which example fits Schachter-Singer) and Q19 (Murray or McClelland) are arguable, and the card says so. Covers theories of emotion (James-Lange, Cannon-Bard, Schachter-Singer, affective primacy, opponent process, facial feedback), Yerkes-Dodson, drive and incentive theory, Maslow, Murray's needs, conflicts, hunger and the hypothalamus. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1085,6 +1098,9 @@ const GROUPS = [
   { id: "dimhans", title: "DIMHANS Dharwad (7 Dec)",
     sub: "DIMHANS Master of Clinical Psychology entrance Mon 7 Dec: 100 MCQs, 90 minutes, -0.25 per wrong, 50 net to qualify, interview Thu 10 Dec. Plan on the DIMHANS page, interview in Name Lock",
     members: ["dimhans-mock-1"] },
+  { id: "upse", title: "UPSE portal tests",
+    sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. More come in once you OK the first one",
+    members: ["upse-pt-motivation"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
