@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>html.gate-locked body{display:none!important}</style>
+<script>document.documentElement.classList.add("gate-locked")</script>
+<script src="/sihan-met-flashcards/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc21a">
+<title>Sihan's prep: poster</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
+<link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../cr.js"></script>
+<style>
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --ink: #0d0d12; --paper: #f6f4ee; --yellow: #ffc21a; --cobalt: #1f3bd6; --red: #ec3b2f; --green: #11a55c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--ink); font: 480 17px/1.45 "Archivo", system-ui, sans-serif; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+.blk { padding: 26px 26px 30px; position: relative; }
+.blk h2 { font-stretch: 125%; font-weight: 900; font-size: clamp(34px, 6vw, 56px); line-height: .9; letter-spacing: -.02em; }
+
+/* the countdown block: half the screen */
+.hero { background: var(--yellow); min-height: 50vh; display: grid; align-content: space-between; gap: 20px; padding-top: 18px; }
+.hero .top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-stretch: 110%; }
+.hero .top span { font-weight: 600; font-size: 14px; font-stretch: 100%; }
+.count { display: flex; align-items: flex-end; gap: 4px 22px; flex-wrap: wrap; }
+.count .n { font-stretch: 125%; font-weight: 900; font-size: clamp(180px, 42vw, 360px); line-height: .74; letter-spacing: -.06em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+.count .side { padding-bottom: 6px; }
+.count .u { font-stretch: 125%; font-weight: 900; font-size: clamp(40px, 8vw, 72px); line-height: .9; }
+.count .hms { font-stretch: 110%; font-weight: 800; font-size: clamp(26px, 4.8vw, 40px); font-variant-numeric: tabular-nums; margin-top: 6px; }
+.hero h1 { font-stretch: 125%; font-weight: 900; font-size: clamp(34px, 6.4vw, 60px); line-height: .92; letter-spacing: -.02em; }
+.hero .when { margin-top: 8px; font-weight: 560; max-width: 52ch; }
+.hero .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 800; font-stretch: 110%; }
+.btn.alt { background: transparent; color: inherit; box-shadow: inset 0 0 0 3px currentColor; }
+
+.closing { background: var(--ink); color: var(--paper); }
+.closing .row { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; align-items: end; margin-top: 16px; text-decoration: none; }
+.closing .big { font-stretch: 125%; font-weight: 900; font-size: clamp(76px, 15vw, 130px); line-height: .8; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.closing .big small { display: block; font-size: 22px; line-height: 1.1; margin-top: 8px; }
+.closing h3 { font-stretch: 115%; font-weight: 850; font-size: 26px; line-height: 1.05; }
+.closing p { opacity: .8; font-size: 15px; margin-top: 6px; }
+
+.waiting { background: var(--paper); }
+.waiting .hd { display: flex; align-items: flex-end; gap: 18px; }
+.waiting .hd .n { font-stretch: 125%; font-weight: 900; font-size: clamp(90px, 16vw, 150px); line-height: .76; color: var(--red); }
+.waiting ol { margin: 20px 0 18px; padding: 0; list-style: none; counter-reset: q; }
+.waiting li { border-top: 3px solid var(--ink); padding: 10px 0; font-weight: 700; font-size: 19px; display: grid; grid-template-columns: 40px 1fr; }
+.waiting li::before { counter-increment: q; content: counter(q); font-stretch: 125%; font-weight: 900; }
+
+.apps { background: var(--cobalt); color: #fff; }
+.apps .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 18px; background: #fff; border: 3px solid #fff; }
+.apps .grid a { background: var(--cobalt); padding: 18px; text-decoration: none; display: grid; gap: 10px; align-content: start; min-height: 160px; }
+.apps img { width: 52px; height: 52px; border-radius: 12px; }
+.apps b { font-stretch: 120%; font-weight: 900; font-size: 24px; line-height: 1; }
+.apps span { font-size: 14px; opacity: .85; }
+.apps .dl { display: inline-block; margin-top: 16px; font-weight: 800; font-stretch: 110%; }
+
+.trk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--ink); gap: 0; }
+.trk a { padding: 24px 22px 28px; text-decoration: none; display: grid; gap: 10px; align-content: start; min-height: 200px; }
+.trk a:nth-child(1) { background: var(--paper); }
+.trk a:nth-child(2) { background: var(--yellow); }
+.trk a:nth-child(3) { background: #fff; }
+.trk b { font-stretch: 125%; font-weight: 900; font-size: clamp(26px, 3.6vw, 38px); line-height: .9; }
+.trk span { font-size: 15px; font-weight: 560; }
+.tally { display: grid; gap: 2px; }
+.tally i { font-style: normal; display: flex; gap: 8px; align-items: center; }
+.tally i::before { content: ""; width: 12px; height: 12px; background: var(--c); }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--ink); padding: 0 0 env(safe-area-inset-bottom); }
+.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 2px 9px; color: var(--paper); text-decoration: none; font-size: 13px; font-weight: 700; }
+.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; }
+.tabs a[aria-current="page"] { background: var(--yellow); color: var(--ink); }
+
+@media (min-width: 1000px) {
+  .page { display: grid; grid-template-columns: 1.25fr 1fr; }
+  .hero { grid-row: span 2; min-height: 0; }
+  .apps, .trk { grid-column: 1 / -1; }
+  .apps .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .count .n { font-size: 300px; }
+}
+@media (max-width: 640px) {
+  .blk { padding: 20px 16px 24px; }
+  .trk { grid-template-columns: 1fr; }
+  .trk a { min-height: 0; }
+  .tabs a { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="blk hero">
+    <div class="top">Sihan's prep <span>Version b: poster</span></div>
+    <div>
+      <div class="count" role="timer"><span class="n" id="dd">-</span><span class="side"><span class="u" id="du">days</span><span class="hms" id="hms" style="display:block">--:--:--</span></span></div>
+    </div>
+    <div>
+      <h1 id="name">Loading</h1>
+      <p class="when" id="when"></p>
+      <p class="when" id="then" style="font-weight:700"></p>
+      <div class="acts" id="acts"></div>
+    </div>
+  </section>
+
+  <section class="blk closing">
+    <h2>Closing soon</h2>
+    <div id="closing"></div>
+  </section>
+
+  <section class="blk waiting">
+    <div class="hd"><span class="n" id="wn">-</span><h2>waiting on you</h2></div>
+    <ol id="wl"></ol>
+    <a class="btn" href="../progress/#waiting">Answer them</a>
+  </section>
+
+  <section class="blk apps">
+    <h2>Apps</h2>
+    <div class="grid" id="apps"></div>
+    <a class="dl" href="../apps/">All downloads, for phone, Tab S6 and S11 Ultra</a>
+  </section>
+
+  <section class="trk">
+    <a href="../admissions/"><b>Admissions</b><span class="tally" id="t-adm"></span></a>
+    <a href="../news/"><b>News</b><span id="t-news"></span></a>
+    <a href="../progress/"><b>Progress</b><span id="t-prog"></span></a>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Pages">
+  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
+  <a href="../admissions/"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
+  <a href="../news/"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
+  <a href="../progress/"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+  <a href="../apps/"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>Downloads</a>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, esc = CR.esc;
+  var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+  $("apps").innerHTML = CR.APPS.map(function (a) {
+    return '<a href="' + a.url + '"><img src="' + a.icon + '" alt=""><b>' + a.name + "</b><span>" + a.what + "</span></a>";
+  }).join("");
+
+  CR.homeData().then(function (d) {
+    if (d.exam) {
+      var x = d.exam;
+      $("name").textContent = x.name;
+      $("when").textContent = x.when + (x.detail ? ". " + x.detail : "");
+      $("then").innerHTML = d.then.map(function (t) { return "Then " + esc(t.label.toLowerCase()) + ", " + esc(t.when) + " (" + t.left.n + " " + t.left.u + ")"; }).join("<br>");
+      var tick = function () {
+        var ms = Math.max(0, x.at - Date.now()), days = Math.floor(ms / CR.DAY);
+        $("dd").textContent = days;
+        $("du").textContent = days === 1 ? "day" : "days";
+        $("hms").textContent = pad(Math.floor(ms % CR.DAY / CR.HOUR)) + ":" + pad(Math.floor(ms % CR.HOUR / CR.MIN)) + ":" + pad(Math.floor(ms % CR.MIN / 1000));
+      };
+      tick(); setInterval(tick, 1000);
+      var acts = "";
+      if (x.link) acts += '<a class="btn" href="' + esc(x.link.url) + '">' + esc(x.link.label) + "</a>";
+      if (x.c.id === "dimhans") acts += '<a class="btn alt" href="/sihan-met-flashcards/name-lock/app/index.html#dim">Interview world</a>';
+      $("acts").innerHTML = acts;
+    } else { $("name").textContent = "No exam booked right now"; }
+
+    $("closing").innerHTML = d.closing.length ? d.closing.map(function (c) {
+      return '<a class="row" href="../admissions/#' + esc(c.id) + '"><span class="big">' + c.left.n + "<small>" + c.left.u + " left</small></span>" +
+        "<span><h3>" + esc(c.name) + ": " + esc(c.label.toLowerCase()) + "</h3><p>" + esc(c.when) + (c.detail ? ". " + esc(c.detail) : "") + "</p></span></a>";
+    }).join("") : '<p style="margin-top:12px">Nothing closes in the next 7 days.</p>';
+
+    $("wn").textContent = d.waiting.length;
+    $("wl").innerHTML = d.waiting.map(function (it) { return "<li>" + esc(CR.plain(it.t)) + "</li>"; }).join("");
+    var t = d.tally, C = { warn: "#ffc21a", go: "#11a55c", idle: "#9a9aa6", stop: "#ec3b2f" };
+    $("t-adm").innerHTML = ["warn", "go", "idle", "stop"].filter(function (k) { return t[k]; }).map(function (k) {
+      return '<i style="--c:' + C[k] + '">' + t[k] + " " + CR.STATE_WORD[k].toLowerCase() + "</i>";
+    }).join("");
+    $("t-news").textContent = d.news && d.news.top ? "Latest, " + CR.shortDay(d.news.top.date) + ": " + d.news.top.title : "";
+    $("t-prog").textContent = d.waiting.length + " waiting on you, " + d.owed + " still owed, " + d.watch + " on watch";
+  }).catch(function (e) { $("name").textContent = "Couldn't load: " + e.message; });
+})();
+</script>
+</body>
+</html>

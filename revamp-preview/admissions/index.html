@@ -6,37 +6,41 @@
 <script>document.documentElement.classList.add("gate-locked")</script>
 <script src="/sihan-met-flashcards/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191b1f">
+<meta name="theme-color" content="#dfe6f1">
 <title>Admissions: Sihan's prep</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
-<link rel="preload" href="../fonts/plex-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../cr.css">
 <script src="../cr.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="cr-top">
-    <a class="cr-brand" href="../">Sihan's prep</a>
-    <span class="cr-preview">Preview, not live yet</span>
-    <button class="cr-theme" id="cr-theme" type="button">Day mode</button>
+  <header class="top">
+    <a class="brand" href="../">Sihan's prep</a>
+    <span class="preview">Preview, not live yet</span>
+    <div class="theme" role="group" aria-label="Look">
+      <button type="button" data-t="day"><span class="bub sm"></span>Day</button>
+      <button type="button" data-t="night"><span class="bub sm"></span>Night</button>
+    </div>
   </header>
 
   <div class="page-h">
     <h1>Admissions</h1>
-    <p id="lede">The colleges on your radar. Every date is off the official notice.</p>
+    <p id="lede">The colleges on your radar, one hall ticket each. Every date is off the official notice.</p>
   </div>
 
   <div class="chips" id="chips" role="group" aria-label="Show"></div>
-  <div class="cards" id="cards"><p class="loading">Loading</p></div>
+  <div class="tickets" id="cards"><p class="loading">Loading</p></div>
 
-  <p class="foot-link"><a class="btn ghost" href="/sihan-met-flashcards/admissions/">Full tracker: all 96 RCI colleges, fees, metro list</a></p>
+  <p class="foot-link"><a class="btn ghost" href="/sihan-met-flashcards/admissions/">Full tracker: all 96 RCI colleges, fees and the metro list</a></p>
 </div>
 
-<nav class="cr-tabs" aria-label="Pages">
-  <a href="../"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
-  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
-  <a href="../news/"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
-  <a href="../progress/"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+<nav class="tabs" aria-label="Pages">
+  <a href="../"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg></span>Home</a>
+  <a href="./" aria-current="page"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg></span>Admissions</a>
+  <a href="../news/"><span class="bub"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>News</a>
+  <a href="../progress/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg></span>Progress</a>
+  <a href="../apps/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span>Downloads</a>
 </nav>
 
 <script>
@@ -54,25 +58,31 @@
     });
     var counts = { all: list.length, warn: 0, go: 0, idle: 0, stop: 0 };
     list.forEach(function (x) { counts[x.st.s]++; });
-    document.getElementById("lede").textContent = "The colleges on your radar. Every date is off the official notice. Last updated " +
+    document.getElementById("lede").textContent = "The colleges on your radar, one hall ticket each. Every date is off the official notice. Last updated " +
       CR.when(w.updated) + " IST.";
 
     cards.innerHTML = list.map(function (x) {
       var c = x.c, st = x.st, h = "";
-      h += '<article class="panel col-card st-' + st.s + (st.s === "stop" ? " dim" : "") + '" id="' + esc(c.id) + '" data-st="' + st.s + '">';
-      h += '<div class="top"><h2>' + esc(c.name) + '</h2><span class="pill">' + esc(st.word) + "</span></div>";
-      h += '<p class="course">' + esc(c.course) + "</p>";
+      var stampWord = { warn: st.ms < CR.DAY ? "Closes today" : "Closing soon", go: "Open", idle: "Not out yet", stop: "Closed" }[st.s];
+      if (st.s === "stop") {
+        h += '<article class="sheet ticket shut st-stop" id="' + esc(c.id) + '" data-st="stop"><div class="body">' +
+          "<h2>" + esc(c.name) + '</h2><span class="stamp">' + stampWord + '</span><p class="final">' + esc(st.text) + ". " + esc(c.course) + "</p></div></article>";
+        return h;
+      }
+      h += '<article class="sheet ticket st-' + st.s + '" id="' + esc(c.id) + '" data-st="' + st.s + '"><div class="stub">';
       if (st.next) {
         var l = CR.left(st.ms);
-        h += '<div class="next"><span class="big">' + l.n + "<small>" + l.u + "</small></span>" +
-          '<span class="lbl"><b>' + esc(st.next.label) + "</b>" + esc(CR.when(st.next.at, st.next.allday)) + "</span></div>";
+        h += '<span class="n">' + l.n + '</span><span class="u">' + l.u + ' left</span><span class="what"><b>' + esc(st.next.label) + "</b>" + esc(CR.when(st.next.at, st.next.allday)) + "</span>";
       } else {
-        h += '<p class="final">' + esc(st.text) + "</p>";
+        h += '<span class="what"><b>' + esc(st.text) + "</b></span>";
       }
+      h += '<span class="stamp">' + stampWord + "</span></div>";
+      h += '<div class="body"><h2>' + esc(c.name) + '</h2><p class="course">' + esc(c.course) + "</p>";
       if (st.events.length) {
+        var nextAt = st.next ? st.next.at : null;
         h += '<ul class="dates">' + st.events.map(function (e) {
           var past = new Date(e.at).getTime() <= now;
-          return '<li class="' + (past ? "past" : "") + '"><span>' + esc(e.label) + '</span><span><span class="d">' + esc(CR.when(e.at, e.allday)) + "</span>" +
+          return '<li class="' + (past ? "past" : e.at === nextAt ? "next" : "") + '"><span class="bub"></span><span class="lbl">' + esc(e.label) + '</span><span><span class="d">' + esc(CR.when(e.at, e.allday)) + "</span>" +
             (e.detail && !past ? '<span class="x">' + esc(e.detail) + "</span>" : "") + "</span></li>";
         }).join("") + "</ul>";
       }
@@ -81,12 +91,12 @@
         var ext = /^https?:/.test(k.url);
         return '<a href="' + esc(k.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(k.label) + "</a>";
       }).join("") + "</div>";
-      return h + "</article>";
+      return h + "</div></article>";
     }).join("");
 
     chips.innerHTML = FILTERS.filter(function (f) { return f[0] === "all" || counts[f[0]]; }).map(function (f) {
       return '<button type="button" class="chip st-' + f[0] + '" data-f="' + f[0] + '" aria-pressed="' + (f[0] === "all") + '">' +
-        (f[0] === "all" ? "" : '<span class="dot"></span>') + f[1] + ' <span class="c">' + counts[f[0]] + "</span></button>";
+        '<span class="bub"></span>' + f[1] + ' <span class="c">' + counts[f[0]] + "</span></button>";
     }).join("");
     chips.addEventListener("click", function (ev) {
       var b = ev.target.closest(".chip"); if (!b) return;

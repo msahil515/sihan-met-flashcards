@@ -6,173 +6,219 @@
 <script>document.documentElement.classList.add("gate-locked")</script>
 <script src="/sihan-met-flashcards/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191b1f">
+<meta name="theme-color" content="#dfe6f1">
 <title>Sihan's prep</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/sihan-met-flashcards/icons/apple-touch-icon.png">
 <link rel="manifest" href="/sihan-met-flashcards/manifest.webmanifest">
-<link rel="preload" href="fonts/plex-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kalam-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cr.css">
 <script src="cr.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="cr-top">
-    <a class="cr-brand" href="./">Sihan's prep</a>
-    <span class="cr-preview">Preview, not live yet</span>
-    <button class="cr-theme" id="cr-theme" type="button">Day mode</button>
+  <header class="top">
+    <a class="brand" href="./">Sihan's prep</a>
+    <span class="preview">Preview, not live yet</span>
+    <div class="theme" role="group" aria-label="Look">
+      <button type="button" data-t="day"><span class="bub sm"></span>Day</button>
+      <button type="button" data-t="night"><span class="bub sm"></span>Night</button>
+    </div>
   </header>
 
   <main class="home">
-    <section class="panel hero" id="hero">
-      <p class="hero-what">Your next exam <span class="pill" id="hero-pill"></span></p>
-      <h2 id="hero-name">Loading</h2>
+    <section class="sheet hero" id="hero" aria-labelledby="hero-name">
+      <span class="stamp big" id="hero-stamp" hidden></span>
+      <h1 id="hero-name">Loading</h1>
       <p class="when" id="hero-when">&nbsp;</p>
-      <div class="board" id="board" role="timer" aria-live="off">
-        <div class="cell"><span class="digits" data-ghost="88" id="g-d"><span id="cd-d">--</span></span><span class="unit">days</span></div>
-        <div class="cell"><span class="digits" data-ghost="88"><span id="cd-h">--</span></span><span class="unit">hours</span></div>
-        <div class="cell"><span class="digits" data-ghost="88"><span id="cd-m">--</span></span><span class="unit">min</span></div>
-        <div class="cell"><span class="digits" data-ghost="88"><span id="cd-s">--</span></span><span class="unit">sec</span></div>
-      </div>
-      <p class="then" id="hero-then"></p>
+      <div class="roll" id="roll" role="timer" aria-live="off"></div>
+      <div class="then" id="hero-then"></div>
     </section>
 
-    <div class="pair">
-      <section class="panel" id="closing">
-        <h2>Closing soon</h2>
-        <div id="closing-body" class="loading">Loading</div>
-      </section>
-      <section class="panel" id="waiting">
-        <h2>Waiting on you <span class="count" id="w-count"></span></h2>
-        <div id="waiting-body" class="loading">Loading</div>
-      </section>
-    </div>
+    <section class="closing" id="closing" aria-label="Closing soon"></section>
 
-    <section class="trackers">
-      <h2 class="sec-h">Trackers</h2>
-      <div class="rows">
-        <a class="row" href="admissions/"><h3>Admissions</h3><span class="sum" id="sum-adm">Colleges and their dates</span><span class="go-to">Open</span></a>
-        <a class="row" href="news/"><h3>News</h3><span class="sum" id="sum-news">Notices, results and date changes</span><span class="go-to">Open</span></a>
-        <a class="row" href="progress/"><h3>Progress</h3><span class="sum" id="sum-prog">What's done, what's owed, what needs you</span><span class="go-to">Open</span></a>
-      </div>
+    <section class="sheet sheet-pad" id="waiting" aria-labelledby="w-h">
+      <div class="sec-h"><h2 id="w-h">Waiting on you</h2><span class="count" id="w-count"></span><a class="more" href="progress/#waiting">Add notes</a></div>
+      <div id="waiting-body"><p class="loading">Loading</p></div>
     </section>
 
-    <section class="appsec">
-      <h2 class="sec-h">Apps</h2>
+    <section class="wide" aria-labelledby="apps-h">
+      <div class="sec-h"><h2 id="apps-h">Apps</h2><span class="count">Open in the browser, or install on the tab or phone</span><a class="more" href="apps/">All downloads</a></div>
       <div class="apps">
-        <a class="app" href="/sihan-met-flashcards/tests-app/"><b>Tests</b><span>Every mock and past paper</span></a>
-        <a class="app" href="/sihan-met-flashcards/name-lock/app/index.html"><b>Name Lock</b><span>Names, theories and the interview world</span></a>
-        <a class="app" href="/sihan-met-flashcards/notes-app/"><b>Library</b><span>All your notes and reading</span></a>
-        <a class="app" href="https://msahil515.github.io/sihan-psych-notes/"><b>Textbook Library</b><span>Pinel, Schultz, Eysenck, Final Textbook</span></a>
-        <a class="app" href="/sihan-met-flashcards/downloads/"><b>Downloads</b><span>Install the apps on the tab or phone</span></a>
+        <div class="sheet app">
+          <img src="/sihan-met-flashcards/tests-app/icon.svg" alt="">
+          <h3>Tests</h3>
+          <p>Every mock and past paper, DIMHANS Mock 1 included</p>
+          <div class="acts"><a class="btn" href="/sihan-met-flashcards/tests-app/">Open</a><a class="btn ghost" href="apps/#tests">Install</a></div>
+        </div>
+        <div class="sheet app">
+          <img src="/sihan-met-flashcards/name-lock/app/icons/icon-180.png" alt="">
+          <h3>Name Lock</h3>
+          <p>Who said what, and the DIMHANS interview world</p>
+          <div class="acts"><a class="btn" href="/sihan-met-flashcards/name-lock/app/index.html">Open</a><a class="btn ghost" href="apps/#namelock">Install</a></div>
+        </div>
+        <div class="sheet app">
+          <img src="/sihan-met-flashcards/notes-app/icons/icon-192.png" alt="">
+          <h3>Library</h3>
+          <p>All your notes and reading</p>
+          <div class="acts"><a class="btn" href="/sihan-met-flashcards/notes-app/">Open</a><a class="btn ghost" href="apps/#library">Install</a></div>
+        </div>
+        <div class="sheet app">
+          <img src="https://msahil515.github.io/sihan-psych-notes/icon-192.png" alt="">
+          <h3>Textbook Library</h3>
+          <p>Pinel, Schultz, Eysenck and the Final Textbook</p>
+          <div class="acts"><a class="btn" href="https://msahil515.github.io/sihan-psych-notes/">Open</a><a class="btn ghost" href="apps/#textbooks">Install</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wide" aria-labelledby="trk-h">
+      <div class="sec-h"><h2 id="trk-h">Trackers</h2></div>
+      <div class="trk">
+        <a class="sheet" href="admissions/"><h3>Admissions</h3><span class="sum" id="sum-adm">Colleges and their dates</span></a>
+        <a class="sheet" href="news/"><h3>News</h3><span class="sum" id="sum-news">Notices, results and date changes</span></a>
+        <a class="sheet" href="progress/"><h3>Progress</h3><span class="sum" id="sum-prog">What's done, what's owed, what needs you</span></a>
       </div>
     </section>
   </main>
 </div>
 
-<nav class="cr-tabs" aria-label="Pages">
-  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
-  <a href="admissions/"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
-  <a href="news/"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
-  <a href="progress/"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+<nav class="tabs" aria-label="Pages">
+  <a href="./" aria-current="page"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg></span>Home</a>
+  <a href="admissions/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg></span>Admissions</a>
+  <a href="news/"><span class="bub"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>News</a>
+  <a href="progress/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg></span>Progress</a>
+  <a href="apps/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span>Downloads</a>
 </nav>
 
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+  var esc = CR.esc;
 
-  /* ---- hero countdown + closing soon + admissions tally ---- */
+  /* ---- the countdown, written in like a roll number: one column of bubbles 0-9 per digit ---- */
+  function buildRoll(daysDigits) {
+    var roll = $("roll"), h = '<div class="timing" aria-hidden="true">' + new Array(11).join("<i></i>") + "</div>", ci = 0;
+    [["d", daysDigits, "days"], ["h", 2, "hours"], ["m", 2, "min"], ["s", 2, "sec"]].forEach(function (g) {
+      h += '<div class="grp"><div class="cols">';
+      for (var c = 0; c < g[1]; c++) {
+        h += '<div class="col" id="c-' + g[0] + c + '" aria-hidden="true"><span class="box"></span>';
+        for (var n = 0; n < 10; n++) h += '<span class="bub" style="--i:' + ci + '">' + n + "</span>";
+        h += "</div>";
+        ci++;
+      }
+      h += '</div><span class="lab">' + g[2] + "</span></div>";
+    });
+    roll.innerHTML = h;
+  }
+  function setDigits(key, value, width) {
+    var s = String(value);
+    while (s.length < width) s = "0" + s;
+    for (var c = 0; c < width; c++) {
+      var col = $("c-" + key + c), d = +s[c];
+      if (!col || col.getAttribute("data-v") === s[c]) continue;
+      col.setAttribute("data-v", s[c]);
+      col.firstChild.textContent = s[c];
+      var bubs = col.querySelectorAll(".bub");
+      for (var n = 0; n < 10; n++) bubs[n].classList.toggle("on", n === d);
+    }
+  }
+
   CR.getJSON("admissions/watch.json").then(function (w) {
     var cols = w.colleges, now = Date.now();
 
-    var ex = CR.nextExam(cols, now), hero = $("hero");
+    var ex = CR.nextExam(cols, now);
     if (ex.length) {
       var first = ex[0], at = new Date(first.e.at).getTime();
+      var days0 = Math.floor(Math.max(0, at - now) / CR.DAY), dw = Math.max(2, String(days0).length);
       $("hero-name").textContent = (first.c.short || first.c.name) + " " + first.e.label.toLowerCase();
       $("hero-when").textContent = CR.when(first.e.at, first.e.allday) + (first.e.detail ? ". " + first.e.detail : "");
+      buildRoll(dw);
+      var roll = $("roll"), stamp = $("hero-stamp");
       var tick = function () {
-        var ms = Math.max(0, at - Date.now());
-        var st = CR.stateOf(ms);
-        hero.className = "panel hero st-" + st;
-        $("hero-pill").textContent = ms <= CR.SOON ? "Under a week" : "";
-        var d = Math.floor(ms / CR.DAY);
-        $("cd-d").textContent = pad(d);
-        $("g-d").setAttribute("data-ghost", d > 99 ? "888" : "88");
-        $("cd-h").textContent = pad(Math.floor(ms % CR.DAY / CR.HOUR));
-        $("cd-m").textContent = pad(Math.floor(ms % CR.HOUR / CR.MIN));
-        $("cd-s").textContent = pad(Math.floor(ms % CR.MIN / 1000));
+        var ms = Math.max(0, at - Date.now()), st = CR.stateOf(ms);
+        stamp.className = "stamp big st-" + st;
+        stamp.textContent = ms <= 0 ? "Today" : ms <= CR.SOON ? "Under a week" : "Booked";
+        stamp.hidden = false;
+        setDigits("d", Math.floor(ms / CR.DAY), dw);
+        setDigits("h", Math.floor(ms % CR.DAY / CR.HOUR), 2);
+        setDigits("m", Math.floor(ms % CR.HOUR / CR.MIN), 2);
+        setDigits("s", Math.floor(ms % CR.MIN / 1000), 2);
+        var d = Math.floor(ms / CR.DAY), hh = Math.floor(ms % CR.DAY / CR.HOUR);
+        roll.setAttribute("aria-label", d + " days " + hh + " hours to go");
       };
-      tick(); setInterval(tick, 1000);
-      $("board").classList.add("on");
+      tick();
+      roll.classList.add("fill");
+      setTimeout(function () { roll.classList.remove("fill"); }, 1600);
+      setInterval(tick, 1000);
+
       var then = ex.slice(1, 3).map(function (x) {
         var l = CR.left(new Date(x.e.at).getTime() - now);
-        return "<span>Then: <b>" + CR.esc(x.e.label) + "</b>, " + CR.esc(CR.when(x.e.at, x.e.allday)) + " (" + l.n + " " + l.u + ")</span>";
+        return "<span>Then <b>" + esc(x.e.label.toLowerCase()) + "</b>, " + esc(CR.when(x.e.at, x.e.allday)) + " (" + l.n + " " + l.u + ")</span>";
       });
-      var plan = (first.c.links || [])[0];
-      if (plan) then.push('<a href="' + CR.esc(plan.url) + '">' + CR.esc(plan.label) + "</a>");
+      var plan = (first.c.links || [])[0], acts = "";
+      if (plan) acts += '<a class="btn" href="' + esc(plan.url) + '">' + esc(plan.label) + "</a>";
+      if (first.c.id === "dimhans") acts += '<a class="btn ghost" href="/sihan-met-flashcards/name-lock/app/index.html#dim">Interview world</a>';
+      if (acts) then.push('<span class="acts">' + acts + "</span>");
       $("hero-then").innerHTML = then.join("");
     } else {
       $("hero-name").textContent = "No exam booked right now";
       $("hero-when").textContent = "When you book one, it counts down here.";
-      $("board").hidden = true;
     }
 
+    /* closing soon */
     var dl = CR.deadlines(cols, now), soon = dl.filter(function (x) { return x.ms <= CR.SOON; });
-    var body = $("closing-body");
-    body.className = "";
+    var box = $("closing");
     if (soon.length) {
-      body.innerHTML = '<ul class="dl">' + soon.map(function (x) {
+      box.innerHTML = soon.map(function (x) {
         var st = CR.stateOf(x.ms), l = CR.left(x.ms);
-        return '<li class="st-' + st + '"><span class="big">' + (x.ms > 0 ? l.n + "<small>" + l.u + "</small>" : "Closed") + "</span>" +
-          '<span><span class="what">' + CR.esc(x.c.name) + ": " + CR.esc(x.e.label.toLowerCase()) + "</span><br>" +
-          '<span class="when">' + CR.esc(CR.when(x.e.at, x.e.allday)) +
-          '</span><br><a class="small" href="admissions/#' + x.c.id + '">Details</a></span></li>';
-      }).join("") + "</ul>";
+        var word = x.ms <= 0 ? "Closed" : x.ms < CR.DAY ? "Closes today" : "Closing soon";
+        return '<a class="sheet dl st-' + st + '" href="admissions/#' + esc(x.c.id) + '" style="text-decoration:none;color:inherit">' +
+          '<span class="n">' + (x.ms > 0 ? l.n + "<small>" + l.u + " left</small>" : "0") + "</span>" +
+          "<div><h3>" + esc(x.c.short || x.c.name) + ": " + esc(x.e.label.toLowerCase()) + '</h3><p class="w">' + esc(CR.when(x.e.at, x.e.allday)) +
+          (x.e.detail ? ". " + esc(x.e.detail) : "") + "</p></div>" +
+          '<span class="stamp st-' + st + '">' + word + "</span></a>";
+      }).join("");
     } else {
       var nx = dl[0];
-      body.innerHTML = '<p class="empty">Nothing closes in the next 7 days.' + (nx ? " Next: " + CR.esc(nx.c.name) + ", " +
-        CR.esc(nx.e.label.toLowerCase()) + " " + CR.esc(CR.when(nx.e.at, nx.e.allday)) + "." : "") + "</p>";
+      box.innerHTML = '<p class="sheet calm">Nothing closes in the next 7 days.' + (nx ? " Next: " + esc(nx.c.name) + ", " +
+        esc(nx.e.label.toLowerCase()) + " " + esc(CR.when(nx.e.at, nx.e.allday)) + "." : "") + "</p>";
     }
 
+    /* admissions tally */
     var tally = { warn: 0, go: 0, idle: 0, stop: 0 };
     cols.forEach(function (c) { tally[CR.collegeState(c, now).s]++; });
     $("sum-adm").innerHTML = '<span class="tally">' + ["warn", "go", "idle", "stop"].filter(function (k) { return tally[k]; }).map(function (k) {
-      var word = { warn: "closing soon", go: "open", idle: "not out yet", stop: "closed" }[k];
-      return '<span class="pill st-' + k + '">' + tally[k] + " " + word + "</span>";
+      return '<span class="st-' + k + '"><i class="dot"></i><b>' + tally[k] + "</b>" + CR.STATE_WORD[k].toLowerCase() + "</span>";
     }).join("") + "</span>";
   }).catch(function (e) {
     $("hero-name").textContent = "Couldn't load the dates";
     $("hero-when").textContent = e.message + ". Pull down to reload.";
-    $("closing-body").className = "err"; $("closing-body").textContent = "Couldn't load the dates. Pull down to reload.";
+    $("closing").innerHTML = '<p class="sheet calm err">Couldn\'t load the dates. Pull down to reload.</p>';
   });
 
-  /* ---- waiting on you + progress summary ---- */
+  /* ---- waiting on you, answerable right here ---- */
   CR.getTasks().then(function (tasks) {
-    var w = CR.group(tasks, "Waiting on you").g.items, owed = CR.group(tasks, "Still owed").g.items, watch = CR.group(tasks, "Live watch").g.items;
-    $("w-count").textContent = w.length ? w.length + (w.length === 1 ? " answer needed" : " answers needed") : "";
+    var W = CR.group(tasks, "Waiting on you").g.items, owed = CR.group(tasks, "Still owed").g.items, watch = CR.group(tasks, "Live watch").g.items;
+    W.forEach(function (it, i) { it.num = i + 1; });
     var b = $("waiting-body");
-    b.className = "";
-    if (w.length) {
-      b.innerHTML = '<ul class="wl">' + w.slice(0, 5).map(function (it, i) {
-        return '<li><span class="n">' + (i + 1) + ".</span><span>" + CR.esc(CR.plain(it.t)) + "</span></li>";
-      }).join("") + (w.length > 5 ? '<li><span class="n"></span><span class="muted">and ' + (w.length - 5) + " more</span></li>" : "") +
-        '</ul><a class="btn" href="progress/#waiting">Answer them</a>';
-    } else {
-      b.innerHTML = '<p class="empty">Nothing needs an answer from you.</p>';
-    }
-    $("sum-prog").textContent = [w.length + " waiting on you", owed.length + " still owed", watch.length + " on watch"].join(", ");
+    b.innerHTML = "";
+    $("w-count").textContent = W.length ? W.length + (W.length === 1 ? " question" : " questions") : "";
+    if (W.length) { CR.answerSheet(b, W, false); CR.fixLinks(b, "progress/"); }
+    else b.innerHTML = '<p class="empty">Nothing needs an answer from you.</p>';
+    $("sum-prog").textContent = [W.length + " waiting on you", owed.length + " still owed", watch.length + " on watch"].join(", ");
   }).catch(function () {
-    $("waiting-body").className = "err"; $("waiting-body").textContent = "Couldn't load the progress board. Pull down to reload.";
+    $("waiting-body").innerHTML = '<p class="err">Couldn\'t load the progress board. Pull down to reload.</p>';
   });
 
   /* ---- latest news ---- */
   CR.getJSON("news/news.json").then(function (n) {
     var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var top = feed[0];
-    var checked = n.last_refreshed ? "Checked " + CR.when(n.last_refreshed) + " IST. " : "";
-    $("sum-news").textContent = checked + (top ? "Latest, " + CR.shortDay(top.date) + ": " + top.title : "");
+    $("sum-news").textContent = (top ? "Latest, " + CR.shortDay(top.date) + ": " + top.title + ". " : "") +
+      (n.last_refreshed ? "Checked " + CR.when(n.last_refreshed) + " IST." : "");
   }).catch(function () {});
 })();
 </script>

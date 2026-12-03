@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<style>html.gate-locked body{display:none!important}</style>
+<script>document.documentElement.classList.add("gate-locked")</script>
+<script src="/sihan-met-flashcards/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<title>Sihan's prep: mission control</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
+<link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../cr.js"></script>
+<style>
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --bg: #04060b; --panel: #0b111d; --edge: rgba(150, 175, 230, .12); --tx: #e9eefb; --tx2: #8590ad;
+  --go: #3ee08f; --warn: #ffb020; --stop: #ff4d5e; --idle: #6b7591; --link: #7cc4ff; }
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--tx); font: 430 17px/1.5 "Archivo", system-ui, sans-serif; padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  background: radial-gradient(1200px 700px at 20% -10%, rgba(255, 176, 32, .10), transparent 60%), var(--bg); background-attachment: fixed; }
+a { color: var(--link); }
+h1, h2, h3 { margin: 0; font-stretch: 118%; font-weight: 760; letter-spacing: -.01em; line-height: 1.05; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 8px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 18px 22px 30px; }
+.top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.brand { font-stretch: 125%; font-weight: 800; font-size: 20px; color: var(--tx); text-decoration: none; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2); margin-left: auto; }
+.preview { font-size: 13px; color: var(--tx2); border: 1px dashed var(--edge); border-radius: 999px; padding: 2px 10px; }
+.light { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--idle)); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--idle)) 18%, transparent), 0 0 14px var(--c, transparent); }
+.light.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 0%, transparent), 0 0 26px var(--c); } }
+.go { --c: var(--go); } .warn { --c: var(--warn); } .stop { --c: var(--stop); } .idle { --c: var(--idle); }
+.light.stop, .light.idle { box-shadow: none; }
+
+.grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px; padding: 22px; }
+.panel h2 { font-size: 22px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.panel h2 .ct { font-stretch: 100%; font-weight: 500; font-size: 15px; color: var(--tx2); }
+
+/* the ring */
+.mission { display: grid; place-items: center; text-align: center; padding: 26px 20px 24px; position: relative; overflow: hidden; }
+.mission .name { font-size: clamp(28px, 4.6vw, 42px); }
+.mission .when { color: var(--tx2); margin-top: 6px; max-width: 46ch; font-size: 16px; }
+.ring { position: relative; width: min(78vw, 420px); aspect-ratio: 1; margin: 22px 0 10px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring .track { fill: none; stroke: rgba(150, 175, 230, .10); stroke-width: 14; }
+.ring .arc { fill: none; stroke: var(--c); stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 26px var(--c)); transition: stroke-dashoffset 1s linear; }
+.ring .sec { fill: none; stroke: rgba(233, 238, 251, .55); stroke-width: 2; stroke-dasharray: 1 13.66; }
+.ring .dot { fill: var(--tx); filter: drop-shadow(0 0 6px #fff); }
+.ring .mid { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; }
+.ring .big { font-stretch: 125%; font-weight: 820; font-size: clamp(64px, 15vw, 128px); line-height: .9; font-variant-numeric: tabular-nums; color: var(--c); text-shadow: 0 0 30px color-mix(in srgb, var(--c) 55%, transparent); }
+.ring .unit { font-size: 16px; color: var(--tx2); }
+.ring .hms { font-stretch: 110%; font-weight: 650; font-size: clamp(22px, 4.4vw, 32px); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.mission .then { color: var(--tx2); font-size: 15px; }
+.mission .then b { color: var(--tx); }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 18px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 15px; color: #04060b; background: var(--tx); }
+.btn.line { background: none; color: var(--tx); box-shadow: inset 0 0 0 1px var(--edge); }
+
+/* status board */
+.board { list-style: none; margin: 0; padding: 0; }
+.board li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--edge); }
+.board li:first-child { border-top: 0; }
+.board .nm { font-weight: 650; }
+.board .nx { display: block; color: var(--tx2); font-size: 14px; font-weight: 430; }
+.board .rt { text-align: right; font-stretch: 115%; font-weight: 760; font-variant-numeric: tabular-nums; color: var(--c); white-space: nowrap; }
+.board .rt small { display: block; font-stretch: 100%; font-weight: 500; font-size: 13px; color: var(--tx2); }
+.board li.off { opacity: .55; }
+.wl { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: q; }
+.wl li { display: grid; grid-template-columns: 28px 1fr; padding: 9px 0; border-top: 1px solid var(--edge); }
+.wl li:first-child { border-top: 0; }
+.wl li::before { counter-increment: q; content: counter(q); color: var(--warn); font-weight: 760; font-stretch: 115%; }
+
+.apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.app { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: rgba(150, 175, 230, .05); border: 1px solid var(--edge); color: var(--tx); text-decoration: none; }
+.app img { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+.app b { display: block; font-stretch: 112%; }
+.app span { color: var(--tx2); font-size: 14px; line-height: 1.3; }
+.trk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.trk a { display: block; padding: 16px; border-radius: 14px; border: 1px solid var(--edge); color: var(--tx); text-decoration: none; background: rgba(150, 175, 230, .04); }
+.trk b { font-stretch: 118%; font-size: 19px; display: block; margin-bottom: 6px; }
+.trk span { color: var(--tx2); font-size: 14px; display: block; line-height: 1.4; }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: rgba(4, 6, 11, .92); backdrop-filter: blur(10px); border-top: 1px solid var(--edge); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+.tabs a { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--tx2); text-decoration: none; font-size: 13px; font-weight: 600; }
+.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs a[aria-current="page"] { color: var(--warn); }
+.tabs a[aria-current="page"] svg { filter: drop-shadow(0 0 6px var(--warn)); }
+
+@media (min-width: 1000px) {
+  .grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  .mission { grid-row: span 2; }
+  .wide { grid-column: 1 / -1; }
+  .apps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ring { width: 380px; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 12px 14px 24px; }
+  .trk { grid-template-columns: 1fr; }
+  .apps { grid-template-columns: 1fr; }
+  .tabs a { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .light.pulse { animation: none; } .ring .arc { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./">Sihan's prep</a>
+    <span class="preview">Version a: mission control</span>
+    <span class="live"><i class="light go pulse"></i>Live</span>
+  </header>
+
+  <main class="grid">
+    <section class="panel mission" id="mission">
+      <h1 class="name" id="name">Loading</h1>
+      <p class="when" id="when">&nbsp;</p>
+      <div class="ring warn" id="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="86"/>
+          <circle class="arc" id="arc" cx="100" cy="100" r="86" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+          <circle class="sec" cx="100" cy="100" r="98"/>
+          <circle class="dot" id="dot" cx="198" cy="100" r="3.2"/>
+        </svg>
+        <div class="mid" role="timer"><span class="big" id="dd">--</span><span class="unit" id="du">days</span><span class="hms" id="hms">--:--:--</span></div>
+      </div>
+      <p class="then" id="then"></p>
+      <div class="acts" id="acts"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Status board</h2>
+      <ul class="board" id="board"><li>Loading</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Waiting on you <span class="ct" id="wct"></span></h2>
+      <ol class="wl" id="wl"></ol>
+      <a class="btn" href="../progress/#waiting">Answer them</a>
+    </section>
+
+    <section class="panel wide">
+      <h2>Apps <span class="ct"><a href="../apps/">Downloads</a></span></h2>
+      <div class="apps" id="apps"></div>
+    </section>
+
+    <section class="wide trk">
+      <a href="../admissions/"><b>Admissions</b><span id="t-adm"></span></a>
+      <a href="../news/"><b>News</b><span id="t-news"></span></a>
+      <a href="../progress/"><b>Progress</b><span id="t-prog"></span></a>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Pages">
+  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
+  <a href="../admissions/"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
+  <a href="../news/"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
+  <a href="../progress/"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+  <a href="../apps/"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>Downloads</a>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, esc = CR.esc;
+  var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+  var CLS = { go: "go", warn: "warn", stop: "stop", idle: "idle" };
+  $("apps").innerHTML = CR.APPS.map(function (a) {
+    return '<a class="app" href="' + a.url + '"><img src="' + a.icon + '" alt=""><span><b>' + a.name + "</b>" + a.what + "</span></a>";
+  }).join("");
+
+  CR.homeData().then(function (d) {
+    if (d.exam) {
+      var x = d.exam;
+      $("name").textContent = x.name;
+      $("when").textContent = x.when + (x.detail ? ". " + x.detail : "");
+      // the ring empties over the last 7 days; the dot goes round once a minute
+      var tick = function () {
+        var ms = Math.max(0, x.at - Date.now()), st = CR.stateOf(ms);
+        $("ring").className = "ring " + CLS[st];
+        $("arc").setAttribute("stroke-dashoffset", String(1000 - Math.min(1, ms / CR.SOON) * 1000));
+        var days = Math.floor(ms / CR.DAY);
+        $("dd").textContent = days;
+        $("du").textContent = days === 1 ? "day" : "days";
+        $("hms").textContent = pad(Math.floor(ms % CR.DAY / CR.HOUR)) + ":" + pad(Math.floor(ms % CR.HOUR / CR.MIN)) + ":" + pad(Math.floor(ms % CR.MIN / 1000));
+        var a = (60 - Math.floor(ms % CR.MIN / 1000)) % 60 / 60 * 2 * Math.PI; // sweeps clockwise from 12 o'clock each minute
+        $("dot").setAttribute("cx", String(100 + 98 * Math.cos(a)));
+        $("dot").setAttribute("cy", String(100 + 98 * Math.sin(a)));
+      };
+      tick(); setInterval(tick, 1000);
+      $("then").innerHTML = d.then.map(function (t) { return "Then <b>" + esc(t.label.toLowerCase()) + "</b>, " + esc(t.when) + " (" + t.left.n + " " + t.left.u + ")"; }).join("<br>");
+      var acts = "";
+      if (x.link) acts += '<a class="btn" href="' + esc(x.link.url) + '">' + esc(x.link.label) + "</a>";
+      if (x.c.id === "dimhans") acts += '<a class="btn line" href="/sihan-met-flashcards/name-lock/app/index.html#dim">Interview world</a>';
+      $("acts").innerHTML = acts;
+    } else {
+      $("name").textContent = "No exam booked right now";
+    }
+
+    var order = { warn: 0, go: 1, idle: 2, stop: 3 };
+    var cols = d.colleges.slice().sort(function (p, q) { return order[p.st.s] - order[q.st.s] || (p.st.ms || Infinity) - (q.st.ms || Infinity); });
+    $("board").innerHTML = cols.slice(0, 7).map(function (k) {
+      var s = k.st.s, n = k.st.next, l = n ? CR.left(k.st.ms) : null;
+      return '<li class="' + CLS[s] + (s === "stop" ? " off" : "") + '"><i class="light ' + CLS[s] + (s === "warn" ? " pulse" : "") + '"></i>' +
+        '<span><span class="nm">' + esc(k.c.short || k.c.name) + '</span><span class="nx">' + esc(n ? n.label + ", " + CR.when(n.at, n.allday) : k.st.text) + "</span></span>" +
+        '<span class="rt">' + (l ? l.n + "<small>" + l.u + "</small>" : esc(CR.STATE_WORD[s])) + "</span></li>";
+    }).join("") + '<li><span></span><a href="../admissions/">All ' + d.colleges.length + " colleges</a><span></span></li>";
+
+    $("wct").textContent = d.waiting.length ? d.waiting.length + " questions" : "";
+    $("wl").innerHTML = d.waiting.map(function (it) { return "<li>" + esc(CR.plain(it.t)) + "</li>"; }).join("");
+    var t = d.tally;
+    $("t-adm").textContent = t.warn + " closing soon, " + t.go + " open, " + t.idle + " not out yet, " + t.stop + " closed";
+    $("t-news").textContent = d.news && d.news.top ? "Latest, " + CR.shortDay(d.news.top.date) + ": " + d.news.top.title : "";
+    $("t-prog").textContent = d.waiting.length + " waiting on you, " + d.owed + " still owed, " + d.watch + " on watch";
+  }).catch(function (e) { $("name").textContent = "Couldn't load: " + e.message; });
+})();
+</script>
+</body>
+</html>

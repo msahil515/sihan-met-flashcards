@@ -6,37 +6,41 @@
 <script>document.documentElement.classList.add("gate-locked")</script>
 <script src="/sihan-met-flashcards/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191b1f">
+<meta name="theme-color" content="#dfe6f1">
 <title>News: Sihan's prep</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
-<link rel="preload" href="../fonts/plex-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../cr.css">
 <script src="../cr.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="cr-top">
-    <a class="cr-brand" href="../">Sihan's prep</a>
-    <span class="cr-preview">Preview, not live yet</span>
-    <button class="cr-theme" id="cr-theme" type="button">Day mode</button>
+  <header class="top">
+    <a class="brand" href="../">Sihan's prep</a>
+    <span class="preview">Preview, not live yet</span>
+    <div class="theme" role="group" aria-label="Look">
+      <button type="button" data-t="day"><span class="bub sm"></span>Day</button>
+      <button type="button" data-t="night"><span class="bub sm"></span>Night</button>
+    </div>
   </header>
 
   <div class="page-h">
     <h1>News</h1>
     <p>Notices, results and date changes for the colleges you're tracking, newest first. Tap one to read it.</p>
   </div>
-  <p class="stamp" id="stamp"></p>
+  <p class="stampline" id="stamp"></p>
 
   <section class="pins" id="pins" aria-label="Dates to watch"></section>
   <div class="chips" id="chips" role="group" aria-label="Show"></div>
-  <div class="timeline" id="feed"><p class="loading">Loading</p></div>
+  <div class="tl" id="feed"><p class="loading">Loading</p></div>
 </div>
 
-<nav class="cr-tabs" aria-label="Pages">
-  <a href="../"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
-  <a href="../admissions/"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
-  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
-  <a href="../progress/"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+<nav class="tabs" aria-label="Pages">
+  <a href="../"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg></span>Home</a>
+  <a href="../admissions/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg></span>Admissions</a>
+  <a href="./" aria-current="page"><span class="bub"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>News</a>
+  <a href="../progress/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg></span>Progress</a>
+  <a href="../apps/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span>Downloads</a>
 </nav>
 
 <script>
@@ -56,8 +60,8 @@
     var now = Date.now();
     if (n.last_refreshed) {
       var age = now - new Date(n.last_refreshed).getTime(), sc = n.source_check || {};
-      document.getElementById("stamp").innerHTML = '<span class="st-' + (age < CR.DAY ? "go" : "warn") + '"><span class="pill">' +
-        (age < CR.DAY ? "Up to date" : "Check is late") + "</span></span> Checked " + esc(CR.when(n.last_refreshed)) + " IST" +
+      document.getElementById("stamp").innerHTML = '<span class="stamp st-' + (age < CR.DAY ? "go" : "warn") + '">' +
+        (age < CR.DAY ? "Up to date" : "Check is late") + "</span> Checked " + esc(CR.when(n.last_refreshed)) + " IST" +
         (sc.checked ? ": " + sc.checked + " official pages, " + sc.reachable + " opened, " + sc.changed + " changed" : "") +
         ". Checks run at 8 AM and 3 PM IST.";
     }
@@ -65,8 +69,9 @@
     var pins = (n.pinned || []).filter(function (p) { return p.deadline; });
     document.getElementById("pins").innerHTML = pins.map(function (p) {
       var ms = new Date(p.deadline).getTime() - now, st = CR.stateOf(ms), l = CR.left(ms);
-      return '<article class="panel pin st-' + st + '"><span class="big">' + (ms > 0 ? l.n + "<small>" + l.u + "</small>" : "Passed") + "</span>" +
-        "<h3>" + esc(p.title) + '</h3><span class="when">' + esc(CR.when(p.deadline)) + ". " + source(p.source) + "</span></article>";
+      return '<article class="sheet dl st-' + st + '"><span class="n">' + (ms > 0 ? l.n + "<small>" + l.u + " left</small>" : "0") + "</span>" +
+        "<div><h3>" + esc(p.title) + '</h3><p class="w">' + esc(CR.when(p.deadline)) + ". " + source(p.source) + "</p></div>" +
+        '<span class="stamp st-' + st + '">' + (ms <= 0 ? "Passed" : ms <= CR.SOON ? "Closing soon" : "Open") + "</span></article>";
     }).join("");
 
     var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
@@ -76,7 +81,8 @@
     feed.forEach(function (f) {
       var m = f.date.slice(0, 7);
       if (m !== month) { month = m; h += '<h2 class="month" data-m="' + m + '">' + MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4) + "</h2>"; }
-      h += '<div class="item" data-k="' + (KIND[f.category] || "notices") + '" data-m="' + m + '"><span class="d">' + esc(CR.shortDay(f.date)) + "</span>" +
+      var dp = CR.shortDay(f.date).split(" ");
+      h += '<div class="item" data-k="' + (KIND[f.category] || "notices") + '" data-m="' + m + '"><span class="d"><b>' + esc(dp[0]) + "</b><span>" + esc(dp[1]) + "</span></span>" +
         '<details><summary><span class="cat">' + esc(f.category) + '</span><span class="ttl">' + esc(f.title) + '</span><span class="more">Read</span></summary>' +
         (f.auto ? '<p class="auto">Found by the auto-check, not read by hand yet.</p>' : "") +
         '<p class="body">' + esc(f.body) + "</p>" + source(f.source) + "</details></div>";
@@ -86,7 +92,7 @@
 
     var chips = document.getElementById("chips");
     chips.innerHTML = FILTERS.filter(function (f) { return counts[f[0]]; }).map(function (f) {
-      return '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === "all") + '">' + f[1] + ' <span class="c">' + counts[f[0]] + "</span></button>";
+      return '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === "all") + '"><span class="bub"></span>' + f[1] + ' <span class="c">' + counts[f[0]] + "</span></button>";
     }).join("");
     chips.addEventListener("click", function (ev) {
       var b = ev.target.closest(".chip"); if (!b) return;
