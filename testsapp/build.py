@@ -72,6 +72,7 @@ def main():
         (assets / a).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, assets / a)
     (W / "assets" / "ota-base.json").write_text(ota.dump(ota.manifest("tests")))  # what this APK ships with
+    shutil.copy2(ROOT / "admissions" / "watch.json", W / "assets" / "watch.json")  # Countdown widget, until it first syncs
 
     manifest = HERE / "AndroidManifest.xml"
     if TAB:  # only difference from the phone build: free rotation, no restart on keyboard dock
@@ -97,11 +98,11 @@ def main():
     print("[1/4] resources")
     run(BT / "aapt2", "compile", "--dir", res, "-o", W / "res.zip")
     run(BT / "aapt2", "link", "-o", W / "base.apk", "-I", JAR, "--manifest", manifest,
-        "-A", W / "assets", W / "res.zip")
+        "-A", W / "assets", "--java", W / "gen", W / "res.zip")  # gen/: R.java for the widget layouts
 
     print("[2/4] java -> dex")
     cls.mkdir()
-    srcs = [str(p) for p in src.rglob("*.java")]
+    srcs = [str(p) for p in [*src.rglob("*.java"), *(W / "gen").rglob("*.java")]]
     run("javac", "-source", "8", "-target", "8", "-nowarn", "-Xlint:-options", "-bootclasspath", JAR, "-d", cls, *srcs)
     run(BT / "d8", "--min-api", "24", "--lib", JAR, "--output", W, *[str(p) for p in cls.rglob("*.class")])
     run("zip", "-qj", W / "base.apk", W / "classes.dex")

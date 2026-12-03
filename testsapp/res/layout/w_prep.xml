@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp" android:background="@drawable/w_bg">
+  <TextView style="@style/WKicker" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Today\'s prep"/>
+  <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+      android:orientation="horizontal" android:baselineAligned="true">
+    <TextView android:id="@+id/pr_n" style="@style/WBig" android:textSize="30sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12"/>
+    <TextView android:id="@+id/pr_u" style="@style/WUnit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:text="of 20 today"/>
+  </LinearLayout>
+  <ProgressBar android:id="@+id/pr_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
+      android:layout_marginTop="6dp" android:max="20" android:progress="12" android:progressDrawable="@drawable/w_bar"/>
+  <TextView android:id="@+id/pr_best" style="@style/WSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:text="Best 84% · DIMHANS Mock 1"/>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+  <TextView android:id="@+id/pr_go" style="@style/WBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="34dp" android:text="Continue"/>
+</LinearLayout>

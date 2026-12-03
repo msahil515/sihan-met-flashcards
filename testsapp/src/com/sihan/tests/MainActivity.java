@@ -41,6 +41,9 @@ public class MainActivity extends Activity {
     private static final String OTHER_PKG = "com.sihan.namelock";
     private static final String OTHER_NAME = "Name Lock";
     private static final String SYNC_EXTRA = "sihan_sync";
+    /* the Today's prep widget's Continue button: open this mock (PrepWidget) */
+    static final String MOCK_EXTRA = "widget_mock";
+    private String pendingMock;
     private static final int VOICE_REQUEST = 41;
     private WebView web;
     private PermissionRequest camReq;
@@ -118,6 +121,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 loaded = true;
                 adoptPending();
+                openMock();
             }
 
             @Override
@@ -145,7 +149,44 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         if (state != null) web.restoreState(state);
-        else web.loadUrl(START);
+        else {
+            web.loadUrl(START);
+            takeMock(getIntent());
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        takeMock(i);
+    }
+
+    private void takeMock(Intent i) {
+        String id = i == null ? null : i.getStringExtra(MOCK_EXTRA);
+        if (id == null || !id.matches("[A-Za-z0-9_.-]{1,80}")) return;
+        pendingMock = id;
+        if (loaded) openMock();
+    }
+
+    /* a finished mock opens on its lobby (score, review), a half-done one straight at the next question */
+    private void openMock() {
+        if (pendingMock == null) return;
+        String id = org.json.JSONObject.quote(pendingMock);
+        pendingMock = null;
+        web.evaluateJavascript("(function(id){var T=window.TAPP;if(!T||!T.P[id])return;T.closeSheet();"
+                + "T.go(T.getRun(id).done?'lobby':'play',id);})(" + id + ")", null);
+    }
+
+    /* every time the app leaves the screen: today's numbers to the Today's prep widget */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        web.evaluateJavascript(PrepWidget.JS, new android.webkit.ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                PrepWidget.save(MainActivity.this, v);
+            }
+        });
     }
 
     private WebResourceResponse serve(Uri uri) {

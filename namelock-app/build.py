@@ -13,6 +13,7 @@ Usage: python3 namelock-app/build.py          (phone, portrait-locked)
        python3 namelock-app/build.py --tab    (tab: downloads/Name-Lock-Tab.apk, same package,
        rotates with the device incl. keyboard dock, so it installs over the phone build)
 """
+import json
 import os
 import shutil
 import subprocess
@@ -57,6 +58,17 @@ def legacy_icon(size):
     return im
 
 
+def widget_cards():
+    """Every NL_CARDS card, cut to what CardWidget.java shows: n name, w who, y year,
+    q the clue with the answer blanked (qd, what the game asks), c category, t the lookalike tell."""
+    src = (ROOT / "name-lock" / "data.js").read_text()
+    start = src.index("window.NL_CARDS=") + len("window.NL_CARDS=")
+    cards = json.JSONDecoder().raw_decode(src, start)[0]
+    cat = {"effect": "Effect", "bias": "Bias", "phenomenon": "Phenomenon", "experiment": "Experiment", "law": "Law", "term": "Term"}
+    return json.dumps([{"n": c["name"], "w": c.get("who") or "", "y": c.get("year") or "", "q": c.get("qd") or c["def"],
+                        "c": cat.get(c.get("cat"), "Card"), "t": c.get("tell") or ""} for c in cards], ensure_ascii=False)
+
+
 def main():
     if W.exists():
         shutil.rmtree(W)
@@ -69,6 +81,7 @@ def main():
         (assets / a).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, assets / a)
     (W / "assets" / "ota-base.json").write_text(ota.dump(ota.manifest("namelock")))  # what this APK ships with
+    (W / "assets" / "widget-cards.json").write_text(widget_cards())  # the flip-card widget's deck
 
     manifest = HERE / "AndroidManifest.xml"
     if TAB:  # only difference from the phone build: free rotation, no restart on keyboard dock
@@ -82,11 +95,11 @@ def main():
     print("[1/4] resources")
     run(BT / "aapt2", "compile", "--dir", res, "-o", W / "res.zip")
     run(BT / "aapt2", "link", "-o", W / "base.apk", "-I", JAR, "--manifest", manifest,
-        "-A", W / "assets", W / "res.zip")
+        "-A", W / "assets", "--java", W / "gen", W / "res.zip")  # gen/: R.java for the widget layout
 
     print("[2/4] java -> dex")
     cls.mkdir()
-    srcs = [str(p) for p in (HERE / "src").rglob("*.java")]
+    srcs = [str(p) for p in [*(HERE / "src").rglob("*.java"), *(W / "gen").rglob("*.java")]]
     run("javac", "-source", "8", "-target", "8", "-nowarn", "-Xlint:-options", "-bootclasspath", JAR, "-d", cls, *srcs)
     run(BT / "d8", "--min-api", "24", "--lib", JAR, "--output", W, *[str(p) for p in cls.rglob("*.class")])
     run("zip", "-qj", W / "base.apk", W / "classes.dex")

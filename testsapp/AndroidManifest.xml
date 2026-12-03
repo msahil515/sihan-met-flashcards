@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.sihan.tests" android:versionCode="12" android:versionName="2.6.1">
+    package="com.sihan.tests" android:versionCode="13" android:versionName="2.7.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
@@ -24,5 +24,30 @@
     </activity>
     <activity android:name=".LinkActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay"
         android:permission="com.sihan.permission.SYNC_LINK"/>
+    <!-- home screen widgets, each in a 2 x 2 and a 4 x 2 size -->
+    <receiver android:name=".CountdownWidget" android:exported="false" android:label="@string/w_countdown">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_countdown"/>
+    </receiver>
+    <receiver android:name=".CountdownWidget$Wide" android:exported="false" android:label="@string/w_countdown_wide">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_countdown_wide"/>
+    </receiver>
+    <receiver android:name=".PrepWidget" android:exported="false" android:label="@string/w_prep">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_prep"/>
+    </receiver>
+    <receiver android:name=".PrepWidget$Wide" android:exported="false" android:label="@string/w_prep">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_prep_wide"/>
+    </receiver>
+    <receiver android:name=".WaitingWidget" android:exported="false" android:label="@string/w_waiting">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_waiting"/>
+    </receiver>
+    <receiver android:name=".WaitingWidget$Wide" android:exported="false" android:label="@string/w_waiting">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_waiting_wide"/>
+    </receiver>
   </application>
 </manifest>

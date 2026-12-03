@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.sihan.namelock" android:versionCode="17" android:versionName="3.9.5">
+    package="com.sihan.namelock" android:versionCode="18" android:versionName="4.0.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
@@ -23,5 +23,14 @@
     </activity>
     <activity android:name=".LinkActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay"
         android:permission="com.sihan.permission.SYNC_LINK"/>
+    <!-- home screen widget: a card to flip, 2 x 2 and 4 x 2 -->
+    <receiver android:name=".CardWidget" android:exported="false" android:label="@string/w_card">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_card"/>
+    </receiver>
+    <receiver android:name=".CardWidget$Wide" android:exported="false" android:label="@string/w_card">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_card_wide"/>
+    </receiver>
   </application>
 </manifest>
