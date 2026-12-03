@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>html.gate-locked body{display:none!important}</style>
+<script>document.documentElement.classList.add("gate-locked")</script>
+<script src="/sihan-met-flashcards/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191b1f">
+<title>Progress: Sihan's prep</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
+<link rel="preload" href="../fonts/plex-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../cr.css">
+<script src="../cr.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="cr-top">
+    <a class="cr-brand" href="../">Sihan's prep</a>
+    <span class="cr-preview">Preview, not live yet</span>
+    <button class="cr-theme" id="cr-theme" type="button">Day mode</button>
+  </header>
+
+  <div class="page-h">
+    <h1>Progress</h1>
+    <p>What needs your answer, what's still owed to you, and everything that's done.</p>
+  </div>
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
+  <div id="board"><p class="loading">Loading</p></div>
+</div>
+
+<nav class="cr-tabs" aria-label="Pages">
+  <a href="../"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Home</a>
+  <a href="../admissions/"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg>Admissions</a>
+  <a href="../news/"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</a>
+  <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg>Progress</a>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+  var board = document.getElementById("board");
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dayText(iso) { var p = iso.split("-"); return (+p[2]) + " " + MON[+p[1] - 1]; }
+  function endOf(iso) { return new Date(iso + "T23:59:59+05:30").getTime(); }
+  function byHtml(by) {
+    if (!by || !by.length) return "";
+    return '<ul class="by">' + by.map(function (m) {
+      var ms = endOf(m[0]) - Date.now();
+      if (ms < 0) return '<li class="miss">Missed ' + dayText(m[0]) + ": " + m[1] + "</li>";
+      return '<li' + (ms <= CR.SOON ? ' class="soon"' : "") + "><b>By " + dayText(m[0]) + ":</b> " + m[1] + "</li>";
+    }).join("") + "</ul>";
+  }
+  function linkHtml(it) { return it.link ? ' <a class="open" href="' + it.link + '">' + (it.linkText || "Open") + "</a>" : ""; }
+
+  /* Same keys and message format as the old board, so picks already made carry over. */
+  var AKEY = "progress-answers-v2", NKEY = "progress-notes-v1";
+  function load(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+  var ANS = load(AKEY), NOTES = load(NKEY);
+  function saveAns() { try { localStorage.setItem(AKEY, JSON.stringify(ANS)); } catch (e) {} }
+  function saveNotes() { try { localStorage.setItem(NKEY, JSON.stringify(NOTES)); } catch (e) {} }
+  function noteValue(k) { var v = NOTES[k]; return typeof v === "string" ? v : v && typeof v === "object" && typeof v.text === "string" ? v.text : ""; }
+  function optLabel(o) { return typeof o === "string" ? o : o.l; }
+  function validAns(it) { var a = ANS[it.k]; return a && Number.isInteger(a.o) && a.o >= 0 && it.opts[a.o] !== undefined && a.label === optLabel(it.opts[a.o]) && typeof a.x === "string"; }
+  var refreshBar = function () {};
+
+  function section(id, alias, title, sub) {
+    var s = document.createElement("section");
+    s.className = "grp"; s.id = id;
+    if (alias) s.insertAdjacentHTML("afterbegin", '<span id="' + alias + '"></span>');
+    s.insertAdjacentHTML("beforeend", "<h2>" + title + "</h2>" + (sub ? "<p>" + sub + "</p>" : ""));
+    board.appendChild(s);
+    return s;
+  }
+
+  function askCard(card, it) {
+    var box = document.createElement("div");
+    box.className = "opts";
+    it.opts.forEach(function (o, j) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.innerHTML = "<b>" + String.fromCharCode(97 + j) + "</b>";
+      b.appendChild(document.createTextNode(optLabel(o)));
+      b.onclick = function () {
+        var a = ANS[it.k];
+        if (a && a.o === j) delete ANS[it.k]; else ANS[it.k] = { o: j, x: "", label: optLabel(o) };
+        saveAns(); paint();
+      };
+      box.appendChild(b);
+    });
+    var input = document.createElement("input");
+    input.className = "field";
+    input.oninput = function () { if (ANS[it.k]) { ANS[it.k].x = input.value; saveAns(); refreshBar(); } };
+    var lab = document.createElement("label");
+    lab.className = "field-l"; lab.textContent = "Notes (optional)";
+    var notes = document.createElement("textarea");
+    notes.className = "field"; notes.rows = 1; notes.value = noteValue(it.k);
+    notes.setAttribute("aria-label", CR.plain(it.t) + ": notes (optional)");
+    notes.oninput = function () { NOTES[it.k] = notes.value; saveNotes(); refreshBar(); };
+    lab.appendChild(notes);
+    card.appendChild(box); card.appendChild(input); card.appendChild(lab);
+    function paint() {
+      var a = validAns(it) ? ANS[it.k] : null, o = a ? it.opts[a.o] : null;
+      [].forEach.call(box.children, function (b, j) { b.setAttribute("aria-pressed", String(!!a && a.o === j)); });
+      input.style.display = o && o.ask ? "block" : "none";
+      if (o && o.ask) { input.placeholder = o.ask; input.setAttribute("aria-label", CR.plain(it.t) + ": " + o.ask); input.value = a.x || ""; }
+      refreshBar();
+    }
+    paint();
+  }
+
+  function sendBar(host, qs) {
+    var bar = document.createElement("div");
+    bar.className = "sendbar";
+    bar.innerHTML = '<p class="sum"></p><pre class="prev"></pre><div class="rowb"><a class="btn wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost cp" type="button">Copy</button></div>';
+    host.appendChild(bar);
+    var sum = bar.querySelector(".sum"), prev = bar.querySelector(".prev"), wa = bar.querySelector(".wa"), cp = bar.querySelector(".cp");
+    function picked() { return qs.filter(validAns); }
+    function noted() { return qs.filter(function (it) { return noteValue(it.k).trim(); }); }
+    function code(it) { return it.num + String.fromCharCode(97 + ANS[it.k].o); }
+    function text() {
+      var ps = picked(), ns = noted(), lines = [];
+      if (ps.length) {
+        lines.push("Waiting on you answers: " + ps.map(code).join(" "));
+        ps.forEach(function (it) {
+          var a = ANS[it.k], x = (a.x || "").trim();
+          lines.push(it.num + ". " + CR.plain(it.t) + ": " + optLabel(it.opts[a.o]) + (x ? " (" + x + ")" : ""));
+        });
+      }
+      if (ns.length) {
+        if (!ps.length) lines.push("Notes only, no option selected");
+        ns.forEach(function (it) { lines.push(it.num + ". " + CR.plain(it.t) + (validAns(it) ? " notes: " : " notes (no option selected): ") + noteValue(it.k).trim()); });
+      }
+      return lines.join("\n");
+    }
+    refreshBar = function () {
+      var ps = picked(), ns = noted(), on = !!(ps.length || ns.length);
+      sum.innerHTML = ps.length ? "<b>" + ps.length + " of " + qs.length + "</b> picked: <b>" + ps.map(code).join(" ") + "</b>" + (ns.length ? ", notes on " + ns.length : "")
+        : ns.length ? "<b>Notes only</b> on " + ns.length + " of " + qs.length + " cards"
+        : "Tap an answer on any card. You don't have to answer all " + qs.length + ". Nothing is sent until you press Send in WhatsApp.";
+      prev.textContent = on ? text() : "";
+      prev.hidden = !on;
+      wa.classList.toggle("off", !on); cp.classList.toggle("off", !on);
+      if (on) wa.href = "https://wa.me/?text=" + encodeURIComponent(text()); else wa.removeAttribute("href");
+    };
+    cp.onclick = function () {
+      var t = text(); if (!t) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { cp.textContent = "Copied"; setTimeout(function () { cp.textContent = "Copy"; }, 1800); });
+    };
+    refreshBar();
+  }
+
+  CR.getTasks().then(function (TASKS) {
+    board.innerHTML = "";
+    var W = CR.group(TASKS, "Waiting on you"), O = CR.group(TASKS, "Still owed"), L = CR.group(TASKS, "Live watch"), D = CR.group(TASKS, "Live now");
+    var jump = [];
+
+    var qs = W.g.items.filter(function (it) { return it.opts; });
+    if (W.g.items.length) {
+      var ws = section("waiting", W.i >= 0 ? "g" + W.i : "", "Waiting on you", "Tap an answer on each card you can, then Send. Your picks stay on this tab if you leave.");
+      W.g.items.forEach(function (it, i) {
+        var c = document.createElement("article");
+        c.className = "panel task";
+        c.innerHTML = "<h3>" + (i + 1) + ". " + it.t + '</h3><div class="n">' + (it.n || "") + linkHtml(it) + "</div>";
+        if (it.opts) { it.num = i + 1; askCard(c, it); }
+        ws.appendChild(c);
+      });
+      if (qs.length) sendBar(ws, qs);
+      jump.push(['waiting', W.g.items.length + " waiting on you"]);
+    }
+
+    if (O.g.items.length) {
+      var os = section("owed", O.i >= 0 ? "g" + O.i : "", "Still owed to you", "Worked top down. You get a message with the link when each one goes live.");
+      O.g.items.forEach(function (it) {
+        var c = document.createElement("article");
+        c.className = "panel task";
+        var pct = it.pct == null ? null : it.pct;
+        c.innerHTML = "<h3>" + it.t + "</h3>" + (pct != null ? '<div class="bar" title="' + pct + '% done"><span style="width:' + pct + '%"></span></div>' : "") +
+          '<div class="n">' + (pct != null ? "<b>" + pct + "% done.</b> " : "") + (it.n || "") + linkHtml(it) + "</div>" + byHtml(it.by);
+        os.appendChild(c);
+      });
+      jump.push(["owed", O.g.items.length + " still owed"]);
+    }
+
+    if (L.g.items.length) {
+      var ls = section("watch", L.i >= 0 ? "g" + L.i : "", "On watch", "Runs on its own and messages you when something changes.");
+      L.g.items.forEach(function (it) {
+        var c = document.createElement("article");
+        c.className = "panel task";
+        c.innerHTML = "<h3>" + it.t + '</h3><div class="n">' + (it.n || "") + linkHtml(it) + "</div>";
+        ls.appendChild(c);
+      });
+      jump.push(["watch", L.g.items.length + " on watch"]);
+    }
+
+    if (D.g.items.length) {
+      var ds = section("done", D.i >= 0 ? "g" + D.i : "", "Done", "Newest first. Tap one for what changed.");
+      var ul = document.createElement("ul");
+      ul.className = "done-list";
+      ul.innerHTML = D.g.items.map(function (it) {
+        return '<li><details><summary><span class="t">' + it.t + '</span></summary><div class="n">' + (it.n || "") + linkHtml(it) + "</div></details></li>";
+      }).join("");
+      ds.appendChild(ul);
+      jump.push(["done", D.g.items.length + " done"]);
+    }
+
+    document.getElementById("jump").innerHTML = jump.map(function (j) { return '<a class="chip" href="#' + j[0] + '">' + j[1] + "</a>"; }).join("");
+    CR.fixLinks(board, "progress/");
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  }).catch(function (e) {
+    board.innerHTML = '<p class="err">Couldn\'t load the progress board (' + CR.esc(e.message) + "). Pull down to reload.</p>";
+  });
+})();
+</script>
+</body>
+</html>
