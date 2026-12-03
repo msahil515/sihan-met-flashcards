@@ -6,29 +6,42 @@
 <script>document.documentElement.classList.add("gate-locked")</script>
 <script src="/sihan-met-flashcards/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e8ecf1">
+<meta name="theme-color" content="#000000">
 <title>Apps and downloads</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
-<link rel="preload" href="../fonts/bricolage-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../home.css">
 <link rel="stylesheet" href="../cr.css">
 <script src="../cr.js"></script>
-<script src="../plate.js"></script>
+<script src="../brain.js"></script>
 </head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="../"><canvas aria-hidden="true"></canvas>Sihan's prep</a>
-    <span class="preview">Preview: the live site hasn't changed yet</span>
-    <div class="theme" role="group" aria-label="Look">
-      <button type="button" data-t="day"><span class="bub sm"></span>Day</button>
-      <button type="button" data-t="night"><span class="bub sm"></span>Night</button>
+<body class="hipp">
+<div class="ribbon">Preview of the new look. The live site hasn't changed yet.</div>
+<nav class="lnav" id="lnav" aria-label="Pages">
+  <div class="in-w">
+    <a class="ttl" href="../">Sihan's prep</a>
+    <div class="links" id="links">
+      <a href="../admissions/">Admissions</a>
+      <a href="../news/">News</a>
+      <a href="../progress/">Progress</a>
+      <a href="../#s-hipp">Apps</a>
+      <a href="../apps/" aria-current="page">Downloads</a>
     </div>
-  </header>
-
-  <div class="page-h">
-    <h1>Apps and downloads</h1>
-    <p>Open any app right here in the browser, or install it on the tab or phone. Installed apps update themselves, so you only install once.</p>
+    <a class="cta" href="/sihan-met-flashcards/tests-app/">Tests</a>
+    <button class="tog" type="button" aria-expanded="false" aria-controls="links" aria-label="Show pages"><svg viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button>
   </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="ph">
+    <div>
+      <p class="reg"><i></i><span><b>Hippocampus.</b> Turns what you study into memories.</span></p>
+      <h1>Apps and downloads.</h1>
+      <p class="lede"><b>Open any app right here,</b> or install it on the tab or phone. Installed apps update themselves, so you only install once.</p>
+    </div>
+    <canvas class="ph-brain" data-reg="hipp" aria-hidden="true"></canvas>
+  </header>
 
   <div class="appcards">
     <article class="sheet appcard" id="tests">
@@ -71,9 +84,9 @@
     </article>
   </div>
 
-  <section class="grp-s" style="margin-top:30px" aria-labelledby="inst-h">
+  <section class="grp-s" aria-labelledby="inst-h">
     <div class="sheet howto">
-      <h2 id="inst-h" style="font-size:28px">Installing an APK</h2>
+      <h2 id="inst-h">Installing an APK</h2>
       <ol>
         <li>Tap the download for your device.</li>
         <li>Open the file. If Android asks, allow <b>Install unknown apps</b> for Chrome.</li>
@@ -82,7 +95,7 @@
     </div>
   </section>
 
-  <section class="grp-s" style="margin-top:30px" aria-labelledby="pdf-h">
+  <section class="grp-s" aria-labelledby="pdf-h">
     <div class="sec-h"><h2 id="pdf-h">Final Textbook PDFs</h2><span class="count">A4, to print or read offline</span></div>
     <div class="shelf">
       <div class="sheet"><h3>The whole Final Exam Textbook</h3><p>All nine subjects in one file</p><div class="pair"><a href="/sihan-met-flashcards/downloads/final-textbook/Final-Exam-Textbook-Colour.pdf" download>Colour, 33 MB</a><a href="/sihan-met-flashcards/downloads/final-textbook/Final-Exam-Textbook-BW.pdf" download>Black and white, 39 MB</a></div></div>
@@ -95,7 +108,7 @@
     </div>
   </section>
 
-  <section class="grp-s" style="margin-top:30px" aria-labelledby="old-h">
+  <section class="grp-s" aria-labelledby="old-h">
     <div class="sec-h"><h2 id="old-h">Older apps</h2><span class="count">Keep or archive: it's under Waiting on you</span></div>
     <div class="shelf">
       <div class="sheet"><h3>MET Prep</h3><p>The whole old site as one offline app</p><div class="pair"><a href="/sihan-met-flashcards/downloads/MET-Prep.apk" download>MET-Prep.apk, 84 MB</a></div></div>
@@ -103,7 +116,7 @@
     </div>
   </section>
 
-  <section class="grp-s" style="margin-top:30px" aria-labelledby="lib-h">
+  <section class="grp-s" aria-labelledby="lib-h">
     <div class="sec-h"><h2 id="lib-h">Now in the Library</h2></div>
     <p>Moved 3 Dec. Each one opens as a chapter in the Library (Exams and Interview; Exam prep for your misses and gap maps; Biopsych for the Pinel diagrams; Archive for the finished colleges). The old links open the same chapter.</p>
     <div class="shelf">
@@ -122,7 +135,7 @@
     </div>
   </section>
 
-  <section class="grp-s" style="margin-top:30px" aria-labelledby="mv-h">
+  <section class="grp-s" aria-labelledby="mv-h">
     <div class="sec-h"><h2 id="mv-h">Still on the old site</h2></div>
     <p>These move into the Library before the new look goes live. Until then they're all here, one tap away. Nothing gets deleted.</p>
     <div class="shelf">
@@ -136,12 +149,11 @@
   </section>
 </div>
 
-<nav class="tabs" aria-label="Pages">
-  <a href="../"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg></span>Home</a>
-  <a href="../admissions/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/></svg></span>Admissions</a>
-  <a href="../news/"><span class="bub"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>News</a>
-  <a href="../progress/"><span class="bub"><svg viewBox="0 0 24 24"><path d="M4 7l2 2 3.5-3.5M4 15l2 2 3.5-3.5M13 8h7M13 16h7"/></svg></span>Progress</a>
-  <a href="./" aria-current="page"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span>Downloads</a>
-</nav>
+<footer class="foot">
+  <div class="in-w">
+    <a href="../">Home</a><a href="../admissions/">Admissions</a><a href="../news/">News</a><a href="../progress/">Progress</a><a href="../apps/">Downloads</a>
+    <a href="/sihan-met-flashcards/notes-app/">Library</a><a href="https://msahil515.github.io/sihan-psych-notes/">Textbook Library</a>
+  </div>
+</footer>
 </body>
 </html>

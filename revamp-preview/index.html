@@ -140,10 +140,6 @@
   var esc = CR.esc, pad = function (n) { return n < 10 ? "0" + n : String(n); };
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var nav = $("lnav"), tog = nav.querySelector(".tog");
-  tog.onclick = function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); };
-  nav.querySelectorAll(".links a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); }); });
-
   /* ---------- the brain: one view per screen, the region for that screen lit ---------- */
   var B = Brain.create($("brain"));
   var VIEWS = [

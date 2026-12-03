@@ -1,4 +1,4 @@
-/* Shared code for the tracker pages. Loaded in <head> so the theme is set before first paint.
+/* Shared code for the home page and the tracker pages.
    Data comes from the same files the rest of the site already keeps up to date:
      admissions/watch.json   the colleges on the radar (dates off the official notices)
      news/news.json          the news board (refreshed 8 AM and 3 PM IST)
@@ -7,32 +7,28 @@
   "use strict";
   var BASE = "/sihan-met-flashcards/";
   var DAY = 864e5, HOUR = 36e5, MIN = 6e4, SOON = 7 * DAY;
-  var root = document.documentElement;
-  if (location.pathname.indexOf("/revamp-preview/") >= 0) root.classList.add("is-preview");
 
-  /* ---- day / night: follows the device until he picks one ---- */
-  var TKEY = "cr-theme";
-  function setTheme(t) {
-    root.setAttribute("data-theme", t);
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = t === "day" ? "#e8ecf1" : "#0e1a22";
-    document.querySelectorAll(".theme button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === t));
-    });
-  }
-  var saved = null;
-  try { saved = localStorage.getItem(TKEY); } catch (e) {}
-  var sys = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
-  setTheme(saved === "day" || saved === "night" ? saved : sys);
+  /* ---- every page: the slim bar's menu on the phone, and the page's own brain region lit up top ----
+     Dark only, like the launch page, so there is no day / night switch. */
+  // the brain view that shows each region best (same as the home scroll)
+  var VIEW = { amyg: [0.2, 0.08], pfc: [-0.55, 0.12], wern: [-0.02, 0.05], hipp: [0.34, 0.12] };
   document.addEventListener("DOMContentLoaded", function () {
-    setTheme(root.getAttribute("data-theme"));
-    document.querySelectorAll(".theme button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var t = b.getAttribute("data-t");
-        try { localStorage.setItem(TKEY, t); } catch (e) {}
-        setTheme(t);
-      });
-    });
+    var nav = document.getElementById("lnav"), tog = nav && nav.querySelector(".tog");
+    if (tog) {
+      tog.onclick = function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); };
+      nav.querySelectorAll(".links a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); }); });
+    }
+    var cv = document.querySelector("canvas.ph-brain"), reg = cv && cv.getAttribute("data-reg");
+    if (!cv || !window.Brain || !VIEW[reg]) return;
+    var B = Brain.create(cv);
+    B.set({ cx: 0.46, cy: 0.5, scale: 0.95, labelSide: 1 });
+    B.view(VIEW[reg][0], VIEW[reg][1]);
+    B.focus(reg, 1);
+    B.draw();
+    document.fonts.ready.then(B.draw);
+    addEventListener("resize", B.draw);
+    // breathe only while it's on screen
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) B.start(); else B.stop(); }); }).observe(cv);
   });
 
   /* ---- time, always shown in IST ---- */
