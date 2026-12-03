@@ -79,6 +79,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-thinking",
+    title: "UPSE Practice 6: Thinking, Problem Solving and Language",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by thinking and language topic",
+    path: "../take/screen.html?m=upse-pt-thinking",
+    total: 50,
+    storageKey: "upse-pt-thinking-results-v1",
+    sections: { concepts: 5, problem: 12, creativity: 6, language: 9, langdev: 4, intelligence: 6, communication: 4, other: 4 },
+    blurb: "The Thinking, Problem Solving and Language practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 49. Q16 (the order of language development: UPSE puts meaningful speech after grammar) is arguable and carries a key note, and so do a few loosely worded bank items (Q6 says 'deterministic thinking' where Bleuler's 'dereistic' fits, Q48 keys propping a door open with a bat as divergent thinking). Covers concepts (conjunctive, disjunctive, logical), algorithms, heuristics, means-end analysis, problem space and the General Problem Solver, functional fixedness, insight and Sternberg's selective encoding, Wallas's four stages, divergent and convergent thinking, the conjunction fallacy, the features of language, morphemes and displacement, Chomsky, holophrases and telegraphic speech, Broca's aphasia and sign language in the left hemisphere, Premack's chimpanzee Sarah, PASS theory, feature integration theory, Siegler's balance beam, and the communication process, its barriers, levels and grapevines. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1152,7 +1165,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
