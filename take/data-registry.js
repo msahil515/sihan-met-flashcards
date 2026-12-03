@@ -92,6 +92,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-memory",
+    title: "UPSE Practice 7: Human Memory",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by memory topic",
+    path: "../take/screen.html?m=upse-pt-memory",
+    total: 50,
+    storageKey: "upse-pt-memory-results-v1",
+    sections: { stores: 9, ltmtypes: 11, retrieval: 7, processes: 4, forgetting: 5, gestalt: 5, practice: 5, brain: 3, other: 1 },
+    blurb: "The Human Memory practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 49. Q41 (Koffka vs Kohler on automatic memory traces; both held a Gestalt trace theory) is arguable, and a few loosely worded bank items carry key notes: Q12 (the order of cell assembly, reverberation, LTP, sprouting and consolidation), Q32 (the sensory register's '11 to 16 items'), Q36 (Pragnanz vs good figure), Q40 (reminiscence with nonsense syllables) and Q42 (an unexplained spider fear keyed as procedural memory, strictly implicit emotional memory). Covers sensory, short-term and long-term memory, chunking, Atkinson and Shiffrin, levels of processing, episodic, semantic, procedural, declarative and implicit memory, flashbulb memories, recall, recognition, relearning, priming, the serial position curve, state-dependent memory, encoding failure, retroactive interference, repression and suppression, false memories, the Gestalt trace theory, Pragnanz and the Zeigarnik effect, transfer of training, distributed practice, the acquisition curve and reminiscence, Hebb's cell assembly and LTP, the agnosias and senile dementia. Two match-the-list items (Q35, Q50) have the codes written into the options so they read properly on the phone. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1165,7 +1178,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
