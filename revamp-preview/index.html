@@ -7,14 +7,15 @@
 <script src="/sihan-met-flashcards/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Sihan's prep</title>
+<title>Sihan. Clinical psychologist. Coming 2027.</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/sihan-met-flashcards/icons/apple-touch-icon.png">
 <link rel="manifest" href="/sihan-met-flashcards/manifest.webmanifest">
 <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="home.css">
+<script src="/sihan-met-flashcards/sync.js"></script>
 <script src="cr.js"></script>
-<script src="plate.js"></script>
+<script src="brain.js"></script>
 </head>
 <body>
 <div class="ribbon">Preview of the new look. The live site hasn't changed yet.</div>
@@ -25,7 +26,7 @@
       <a href="admissions/">Admissions</a>
       <a href="news/">News</a>
       <a href="progress/">Progress</a>
-      <a href="#apps">Apps</a>
+      <a href="#s-hipp">Apps</a>
       <a href="apps/">Downloads</a>
     </div>
     <a class="cta" href="/sihan-met-flashcards/tests-app/">Tests</a>
@@ -34,93 +35,93 @@
 </nav>
 
 <main>
-  <section class="hero in-w" aria-labelledby="hero-h">
-    <p class="name rv" id="hero-name">&nbsp;</p>
-    <h1 class="rv" id="hero-h" style="--dl:.08s">Loading</h1>
-    <div class="plate rv" style="--dl:.16s"><canvas id="plate"></canvas></div>
-    <p class="when rv" id="hero-when">&nbsp;</p>
-    <div class="clock" id="clock" role="timer" aria-live="off"></div>
-    <div class="acts" id="hero-acts"></div>
-    <p class="then" id="hero-then"></p>
-  </section>
+  <section class="scene" id="scene" aria-label="Your prep, part by part">
+    <div class="pin" aria-hidden="true"><canvas id="brain"></canvas></div>
+    <div class="steps">
 
-  <section class="sec light" aria-labelledby="now-h">
-    <div class="in-w">
-      <h2 class="rv" id="now-h">Right now.</h2>
-      <p class="lead rv" id="now-lead"><b>What needs you first,</b> on one screen.</p>
-      <div class="bento" id="bento"></div>
+      <article class="step s0" id="s-top">
+        <p class="tagline in-w"><b>Sihan.</b> Clinical psychologist. Coming 2027.</p>
+        <div class="box in-w">
+          <p class="when" id="hero-name">&nbsp;</p>
+          <h1 id="hero-h">Loading</h1>
+          <p class="when" id="hero-when">&nbsp;</p>
+          <div class="clock" id="clock" role="timer" aria-live="off"></div>
+          <div class="acts" id="hero-acts"></div>
+          <div class="chips" id="chips"></div>
+        </div>
+      </article>
+
+      <article class="step s-amyg" id="s-amyg" data-reg="amyg">
+        <div class="box in-w">
+          <p class="reg"><i></i><span><b>Amygdala.</b> Spots threats and flags what's urgent.</span></p>
+          <h2>Closing soon.</h2>
+          <p class="lead" id="close-lead">&nbsp;</p>
+          <div class="rows" id="close-rows"></div>
+          <div class="acts"><a class="btn" href="admissions/">Open admissions</a></div>
+        </div>
+      </article>
+
+      <article class="step s-pfc" id="s-pfc" data-reg="pfc">
+        <div class="box in-w">
+          <p class="reg"><i></i><span><b>Prefrontal cortex.</b> Plans ahead and keeps the goal in mind.</span></p>
+          <h2>The plan.</h2>
+          <p class="lead" id="plan-lead">&nbsp;</p>
+          <div class="rows" id="plan-rows"></div>
+        </div>
+      </article>
+
+      <article class="step s-wern" id="s-wern" data-reg="wern">
+        <div class="box in-w">
+          <p class="reg"><i></i><span><b>Wernicke's area.</b> Makes sense of what you read and hear.</span></p>
+          <h2>News.</h2>
+          <p class="lead" id="news-lead">&nbsp;</p>
+          <div class="rows" id="news-rows"></div>
+          <div class="acts"><a class="btn" href="news/">All news</a></div>
+        </div>
+      </article>
+
+      <article class="step s-hipp" id="s-hipp" data-reg="hipp">
+        <div class="box in-w">
+          <p class="reg"><i></i><span><b>Hippocampus.</b> Turns what you study into memories.</span></p>
+          <h2>Library and apps.</h2>
+          <p class="lead"><b>All four open right here.</b> Install them once and they update themselves.</p>
+          <div class="rows">
+            <div class="approw"><img src="/sihan-met-flashcards/notes-app/icons/icon-192.png" alt=""><h3><a href="/sihan-met-flashcards/notes-app/">Library</a></h3><p>All your notes and reading</p><a class="inst" href="apps/#library">Install</a></div>
+            <div class="approw"><img src="/sihan-met-flashcards/tests-app/icon.svg" alt=""><h3><a href="/sihan-met-flashcards/tests-app/">Tests</a></h3><p>Every mock and past paper</p><a class="inst" href="apps/#tests">Install</a></div>
+            <div class="approw"><img src="/sihan-met-flashcards/name-lock/app/icons/icon-180.png" alt=""><h3><a href="/sihan-met-flashcards/name-lock/app/index.html">Name Lock</a></h3><p>Who said what, and the interview world</p><a class="inst" href="apps/#namelock">Install</a></div>
+            <div class="approw"><img src="https://msahil515.github.io/sihan-psych-notes/icon-192.png" alt=""><h3><a href="https://msahil515.github.io/sihan-psych-notes/">Textbook Library</a></h3><p>Pinel, Schultz, Eysenck, Final Textbook</p><a class="inst" href="apps/#textbooks">Install</a></div>
+          </div>
+          <div class="acts"><a class="btn" href="apps/">All downloads</a></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
-  <section class="sec" id="paper" aria-labelledby="paper-h" hidden>
+  <section class="sec" id="specs" aria-labelledby="specs-h">
     <div class="in-w">
-      <h2 class="rv" id="paper-h">The paper, in numbers.</h2>
-      <p class="lead rv" id="paper-lead"></p>
+      <h2 class="rv" id="specs-h">Your prep, in numbers.</h2>
+      <p class="lead2 rv" id="specs-lead">&nbsp;</p>
       <div class="stats" id="stats"></div>
-      <p class="foot-note rv" id="paper-note"></p>
+      <p class="note rv" id="specs-note"></p>
     </div>
   </section>
 
-  <section class="sec white" id="admissions" aria-labelledby="adm-h">
+  <section class="sec" id="compare" aria-labelledby="cmp-h">
     <div class="in-w">
-      <h2 class="rv" id="adm-h">Admissions.</h2>
-      <p class="lead rv" id="adm-lead">Loading the colleges.</p>
-      <div class="colleges" id="colleges"></div>
-      <p class="done-line rv" id="done-line"></p>
-      <div class="acts more-row rv" style="justify-content:flex-start"><a class="btn" href="admissions/">Open admissions</a><a class="btn ghost" href="/sihan-met-flashcards/admissions/">All 96 RCI colleges</a></div>
+      <h2 class="rv" id="cmp-h">Compare colleges.</h2>
+      <p class="lead2 rv"><b>The ones still in play,</b> side by side. Every value is off the official notice.</p>
+      <div class="cmp-w rv"><table class="cmp" id="cmp"></table></div>
+      <p class="note rv" id="cmp-note"></p>
     </div>
   </section>
 
-  <section class="sec" id="news" aria-labelledby="news-h">
-    <div class="in-w">
-      <h2 class="rv" id="news-h">News.</h2>
-      <p class="lead rv" id="news-lead">Loading the news.</p>
-      <div class="news" id="news-list"></div>
-      <div class="acts more-row rv" style="justify-content:flex-start"><a class="btn" href="news/">All news</a></div>
-    </div>
-  </section>
-
-  <section class="sec light" id="waiting" aria-labelledby="w-h">
+  <section class="sec" id="waiting" aria-labelledby="w-h">
     <div class="in-w">
       <h2 class="rv" id="w-h">Waiting on you.</h2>
-      <p class="lead rv" id="w-lead">Loading your questions.</p>
+      <p class="lead2 rv" id="w-lead">&nbsp;</p>
       <div class="sheet-box rv" id="waiting-body"></div>
-      <p class="lead rv" id="owed-lead" style="margin-top:56px"></p>
-      <div class="acts more-row rv" style="justify-content:flex-start;margin-top:26px"><a class="btn" href="progress/">Open progress</a></div>
-    </div>
-  </section>
-
-  <section class="sec" id="apps" aria-labelledby="apps-h">
-    <div class="in-w">
-      <h2 class="rv" id="apps-h">Your apps.</h2>
-      <p class="lead rv"><b>Open any of them right here.</b> Or install them once on the tab and phone; they update themselves.</p>
-      <div class="apps">
-        <div class="app tests rv">
-          <img src="/sihan-met-flashcards/tests-app/icon.svg" alt="">
-          <h3><a href="/sihan-met-flashcards/tests-app/">Tests</a></h3>
-          <p>Every mock and past paper, sorted by college.</p>
-          <div class="row"><span class="open">Open</span><a class="inst" href="apps/#tests">Install</a></div>
-        </div>
-        <div class="app namelock rv" style="--dl:.08s">
-          <img src="/sihan-met-flashcards/name-lock/app/icons/icon-180.png" alt="">
-          <h3><a href="/sihan-met-flashcards/name-lock/app/index.html">Name Lock</a></h3>
-          <p>Who said what, across 8 worlds, the DIMHANS interview included.</p>
-          <div class="row"><span class="open">Open</span><a class="inst" href="apps/#namelock">Install</a></div>
-        </div>
-        <div class="app library rv" style="--dl:.16s">
-          <img src="/sihan-met-flashcards/notes-app/icons/icon-192.png" alt="">
-          <h3><a href="/sihan-met-flashcards/notes-app/">Library</a></h3>
-          <p>All your notes and reading. Anything new you ask for lands here.</p>
-          <div class="row"><span class="open">Open</span><a class="inst" href="apps/#library">Install</a></div>
-        </div>
-        <div class="app textbooks rv" style="--dl:.24s">
-          <img src="https://msahil515.github.io/sihan-psych-notes/icon-192.png" alt="">
-          <h3><a href="https://msahil515.github.io/sihan-psych-notes/">Textbook Library</a></h3>
-          <p>Pinel, Schultz, Eysenck and the Final Textbook.</p>
-          <div class="row"><span class="open">Open</span><a class="inst" href="apps/#textbooks">Install</a></div>
-        </div>
-      </div>
-      <div class="acts more-row rv" style="justify-content:flex-start"><a class="btn" href="apps/">All downloads</a></div>
+      <p class="note rv"><a href="progress/">The progress board</a> has everything still owed to you and everything that's done.</p>
     </div>
   </section>
 </main>
@@ -139,199 +140,222 @@
   var esc = CR.esc, pad = function (n) { return n < 10 ? "0" + n : String(n); };
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- phone: the page links fold under a chevron ---- */
   var nav = $("lnav"), tog = nav.querySelector(".tog");
   tog.onclick = function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); };
+  nav.querySelectorAll(".links a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); }); });
 
-  /* ---- slide in as you scroll, and count numbers up when they arrive ---- */
+  /* ---------- the brain: one view per screen, the region for that screen lit ---------- */
+  var B = Brain.create($("brain"));
+  var VIEWS = [
+    { yaw: -0.3, pitch: 0.14, reg: null },
+    { yaw: 0.2, pitch: 0.08, reg: "amyg" },
+    { yaw: -0.55, pitch: 0.12, reg: "pfc" },
+    { yaw: -0.02, pitch: 0.05, reg: "wern" },
+    { yaw: 0.34, pitch: 0.12, reg: "hipp" }
+  ];
+  var steps = [].slice.call(document.querySelectorAll(".step"));
+  function layout() {
+    var w = innerWidth;
+    if (w >= 1100) B.set({ cx: 0.73, cy: 0.5, scale: 0.68, labelSide: 1 });
+    else if (w > 700) B.set({ cx: 0.5, cy: 0.33, scale: 0.78, labelSide: 1 });
+    else B.set({ cx: 0.5, cy: 0.25, scale: 0.76, labelSide: 1 });
+  }
+  function ss(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  function place() {
+    var y = scrollY + 54, tops = steps.map(function (s) { return s.getBoundingClientRect().top + scrollY; });
+    var k = 0;
+    while (k < tops.length - 1 && y >= tops[k + 1]) k++;
+    var f = k < tops.length - 1 ? (y - tops[k]) / Math.max(1, tops[k + 1] - tops[k]) : 0;
+    var a = VIEWS[k], b = VIEWS[Math.min(k + 1, VIEWS.length - 1)], m = ss((f - 0.35) / 0.5);
+    B.view(a.yaw + (b.yaw - a.yaw) * m, a.pitch + (b.pitch - a.pitch) * m);
+    if (f < 0.5) B.focus(a.reg, a.reg ? 1 - ss((f - 0.3) / 0.25) : 0);
+    else B.focus(b.reg, b.reg ? ss((f - 0.55) / 0.25) : 0);
+    B.draw();
+  }
+  var pending = false;
+  function onScroll() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; place(); }); }
+  layout(); place();
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", function () { layout(); place(); });
+  document.fonts.ready.then(place);
+  // breathe only while the scene is on screen
+  new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) B.start(); else B.stop(); }); }).observe($("scene"));
+
+  /* ---------- slide in, count up ---------- */
   function countUp(el) {
-    var to = parseFloat(el.getAttribute("data-count")), dec = +(el.getAttribute("data-dec") || 0), pre = el.getAttribute("data-pre") || "", suf = el.getAttribute("data-suf") || "";
-    if (still || isNaN(to)) return;
-    var t0 = null, dur = 1100;
+    var to = parseFloat(el.getAttribute("data-count")), dec = +(el.getAttribute("data-dec") || 0), suf = el.getAttribute("data-suf") || "";
+    if (still || isNaN(to) || !to) return;
+    var t0 = null;
     (function f(ts) {
       if (t0 == null) t0 = ts;
-      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = pre + (to * e).toFixed(dec) + suf;
+      var k = Math.min(1, (ts - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (to * e).toFixed(dec) + suf;
       if (k < 1) requestAnimationFrame(f);
     })(performance.now());
   }
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+  var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;
       e.target.classList.add("in");
       e.target.querySelectorAll("[data-count]").forEach(countUp);
-      if (e.target.hasAttribute("data-count")) countUp(e.target);
       io.unobserve(e.target);
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
-  function watch() {
-    document.querySelectorAll(".rv:not(.in)").forEach(function (el) { if (io) io.observe(el); else el.classList.add("in"); });
-  }
+  }, { threshold: 0.12 });
+  function watch() { document.querySelectorAll(".rv:not(.in)").forEach(function (el) { io.observe(el); }); }
   watch();
 
-  /* ---- the opener: days to the next exam, in words and on the plate ---- */
-  var plate = $("plate"), shown = null, label = "";
-  function plateValue(ms) {
-    if (ms < 2 * CR.DAY) { var h = Math.max(0, Math.floor(ms / CR.HOUR)); return { n: String(h), u: h === 1 ? "hour" : "hours" }; }
-    var d = Math.floor(ms / CR.DAY); return { n: String(d), u: d === 1 ? "day" : "days" };
-  }
-  function drawPlate(animate) { if (shown) Plate.draw(plate, shown.n, { animate: animate && !still, label: label, theme: "night" }); }
-  var lastW = 0;
-  new ResizeObserver(function () { var w = plate.getBoundingClientRect().width; if (Math.abs(w - lastW) > 2) { lastW = w; drawPlate(false); } }).observe(plate);
+  /* ---------- data ---------- */
+  var tasksP = CR.getTasks().catch(function () { return null; });
+  var examAt = null;
 
-  // The paper's numbers, off the official notice; shown while the next thing he's sitting is that paper
-  var PAPER = {
-    dimhans: {
-      lead: "<b>100 questions in 90 minutes,</b> offline at DIMHANS, Dharwad.",
-      stats: [{ n: 100, u: "questions, 1 mark each" }, { n: 90, u: "minutes" }, { n: 0.25, dec: 2, pre: "−", u: "for a wrong answer, 0 for a blank" }, { n: 50, suf: "%", u: "to qualify (45% SC/ST)" }],
-      note: "Then a 1:2 shortlist for the interview on Thu 10 Dec. Final merit is the paper 70% and the interview 30%. From the DIMHANS revised notice of 20 Nov."
-    }
-  };
-  var MOCK = { dimhans: { big: "Mock 1", d: "<b>DIMHANS Mock 1</b> is in the Tests app: 100 real PYQs, +1 right, −0.25 wrong." } };
-
-  function tile(cls, href, k, big, d, go) {
-    return '<a class="tile rv ' + cls + '" href="' + href + '"><div><p class="k">' + k + '</p><p class="big">' + big + '</p></div><div><p class="d">' + d + '</p>' + (go ? '<p class="go" style="margin-top:10px">' + go + "</p>" : "") + "</div></a>";
-  }
-  function num(n, small) { return '<span data-count="' + n + '">' + n + "</span>" + (small ? "<small>" + small + "</small>" : ""); }
-
-  var waitingCount = null;
   CR.getJSON("admissions/watch.json").then(function (w) {
     var cols = w.colleges, now = Date.now(), ex = CR.nextExam(cols, now);
 
+    // opener
     if (ex.length) {
-      var first = ex[0], at = new Date(first.e.at).getTime(), short = first.c.short || first.c.name;
-      var name = short + " " + first.e.label.toLowerCase();
+      var first = ex[0], short = first.c.short || first.c.name;
+      examAt = new Date(first.e.at).getTime();
       $("hero-name").textContent = first.c.name + ", " + first.e.label.toLowerCase();
       $("hero-when").innerHTML = "<b>" + esc(CR.when(first.e.at, first.e.allday)) + ".</b> " + esc(first.e.detail || "");
       var clock = $("clock");
       clock.innerHTML = '<span><b id="k-d"></b>days</span><span><b id="k-h"></b>hours</span><span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span>';
-      var tick = function (firstRun) {
-        var ms = Math.max(0, at - Date.now()), d = Math.floor(ms / CR.DAY), h = Math.floor(ms % CR.DAY / CR.HOUR);
+      var tick = function () {
+        var ms = Math.max(0, examAt - Date.now()), d = Math.floor(ms / CR.DAY), h = Math.floor(ms % CR.DAY / CR.HOUR);
         $("k-d").textContent = d; $("k-h").textContent = pad(h);
         $("k-m").textContent = pad(Math.floor(ms % CR.HOUR / CR.MIN)); $("k-s").textContent = pad(Math.floor(ms % CR.MIN / 1000));
         clock.setAttribute("aria-label", d + " days " + h + " hours to go");
-        var v = plateValue(ms);
-        if (!shown || v.n !== shown.n) {
-          shown = v; label = v.n + " " + v.u + " to the " + name;
-          $("hero-h").textContent = v.n + " " + v.u + " to " + short + ".";
-          drawPlate(firstRun === true);
-        }
+        var big = ms < 2 * CR.DAY ? Math.floor(ms / CR.HOUR) + (Math.floor(ms / CR.HOUR) === 1 ? " hour" : " hours") : d + (d === 1 ? " day" : " days");
+        var line = big + " to " + short + ".";
+        if ($("hero-h").textContent !== line) $("hero-h").textContent = line;
       };
-      tick(true);
-      setInterval(tick, 1000);
+      tick(); setInterval(tick, 1000);
       var acts = "", plan = (first.c.links || [])[0];
       if (plan) acts += '<a class="btn" href="' + esc(plan.url) + '">' + esc(plan.label) + "</a>";
       if (first.c.id === "dimhans") acts += '<a class="btn ghost" href="/sihan-met-flashcards/name-lock/app/index.html#dim">Interview world</a>';
       $("hero-acts").innerHTML = acts;
-      if (ex[1]) {
-        var l1 = CR.left(new Date(ex[1].e.at).getTime() - now);
-        $("hero-then").textContent = "Then the " + ex[1].e.label.toLowerCase() + ", " + CR.when(ex[1].e.at, ex[1].e.allday) + " (" + l1.n + " " + l1.u + ")";
-      }
-
-      var P = first.e.kind === "exam" && PAPER[first.c.id];
-      if (P) {
-        $("paper").hidden = false;
-        $("paper-lead").innerHTML = P.lead;
-        $("stats").innerHTML = P.stats.map(function (s, i) {
-          var v = (s.pre || "") + s.n.toFixed(s.dec || 0) + (s.suf || "");
-          return '<div class="stat rv" style="--dl:' + (i * 0.08) + 's"><p class="n" data-count="' + s.n + '" data-dec="' + (s.dec || 0) + '" data-pre="' + (s.pre || "") + '" data-suf="' + (s.suf || "") + '">' + v + '</p><p class="u">' + s.u + "</p></div>";
-        }).join("");
-        $("paper-note").textContent = P.note;
-      }
     } else {
       $("hero-name").textContent = "No exam booked right now";
       $("hero-h").textContent = "Nothing booked.";
       $("hero-when").textContent = "When you book one, it counts down here.";
-      shown = { n: "", u: "" }; drawPlate(true);
     }
 
-    /* admissions */
+    // closing soon (amygdala)
+    var dl = CR.deadlines(cols, now).filter(function (x) { return x.ms > 0; });
+    var soon = dl.filter(function (x) { return x.ms <= CR.SOON; });
+    $("close-lead").innerHTML = soon.length ? "<b>" + soon.length + (soon.length === 1 ? " deadline" : " deadlines") + " this week.</b> Then the rest, nearest first."
+      : "<b>Nothing closes this week.</b> The next dates, nearest first.";
     var states = cols.map(function (c) { return { c: c, st: CR.collegeState(c, now) }; });
-    var tally = { warn: 0, go: 0, idle: 0, stop: 0 };
-    states.forEach(function (x) { tally[x.st.s]++; });
-    var bits = [];
-    if (tally.warn) bits.push("<b>" + tally.warn + " closing soon.</b>");
-    if (tally.go) bits.push(tally.go + " open");
-    if (tally.idle) bits.push(tally.idle + " not out yet");
-    if (tally.stop) bits.push(tally.stop + " done or closed for this year");
-    $("adm-lead").innerHTML = bits.length ? bits[0] + (bits.length > 1 ? " " + bits.slice(1).join(", ") + "." : "") : "No colleges on the radar.";
     var order = { warn: 0, go: 1, idle: 2 };
-    $("colleges").innerHTML = states.filter(function (x) { return x.st.s !== "stop"; }).sort(function (a, b) { return order[a.st.s] - order[b.st.s]; }).map(function (x, i) {
-      var c = x.c, st = x.st, l = st.next ? CR.left(st.ms) : null;
-      var w = st.next ? "<b>" + esc(st.next.label) + "</b>, " + esc(CR.when(st.next.at, st.next.allday)) : esc(st.text);
-      var n = l ? '<span class="n"><span data-count="' + l.n + '">' + l.n + "</span><small>" + l.u + " left</small></span>" : '<span class="n word">' + esc(st.word) + "</span>";
-      return '<a class="col-r rv st-' + st.s + '" style="--dl:' + (i * 0.06) + 's" href="admissions/#' + esc(c.id) + '"><span class="dot"></span><h3>' + esc(c.name) + '</h3><p class="w">' + w + "</p>" + n + "</a>";
+    $("close-rows").innerHTML = states.filter(function (x) { return x.st.s !== "stop"; }).sort(function (a, b) { return order[a.st.s] - order[b.st.s]; }).map(function (x) {
+      var st = x.st, l = st.next ? CR.left(st.ms) : null;
+      var s = st.next ? esc(st.next.label) + ", " + esc(CR.when(st.next.at, st.next.allday)) : esc(st.text);
+      var n = l ? '<span class="n">' + l.n + "<small>" + l.u + " left</small></span>" : '<span class="n word">' + esc(st.word) + "</span>";
+      return '<a class="row st-' + st.s + '" href="admissions/#' + esc(x.c.id) + '"><span class="t">' + esc(x.c.name) + '</span><span class="s">' + s + "</span>" + n + "</a>";
     }).join("");
-    var done = states.filter(function (x) { return x.st.s === "stop"; }).map(function (x) { return x.c.short || x.c.name; });
-    $("done-line").textContent = done.length ? "Done for this year: " + done.join(", ") + "." : "";
 
-    /* the tile grid */
-    var soon = CR.deadlines(cols, now).filter(function (x) { return x.ms <= CR.SOON && x.ms > 0; });
-    var t = "";
-    if (soon.length) {
-      var s0 = soon[0], ls = CR.left(s0.ms), st0 = CR.stateOf(s0.ms);
-      t += tile("t-close st-" + st0, "admissions/#" + esc(s0.c.id), s0.ms < CR.DAY ? "Closes today" : "Closing soon", num(ls.n, ls.u + " left"),
-        "<b>" + esc(s0.c.short || s0.c.name) + ": " + esc(s0.e.label.toLowerCase()) + ".</b> " + esc(CR.when(s0.e.at, s0.e.allday)) + (s0.e.detail ? ". " + esc(s0.e.detail) : ""),
-        soon.length > 1 ? "+" + (soon.length - 1) + " more closing this week" : "");
-    } else {
-      var nx = CR.deadlines(cols, now).filter(function (x) { return x.ms > 0; })[0];
-      t += tile("t-close", "admissions/", "Closing this week", num(0, "deadlines"), nx ? "Next: <b>" + esc(nx.c.short || nx.c.name) + "</b>, " + esc(nx.e.label.toLowerCase()) + " " + esc(CR.when(nx.e.at, nx.e.allday)) + "." : "Nothing on the radar has a date yet.");
-    }
-    t += tile("t-wait", "#waiting", "Waiting on you", '<span id="t-wait-n">–</span>', "questions need your answer. Tap one, then send it.", "");
-    if (ex[1]) {
-      var l2 = CR.left(new Date(ex[1].e.at).getTime() - now);
-      t += tile("t-inter", ex[1].c.id === "dimhans" ? "/sihan-met-flashcards/name-lock/app/index.html#dim" : "admissions/#" + esc(ex[1].c.id), "After that", num(l2.n, l2.u),
-        "<b>" + esc(ex[1].e.label) + "</b>, " + esc(CR.when(ex[1].e.at, ex[1].e.allday)) + "." + (ex[1].c.id === "dimhans" ? " Practise it in Name Lock, World 8." : ""), "");
-    } else {
-      t += tile("t-inter", "admissions/", "After that", "None", "Nothing else booked yet.", "");
-    }
-    var M = ex.length && MOCK[ex[0].c.id];
-    t += tile("t-mock", "/sihan-met-flashcards/tests-app/", "Your next mock", M ? M.big : "Tests", M ? M.d : "Every mock and past paper is in the Tests app.", "");
-    t += tile("t-down", "apps/", "Downloads", num(4, "apps"), "Builds for the phone, Tab S6 and Tab S11 Ultra, plus the Final Textbook PDFs.", "");
-    $("bento").innerHTML = t;
-    if (waitingCount != null) setWait();
+    // chips on the opener: what closes next, and what's waiting on him
+    var chips = "";
+    if (soon[0]) { var l0 = CR.left(soon[0].ms); chips += '<a class="chip" href="#s-amyg" style="--c:var(--warn)"><i></i><span><b>' + esc(soon[0].c.short || soon[0].c.name) + ":</b> " + esc(soon[0].e.label.toLowerCase()) + ", " + l0.n + " " + l0.u + " left</span></a>"; }
+    tasksP.then(function (t) {
+      var W = t ? CR.group(t, "Waiting on you").g.items : [];
+      if (W.length) $("chips").insertAdjacentHTML("beforeend", '<a class="chip" href="#waiting" style="--c:var(--acc)"><i></i><span><b>' + W.length + "</b> waiting on you</span></a>");
+    });
+    $("chips").innerHTML = chips;
+
+    // the plan (prefrontal cortex)
+    var rows = "";
+    if (ex.length && (ex[0].c.links || [])[0]) rows += '<a class="row" href="' + esc(ex[0].c.links[0].url) + '"><span class="t">' + esc(ex[0].c.links[0].label) + '</span><span class="s">Day by day, up to the ' + esc(ex[0].e.label.toLowerCase()) + "</span></a>";
+    ex.slice(1, 3).forEach(function (x) {
+      var l = CR.left(new Date(x.e.at).getTime() - now);
+      rows += '<a class="row" href="' + (x.c.id === "dimhans" && x.e.kind === "interview" ? "/sihan-met-flashcards/name-lock/app/index.html#dim" : "admissions/#" + esc(x.c.id)) + '"><span class="t">' + esc((x.c.short || x.c.name) + " " + x.e.label.toLowerCase()) + '</span><span class="s">' + esc(CR.when(x.e.at, x.e.allday)) + (x.c.id === "dimhans" && x.e.kind === "interview" ? ". Practise it in Name Lock, World 8" : "") + '</span><span class="n">' + l.n + "<small>" + l.u + "</small></span></a>";
+    });
+    $("plan-rows").innerHTML = rows;
+    tasksP.then(function (t) {
+      if (!t) return;
+      var W = CR.group(t, "Waiting on you").g.items, owed = CR.group(t, "Still owed").g.items;
+      $("plan-lead").innerHTML = "<b>" + W.length + (W.length === 1 ? " question needs" : " questions need") + " your answer.</b> " + owed.length + (owed.length === 1 ? " thing is" : " things are") + " still being built for you.";
+      $("plan-rows").insertAdjacentHTML("beforeend", '<a class="row" href="#waiting"><span class="t">Answer them</span><span class="s">One tap each, then send on WhatsApp</span><span class="n" style="--st:var(--acc)">' + W.length + "</span></a>" +
+        '<a class="row" href="progress/"><span class="t">Progress board</span><span class="s">What\'s owed, with dates, and what\'s done</span><span class="n">' + owed.length + "<small>owed</small></span></a>");
+    });
+
+    // compare
+    var inPlay = states.filter(function (x) { return x.st.s !== "stop" && x.c.compare; });
+    var R = [["Next date", null], ["Seats", "seats"], ["Paper", "paper"], ["Wrong answer", "wrong"], ["Selection", "select"], ["Fee", "fee"], ["Where", "where"]];
+    var h = "<thead><tr><th></th>" + inPlay.map(function (x) {
+      return '<th class="st-' + x.st.s + '"><span class="nm">' + esc(x.c.name.split(" ")[0]) + '</span><span class="stt">' + esc(x.st.word) + "</span></th>";
+    }).join("") + "</tr></thead><tbody>";
+    R.forEach(function (r) {
+      h += "<tr><th scope=\"row\">" + r[0] + "</th>" + inPlay.map(function (x) {
+        if (!r[1]) {
+          if (!x.st.next) return '<td class="dim">' + esc(x.c.idle || "Not out yet") + "</td>";
+          var l = CR.left(x.st.ms);
+          return '<td class="st-' + x.st.s + '"><span class="big">' + l.n + "<small>" + l.u + "</small></span>" + esc(x.st.next.label) + ", " + esc(CR.when(x.st.next.at, x.st.next.allday)) + "</td>";
+        }
+        var v = x.c.compare[r[1]];
+        return "<td" + (/not on the tracker/i.test(v) ? ' class="dim"' : "") + ">" + esc(v) + "</td>";
+      }).join("") + "</tr>";
+    });
+    $("cmp").innerHTML = h + "</tbody>";
+    var shut = states.filter(function (x) { return x.st.s === "stop"; }).map(function (x) { return x.c.short || x.c.name; });
+    $("cmp-note").innerHTML = (shut.length ? "Done for this year: " + esc(shut.join(", ")) + ". " : "") + 'Swipe the table sideways on the phone. <a href="/sihan-met-flashcards/admissions/">All 96 RCI colleges</a> are on the full tracker.';
+
+    specs();
     watch();
   }).catch(function (e) {
     $("hero-h").textContent = "Couldn't load the dates.";
     $("hero-when").textContent = e.message + ". Pull down to reload.";
-    $("adm-lead").innerHTML = '<span class="err">Couldn\'t load the colleges. Pull down to reload.</span>';
   });
 
-  function setWait() {
-    var el = $("t-wait-n");
-    if (el) { el.textContent = waitingCount; el.setAttribute("data-count", waitingCount); }
+  /* ---------- your prep, in numbers: read from the Tests app's saves on this device (sync brings the tab's and phone's in) ---------- */
+  function specs() {
+    var done = 0, answered = 0, best = null, meta = null;
+    try { meta = JSON.parse(localStorage.getItem("tapp-meta-v1")); } catch (e) {}
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!/^tapp-run-.+-v\d+$/.test(key)) continue;
+      var r = null; try { r = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (!r || typeof r !== "object") continue;
+      if (r.done) done++;
+      for (var q in (r.ans || {})) if (r.ans[q] != null) answered++;
+    }
+    if (meta && meta.best) for (var id in meta.best) { var v = +meta.best[id]; if (isFinite(v) && (best == null || v > best)) best = v; }
+    var days = examAt ? Math.max(0, Math.floor((examAt - Date.now()) / CR.DAY)) : 0;
+    var S = [
+      { n: days, u: "days to " + ($("hero-h").textContent.split(" to ")[1] || "the exam").replace(".", "") },
+      { n: done, u: done === 1 ? "mock finished" : "mocks finished" },
+      { n: answered, u: "questions answered" },
+      { n: best == null ? 0 : best, suf: "%", u: "best score on a mock" }
+    ];
+    $("stats").innerHTML = S.map(function (s, i) {
+      return '<div class="stat rv" style="--dl:' + (i * 0.08) + 's"><p class="n" data-count="' + s.n + '" data-suf="' + (s.suf || "") + '">' + s.n + (s.suf || "") + '</p><p class="u">' + esc(s.u) + "</p></div>";
+    }).join("");
+    var any = answered > 0;
+    $("specs-lead").innerHTML = any ? "<b>Counted from the Tests app,</b> across every device you've synced." : "<b>Nothing synced to this browser yet.</b>";
+    $("specs-note").innerHTML = any ? "Best score is the highest percentage you've hit on any one mock. Numbers update each time the Tests app syncs."
+      : 'These fill in from the Tests app. Open <a href="/sihan-met-flashcards/tests-app/">the Tests app</a> once in this browser, or set your sync code on <a href="/sihan-met-flashcards/sync/">the sync page</a>, and your mocks from the tab and phone show up here.';
+    watch();
   }
+  addEventListener("sihan-sync", function () { if ($("stats").children.length) specs(); });
 
-  /* ---- waiting on you, answerable right here ---- */
-  CR.getTasks().then(function (tasks) {
-    var W = CR.group(tasks, "Waiting on you").g.items, owed = CR.group(tasks, "Still owed").g.items, live = CR.group(tasks, "Live watch").g.items;
+  /* ---------- news (Wernicke's area) ---------- */
+  CR.getJSON("news/news.json").then(function (n) {
+    var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    $("news-lead").innerHTML = (feed[0] ? "<b>Latest: " + esc(CR.shortDay(feed[0].date)) + ".</b> " : "") + (n.last_refreshed ? "Checked " + esc(CR.when(n.last_refreshed)) + " IST." : "");
+    $("news-rows").innerHTML = feed.slice(0, 3).map(function (it) {
+      return '<a class="row" href="news/"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(CR.shortDay(it.date)) + (it.category ? ", " + esc(it.category.toLowerCase()) : "") + "</span></a>";
+    }).join("");
+  }).catch(function () { $("news-lead").innerHTML = '<span class="err">Couldn\'t load the news. Pull down to reload.</span>'; });
+
+  /* ---------- waiting on you ---------- */
+  tasksP.then(function (t) {
+    if (!t) { $("w-lead").innerHTML = '<span class="err">Couldn\'t load the progress board. Pull down to reload.</span>'; return; }
+    var W = CR.group(t, "Waiting on you").g.items;
     W.forEach(function (it, i) { it.num = i + 1; });
-    waitingCount = W.length; setWait();
     var b = $("waiting-body");
     if (W.length) {
       $("w-lead").innerHTML = "<b>" + W.length + (W.length === 1 ? " question." : " questions.") + "</b> Tap an answer, then send it on WhatsApp.";
       CR.answerSheet(b, W, false); CR.fixLinks(b, "progress/");
-    } else {
-      $("w-lead").innerHTML = "<b>Nothing needs an answer from you.</b>";
-      b.hidden = true;
-    }
-    $("owed-lead").innerHTML = "<b>" + owed.length + (owed.length === 1 ? " thing" : " things") + " still owed to you,</b> " + live.length + " on watch, and everything that's done, on the progress board.";
-  }).catch(function () {
-    $("w-lead").innerHTML = '<span class="err">Couldn\'t load the progress board. Pull down to reload.</span>';
-  });
-
-  /* ---- news: the latest few ---- */
-  CR.getJSON("news/news.json").then(function (n) {
-    var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var top = feed[0];
-    $("news-lead").innerHTML = (top ? "<b>Latest: " + esc(CR.shortDay(top.date)) + ".</b> " : "") + (n.last_refreshed ? "Checked " + esc(CR.when(n.last_refreshed)) + " IST, twice a day." : "");
-    $("news-list").innerHTML = feed.slice(0, 4).map(function (it, i) {
-      var p = CR.parts(new Date(it.date + "T12:00:00+05:30"));
-      return '<a class="nw rv" style="--dl:' + (i * 0.06) + 's" href="news/"><p class="day">' + esc(p.day) + "<small>" + esc(p.month) + '</small></p><div><p class="cat">' + esc(it.category || "") + '</p><p class="t">' + esc(it.title) + "</p></div></a>";
-    }).join("");
-    watch();
-  }).catch(function () {
-    $("news-lead").innerHTML = '<span class="err">Couldn\'t load the news. Pull down to reload.</span>';
+    } else { $("w-lead").innerHTML = "<b>Nothing needs an answer from you.</b>"; b.hidden = true; }
   });
 })();
 </script>
