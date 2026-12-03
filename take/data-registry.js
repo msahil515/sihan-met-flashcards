@@ -131,6 +131,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-research-stats",
+    title: "UPSE Practice 10: Research Methods and Statistics",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by design, statistics and psychometrics topic",
+    path: "../take/screen.html?m=upse-pt-research-stats",
+    total: 50,
+    storageKey: "upse-pt-research-stats-results-v1",
+    sections: { design: 6, method: 7, corr: 9, central: 10, infer: 10, psychometrics: 5, other: 3 },
+    blurb: "The Research Methods and Statistics practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 46. The four it disagreed on are arguable and every one carries a key note on the card: Q13 (the P/C/S/A reading strategy letters: UPSE's own explanation says 'C for careful reading' is the wrong one, but its key is the S option), Q15 (what scientific data must be: checker picked point-at-able alone, UPSE keys all three), Q20 (which is not an empirical statement: checker picked the IQ definition, UPSE keys 'Grandmothers know best') and Q37 (coffee and heart attacks: a correlation proves none of the options, UPSE keys the reverse direction). Q6, Q10, Q26 and Q39 are loosely worded too and the cards say so. Q34's match table is written out with the codes in the options so it reads properly on the phone. Covers the median, mode and mean, skew, variance and SD, the normal curve, correlation strength and direction, curvilinear relations, correlation vs causation, standardised regression weights, multiple R squared, significance and p values, inferential statistics, ANOVA and its degrees of freedom, factorial, mixed and repeated measures designs, interactions (disordinal and cross-over), chi-square df, ex post facto, field, survey and longitudinal studies, random sampling, hypotheses and participants, observer bias, empirical statements, induction and deduction, test-retest reliability, Spearman-Brown on a split test, incremental validity, factor analysis, job rating scales and the action research cycle. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1204,7 +1217,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
