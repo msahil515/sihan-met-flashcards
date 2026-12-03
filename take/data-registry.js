@@ -118,6 +118,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-health-abnormal",
+    title: "UPSE Practice 9: Health and Abnormal Psychology",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by health and abnormal topic",
+    path: "../take/screen.html?m=upse-pt-health-abnormal",
+    total: 50,
+    storageKey: "upse-pt-health-abnormal-results-v1",
+    sections: { health: 6, stress: 7, coping: 6, anxsom: 4, dissoc: 3, psychosis: 5, persdis: 2, substance: 5, sexual: 4, assess: 3, other: 5 },
+    blurb: "The Health Psychology and Abnormal Psychology practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 45. The five it disagreed on are arguable and every one carries a key note on the card: Q13 (brief stress mainly boosts NK cells, not offered, and T-cell proliferation actually falls), Q16 (obsessive character traits come from the anal stage in classic Freud; UPSE keys the later Oedipal phase), Q44 (UPSE keys 'None of these' for the seat of primary emotions; the thalamus fits Cannon's theory), Q49 (stress vs stressor for 'any circumstance that strains coping') and Q50 (migraine.com is a real patient community, UPSE keys healthyheart.com). Q26 (emotions as a stimulus from within the body) is loosely worded too. Covers health behaviours, the Health Belief Model and social cognition models, beliefs in heart disease, preparing patients for surgery, the General Adaptation Syndrome, Holmes and Rahe, stress and immunity, frustration, coping styles (mental and behavioural disengagement, restraint coping), social support and stress resistance, guided discovery, obsessions, phobias, hypochondriasis and somatoform disorders, fugue, DID and the dissociative disorders, dopamine, schizophrenogenic parents and the stress-vulnerability model, delusions of grandeur and jealous delusional disorder, narcissistic and borderline personality disorder, loss of control, delirium tremens, flashbacks, alcohol and the body, masturbation training, fetishism and exhibitionism, bulimia, narcolepsy, DSM-IV, clinical assessment and the UK Mental Capacity Act 2005. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1191,7 +1204,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
