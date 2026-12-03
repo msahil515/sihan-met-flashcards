@@ -40,6 +40,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-development",
+    title: "UPSE Practice 3: Human Development",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by development topic",
+    path: "../take/screen.html?m=upse-pt-development",
+    total: 50,
+    storageKey: "upse-pt-development-results-v1",
+    sections: { foundations: 5, genetics: 7, cognitive: 12, moral: 5, socioemotional: 9, other: 12 },
+    blurb: "The Human Development practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 48. Q16 (family support: driving to appointments or encouraging self-care) and Q29 (Piaget and learning in a social or a physical context) are arguable, and the cards say so; Q11, Q12, Q19, Q25, Q34, Q39 and Q46 are loosely worded and carry a key note too. Covers Piaget's stages, conservation and object permanence, private speech, theory of mind, Kohlberg and Piaget on moral judgement, chromosomes, Down syndrome and sex differentiation, temperament, attachment and imprinting, Erikson, Freud's anal stage, gender identity, cross-sectional and longitudinal designs and adult life phases, plus 12 health psychology strays (chronic illness, social support, stress inoculation, guided discovery, the Mental Capacity Act). On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1113,7 +1126,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
