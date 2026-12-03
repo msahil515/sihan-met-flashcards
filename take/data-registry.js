@@ -53,6 +53,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-personality",
+    title: "UPSE Practice 4: Personality and Assessment",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by personality topic",
+    path: "../take/screen.html?m=upse-pt-personality",
+    total: 50,
+    storageKey: "upse-pt-personality-results-v1",
+    sections: { psychoanalytic: 8, defences: 6, neofreud: 6, trait: 6, humanistic: 5, socialcog: 4, assessment: 7, other: 8 },
+    blurb: "The Personality and Assessment practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on all 50. Q46 (questionnaires for selection and personality dynamics) and Q48 (Rollo May's stages in a five-step exam-book version) are loosely worded and carry a key note. The two match-the-list items (Q19 and Q24) have their code table written into the options. Covers Freud's stages, id, ego and superego and the levels of the mind, defence mechanisms, Jung (shadow, entropy), Adler, Horney's basic anxiety and three neurotic trends, Allport's and Cattell's traits, introversion, twin studies, temperament, Rogers, Rollo May, Bandura's self-efficacy, Mischel, Dollard and Miller, Marcia's identity statuses, the EPQ-R, NEO-PI-3, TAT, STAI, Rorschach Lambda, ZKPQ, CPI and the Addiction Potential Scale, plus terror management, the halo effect and the Nurture Assumption. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1126,7 +1139,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
