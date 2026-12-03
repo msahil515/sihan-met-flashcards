@@ -105,6 +105,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-biopsych",
+    title: "UPSE Practice 8: Biological Psychology",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by biopsychology topic",
+    path: "../take/screen.html?m=upse-pt-biopsych",
+    total: 50,
+    storageKey: "upse-pt-biopsych-results-v1",
+    sections: { neurons: 12, nsdivisions: 4, brain: 9, methods: 5, senses: 10, disorders: 3, metabolism: 2, genesdev: 5 },
+    blurb: "The Biological Psychology practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 49. Q10 (the smell threshold for artificial musk) is arguable: none of the options is the classic textbook figure, and the card says so. A few loosely worded bank items carry key notes too: Q20 (1 ms spike plus 1 ms refractory period keyed as 500 a second; Pinel counts the spike inside the refractory period), Q31 (more grey matter in high scorers, though PET studies found lower brain energy use) and Q37 (a thermometer keyed as useless for emotion, though skin temperature is a known measure). Covers the action potential and the ions behind it, depolarisation, refractory periods and firing rates, myelin, neurons and glia, synapses, the CNS, autonomic and somatic systems, the cranial nerves in order, the frontal lobe, amygdala, anterior cingulate, limbic reward areas, the hypothalamus as the circadian clock and pituitary controller, Wernicke's area and the auditory association area, hemispheric specialisation, lesion and histology methods, smell, hearing, temperature adaptation, transduction, Mach bands and opponent-process colour vision, GABA in anxiety, cortisol and the hippocampus in depression, the suffocation alarm theory of panic, antihistamines and lipid solubility, the absorptive phase of energy metabolism, enriched environments, natural selection, genotype and phenotype, fetal alcohol syndrome and the neural plate. On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1178,7 +1191,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
