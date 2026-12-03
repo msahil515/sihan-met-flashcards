@@ -78,6 +78,8 @@
     display: block; width: 100%; box-sizing: border-box; margin-top: 9px; font: inherit; font-size: 16px;
     background: var(--panel-2); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 8px; padding: 9px 11px;
   }
+  .ask-label { display: block; margin-top: 9px; color: var(--muted); font-size: 13px; }
+  .ask-label .ask { margin-top: 4px; }
   .sendbar {
     position: sticky; bottom: 60px; z-index: 5; margin: 4px -4px 0; padding: 12px 14px;
     background: var(--panel); border: 1px solid var(--accent-dim); border-radius: 12px;
@@ -447,6 +449,10 @@ function pctColor(pct){
 var AKEY = "progress-answers-v2";
 var ANS = (function(){ try { var value = JSON.parse(localStorage.getItem(AKEY)); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
 function saveAns(){ try { localStorage.setItem(AKEY, JSON.stringify(ANS)); } catch (e) {} }
+var NKEY = "progress-notes-v1";
+var NOTES = (function(){ try { var value = JSON.parse(localStorage.getItem(NKEY)); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
+function noteValue(k){ var value = NOTES[k]; return typeof value === "string" ? value : value && typeof value === "object" && typeof value.text === "string" ? value.text : ""; }
+function saveNotes(){ try { localStorage.setItem(NKEY, JSON.stringify(NOTES)); } catch (e) {} }
 function optLabel(o){ return typeof o === "string" ? o : o.l; }
 function validAns(it){ var a = ANS[it.k]; return a && Number.isInteger(a.o) && a.o >= 0 && it.opts[a.o] !== undefined && a.label === optLabel(it.opts[a.o]) && typeof a.x === "string"; }
 var refreshBar = function(){};
@@ -498,8 +504,19 @@ function askHtml(card, it){
   var input = document.createElement("input");
   input.className = "ask";
   input.oninput = function(){ if (ANS[it.k]) { ANS[it.k].x = input.value; saveAns(); refreshBar(); } };
+  var notesLabel = document.createElement("label");
+  notesLabel.className = "ask-label";
+  notesLabel.textContent = "Additional notes (optional)";
+  var notes = document.createElement("textarea");
+  notes.className = "ask";
+  notes.rows = 2;
+  notes.setAttribute("aria-label", it.t + ": Additional notes (optional)");
+  notes.value = noteValue(it.k);
+  notes.oninput = function(){ NOTES[it.k] = notes.value; saveNotes(); refreshBar(); };
   card.appendChild(box);
   card.appendChild(input);
+  notesLabel.appendChild(notes);
+  card.appendChild(notesLabel);
   function paint(){
     var a = validAns(it) ? ANS[it.k] : null, o = a ? it.opts[a.o] : null;
     [].forEach.call(box.children, function(b, j){ b.classList.toggle("on", !!a && a.o === j); b.setAttribute("aria-pressed", String(!!a && a.o === j)); });
@@ -516,31 +533,40 @@ function sendBar(host, qs){
   bar.innerHTML = '<p style="font-size:14px">Picks are drafts on this device. Review below, then open WhatsApp and press Send in our chat. Nothing is submitted just by tapping an answer.</p><pre class="reply-preview" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px"></pre><div class="sum"></div><div class="row"><a class="wa">Send on WhatsApp</a><button type="button" class="cp">Copy</button></div>';
   host.appendChild(bar);
   var sum = bar.querySelector(".sum"), wa = bar.querySelector(".wa"), cp = bar.querySelector(".cp");
-  function picked(){ return qs.filter(function(it){ var a = ANS[it.k]; return validAns(it); }); }
+  function picked(){ return qs.filter(function(it){ return validAns(it); }); }
+  function noted(){ return qs.filter(function(it){ return noteValue(it.k).trim(); }); }
   function text(){
-    var ps = picked();
-    return "Waiting on you answers: " + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" ") + "\n" +
-      ps.map(function(it){
+    var ps = picked(), ns = noted(), lines = [];
+    if (ps.length) {
+      lines.push("Waiting on you answers: " + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" "));
+      ps.forEach(function(it){
         var a = ANS[it.k], x = (a.x || "").trim();
-        return it.num + ". " + it.t.replace(/&amp;/g, "&") + ": " + optLabel(it.opts[a.o]) + (x ? " (" + x + ")" : "");
-      }).join("\n");
+        lines.push(it.num + ". " + it.t.replace(/&amp;/g, "&") + ": " + optLabel(it.opts[a.o]) + (x ? " (" + x + ")" : ""));
+      });
+    }
+    if (ns.length) {
+      if (!ps.length) lines.push("Notes only, no option selected");
+      ns.forEach(function(it){ lines.push(it.num + ". " + it.t.replace(/&amp;/g, "&") + (validAns(it) ? " notes: " : " notes (no option selected): ") + noteValue(it.k).trim()); });
+    }
+    return lines.join("\n");
   }
   refreshBar = function(){
-    var ps = picked();
+    var ps = picked(), ns = noted(), active = ps.length || ns.length;
     sum.innerHTML = ps.length
-      ? "<b>" + ps.length + " of " + qs.length + "</b> picked: <b>" + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" ") + "</b>"
-      : "Tap an answer on any card above, then send. You don't have to answer all " + qs.length + ".";
-    wa.classList.toggle("off", !ps.length);
-    cp.classList.toggle("off", !ps.length);
-    cp.disabled = !ps.length;
-    wa.setAttribute("aria-disabled", String(!ps.length));
-    wa.tabIndex = ps.length ? 0 : -1;
-    bar.querySelector(".reply-preview").textContent = ps.length ? text() : "No answers selected.";
-    if (ps.length) wa.href = "https://wa.me/?text=" + encodeURIComponent(text()); else wa.removeAttribute("href");
+      ? "<b>" + ps.length + " of " + qs.length + "</b> picked: <b>" + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" ") + "</b>" + (ns.length ? ", " + ns.length + " cards with notes" : "")
+      : ns.length ? "<b>Notes only</b> on " + ns.length + " of " + qs.length + " cards; no options selected."
+      : "Tap an answer or add notes on any card above. You don't have to answer all " + qs.length + ".";
+    wa.classList.toggle("off", !active);
+    cp.classList.toggle("off", !active);
+    cp.disabled = !active;
+    wa.setAttribute("aria-disabled", String(!active));
+    wa.tabIndex = active ? 0 : -1;
+    bar.querySelector(".reply-preview").textContent = active ? text() : "No answers or notes to send.";
+    if (active) wa.href = "https://wa.me/?text=" + encodeURIComponent(text()); else wa.removeAttribute("href");
   };
-  wa.onclick = function(event){ if (!picked().length) event.preventDefault(); };
+  wa.onclick = function(event){ if (!picked().length && !noted().length) event.preventDefault(); };
   cp.onclick = function(){
-    if (!picked().length) return;
+    if (!picked().length && !noted().length) return;
     var t = text();
     function done(){ cp.textContent = "Copied"; setTimeout(function(){ cp.textContent = "Copy"; }, 1800); }
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function(){ cp.textContent = "Select and copy the review above"; });
