@@ -27,6 +27,19 @@ const MOCKS = [
     tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-pt-attention",
+    title: "UPSE Practice 2: Attention, Sensation and Perception",
+    sub: "50 Qs from your UPSE portal · UPSE's own key · untimed Practice + Full run · results by attention, sensation and perception",
+    path: "../take/screen.html?m=upse-pt-attention",
+    total: 50,
+    storageKey: "upse-pt-attention-results-v1",
+    sections: { attention: 10, sensation: 14, perception: 22, other: 4 },
+    blurb: "The Attention, Sensation and Perception practice test from your UPS Education portal (MA Clinical Psychology (RCI) course), all 50 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this test; take it here instead. A separate checker solved all 50 blind and matched UPSE on 48. Q46 (how many tastes: UPSE says 6, most books say 5) and Q50 (dissonance or consistency theories) are arguable, and the cards say so; Q7, Q29, Q35 and Q45 are loosely worded and carry a key note too. Covers psychophysics (Weber's law, JND, a d' sum for signal detection), the eye, ear, skin and taste, colour vision and colour blindness, visual pathways, depth cues, constancies, Gestalt laws, motion perception, Gibson, perceptual set and defence, subliminal perception, Broadbent's filter, Stroop and inattentional blindness, plus 4 strays (relative deprivation, debriefing, double dissociation, attitude change). On the portal it is 50 questions in 80 minutes, 2 marks each, no negative marking; the site scores +1 / -0.25 like every other mock, so your right count x 2 is your portal score. Every card has the concept from scratch and why each wrong option is wrong.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "50 Q", "UPSE key, blind-checked", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1099,8 +1112,8 @@ const GROUPS = [
     sub: "DIMHANS Master of Clinical Psychology entrance Mon 7 Dec: 100 MCQs, 90 minutes, -0.25 per wrong, 50 net to qualify, interview Thu 10 Dec. Plan on the DIMHANS page, interview in Name Lock",
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
-    sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. More come in once you OK the first one",
-    members: ["upse-pt-motivation"] },
+    sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. The practice tests come in one at a time, then the mocks",
+    members: ["upse-pt-motivation", "upse-pt-attention"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
