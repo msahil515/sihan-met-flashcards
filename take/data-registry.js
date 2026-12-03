@@ -170,6 +170,19 @@ const MOCKS = [
     tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-mock-02",
+    title: "UPSE Mock 2: MClinPsy Mock Test 02",
+    sub: "100 Qs from your UPSE portal · UPSE's own key · +1 / -0.25 like the portal · results by subject · untimed Practice + Full run",
+    path: "../take/screen.html?m=upse-mock-02",
+    total: 100,
+    storageKey: "upse-mock-02-results-v1",
+    sections: { general: 29, assessment: 8, social: 12, personality: 6, physio: 12, dev: 8, clinical: 9, disorders: 9, research: 7 },
+    blurb: "MClinPsy Mock Test 02 from your UPS Education portal (MA Clinical Psychology (RCI) course), all 100 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this mock; take it here instead. On the portal it is 100 questions in 2 hours, 2 marks each and -0.5 for a wrong answer, which is the same +1 / -0.25 the site uses, so your net score x 2 is your portal score. A separate checker solved all 100 blind and matched UPSE on 97. The three it disagreed on are arguable and carry a key note on the card: Q39 (UPSE says Sternberg, Gardner and Galton all failed to turn their theories into a test; Gardner never built one, but Galton had his anthropometric tests and Sternberg built the STAT), Q77 (UPSE keys snowball sampling, but the wording is the textbook definition of purposive sampling and never mentions referrals) and Q91 (using a bat to prop a door is keyed as divergent thinking; functional fixedness is the block being overcome, so it is the usual runner-up). Q3, Q43, Q48, Q58, Q67, Q72 and Q80 are loosely worded and the cards say so. Q52's list is written as (I) to (V) to match its options, and obvious spelling slips in the raw bank are fixed (Q2, Q10, Q11, Q33, Q44, Q48, Q88, Q96 and others). 10 questions repeat from Mock 1 with the same key (Q1, Q10, Q33, Q35, Q36, Q44, Q49, Q60, Q68, Q79). Covers all nine subjects: general and cognitive (sensation, perception, learning, memory, motivation, emotion, intelligence), assessment, social, personality, biopsych, developmental, clinical and therapy, psychopathology, and research and stats. Every card has the concept from scratch, why each wrong option is wrong and a Study this link to the right Final Textbook section.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1243,7 +1256,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. All 11 practice tests are in; the 100-question mocks come in one at a time",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
