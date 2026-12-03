@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "last-minute-revision" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/last-minute-revision"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/last-minute-revision"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -25,7 +30,7 @@
     border-radius:8px;padding:14px 18px;margin:18px 0 6px}
   .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:var(--sans);font-size:13px}
   .chip{background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--ink2)}
-  .chip b{color:#14161b}
+  .chip b{color:var(--night-ink,#14161b)}
   .toc{font-family:var(--sans);font-size:14px;background:var(--panel-2);border:1px solid var(--border);
     border-radius:8px;padding:14px 18px;margin:18px 0}
   .toc a{display:inline-block;margin:3px 14px 3px 0;color:var(--accent);text-decoration:none}
@@ -36,11 +41,11 @@
   .block ul{margin:8px 0;padding-left:20px}
   .block li{margin:7px 0;line-height:1.5}
   .block p{margin:8px 0;line-height:1.55}
-  .block b{color:#14161b}
+  .block b{color:var(--night-ink,#14161b)}
   .hier{font-family:var(--sans);font-size:15px;line-height:1.7;background:rgba(61,111,208,.06);
     border-left:3px solid var(--accent);padding:10px 16px;margin:10px 0;border-radius:0 6px 6px 0}
   .gap{border-left:3px solid #c97a14;background:rgba(201,122,20,.08)}
-  .gap .num{color:#c97a14}
+  .gap .num{color:var(--night-amber,#9a5b0c)}
   .trap{color:var(--muted);font-style:italic}
   .src{font-size:13px;color:var(--muted)}
 </style>
@@ -157,7 +162,7 @@
 </div>
 
 <!-- 10 -->
-<h2 class="sec gap" id="s10"><span class="num">SECTION 10</span><br>Indian psych <span style="font-size:14px;font-weight:400;color:#c97a14">— drill this, it's your gap</span></h2>
+<h2 class="sec gap" id="s10"><span class="num">SECTION 10</span><br>Indian psych <span style="font-size:14px;font-weight:400;color:var(--night-amber,#9a5b0c)">— drill this, it's your gap</span></h2>
 <div class="block">
   <p><b>8 limbs of yoga:</b> yama, niyama, asana, pranayama, <b>pratyahara</b> (sense withdrawal), <b>dharana</b> (one-point focus / directing energy to one point), <b>dhyana</b> (sustained meditation), samadhi.</p>
   <p><b>Gunas:</b> sattva (purity), rajas (activity), tamas (inertia).</p>

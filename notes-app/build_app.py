@@ -28,6 +28,8 @@ OUT_CONTENT = os.path.join(ROOT, "content")
 
 # ---- Shelves (display order) -------------------------------------------
 SECTIONS = [
+    ("plans",     "Exam Plans & Syllabus", "The day-by-day plans, every college's paper pattern and syllabus, and what to read and watch", "#0369a1", "#0c4a6e"),
+    ("interview", "Interview Prep",        "Your dissertation, the viva sheets, each college's interview prep and your own clinical voice", "#0f766e", "#134e4a"),
     ("final",     "Final Exam Textbook",  "One textbook for the JSS entrance, by subject, written Pinel style from every paper and syllabus, with A4 PDFs to print", "#155F6B", "#0F4650"),
     ("strategy",  "Exam Strategy",        "What actually gets tested, the repeated questions, the high-yield map", "#9d174d", "#831843"),
     ("depth",     "Textbooks in Full Depth", "The actual textbooks rewritten as explanatory prose, chapter by chapter, nothing compressed into fragments", "#7c2d12", "#431407"),
@@ -45,13 +47,44 @@ SECTIONS = [
     ("psychodidi","Study with Psycho Didi", "The full MPhil Clinical / UGC NET JRF notes set (Psycho Didi, AIR-1 CIP), folded in chapter by chapter", "#7c3aed", "#4c1d95"),
     ("reference", "Quick Reference",       "Effects, theorists, lookalikes, the one-page cram", "#7e22ce", "#581c87"),
     ("mocks",     "Mocks & Weak Spots",    "Every debrief reorganised by what kept costing marks", "#be123c", "#831843"),
-    ("interview", "Interview Prep",        "Your own clinical voice, straight from your YD sessions", "#0f766e", "#134e4a"),
 ]
 
 # ---- Books -------------------------------------------------------------
 # kind "merged"  -> merged/<slug>.html (inner article HTML, uses book.css classes)
 # kind "note"    -> notes/<src>/index.html (or notes/<src>.html), chrome stripped
 BOOKS = [
+    # --- Exam Plans & Syllabus: old prep-site reading pages, moved here 3 Dec 2026 (kind "page", see main()) ---
+    dict(slug="dimhans-plan", shelf="plans", kind="page", src="dimhans",
+         short="DIMHANS: Plan to 7 Dec, then the Interview",
+         blurb="Off the revised notice (20 Nov): the day-by-day plan to Mon 7 Dec, the paper (100 MCQs, 90 min, +1 / -0.25, blank 0), how to play the negative marking, exam day at DIMHANS Dharwad, and the interview on Thu 10 Dec."),
+    dict(slug="syllabus-hub", shelf="plans", kind="page", src="syllabus",
+         short="Entrance Syllabus Hub",
+         blurb="IHBAS, CIP Ranchi, JSS Mysuru and DIMHANS Dharwad side by side: each one's paper pattern, syllabus, seats and eligibility, off the official notices, with the sources."),
+    dict(slug="six-areas", shelf="plans", kind="page", src="six-areas", keep_js=True,
+         short="Six Areas, One Syllabus",
+         blurb="The whole prep for IHBAS, CIP, JSS and DIMHANS as seven blocks in one order. Tick a block off when you've read and drilled it; the ticks save on this device."),
+    dict(slug="rci-syllabus", shelf="plans", kind="page", src="rci-syllabus",
+         short="The RCI Syllabus vs the Six Entrances",
+         blurb="The RCI course syllabus (official), what changed from M.Phil to MA, where each entrance's questions actually come from, and the overlap and gaps across IHBAS, NIMHANS, CIP, RML, DIMHANS and JSS."),
+    dict(slug="ihbas-vs-rml", shelf="plans", kind="page", src="ihbas-vs-rml",
+         short="IHBAS vs RML: What Carries Across",
+         blurb="Off your RML 2020 attempt (364/400) and 292 real IHBAS questions: the two papers side by side, what is RML-only, and what IHBAS hits that RML barely touched."),
+    dict(slug="last-minute-revision", shelf="plans", kind="page", src="last-minute-revision",
+         short="Last-Minute Revision Read",
+         blurb="The 15-minute read before you walk in, 10 sections: therapy founders, Vaillant's defence hierarchy, conditioning, personality theorists, developmental, stats, testing, biopsych, ICD-11 and Indian psych."),
+    dict(slug="study-plan", shelf="plans", kind="page", src="study-plan",
+         drop=[r'<div class="topbar">.*?</nav>\s*</div>\s*</div>', r'<a class="back"[^>]*>.*?</a>'],  # the old site header
+         short="How Long the Complete Notes Take",
+         blurb="The scope by syllabus area, a realistic 6-week first pass, and the smarter route instead of reading cover to cover."),
+    dict(slug="flare-study", shelf="plans", kind="page", src="flare-study",
+         short="Studying During a Flare-Up",
+         blurb="Small-card study for bad days: eight high-yield cards, one familiar concept at a time, and where to stop."),
+    dict(slug="what-to-watch", shelf="plans", kind="page", src="what-to-watch", keep_js=True,
+         short="What to Watch: SWAYAM and NPTEL",
+         blurb="Every free SWAYAM and NPTEL run that maps to your six areas, ranked watch, maybe or skip, with the enrolment links. Tick them off as you watch."),
+    dict(slug="clinical-refs", shelf="plans", kind="page", src="clinical-refs",
+         short="Foundations of Clinical Psychology: the Four References",
+         blurb="The four references you forwarded, each with the correct citation and where to get it."),
     # --- Final Exam Textbook: one book per chapter, listed in merged/final-books.json by /tmp/fx_book/build/ship.py ---
     *[dict(slug=x["slug"], shelf="final", kind="merged", css="textbook.css", search_cap=60000, short=x["short"], blurb=x["blurb"])
       for x in (json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "merged", "final-books.json")))
@@ -233,9 +266,34 @@ BOOKS = [
     dict(slug="manipal-viva", shelf="interview", kind="merged", search_cap=40000,
          short="The Full Manipal Viva Sheet",
          blurb="All 141 viva questions with the model answer written word for word, in the order a clinical psychology panel actually walks through them: openers, the Definitions Bank, core definitions, MSE and assessment, psychometrics, psychopathology, therapy schools, ethics, research and the dissertation, and the closing questions. The Definitions Bank is the general-concept section, 29 of them, personality through conformity, each one as a single-line definition with the theorist attached and the follow-up they always push with. Every answer is built to one shape, definition then theorist then example then stop, because that is what gets marked in an oral. Drill mode hides every answer so you can say it out loud first and tap the card to check yourself."),
+    # old prep-site interview pages, moved here 3 Dec 2026 (kind "page")
+    dict(slug="dissertation", shelf="interview", kind="page", src="dissertation",
+         short="Your Dissertation: Interview Prep Sheet",
+         blurb="Built off your final draft: the 30-second pitch, why these scales, why Spearman and logistic regression, your real findings and numbers, the hypothesis scorecard, limitations, ethics, and where people fumble."),
+    dict(slug="dissertation-spoken", shelf="interview", kind="page", src="dissertation-spoken", keep_js=True,
+         short="Dissertation: Answers to Say",
+         blurb="The 10 questions a panel asks about your dissertation, each with an answer to say out loud: variables, hypotheses, findings, Shapiro-Wilk, Spearman, binary and ordinal logistic, Wald, and reading B, p, CIs and odds ratios."),
+    dict(slug="dissertation-results", shelf="interview", kind="page", src="dissertation-results", keep_js=True,
+         short="Dissertation: Results Revision",
+         blurb="Your Results chapter reorganised by the ten proposed hypotheses, why each analysis was used, and what still needs checking."),
+    dict(slug="dissertation-hypotheses", shelf="interview", kind="page", src="dissertation-hypotheses", keep_js=True,
+         short="Dissertation: Ten Proposed Hypotheses",
+         blurb="Non-directional wording for your original questions, how the original seven map onto them, and what to confirm before using them."),
+    dict(slug="interview-brief", shelf="interview", kind="page", src="interview-brief", keep_js=True,
+         short="Therapy Answer and Dissertation Brief",
+         blurb="A first-person answer to \"what techniques did you use in therapy?\" from your YourDOST records, plus a very short revision card on the dissertation."),
+    dict(slug="personality-viva", shelf="interview", kind="page", src="personality-viva", keep_js=True,
+         short="Personality: the Whole Answer",
+         blurb="The long version of the personality viva card: the Allport line word for word, trait vs type, nomothetic vs idiographic, ten theorists in order, the person-situation debate, biology, measurement, your dissertation hook and the traps."),
     dict(slug="therapy-style", shelf="interview", kind="note", src="therapy-style",
          short="Your Therapeutic Style",
          blurb="Interview-ready profile built only from your own YD sessions: 14 named techniques with the real mechanics, the most-difficult-case walkthrough, and answers you can give out loud."),
+    dict(slug="st-johns", shelf="interview", kind="page", src="st-johns", keep_js=True,
+         short="St John's: Paper and Interview",
+         blurb="St John's M.Clin.Psy (25 Nov): the 14-day plan, the paper and Mocks 1 and 2, what the panel marks, the interview cards with Drill mode, and the day itself."),
+    dict(slug="jss-interview", shelf="interview", kind="page", src="jss-interview", keep_js=True,
+         short="JSS Interview Prep",
+         blurb="JSS Mysuru viva (27 to 28 Oct): what goes wrong in an interview and the fix, openers, dissertation pushes, your clinical work, case vignettes, ethics, RCI and MHCA, first-sentence viva concepts, and your questions for them."),
 ]
 
 GATE_STYLE = "html.gate-locked body{display:none!important}"
@@ -259,8 +317,10 @@ def rebase_links(content, src_dir, out_dir=OUT_CONTENT):
         return '%s="%s%s"' % (m.group(1), new, rest)
     return re.sub(r'\b(href|src)="([^"]*)"', fix, content)
 
-def extract_note(html_text):
-    """For passthrough notes: return (title, styles, content_html, plain)."""
+def extract_note(html_text, keep_js=False):
+    """For passthrough notes: return (title, styles, content_html, plain).
+    keep_js keeps the page's own inline scripts (Drill mode, tick boxes, copy
+    buttons); site scripts loaded by src and the gate line are still dropped."""
     styles = []
     for m in re.finditer(r"<style[^>]*>(.*?)</style>", html_text, re.S | re.I):
         css = m.group(1)
@@ -269,7 +329,12 @@ def extract_note(html_text):
         styles.append(css)
     bm = re.search(r"<body[^>]*>(.*)</body>", html_text, re.S | re.I)
     body = bm.group(1) if bm else html_text
-    body = re.sub(r"<script[^>]*>.*?</script>", "", body, flags=re.S | re.I)
+    if keep_js:
+        body = re.sub(r"<script[^>]*\bsrc=[^>]*>.*?</script>", "", body, flags=re.S | re.I)
+        body = re.sub(r"<script[^>]*>\s*document\.documentElement\.classList\.add\(\"gate-locked\"\)\s*</script>",
+                      "", body, flags=re.S | re.I)
+    else:
+        body = re.sub(r"<script[^>]*>.*?</script>", "", body, flags=re.S | re.I)
     body = re.sub(r"<style[^>]*>.*?</style>", "", body, flags=re.S | re.I)
     body = re.sub(r"<noscript[^>]*>.*?</noscript>", "", body, flags=re.S | re.I)
     body = re.sub(r"<nav[^>]*>.*?</nav>", "", body, count=1, flags=re.S | re.I)
@@ -288,7 +353,40 @@ def extract_note(html_text):
         body = bs
     tm = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S | re.I)
     title = strip_tags(tm.group(1)) if tm else None
-    return title, "\n".join(styles), body.strip(), strip_tags(body)
+    plain = strip_tags(re.sub(r"<script[^>]*>.*?</script>", " ", body, flags=re.S | re.I))
+    return title, "\n".join(styles), body.strip(), plain
+
+# A prep-site reading page that moved into the Library (kind "page"): the
+# original stays where it was, as this book's source and its archive copy, and
+# a redirect at the top of its <head> sends visitors to the chapter instead.
+MOVED = {b["src"]: b["slug"] for b in BOOKS if b["kind"] == "page"}
+REDIRECT_MARK = "data-library-redirect"
+
+def redirect_block(slug):
+    url = "../notes-app/#/read/" + slug
+    return ('<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the\n'
+            '     Library chapter "%s" and as the archive copy, and bounces on load. Edit it here, then run\n'
+            '     notes-app/build_app.py. -->\n'
+            '<script %s>location.replace("%s"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>\n'
+            '<noscript><meta http-equiv="refresh" content="0;url=%s"></noscript>\n') % (slug, REDIRECT_MARK, url, url)
+
+def ensure_redirect(path, slug):
+    raw = open(path, encoding="utf-8").read()
+    if REDIRECT_MARK in raw:
+        return
+    m = re.search(r"<head[^>]*>\n?", raw, re.I)
+    raw = raw[:m.end()] + redirect_block(slug) + raw[m.end():]
+    open(path, "w", encoding="utf-8").write(raw)
+
+def relink_moved(content):
+    """A link to a moved page opens its Library chapter (same app, no bounce)."""
+    def fix(m):
+        slug = MOVED.get(m.group(1))
+        if not slug:
+            return m.group(0)
+        return 'href="../#/read/%s%s"' % (slug, "?at=" + m.group(2) if m.group(2) else "")
+    return re.sub(r'href="(?:(?:\.\./)+|/sihan-met-flashcards/)([a-z0-9-]+)/(?:index\.html)?(?:#([^"]*))?"',
+                  fix, content)
 
 READER_TMPL = """<!DOCTYPE html>
 <html lang="en">
@@ -331,17 +429,26 @@ def main():
             title = strip_tags(tm.group(1)) if tm else b["short"]
             # a book's own <style> block is not text (word count, search snippet)
             plain = strip_tags(re.sub(r"<style[^>]*>.*?</style>", " ", content, flags=re.S | re.I))
-        else:  # passthrough note
+        else:  # passthrough note, or a moved prep-site page
             src = b["src"]
-            p = os.path.join(NOTES, src, "index.html")
-            if not os.path.isfile(p):
-                p = os.path.join(NOTES, src + ".html")
+            if b["kind"] == "page":
+                p = os.path.join(SITE, src, "index.html")
+                ensure_redirect(p, slug)
+            else:
+                p = os.path.join(NOTES, src, "index.html")
+                if not os.path.isfile(p):
+                    p = os.path.join(NOTES, src + ".html")
             with open(p, encoding="utf-8") as f:
                 raw = f.read()
-            title, styles, content, plain = extract_note(raw)
+            for pat in b.get("drop", []):
+                raw = re.sub(pat, "", raw, count=1, flags=re.S)
+            title, styles, content, plain = extract_note(raw, keep_js=b.get("keep_js", False))
             content = rebase_links(content, os.path.dirname(p))
+            # drill cards answer to a tap, so a tap on one must not turn the page
+            content = content.replace('<div class="qa"', '<div class="qa" data-notap')
             if not title:
                 title = b["short"]
+        content = relink_moved(content)
 
         extra_css = ('\n<link rel="stylesheet" href="../%s">' % b["css"]) if b.get("css") else ""
         out = READER_TMPL.format(title=html.escape(title), styles=styles, content=content, extra_css=extra_css)

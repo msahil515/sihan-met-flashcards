@@ -35,6 +35,13 @@
      hide it. acc = cover colour, ink = the same hue dark enough for text on
      paper, night = light enough for text on the night page. */
   var SUBJECTS = [
+    { key: "exams", name: "Exams and Interview", short: "Exams",
+      acc: "#A3324F", ink: "#8E2843", night: "#EE93A9",
+      sub: "The DIMHANS plan, every college's pattern and syllabus, your dissertation and the viva answers",
+      books: ["dimhans-plan", "last-minute-revision", "syllabus-hub", "six-areas", "rci-syllabus",
+              "dissertation", "dissertation-spoken", "personality-viva", "interview-brief",
+              "dissertation-results", "dissertation-hypotheses", "study-plan", "what-to-watch",
+              "flare-study", "clinical-refs"] },
     { key: "final", name: "Final Textbook", short: "Final",
       acc: "#155F6B", ink: "#155F6B", night: "#74C3CE",
       sub: "The exam textbook by JSS subject, with A4 PDFs to print",
@@ -72,8 +79,8 @@
   ];
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
-    sub: "Amity, RML, SGT and the Manipal viva sheet. Closed cycles, every page kept.",
-    books: ["amity", "rml-study-material", "sgt-study-material", "manipal-viva"] };
+    sub: "Amity, RML, SGT, the Manipal viva sheet and the St John's, JSS and IHBAS prep. Closed cycles, every page kept.",
+    books: ["amity", "rml-study-material", "sgt-study-material", "manipal-viva", "st-johns", "jss-interview", "ihbas-vs-rml"] };
   var GROUPS = {};
 
   /* the line printed at the foot of each cover: which set the book came from */
@@ -82,7 +89,7 @@
     reference: "Quick reference", strategy: "Exam strategy", coursework: "MA coursework",
     dsm: "DSM-5-TR", tests: "Test bank", requested: "You asked", stats: "From scratch",
     systems: "Systems and theories", amity: "Amity", rml: "RML CET-166", sgt: "SGT",
-    mocks: "Mock fixes", interview: "Interview"
+    mocks: "Mock fixes", interview: "Interview", plans: "Exam plans"
   };
 
   function shelve() {

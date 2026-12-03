@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "ihbas-vs-rml" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/ihbas-vs-rml"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/ihbas-vs-rml"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -41,14 +46,14 @@
   .fix p{margin:10px 0 0}
   .fix p:first-of-type{margin-top:8px}
   .fix b{color:var(--text)}
-  .fix .no{color:#e06c5c;font-weight:800}
-  .fix .yes{color:#57b06f;font-weight:800}
+  .fix .no{color:var(--night-bad,#b42318);font-weight:800}
+  .fix .yes{color:var(--night-good,#1a7f37);font-weight:800}
 
   /* headline stat */
   .you{border:1px solid rgba(201,138,31,.45);background:rgba(201,138,31,.10);border-radius:11px;
     padding:15px 19px;margin:16px 0 20px;font-family:var(--sans);font-size:14.5px;line-height:1.72;color:var(--muted)}
   .you b{color:var(--text)}
-  .you .big{font-size:23px;font-weight:800;color:#d8932a;font-variant-numeric:tabular-nums}
+  .you .big{font-size:23px;font-weight:800;color:var(--night-amber,#9a5b0c);font-variant-numeric:tabular-nums}
 
   /* tables */
   .tw{overflow-x:auto;margin:14px 0 6px;-webkit-overflow-scrolling:touch}
@@ -61,9 +66,9 @@
   table.t td.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
   table.t tr.tot td{background:var(--panel-2);color:var(--text);font-weight:700}
   table.t tr.only td{background:rgba(192,57,43,.09)}
-  .ok{color:#57b06f;font-weight:700}
-  .warn{color:#d8932a;font-weight:700}
-  .bad{color:#e06c5c;font-weight:700}
+  .ok{color:var(--night-good,#1a7f37);font-weight:700}
+  .warn{color:var(--night-amber,#9a5b0c);font-weight:700}
+  .bad{color:var(--night-bad,#b42318);font-weight:700}
   .cap{font-family:var(--sans);font-size:12.3px;color:var(--muted);line-height:1.65;margin:6px 0 0}
   .cap b{color:var(--ink2)}
 
@@ -79,7 +84,7 @@
   .acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;font-family:var(--sans)}
   .acts a{display:inline-block;font-size:13px;font-weight:700;text-decoration:none;border-radius:999px;
     padding:7px 15px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink2)}
-  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)!important}
   .acts a:hover{text-decoration:none;border-color:var(--accent)}
 
   .src{font-family:var(--sans);font-size:12.4px;color:var(--muted);line-height:1.7;

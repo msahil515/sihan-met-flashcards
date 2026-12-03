@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- library-redirect: this page now lives in the Library. It is kept here as the source of the
+     Library chapter "what-to-watch" and as the archive copy, and bounces on load. Edit it here, then run
+     notes-app/build_app.py. -->
+<script data-library-redirect>location.replace("../notes-app/#/read/what-to-watch"+(location.hash.length>1?"?at="+location.hash.slice(1):""));</script>
+<noscript><meta http-equiv="refresh" content="0;url=../notes-app/#/read/what-to-watch"></noscript>
 <meta charset="utf-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
@@ -52,7 +57,7 @@
   .weeks .wk{display:block;margin:0 0 3px}
   .weeks .wk:last-child{margin:0}
   .weeks .wk b{color:var(--text);display:inline-block;min-width:58px}
-  .weeks .hit{color:var(--night-good,#2f9e57);font-weight:700}
+  .weeks .hit{color:var(--night-good,#1a7f37);font-weight:700}
   .weeks .cut{color:var(--muted)}
   .acts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
   .acts:last-child{margin-bottom:0}
@@ -60,7 +65,7 @@
     align-self:center;width:52px;flex:none;text-transform:uppercase}
   .acts a{display:inline-block;font-size:12.5px;font-weight:700;text-decoration:none;border-radius:999px;
     padding:6px 13px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink2)}
-  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+  .acts a.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)!important}
   .acts a:hover{text-decoration:none;border-color:var(--accent)}
   .acts span.none{font-size:12.3px;color:var(--muted);align-self:center;font-style:italic}
 
@@ -87,7 +92,7 @@
   table.cov th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
   table.cov tr:last-child td{border-bottom:none}
   table.cov td b{color:var(--text)}
-  .v-watch{color:var(--night-good,#2f9e57);font-weight:800} .v-maybe{color:#d29922;font-weight:800}
+  .v-watch{color:var(--night-good,#1a7f37);font-weight:800} .v-maybe{color:var(--night-amber,#9a5b0c);font-weight:800}
   .v-skip{color:var(--muted);font-weight:800} .v-none{color:var(--night-bad,#c0392b);font-weight:800}
 
   .reset{font-family:var(--sans);font-size:12.5px;font-weight:700;background:var(--panel);
