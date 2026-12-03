@@ -1,508 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <style>html.gate-locked body{display:none!important}</style>
 <script>document.documentElement.classList.add("gate-locked")</script>
 <script src="/sihan-met-flashcards/gate.js"></script>
-<script src="/sihan-met-flashcards/force-sync.js"></script>
-<script src="/sihan-met-flashcards/sync.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Exam News Board — live feed</title>
-<link rel="stylesheet" href="/sihan-met-flashcards/notes-style.css">
-<!-- PWA:met-prep -->
-<link rel="manifest" href="/sihan-met-flashcards/manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MET Prep">
-<link rel="apple-touch-icon" href="/sihan-met-flashcards/icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>News: Sihan's prep</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/sihan-met-flashcards/icons/favicon-16.png">
-<meta name="theme-color" content="#0d1117">
-<style>
-  .lede{color:var(--ink2);font-size:16px;background:var(--panel-2);border:1px solid var(--border);
-    border-radius:8px;padding:14px 18px;margin:18px 0 6px}
-  .statusline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-family:var(--sans);
-    font-size:12.5px;color:var(--muted);margin:8px 0 6px}
-  .statusline .dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;
-    box-shadow:0 0 0 0 rgba(47,125,70,.5);animation:pulse 2.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,125,70,.45)}70%{box-shadow:0 0 0 7px rgba(47,125,70,0)}100%{box-shadow:0 0 0 0 rgba(47,125,70,0)}}
-  .refresh-btn{font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;
-    background:var(--panel-2);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:4px 10px}
-  .refresh-btn:hover{border-color:var(--accent)}
-  .refresh-btn.spin{opacity:.6;pointer-events:none}
-
-  .grp{margin-top:30px;border-top:3px solid var(--accent-dim);padding-top:6px}
-  .grp.pin{border-top-color:#c98a1f}
-  .pin-sub{font-family:var(--sans);font-size:13px;color:var(--ink2);margin:2px 0 6px}
-
-  .item{background:var(--panel);border:1px solid var(--border);border-radius:10px;
-    padding:13px 17px;margin:13px 0;font-family:var(--sans);border-left:5px solid var(--accent-dim)}
-  .item.pinned{border-left-color:#c98a1f;background:rgba(201,138,31,.05)}
-  .item h3{font-family:var(--sans);margin:0 0 5px;font-size:17px;line-height:1.35}
-  .meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin:0 0 7px}
-  .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
-    padding:3px 8px;border-radius:6px}
-  .t-deadline{background:rgba(201,138,31,.14);color:var(--night-amber,#a96f12);border:1px solid rgba(201,138,31,.32)}
-  .t-result{background:rgba(61,111,208,.12);color:var(--accent);border:1px solid rgba(61,111,208,.3)}
-  .t-exam{background:rgba(120,80,200,.13);color:#7a52c8;border:1px solid rgba(120,80,200,.3)}
-  .t-notification{background:rgba(47,125,70,.14);color:var(--good);border:1px solid rgba(47,125,70,.3)}
-  .t-correction{background:rgba(192,57,43,.12);color:var(--bad);border:1px solid rgba(192,57,43,.28)}
-  .t-structural{background:rgba(120,120,120,.13);color:var(--muted);border:1px solid rgba(120,120,120,.3)}
-  .t-looking-ahead{background:rgba(120,120,120,.10);color:var(--muted);border:1px solid rgba(120,120,120,.26)}
-  .when{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .body{font-size:13.5px;color:var(--ink2);line-height:1.6;margin:4px 0 7px}
-  .src a{font-size:13px}
-  .countdown{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:800;
-    letter-spacing:.02em;padding:3px 9px;border-radius:6px;background:rgba(47,125,70,.12);color:var(--good);
-    border:1px solid rgba(47,125,70,.3);font-variant-numeric:tabular-nums}
-  .countdown.urgent{background:rgba(192,57,43,.12);color:var(--bad);border-color:rgba(192,57,43,.3)}
-  .countdown.passed{background:rgba(120,120,120,.12);color:var(--muted);border-color:rgba(120,120,120,.3)}
-  .empty{font-family:var(--sans);color:var(--muted);font-size:14px;padding:18px}
-</style>
-<script src="/sihan-met-flashcards/take/theme.js"></script>
-<link rel="stylesheet" href="/sihan-met-flashcards/revamp-skin.css">
+<link rel="preload" href="../fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="../cr.css">
+<script src="../cr.js"></script>
+<script src="../brain.js"></script>
 </head>
-<body>
+<body class="wern">
+<nav class="lnav" id="lnav" aria-label="Top">
+  <div class="in-w">
+    <a class="ttl" href="../">Sihan's prep</a>
+    <a class="cta" href="/sihan-met-flashcards/tests-app/">Tests</a>
+  </div>
+</nav>
+
 <div class="wrap">
-<nav><a href="../">← Home</a> <a href="../admissions/">Admissions tracker</a> <a href="../notes/">Notes</a></nav>
 
-<div style="font-family:var(--sans);font-size:12.5px;color:var(--muted);background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:7px 13px;margin:12px 0 2px"><span style="color:var(--good);font-weight:800">●</span> <!--LR-->Last refreshed: <b>2 Dec 2026, 3:00 PM IST</b> &middot; auto-refreshes 8&nbsp;AM &amp; 3&nbsp;PM IST daily<!--/LR--></div>
+  <header class="ph">
+    <div>
+      <p class="reg"><i></i><span><b>Wernicke's area.</b> Makes sense of what you read and hear.</span></p>
+      <h1>News.</h1>
+      <p class="lede"><b>Notices, results and date changes</b> for the colleges you're tracking, newest first. Tap one to read it.</p>
+    </div>
+    <canvas class="ph-brain" data-reg="wern" aria-hidden="true"></canvas>
+  </header>
+  <p class="stampline" id="stamp"></p>
 
-<div id="srcCheck" style="font-family:var(--sans);font-size:11.5px;color:var(--muted);padding:1px 4px 0;margin:0 0 4px" hidden></div>
-
-<h1>Exam News Board</h1>
-<p class="lede">A live feed sitting on top of the <a href="../admissions/">admissions tracker</a>: result dates, application deadlines, new notifications, entrance exam dates, and any RCI college that opens or extends a window. Time-sensitive stuff is pinned up top with a countdown; everything else is newest-first with the source link so it's not just me saying it.</p>
-
-<div class="statusline">
-  <span><span class="dot"></span> Live &mdash; auto-refreshes every 5 min</span>
-  <span id="updatedStamp">Loading&hellip;</span>
-  <button class="refresh-btn" id="refreshBtn">Refresh now</button>
+  <section class="pins" id="pins" aria-label="Dates to watch"></section>
+  <div class="chips" id="chips" role="group" aria-label="Show"></div>
+  <div class="tl" id="feed"><p class="loading">Loading</p></div>
 </div>
 
-<!-- ============ PINNED ============ -->
-<section id="pinnedSection" hidden>
-  <h2 class="grp pin">Pinned: coming up</h2>
-  <p class="pin-sub">Exams and closing dates with a live countdown, soonest first.</p>
-  <div id="pinnedList"></div>
-</section>
-
-<!-- ============ FEED ============ -->
-<h2 class="grp">Latest updates</h2>
-<div id="feedList"><p class="empty">Loading the feed&hellip;</p></div>
-
-<p class="src" style="font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:26px">
-This board pulls its data on a schedule on its own, you don't have to ask it to. Dates here are cross-checked against the official portals, but admission sites move dates without notice, so the rule still stands: <b>confirm on the institute's own portal before you pay.</b> RCI = Rehabilitation Council of India, the body that licenses clinical psychologists.</p>
-
-</div>
+<footer class="foot">
+  <div class="in-w">
+    <a href="../">Home</a><a href="../admissions/">Admissions</a><a href="../news/">News</a><a href="../progress/">Progress</a><a href="../downloads/">Downloads</a>
+    <a href="/sihan-met-flashcards/notes-app/">Library</a><a href="https://msahil515.github.io/sihan-psych-notes/">Textbook Library</a>
+  </div>
+</footer>
 
 <script>
-/* Embedded fallback so the board renders instantly and offline (PWA).
-   Live data is fetched from news.json and overrides this on every load + every 5 min. */
-window.__NEWS_FALLBACK = {
-  "updated": "2026-12-02T15:00+05:30",
-  "note": "Live exam + admissions feed for the four live targets (IHBAS, CIP Ranchi, JSS Mysuru, DIMHANS Dharwad). SGT, Amity and RML closed for 2026 and moved to the Archive. Pinned items up top with countdowns; everything else newest-first. Each item carries its source so it's not just me saying it.",
-  "pinned": [
-    {
-      "id": "christ-macp-2027",
-      "category": "Notification",
-      "title": "Christ University M.A. Clinical Psychology (RCI) 2027 is open: apply by 28 Mar 2027, test 4 Apr",
-      "date": "2026-11-21",
-      "body": "CHRIST (Deemed to be University), Bangalore Yeshwanthpur campus, opened applications for its RCI-recognised 2-year M.A. Clinical Psychology on 21 Nov 2026, open until 28 Mar 2027, 11:45 PM. Proposed schedule: entrance test 4 Apr 2027, offline at the Yeshwanthpur campus (120 MCQ, 1 mark each, 90 min; modules: general psychology, biological bases, personality and social, clinical, research methods and stats, cognitive). Results by 7 to 9 Apr; shortlisted candidates come back on 15 Apr for a written essay, a 90-second micro presentation and a 10-minute interview. Merit = test 70% + that round 30%. Eligibility: 4-year BA/BSc Psychology, or a 3-year degree plus the bridge year or 1st year of an MA Psychology, 55%. Fee Rs 5,25,000 a year (Rs 5,05,000 Karnataka domicile) + Rs 8,000 registration. Marks cards must be uploaded within 5 days of applying. Christ calls the dates a proposed schedule.",
-      "source": {
-        "label": "Christ course page",
-        "url": "https://christuniversity.in/courses/OTA2"
-      },
-      "deadline": "2027-03-28T23:45:00+05:30"
+(function () {
+  "use strict";
+  var esc = CR.esc;
+  var KIND = { "Exam date": "dates", "Deadline": "dates", "Admit card": "dates", "Result": "results",
+    "Notification": "notices", "Looking ahead": "notices", "Correction": "fixes", "Structural": "fixes", "Site": "fixes" };
+  var FILTERS = [["all", "All"], ["dates", "Dates"], ["results", "Results"], ["notices", "Notices"], ["fixes", "Fixes and site changes"]];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function source(s) {
+    return s && s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label || "Source") + "</a>" : "";
+  }
+
+  CR.getJSON("news/news.json").then(function (n) {
+    var now = Date.now();
+    if (n.last_refreshed) {
+      var age = now - new Date(n.last_refreshed).getTime(), sc = n.source_check || {};
+      document.getElementById("stamp").innerHTML = '<span class="stamp st-' + (age < CR.DAY ? "go" : "warn") + '">' +
+        (age < CR.DAY ? "Up to date" : "Check is late") + "</span> Checked " + esc(CR.when(n.last_refreshed)) + " IST" +
+        (sc.checked ? ": " + sc.checked + " official pages, " + sc.reachable + " opened, " + sc.changed + " changed" : "") +
+        ". Checks run at 8 AM and 3 PM IST.";
     }
-  ],
-  "feed": [
-    {
-      "id": "src-change-ee1ab8496c",
-      "category": "Notification",
-      "title": "New on upseducation.in: By NIMHR Sehore MClinPsy RCI Admission 2026-27: Apply Now",
-      "date": "2026-11-29",
-      "body": "Found by the auto-check, not read by hand yet. New on this page since the last check: “By NIMHR Sehore MClinPsy RCI Admission 2026-27: Apply Now”. Open it and read the notice before acting on it.",
-      "source": {
-        "label": "Open upseducation.in",
-        "url": "https://www.upseducation.in/update/abvims-rml-ma-clinical-psychology-rci-admission-2026/"
-      },
-      "auto": true
-    },
-    {
-      "id": "ihbas-admit-2026-11-26",
-      "category": "Admit card",
-      "title": "IHBAS entrance Sun 29 Nov: you are not sitting it (you said 27 Nov)",
-      "date": "2026-11-26",
-      "body": "You said on 27 Nov you are not giving IHBAS, so it is off the pinned list and there is no countdown and no more IHBAS updates. Mocks 1 and 2 and the real IHBAS papers stay in the Tests app as normal practice. For reference: IHBAS posted the General Instructions and Admit Card for the Master in Clinical Psychology 2026-28 entrance on 26 Nov 2026. Paper Sun 29 Nov, 10:00 to 11:30 AM; report 9:00 AM; nobody gets in after 9:45 AM. Centres by roll number, both on DU North Campus: 260001 to 260800 at Kirori Mal College, 260801 to 261543 at Hansraj College (metro: Vishwavidyalaya, Yellow Line; no parking). The admit card is a blank form in the PDF: fill in the roll number from the eligible list, paste the same photo as on the application, sign, and bring it plus a photocopy, one original photo ID (Aadhaar, Voter ID or Driving Licence) plus a photocopy, and a blue or black ball pen. OMR sheet; no rough work on it. Provisional key on the IHBAS site the same day; challenges Rs 200 a question by email to ihbasmphil.appl@delhi.gov.in by 1 Dec 2026, 2 PM. IHBAS also posted the list of eligible candidates the same day: 1,536 names, roll numbers 260001 to 261536. On 27 Nov it posted an updated list (1,543 names, to 261543: 7 late names added, 18 categories and spellings fixed) and an updated admit card form with a Category line. Every row of both was read and your name is not on either. DU's letter of 23 Nov had fixed the date; the full day-of details are on the IHBAS plan page.",
-      "source": {
-        "label": "IHBAS instructions + admit card, updated 27 Nov (PDF)",
-        "url": "https://ihbas.delhi.gov.in/sites/default/files/ihbas/circulars-orders/updated_admit_card.pdf"
-      }
-    },
-    {
-      "id": "stjohns-result-2026-11-26",
-      "category": "Result",
-      "title": "St John's M.Clin.Psy 2026-27 result is out: 5 selected, 6 waitlisted, your name is not on it",
-      "date": "2026-11-26",
-      "body": "St John's posted the Master of Clinical Psychology 2026-27 selection list on its announcements page on 26 Nov 2026, about 3:30 PM IST. 5 candidates are provisionally selected (application nos. 82, 83, 94, 99, 118) and 6 are waitlisted in merit order (96, 34, 15, 116, 108, 28). Your name is not on either list: the list is a text table on the page, not a scan, and all 11 names were read one by one. Admission is subject to original documents and RGUHS approval; classes start Mon 14 Dec 2026. Next up is IHBAS on Sun 29 Nov.",
-      "source": {
-        "label": "St John's announcement (selected + waitlisted)",
-        "url": "https://www.stjohns.in/announcements/admission-20262027-master-of-clinical-psychology-selected-candidates"
-      }
-    },
-    {
-      "id": "ups-check-2026-11-24",
-      "category": "Notification",
-      "title": "UPS Education's admissions list checked against official sites: only Calcutta and Christ are open for you",
-      "date": "2026-11-24",
-      "body": "Every clinical psychology listing on UPS Education's Latest Psychology Admissions page was checked on 24 Nov 2026. Open and verified on the official pages: University of Calcutta M.Clin.Psy (apply by 2 Dec, test 8 Dec) and Christ Bengaluru M.A. Clinical Psychology (RCI) (apply by 28 Mar 2027, test 4 Apr). Left off: Mody University's M.Clin.Psy (last date 30 Nov) is for women only per the only source, is not on RCI's approved list up to 23 Oct 2026, and has no notice on Mody's own site; Christ's PG Psychology 2027 (last date 25 Nov) is the non-RCI M.Sc courses. All 48 other clinical listings show closed. RCI's 23 Oct 2026 list adds M.Clin.Psy from 2026-27 at MGM University Chhatrapati Sambhajinagar (14), NIMHR Sehore (12), IILDR Dausa (10), Variyar School Salem (16) and IIS Jaipur (10): watch them next cycle. Details in the Open now box on the admissions tracker. Later on 24 Nov you said no to Calcutta, so only Christ is left.",
-      "source": {
-        "label": "RCI approved list, 23 Oct 2026 (PDF)",
-        "url": "https://cdnbbsr.s3waas.gov.in/s34f4eeef3a8c90dfceaddd5c6d64e4ebb/uploads/2026/10/202610231165187228.pdf"
-      }
-    },
-    {
-      "id": "rml-code157-2026",
-      "category": "Correction",
-      "title": "RML's 13 seats go through GGSIPU's M.Phil CET (code 157), not CET-166. The 2026-27 round is not out yet",
-      "date": "2026-11-23",
-      "body": "Checked on GGSIPU's own notices, 23 Nov 2026. CET-166 (Master in Clinical Psychology, the one sat on 4 Jul) was counselled only at Ashtavakra Institute and Tecnia Institute: the 1st and 2nd counselling seat matrices for 2026-27 list just those two (intake 10 each). RML was never on it. RML's own course is the M.Phil (Clinical Psychology) at the Dept of Clinical Psychology, ABVIMS and Dr RML Hospital, with the degree from GGSIPU and 13 seats (RCI list: 12 + 1 EWS, approved to 2025-26; 2026-27 not printed yet, same as IHBAS). It is filled by GGSIPU's separate M.Phil CET, code 157. The 2025-26 round: brochure 26 Sep 2025, offline forms till 27 Oct 2025 (printed form + Rs 2,500 demand draft to 'Registrar, GGSIPU', handed in at the Facilitation Centre, Dwarka), CET 9 Nov 2025 at Dwarka, 100 MCQ in 2 hours, 4 marks each, no negative, 50% to qualify, 3 per seat called for interview, final rank 90% CET + 10% interview, 13 selected on 15 Dec 2025. Eligibility: master's in psychology, 55% (50% reserved), not by distance or part time. Earlier rounds ran at other times (CET 2 Jun 2024; 2022-23 selection 23 Nov 2022), so the 2026-27 notice can drop any time. This board now watches GGSIPU's code-157 notice list twice a day.",
-      "source": {
-        "label": "GGSIPU code-157 notices",
-        "url": "https://www.ipu.ac.in/notices.php?search=157&limit=25"
-      }
-    },
-    {
-      "id": "ihbas-2026",
-      "category": "Notification",
-      "title": "IHBAS Delhi 2026-28 notification is out: forms closed 21 Nov, entrance 29 Nov",
-      "date": "2026-11-05",
-      "body": "IHBAS posted the Master in Clinical Psychology (RCI, University of Delhi) 2026-28 admission notice on 5 Nov 2026. 28 seats: UR 11, SC 4, ST 2, OBC 7, EWS 3, PwD 1. Eligibility: 4-year BA/BSc in Psychology, or a 3-year degree plus the bridge year or an MA/MSc in Psychology, 55% (50% reserved). Fee Rs 3,000 (Rs 1,500 reserved) paid into the IHBAS SBI account. The paper form, mark sheets, category certificate and fee slip had to reach the Head, Dept of Clinical Psychology, Room 122, Academic Block, IHBAS, by speed/registered post or by hand on or before 21 Nov 2026; email and online forms are not accepted. Entrance 29 Nov 2026 (listed as tentative here; confirmed by DU on 23 Nov, see the newer item); counselling and document verification to be notified after it. Stipend Rs 25,000/month. The prospectus (pattern, syllabus) was promised 'within a few days' and is not on the site yet as of 22 Nov IST. The notice also says '21th November 2025' in one line; the dates table says 21.11.2026.",
-      "source": {
-        "label": "IHBAS notice + form (PDF)",
-        "url": "https://ihbas.delhi.gov.in/sites/default/files/ihbas/circulars-orders/admission_mcp.pdf"
-      }
-    },
-    {
-      "id": "dimhans-2026",
-      "category": "Notification",
-      "title": "DIMHANS Dharwad 2026-27 notice was out 7 Nov: forms closed 17 Nov, exam was 19 Nov",
-      "date": "2026-11-07",
-      "body": "DIMHANS posted its Master of Clinical Psychology 2026-27 notice (Ref DIMHANS/AHS/M.Clin./2026-27, dated 7 Nov 2026). Course approved by RCI, affiliated to RGUHS. 5 seats: UR 3, SC 1, Cat-IIB 1. Karnataka domicile only (certificate from the Tahasildar). Eligibility: 2-year Master's in Clinical, Counselling or Applied Psychology, or Psychology, 55% (50% SC/ST), with Psychology in every UG year. App fee Rs 1,000 (Rs 500 SC/ST) online; form from dimhans.karnataka.gov.in, emailed to dimhanscp@gmail.com with the documents. Online application 8 to 17 Nov 2026 (5 PM). Entrance 19 Nov 2026, 11:00 AM to 12:30 PM at DIMHANS Dharwad: offline, 100 MCQ, 90 min, -0.25 per wrong answer, 50% to qualify (45% SC/ST), then seats by counselling on merit. Both dates have passed; the old watcher missed this notice, and DIMHANS is now on the watch list. The DIMHANS site does not load from outside India, so the link is the scan of the official notice posted by Power Within Psychology.",
-      "source": {
-        "label": "DIMHANS notice (scan, PDF)",
-        "url": "https://blog.powerwithinpsychology.com/wp-content/uploads/2026/11/official-notification.pdf"
-      }
-    },
-    {
-      "id": "jss-2026-postponed",
-      "category": "Exam date",
-      "title": "JSS Mysuru entrance moved to 27 Oct 2026",
-      "date": "2026-10-08",
-      "body": "JSS AHER postponed the MA Clinical Psychology entrance from 16 Oct to 27 Oct 2026 (notice dated 23 Sep, Mysuru Dasara). Test 10:00 to 11:00 AM, reporting 9:00 AM, at JSS Medical College, Bannimantap. Viva 27 Oct afternoon and 28 Oct full day. Hall ticket (TAT) downloadable from 9 Oct on jssuni.edu.in. Applications closed 7 Oct.",
-      "source": {
-        "label": "JSS notice (PDF)",
-        "url": "https://jssaherstoragenew.blob.core.windows.net/jssuudstorage/webnotification/admission/A83_3203.pdf"
-      }
-    },
-    {
-      "id": "archive-sgt-amity-rml-2026",
-      "category": "Site",
-      "title": "SGT, Amity and RML archived — 2026 cycles closed, nothing deleted",
-      "date": "2026-07-26",
-      "body": "You said these three are done for this year, so their blocks came off the main view. Cycles closed, not dropped: the dashboard now names the live four (IHBAS, CIP, JSS Mysuru, DIMHANS Dharwad), the ten SGT/Amity/RML mocks moved into one collapsed 'Archived' block at the bottom of the Tests page, and every page, note and study book is indexed on the Archive page. Everything still opens, still scores, and every attempt you already logged is untouched. The SGT master mock is 100 real PYQs, so it is still worth sitting as general drill for the live four.",
-      "source": {
-        "label": "Open the archive",
-        "url": "https://msahil515.github.io/sihan-met-flashcards/archive/"
-      }
-    },
-    {
-      "id": "sgt-2026",
-      "category": "Deadline",
-      "title": "SGT University — MA Clinical Psychology (RCI) application closes",
-      "date": "2026-06-21",
-      "body": "Open right now, and the only one of your five flagged colleges with a live near-term window. MA Clinical Psychology (RCI) (the old M.Phil, renamed), 10 seats, app fee Rs 1,500. Form by ~4 Jul, written entrance ~11 Jul 2026 at the Gurugram campus. Dates are aggregator-sourced (UPS Education / Power Within) and tagged tentative, so confirm on the portal, but treat 4 Jul as your apply-by.",
-      "source": {
-        "label": "Apply: admission.sgtuniversity.ac.in",
-        "url": "https://admission.sgtuniversity.ac.in/"
-      }
-    },
-    {
-      "id": "targets5-2026",
-      "category": "Deadline",
-      "title": "Application + exam dates pulled for your 5 flagged colleges (Amity / SGT / IHBAS / CIP / JSS)",
-      "date": "2026-06-21",
-      "body": "You asked, here it is, verified off the portals, no fake dates. SGT — OPEN, form by ~4 Jul, written ~11 Jul 2026. Amity Noida — OPEN (rolling 2026 intake, no single hard deadline; selection is interview-led, exam date not published). JSS Mysuru — not open yet, runs an October cycle (aggregator window ~7 Oct form / ~16 Oct entrance, verify). IHBAS Delhi — 2026-28 M.Phil notification NOT out yet (last cycle was Aug form / 28 Sep exam; expect Aug–Sep). CIP Ranchi — 2026 notification NOT out yet (CBT historically ~Feb). Bottom line: only SGT needs action this week. Full grid on the tracker.",
-      "source": {
-        "label": "Full list on the tracker",
-        "url": "../admissions/#targets"
-      }
-    },
-    {
-      "id": "amity-noida-2026",
-      "category": "Deadline",
-      "title": "Amity Noida (AIBHAS) — Clinical Psychology 2026 intake OPEN",
-      "date": "2026-06-21",
-      "body": "Amity's 2026 admissions are open and run rolling/phased, so there's no single hard last date you can lock a countdown to (aggregators throw out Feb/Apr/May/Jun, none official). The RCI MA Clinical Psych selection is interview-led; the official course page lists a Personal Interview, not a separate written test, and no interview date is published. Apply on the portal and call AIBHAS Noida (0120-4713600) to confirm the RCI MA + M.Phil intake. App fee ~Rs 1,100.",
-      "source": {
-        "label": "Apply: portal.amity.edu",
-        "url": "https://portal.amity.edu/NewOnlineForm/Candidate/SignUp"
-      }
-    },
-    {
-      "id": "jss-2026",
-      "category": "Looking ahead",
-      "title": "JSS Mysuru — Clinical Psychology runs an OCTOBER cycle (not open yet)",
-      "date": "2026-06-21",
-      "body": "JSS AHER's clinical psych entrance (now MA Clinical Psychology (RCI), the renamed M.Phil) is an October cycle. Official site still shows only 2025 results; the 2026 brochure isn't live. Aggregator (UPS Education) projects form ~7 Oct, entrance test + viva ~16 Oct 2026, which matches JSS's real Oct cadence (2024 closed 8 Oct, exam 22 Oct), so plausible but unconfirmed. Re-check jssuni.edu.in or email clinicalpsychology@jssuni.edu.in around Aug–Sep.",
-      "source": {
-        "label": "JSS admissions",
-        "url": "https://jssuni.edu.in/jssaher/jssaher-admissions/admissions-home.aspx"
-      }
-    },
-    {
-      "id": "cip-2026",
-      "category": "Notification",
-      "title": "CIP Ranchi: 2026 notification still NOT out (re-checked 22 Nov 2026)",
-      "date": "2026-06-21",
-      "body": "Re-checked 22 Nov 2026 IST: no 2026 MA Clinical Psychology notice on the CIP application portal (hllcip.cbtexam.in, unchanged since its 2025-session content) or in UPS Education's CIP category; the official site cipranchi.nic.in does not load from outside India. No 2026 intake was published at all. The 2025 cycle (official prospectus) ran online forms 19 Mar to 15 Apr 2025, CBT 27 Apr, practical + viva 13 to 15 May, so the next window is likely around March. App fee Rs 1,000 (Rs 500 OBC/SC/ST/PwD), scholarship Rs 25,000/mo, 210-bed hostel. Selection is CBT (100) + interview/practical (50), ~21 seats. Watch out: the '30 Aug 2026' date floating around is NEET-PG for MD Psychiatry, not this program.",
-      "source": {
-        "label": "CIP 2025 prospectus (PDF)",
-        "url": "https://hllcip.cbtexam.in/Home/Prospectus2025/Prospectus_A_19032025_U.pdf"
-      }
-    },
-    {
-      "id": "focus-five-2026",
-      "category": "Structural",
-      "title": "Focus narrowed to five — NIMHANS + Manipal off the board",
-      "date": "2026-06-10",
-      "body": "Everything now points at five live targets: Amity Noida, SGT, RML, IHBAS and CIP (Ranchi). NIMHANS and Manipal/MET are done for this cycle (both sat, both closed), so they've been pulled off the tracker, the dashboard and this feed so they're not in your face. SGT and CIP start building out the moment you send a syllabus, pattern or papers.",
-      "source": {
-        "label": "Open the tracker",
-        "url": "../admissions/"
-      }
-    },
-    {
-      "id": "rml-2026",
-      "category": "Deadline",
-      "title": "RML / ABVIMS — MA Clinical Psychology (RCI) application closes",
-      "date": "2026-06-02",
-      "body": "Closes first of everything live. Runs on the GGSIPU portal, admission is the CET-166 entrance (not your MET). 70% test + 30% interview, app fee Rs 2,500. Deadline was extended from 30 May to 7 June, so it is genuinely open. Do this one today.",
-      "source": {
-        "label": "Apply: GGSIPU portal",
-        "url": "https://ipu.admissions.nic.in/"
-      }
-    },
-    {
-      "category": "Notification",
-      "title": "RCI Admissions Tracker rebuilt — DIMHANS Dharwad added",
-      "date": "2026-06-02",
-      "body": "Full RCI Clinical Psych tracker re-checked against the institute portals. Added DIMHANS Dharwad (RCI, own psychiatric hospital for in-house clinical hours). Two gates on it: Karnataka domicile is mandatory and the M.Phil track is only a handful of seats. Cycle historically opens ~Sep–Oct.",
-      "source": {
-        "label": "Open the tracker",
-        "url": "../admissions/"
-      }
-    },
-    {
-      "category": "Deadline",
-      "title": "RML / ABVIMS deadline extended to 7 June",
-      "date": "2026-06-02",
-      "body": "ABVIMS / Dr RML Hospital pushed its MA Clinical Psychology (RCI) application deadline from 30 May to 7 June 2026 on the GGSIPU portal. That makes it your earliest live window, so it goes first.",
-      "source": {
-        "label": "Details — UPS Education",
-        "url": "https://www.upseducation.in/update/abvims-rml-ma-clinical-psychology-rci-admission-2026/"
-      }
-    },
-    {
-      "category": "Correction",
-      "title": "Christ University is CLOSED (the 'June 14' was wrong)",
-      "date": "2026-06-02",
-      "body": "Earlier note said Christ Delhi NCR was open until 14 June. That is wrong: Christ's RCI MA Clinical Psych closed 2 February 2026 with the entrance in February. Don't chase it for this cycle. If you see a 'Delhi NCR June' date anywhere it's a different non-RCI stream, check the RCI tag first.",
-      "source": {
-        "label": "Christ portal",
-        "url": "https://espro.christuniversity.in/Application/"
-      }
-    },
-    {
-      "category": "Structural",
-      "title": "M.Phil Clinical Psychology replaced by the RCI MA",
-      "date": "2026-01-15",
-      "body": "From 2026, under NEP 2020 + RCI restructuring, the old M.Phil Clinical Psychology is being replaced by the MA Clinical Psychology (RCI). So the RCI-tagged MA at IHBAS / CIP / RML / Amity (where tagged) IS the licensing program now, not a lesser step. A plain MA/MSc with no RCI tag does not license you. The only thing that matters is the RCI tag.",
-      "source": {
-        "label": "How the tracker explains it",
-        "url": "../admissions/#open"
-      }
-    },
-    {
-      "category": "Looking ahead",
-      "title": "2027 cycle — the heavy hitters reopen Dec 2026–Feb 2027",
-      "date": "2026-06-01",
-      "body": "IHBAS, CIP Ranchi and RINPAS typically open applications between December 2026 and February 2027, entrances around April–May. If this cycle doesn't land, that's your real runway for the top RCI seats. This board will flag each one the day it opens.",
-      "source": {
-        "label": "Closed-for-2026 group",
-        "url": "../admissions/#closed"
-      }
-    },
-    {
-      "id": "calcutta-2026",
-      "category": "Notification",
-      "title": "University of Calcutta M.Clin.Psy 2026-28: you said no (24 Nov)",
-      "date": "2026-11-06",
-      "body": "You said no on 24 Nov, so it is off the pinned list and nothing gets built for it. For reference: University of Calcutta (Clinical Psychology Centre) invited online applications for its RCI-approved 2-year Masters in Clinical Psychology (M.Clin.Psy), session 2026-2028, notice dated 6 Nov 2026. Online form and fee 10 Nov to 2 Dec 2026 up to 2:00 PM. Hall ticket 5 Dec. Written test 8 Dec 2026, 11 AM to 12 noon (report 10 AM), offline at Rajabazar Science College campus, 92 A.P.C. Road, Kolkata: 75 MCQ in 1 hour, 0.25 negative per wrong answer. Viva (25 marks) 10 and 11 Dec. 24 seats (UR 13, SC 5, ST 1, OBC 2, EWS 2, PwD 1); reservation applies to West Bengal domicile only, so other states compete in the open seats. Eligibility: 4-year BA/BSc Psychology, or 3-year degree plus the bridge year or the 1st or both years of an MA/MSc in Psychology, 55% (50% SC/ST/PwD). Test fee Rs 1,000 (Rs 500 SC/ST/PwD). Course fee: Rs 5,000 admission a year, Rs 5,000 a month tuition, Rs 1,000 exam fee a year.",
-      "source": {
-        "label": "Calcutta notice (PDF)",
-        "url": "https://www.caluniv-ucsta.net/m_phill/notice-2026/Admission%20notice%20M.clin.psy%202026.pdf"
-      }
+
+    var pins = (n.pinned || []).filter(function (p) { return p.deadline; });
+    document.getElementById("pins").innerHTML = pins.map(function (p) {
+      var ms = new Date(p.deadline).getTime() - now, st = CR.stateOf(ms), l = CR.left(ms);
+      return '<article class="sheet dl st-' + st + '" id="' + CR.newsKey(p) + '"><span class="n">' + (ms > 0 ? l.n + "<small>" + l.u + " left</small>" : "0") + "</span>" +
+        "<div><h3>" + esc(p.title) + '</h3><p class="w">' + esc(CR.when(p.deadline)) + ". " + source(p.source) + "</p></div>" +
+        '<span class="stamp st-' + st + '">' + (ms <= 0 ? "Passed" : ms <= CR.SOON ? "Closing soon" : "Open") + "</span></article>";
+    }).join("");
+
+    var feed = (n.feed || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var counts = { all: feed.length };
+    feed.forEach(function (f) { var k = KIND[f.category] || "notices"; counts[k] = (counts[k] || 0) + 1; });
+    var month = "", h = "";
+    feed.forEach(function (f) {
+      var m = f.date.slice(0, 7);
+      if (m !== month) { month = m; h += '<h2 class="month" data-m="' + m + '">' + MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4) + "</h2>"; }
+      var dp = CR.shortDay(f.date).split(" ");
+      h += '<div class="item" id="' + CR.newsKey(f) + '" data-k="' + (KIND[f.category] || "notices") + '" data-m="' + m + '"><span class="d"><b>' + esc(dp[0]) + "</b><span>" + esc(dp[1]) + "</span></span>" +
+        '<details><summary><span class="cat">' + esc(f.category) + '</span><span class="ttl">' + esc(f.title) + '</span><span class="more">Read</span></summary>' +
+        (f.auto ? '<p class="auto">Found by the auto-check, not read by hand yet.</p>' : "") +
+        '<p class="body">' + esc(f.body) + "</p>" + source(f.source) + "</details></div>";
+    });
+    var box = document.getElementById("feed");
+    box.innerHTML = h;
+
+    var chips = document.getElementById("chips");
+    chips.innerHTML = FILTERS.filter(function (f) { return counts[f[0]]; }).map(function (f) {
+      return '<button type="button" class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === "all") + '"><span class="bub"></span>' + f[1] + ' <span class="c">' + counts[f[0]] + "</span></button>";
+    }).join("");
+    chips.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".chip"); if (!b) return;
+      var f = b.getAttribute("data-f"), shown = {};
+      [].forEach.call(chips.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      box.querySelectorAll(".item").forEach(function (it) {
+        it.hidden = f !== "all" && it.getAttribute("data-k") !== f;
+        if (!it.hidden) shown[it.getAttribute("data-m")] = 1;
+      });
+      box.querySelectorAll(".month").forEach(function (mh) { mh.hidden = !shown[mh.getAttribute("data-m")]; });
+    });
+
+    // a link from home or a search result opens that item
+    function openHash() {
+      var it = location.hash && document.getElementById(location.hash.slice(1));
+      if (!it) return;
+      if (!it.classList.contains("item")) { it.scrollIntoView(); return; }
+      if (it.hidden) chips.querySelector('[data-f="all"]').click();
+      it.querySelector("details").open = true;
+      it.scrollIntoView();
     }
-  ],
-  "last_refreshed": "2026-12-02T15:00+05:30",
-  "source_check": {
-    "ran_at": "2026-12-02T15:00+05:30",
-    "checked": 257,
-    "reachable": 137,
-    "manual": 120,
-    "changed": 0
-  }
-};
-</script>
-<script>
-(function(){
-  var DATA = window.__NEWS_FALLBACK || {pinned:[],feed:[]};
-  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-  function esc(s){ var d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; }
-  function tagClass(cat){ return "t-" + String(cat||"").toLowerCase().replace(/\s+/g,"-"); }
-
-  function fmtDate(iso){
-    if(!iso) return "";
-    var p = String(iso).slice(0,10).split("-");
-    if(p.length<3) return esc(iso);
-    var y=+p[0], m=+p[1], d=+p[2];
-    if(!m||!d) return esc(iso);
-    return d + " " + (MONTHS[m-1]||"") + " " + y;
-  }
-
-  function itemHTML(it, pinned){
-    var cd = it.deadline ? '<span class="countdown" data-deadline="'+esc(it.deadline)+'"'+(it.countdown==="exam"?' data-kind="exam"':'')+'></span>' : '';
-    var src = (it.source && it.source.url)
-      ? '<div class="src"><a href="'+esc(it.source.url)+'" target="_blank" rel="noopener">'+esc(it.source.label||"Source")+' &rarr;</a></div>'
-      : '';
-    return '<div class="item'+(pinned?' pinned':'')+'">'
-      + '<h3>'+esc(it.title)+'</h3>'
-      + '<div class="meta">'
-        + '<span class="tag '+tagClass(it.category)+'">'+esc(it.category)+'</span>'
-        + (it.date ? '<span class="when">'+fmtDate(it.date)+'</span>' : '')
-        + cd
-      + '</div>'
-      + '<div class="body">'+esc(it.body)+'</div>'
-      + src
-    + '</div>';
-  }
-
-  function render(){
-    var pinned = (DATA.pinned||[]).slice().sort(function(a,b){
-      return new Date(a.deadline||0) - new Date(b.deadline||0);
-    });
-    var ps = document.getElementById("pinnedSection");
-    var pl = document.getElementById("pinnedList");
-    if(pinned.length){
-      ps.hidden = false;
-      pl.innerHTML = pinned.map(function(it){ return itemHTML(it, true); }).join("");
-    } else { ps.hidden = true; pl.innerHTML=""; }
-
-    var feed = (DATA.feed||[]).slice().sort(function(a,b){
-      return String(b.date||"").localeCompare(String(a.date||""));
-    });
-    var fl = document.getElementById("feedList");
-    fl.innerHTML = feed.length
-      ? feed.map(function(it){ return itemHTML(it, false); }).join("")
-      : '<p class="empty">No updates yet.</p>';
-
-    tickCountdowns();
-    renderSourceCheck();
-  }
-
-  function tickCountdowns(){
-    var now = new Date();
-    document.querySelectorAll(".countdown[data-deadline]").forEach(function(el){
-      var dl = new Date(el.getAttribute("data-deadline"));
-      el.classList.remove("urgent","passed");
-      if(isNaN(dl.getTime())){ el.textContent=""; return; }
-      var ms = dl - now;
-      var exam = el.getAttribute("data-kind") === "exam";  // deadline = 23:59 on the exam day
-      if(ms<=0){ el.classList.add("passed"); el.textContent = exam ? "Exam done" : "Closed — verify on the portal"; return; }
-      var d=Math.floor(ms/86400000), h=Math.floor((ms%86400000)/3600000), m=Math.floor((ms%3600000)/60000);
-      if(exam){
-        el.textContent = d>1 ? "Exam in "+d+" days" : (d===1 ? "Exam tomorrow" : "Exam today");
-        if(ms < 48*3600000) el.classList.add("urgent");
-        return;
-      }
-      el.textContent = "Closes in " + (d>0? d+"d ":"") + h+"h " + m+"m";
-      if(ms < 48*3600000) el.classList.add("urgent");
-    });
-  }
-
-  function renderSourceCheck(){
-    var el = document.getElementById("srcCheck");
-    if(!el) return;
-    var sc = DATA.source_check;
-    if(!sc || !sc.checked){ el.hidden = true; return; }
-    var bits = sc.reachable + " of " + sc.checked + " source portals auto-read this run";
-    if(sc.changed) bits += " &middot; <b>" + sc.changed + " changed</b> (flagged below)";
-    if(sc.manual)  bits += " &middot; " + sc.manual + " need manual (login/PDF/cert)";
-    el.innerHTML = "Source check: " + bits + ".";
-    el.hidden = false;
-  }
-
-  function stamp(updated, live){
-    var el = document.getElementById("updatedStamp");
-    var when = updated ? fmtDate(updated) : "";
-    var t = updated ? new Date(updated) : null;
-    var hm = (t && !isNaN(t.getTime()))
-      ? (" " + ("0"+t.getHours()).slice(-2) + ":" + ("0"+t.getMinutes()).slice(-2))
-      : "";
-    el.textContent = "Updated " + when + hm + (live ? "" : " (cached)");
-  }
-
-  function fetchLive(){
-    var btn = document.getElementById("refreshBtn");
-    btn.classList.add("spin");
-    fetch("news.json?t=" + new Date().getTime(), {cache:"no-store"})
-      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-      .then(function(j){
-        DATA = j;
-        render();
-        stamp(j.updated, true);
-      })
-      .catch(function(){
-        render();
-        stamp(DATA.updated, false);
-      })
-      .finally(function(){ btn.classList.remove("spin"); });
-  }
-
-  // first paint from fallback so nothing flashes empty, then pull live
-  render();
-  stamp(DATA.updated, false);
-  fetchLive();
-
-  document.getElementById("refreshBtn").addEventListener("click", fetchLive);
-  setInterval(fetchLive, 5*60*1000);   // auto-refresh data every 5 min
-  setInterval(tickCountdowns, 30000);  // tick the countdowns every 30s
-  window.addEventListener("focus", fetchLive);
+    openHash();
+    addEventListener("hashchange", openHash);
+  }).catch(function (e) {
+    document.getElementById("feed").innerHTML = '<p class="err">Couldn\'t load the news (' + esc(e.message) + "). Pull down to reload.</p>";
+  });
 })();
 </script>
-
-<script>
-/* PWA:met-prep */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("/sihan-met-flashcards/sw.js").catch(function () {});
-  });
-}
-</script>
-<script src="/sihan-met-flashcards/nav-toggle.js"></script>
 </body>
 </html>

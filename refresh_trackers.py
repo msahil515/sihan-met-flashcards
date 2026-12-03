@@ -30,7 +30,7 @@ What it actually does each run:
 
   3. Writes last_refreshed into news.json and re-evaluates pinned deadlines,
      moving any that have already closed out of the pinned block, then copies
-     news.json into the fallback embedded in news/index.html (first paint + offline).
+     news.json into the fallback embedded in news/old.html (the archived news page).
 
 The commit it produces triggers a GitHub Pages rebuild, so the live site
 reflects the new data within a couple of minutes of each scheduled run.
@@ -190,7 +190,7 @@ def collect_sources(news_data):
         add(src.get("url"), src.get("label") or it.get("title", "source"))
 
     directory = []
-    adm = ROOT / "admissions" / "index.html"
+    adm = ROOT / "admissions" / "rci.html"
     if adm.exists():
         html = adm.read_text(encoding="utf-8")
         for m in re.finditer(r'href="(https?://[^"]+)"', html):
@@ -344,16 +344,16 @@ def stamp_html(path: Path, dt):
 
 def sync_news_fallback(news_data):
     """Copy news.json into the page's embedded fallback (first paint + offline)."""
-    p = ROOT / "news" / "index.html"
+    p = ROOT / "news" / "old.html"
     html = p.read_text(encoding="utf-8")
     blob = json.dumps(news_data, indent=2, ensure_ascii=False).replace("</", "<\\/")
     html2, n = FALLBACK_RE.subn(lambda m: m.group(1) + blob + m.group(2), html, count=1)
     if not n:
-        print("WARN: no __NEWS_FALLBACK block in news/index.html")
+        print("WARN: no __NEWS_FALLBACK block in news/old.html")
         return False
     if html2 != html:
         p.write_text(html2, encoding="utf-8")
-        print("synced fallback: news/index.html")
+        print("synced fallback: news/old.html")
         return True
     return False
 
@@ -424,8 +424,8 @@ def main():
         check_sources(news_data, dt)
 
     changed = False
-    changed |= stamp_html(Path("admissions/index.html"), dt)
-    changed |= stamp_html(Path("news/index.html"), dt)
+    changed |= stamp_html(Path("admissions/rci.html"), dt)
+    changed |= stamp_html(Path("news/old.html"), dt)
 
     if news_data is not None:
         refresh_news_json(news_data, dt)

@@ -8,7 +8,7 @@
   var BASE = "/sihan-met-flashcards/";
   var DAY = 864e5, HOUR = 36e5, MIN = 6e4, SOON = 7 * DAY;
 
-  // where these pages live (the folder cr.js is in), so the links still work when the preview becomes the live site
+  // where these pages live (the folder cr.js is in: the site root)
   var ROOT = (document.currentScript && document.currentScript.src || "").replace(/[^\/]*$/, "") || location.origin + BASE;
   ROOT = new URL(ROOT).pathname;
 
@@ -27,7 +27,7 @@
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
   var TABS = [["", "Home", "home", "var(--acc)"], ["admissions/", "Admissions", "adm", "var(--amyg)"], ["news/", "News", "news", "var(--wern)"],
-    ["progress/", "Progress", "prog", "var(--pfc)"], ["apps/", "Apps", "apps", "var(--hipp)"]];
+    ["progress/", "Progress", "prog", "var(--pfc)"], ["downloads/", "Apps", "apps", "var(--hipp)"]];
   document.addEventListener("DOMContentLoaded", function () {
     var here = location.pathname.replace(/index\.html$/, "");
     document.body.insertAdjacentHTML("beforeend", '<nav class="tabbar" aria-label="Pages">' + TABS.map(function (t) {
@@ -314,12 +314,12 @@
     ["News", "Notices, results and date changes", "news/", "notices results updates", "var(--wern)"],
     ["Progress", "Waiting on you, still owed, done", "progress/", "tasks board owed done", "var(--pfc)"],
     ["Waiting on you", "Questions that need your answer", "progress/#waiting", "answer questions reply", "var(--pfc)"],
-    ["Apps and downloads", "Install Tests, Name Lock, Library, Textbook Library; PDFs", "apps/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
+    ["Apps and downloads", "Install Tests, Name Lock, Library, Textbook Library; PDFs", "downloads/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
     ["Tests app", "Every mock and past paper", BASE + "tests-app/", "mocks pyq past papers quiz exam", "var(--tests)"],
     ["Name Lock", "Who said what, and the DIMHANS interview world", BASE + "name-lock/app/index.html", "names theorists interview world flip cards", "var(--namelock)"],
     ["Library", "All your notes and reading", LIB, "notes reading chapters books", "var(--library)"],
     ["Textbook Library", "Pinel, Schultz, Eysenck, Final Textbook", "https://msahil515.github.io/sihan-psych-notes/", "textbooks books", "var(--textbooks)"],
-    ["Full RCI tracker", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/", "rci colleges fees all", "var(--amyg)"],
+    ["Full RCI tracker", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/rci.html", "rci colleges fees all", "var(--amyg)"],
     ["Sync devices", "Bring the tab's and phone's progress together", BASE + "sync/", "sync code devices", "var(--grey)"]
   ];
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " "); }

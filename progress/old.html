@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>html.gate-locked body{display:none!important}</style>
+<script>document.documentElement.classList.add("gate-locked")</script>
+<script src="/sihan-met-flashcards/gate.js"></script>
+<script src="/sihan-met-flashcards/force-sync.js"></script>
+<script src="/sihan-met-flashcards/sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1117">
+<title>Progress, where every open thing stands</title>
+<link rel="stylesheet" href="../site.css">
+<!-- PWA:met-prep -->
+<link rel="manifest" href="/sihan-met-flashcards/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MET Prep">
+<link rel="apple-touch-icon" href="/sihan-met-flashcards/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/sihan-met-flashcards/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/sihan-met-flashcards/icons/favicon-16.png">
+<style>
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px 90px; }
+  .lede { color: var(--muted); font-size: 14px; margin: 4px 0 20px; }
+  .lede b { color: var(--text); }
+  .stamp { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
+  .prio {
+    background: var(--accent-soft); border: 1px solid var(--accent-dim);
+    border-radius: 10px; padding: 12px 14px; margin: 0 0 22px;
+    font-size: 13.5px; color: var(--text); line-height: 1.55;
+  }
+  .prio b { color: var(--accent); }
+  .grp-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--muted); margin: 26px 0 10px; font-weight: 700;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 15px; margin-bottom: 11px;
+  }
+  .card-top { display: flex; align-items: baseline; gap: 10px; justify-content: space-between; }
+  .card-title { font-size: 15px; font-weight: 650; color: var(--text); }
+  .pct { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .bar { height: 8px; border-radius: 6px; background: var(--panel-3); margin: 9px 0 8px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 6px; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; padding: 2px 7px; border-radius: 5px; margin-left: 8px; vertical-align: 2px;
+  }
+  .tag.blocked { background: var(--bad-soft); color: var(--bad); }
+  .tag.live { background: var(--good-soft); color: var(--good); }
+  .tag.queued { background: var(--panel-3); color: var(--muted); }
+  .tag.building { background: var(--accent-soft); color: var(--accent); }
+  .by { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--text); }
+  .by .miss { color: var(--bad); font-weight: 700; }
+  .card a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  .roll { display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0 4px; }
+  .roll .box {
+    flex: 1; min-width: 150px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .roll a.box { text-decoration: none; }
+  .grp-title { scroll-margin-top: 130px; }
+  .roll .n { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .roll .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .ans { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+  .opt {
+    font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 12px; min-height: 44px;
+  }
+  .opt b { color: var(--accent); margin-right: 6px; }
+  .opt.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
+  .opt.on b { color: #fff; }
+  .ask {
+    display: block; width: 100%; box-sizing: border-box; margin-top: 9px; font: inherit; font-size: 16px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 8px; padding: 9px 11px;
+  }
+  .ask-label { display: block; margin-top: 9px; color: var(--muted); font-size: 13px; }
+  .ask-label .ask { margin-top: 4px; }
+  .sendbar {
+    position: sticky; bottom: 60px; z-index: 5; margin: 4px -4px 0; padding: 12px 14px;
+    background: var(--panel); border: 1px solid var(--accent-dim); border-radius: 12px;
+    box-shadow: 0 -6px 18px rgba(0,0,0,.35);
+  }
+  .sendbar .sum { font-size: 13.5px; color: var(--muted); margin-bottom: 10px; }
+  .sendbar .sum b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .sendbar .row { display: flex; gap: 9px; flex-wrap: wrap; }
+  .sendbar .row > * {
+    font: inherit; font-size: 14px; font-weight: 700; border-radius: 9px; padding: 10px 14px;
+    cursor: pointer; text-align: center; border: 1px solid var(--border);
+  }
+  .sendbar .wa { flex: 1; background: var(--good); color: #fff; border-color: var(--good); border-bottom: 0; text-decoration: none; }
+  .sendbar .cp { background: var(--panel-2); color: var(--text); }
+  .sendbar .off { opacity: .45; pointer-events: none; }
+</style>
+<script src="/sihan-met-flashcards/take/theme.js"></script>
+<link rel="stylesheet" href="/sihan-met-flashcards/revamp-skin.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-title">Sihan — Clinical Psych 2026</span>
+      <span class="brand-sub">M.A. / M.Phil Clinical Psychology (RCI) · IHBAS · CIP · JSS Mysuru · DIMHANS Dharwad</span>
+    </div>
+    <nav class="nav">
+      <a href="/sihan-met-flashcards/">Dashboard</a>
+      <a href="/sihan-met-flashcards/tests/">Tests</a>
+      <a href="/sihan-met-flashcards/quiz/practice/">Practice</a>
+      <a href="/sihan-met-flashcards/results/">Results</a>
+      <a href="/sihan-met-flashcards/notes-app/">Library</a>
+      <a href="/sihan-met-flashcards/admissions/">Admissions</a>
+      <a href="/sihan-met-flashcards/progress/" class="active">Progress</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1 style="margin:8px 0 2px;font-size:24px;">Progress board</h1>
+  <p class="lede" id="lede">Every open thing, straight read, no inflating.</p>
+  <p class="stamp" id="stamp">Last checked 26 Nov 2026 against the repo and the live site</p>
+
+  <div class="roll" id="roll"></div>
+
+  <div class="prio">
+    <b>How to read this:</b> anything green is live, open it now. <b>Still owed</b> is the queue, in the order the work run takes it, top first, and you get the link each time one goes live. Each one has a <b>By</b> date; if a date passes before it is live, it turns red and says <b>Missed</b>. Everything under <b>Waiting on you</b> has answer buttons: tap one on each card you can answer, then hit <b>Send on WhatsApp</b> at the bottom of that list.
+  </div>
+
+  <div id="board"></div>
+</div>
+
+<script>
+var TASKS = (function () { /* the list lives in index.html now */
+  var x = new XMLHttpRequest(); x.open("GET", "index.html", false); x.send();
+  var s = x.responseText, a = s.indexOf("var TASKS" + " = ["), b = s.indexOf("\n];", a);
+  return new Function("return " + s.slice(a + 12, b + 3) + ";")();
+})();
+
+var ROLL = { "Live now, go open these": "Live now", "Still owed, in the order they get done": "Still owed",
+  "Waiting on you (tap an answer, then Send)": "Waiting on you", "Live watch": "Live watch" };
+var counts = {};
+TASKS.forEach(function(g){ counts[g.group] = g.items.length; });
+document.getElementById("roll").innerHTML = TASKS.map(function(g, i){
+  return '<a class="box" href="#g' + i + '"><div class="n">' + g.items.length + '</div><div class="l">' + (ROLL[g.group] || g.group) + '</div></a>';
+}).join("");
+document.getElementById("lede").innerHTML = "Every open thing, straight read, no inflating. <b>" +
+  counts["Still owed, in the order they get done"] + " still owed</b>, worked top down, and <b>" +
+  counts["Waiting on you (tap an answer, then Send)"] + " are waiting on a tap from you</b>. Nothing done is listed as open, and nothing open is listed as done.";
+var missedN = 0;
+TASKS.forEach(function(g){ g.items.forEach(function(it){ (it.by || []).forEach(function(m){ if (isMissed(m[0])) missedN++; }); }); });
+if (missedN) document.getElementById("lede").innerHTML += ' <b style="color:var(--bad)">' + missedN + (missedN === 1 ? " date" : " dates") + ' missed.</b>';
+
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function isMissed(iso){ return Date.now() > new Date(iso + "T23:59:59+05:30").getTime(); }
+function dayText(iso){ var p = iso.split("-"); return (+p[2]) + " " + MON[+p[1] - 1]; }
+function byHtml(by){
+  if (!by) return "";
+  return '<div class="by">' + by.map(function(m){
+    return isMissed(m[0]) ? '<span class="miss">Missed ' + dayText(m[0]) + ': ' + m[1] + '</span>'
+                          : '<span><b>By ' + dayText(m[0]) + ':</b> ' + m[1] + '</span>';
+  }).join("") + '</div>';
+}
+function barColor(pct){
+  if (pct === null) return "var(--good)";
+  if (pct === 0) return "var(--bad)";
+  if (pct < 50) return "var(--warn)";
+  return "var(--accent)";
+}
+function pctColor(pct){
+  if (pct === null) return "var(--good)";
+  if (pct === 0) return "var(--muted)";
+  if (pct < 50) return "var(--warn)";
+  return "var(--accent)";
+}
+
+/* Tap-to-answer. Picks are kept on this device (key -> {o: option index, x: typed text}),
+   then sent on WhatsApp as "1a 2b ..." codes, numbered the same as the list in the chat. */
+var AKEY = "progress-answers-v2";
+var ANS = (function(){ try { var value = JSON.parse(localStorage.getItem(AKEY)); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
+function saveAns(){ try { localStorage.setItem(AKEY, JSON.stringify(ANS)); } catch (e) {} }
+var NKEY = "progress-notes-v1";
+var NOTES = (function(){ try { var value = JSON.parse(localStorage.getItem(NKEY)); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
+function noteValue(k){ var value = NOTES[k]; return typeof value === "string" ? value : value && typeof value === "object" && typeof value.text === "string" ? value.text : ""; }
+function saveNotes(){ try { localStorage.setItem(NKEY, JSON.stringify(NOTES)); } catch (e) {} }
+function optLabel(o){ return typeof o === "string" ? o : o.l; }
+function validAns(it){ var a = ANS[it.k]; return a && Number.isInteger(a.o) && a.o >= 0 && it.opts[a.o] !== undefined && a.label === optLabel(it.opts[a.o]) && typeof a.x === "string"; }
+var refreshBar = function(){};
+
+var board = document.getElementById("board");
+TASKS.forEach(function(g){
+  var h = document.createElement("div");
+  h.className = "grp-title";
+  h.id = "g" + TASKS.indexOf(g);
+  h.textContent = g.group;
+  board.appendChild(h);
+  var asks = g.items.some(function(it){ return it.opts; });
+  var host = board;
+  if (asks) { host = document.createElement("div"); board.appendChild(host); }
+  g.items.forEach(function(it, i){
+    var c = document.createElement("div");
+    c.className = "card";
+    var pctText = it.pct === null ? "live" : it.pct + "%";
+    var fill = it.pct === null ? 100 : it.pct;
+    var link = it.link ? ' <a href="' + it.link + '">' + (it.linkText || "open") + ' →</a>' : '';
+    c.innerHTML =
+      '<div class="card-top"><div class="card-title">' + it.t +
+        '<span class="tag ' + it.tag + '">' + it.tag + '</span></div>' +
+        '<div class="pct" style="color:' + pctColor(it.pct) + '">' + pctText + '</div></div>' +
+      '<div class="bar"><span style="width:' + fill + '%;background:' + barColor(it.pct) + '"></span></div>' +
+      '<div class="note">' + it.n + link + '</div>' + byHtml(it.by);
+    if (it.opts) { it.num = i + 1; c.querySelector(".card-title").insertAdjacentHTML("afterbegin", it.num + ". "); askHtml(c, it); }
+    host.appendChild(c);
+  });
+  if (asks) sendBar(host, g.items.filter(function(it){ return it.opts; }));
+});
+
+function askHtml(card, it){
+  var box = document.createElement("div");
+  box.className = "ans";
+  it.opts.forEach(function(o, j){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.innerHTML = "<b>" + String.fromCharCode(97 + j) + "</b>";
+    b.appendChild(document.createTextNode(optLabel(o)));
+    b.onclick = function(){
+      var a = ANS[it.k];
+      if (a && a.o === j) delete ANS[it.k]; else ANS[it.k] = { o: j, x: "", label: optLabel(o) };
+      saveAns(); paint();
+    };
+    box.appendChild(b);
+  });
+  var input = document.createElement("input");
+  input.className = "ask";
+  input.oninput = function(){ if (ANS[it.k]) { ANS[it.k].x = input.value; saveAns(); refreshBar(); } };
+  var notesLabel = document.createElement("label");
+  notesLabel.className = "ask-label";
+  notesLabel.textContent = "Additional notes (optional)";
+  var notes = document.createElement("textarea");
+  notes.className = "ask";
+  notes.rows = 2;
+  notes.setAttribute("aria-label", it.t + ": Additional notes (optional)");
+  notes.value = noteValue(it.k);
+  notes.oninput = function(){ NOTES[it.k] = notes.value; saveNotes(); refreshBar(); };
+  card.appendChild(box);
+  card.appendChild(input);
+  notesLabel.appendChild(notes);
+  card.appendChild(notesLabel);
+  function paint(){
+    var a = validAns(it) ? ANS[it.k] : null, o = a ? it.opts[a.o] : null;
+    [].forEach.call(box.children, function(b, j){ b.classList.toggle("on", !!a && a.o === j); b.setAttribute("aria-pressed", String(!!a && a.o === j)); });
+    input.style.display = o && o.ask ? "block" : "none";
+    if (o && o.ask) { input.placeholder = o.ask; input.setAttribute("aria-label", it.t + ": " + o.ask); input.value = a.x || ""; }
+    refreshBar();
+  }
+  paint();
+}
+
+function sendBar(host, qs){
+  var bar = document.createElement("div");
+  bar.className = "sendbar";
+  bar.innerHTML = '<p style="font-size:14px">Picks are drafts on this device. Review below, then open WhatsApp and press Send in our chat. Nothing is submitted just by tapping an answer.</p><pre class="reply-preview" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px"></pre><div class="sum"></div><div class="row"><a class="wa">Send on WhatsApp</a><button type="button" class="cp">Copy</button></div>';
+  host.appendChild(bar);
+  var sum = bar.querySelector(".sum"), wa = bar.querySelector(".wa"), cp = bar.querySelector(".cp");
+  function picked(){ return qs.filter(function(it){ return validAns(it); }); }
+  function noted(){ return qs.filter(function(it){ return noteValue(it.k).trim(); }); }
+  function text(){
+    var ps = picked(), ns = noted(), lines = [];
+    if (ps.length) {
+      lines.push("Waiting on you answers: " + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" "));
+      ps.forEach(function(it){
+        var a = ANS[it.k], x = (a.x || "").trim();
+        lines.push(it.num + ". " + it.t.replace(/&amp;/g, "&") + ": " + optLabel(it.opts[a.o]) + (x ? " (" + x + ")" : ""));
+      });
+    }
+    if (ns.length) {
+      if (!ps.length) lines.push("Notes only, no option selected");
+      ns.forEach(function(it){ lines.push(it.num + ". " + it.t.replace(/&amp;/g, "&") + (validAns(it) ? " notes: " : " notes (no option selected): ") + noteValue(it.k).trim()); });
+    }
+    return lines.join("\n");
+  }
+  refreshBar = function(){
+    var ps = picked(), ns = noted(), active = ps.length || ns.length;
+    sum.innerHTML = ps.length
+      ? "<b>" + ps.length + " of " + qs.length + "</b> picked: <b>" + ps.map(function(it){ return it.num + String.fromCharCode(97 + ANS[it.k].o); }).join(" ") + "</b>" + (ns.length ? ", " + ns.length + " cards with notes" : "")
+      : ns.length ? "<b>Notes only</b> on " + ns.length + " of " + qs.length + " cards; no options selected."
+      : "Tap an answer or add notes on any card above. You don't have to answer all " + qs.length + ".";
+    wa.classList.toggle("off", !active);
+    cp.classList.toggle("off", !active);
+    cp.disabled = !active;
+    wa.setAttribute("aria-disabled", String(!active));
+    wa.tabIndex = active ? 0 : -1;
+    bar.querySelector(".reply-preview").textContent = active ? text() : "No answers or notes to send.";
+    if (active) wa.href = "https://wa.me/?text=" + encodeURIComponent(text()); else wa.removeAttribute("href");
+  };
+  wa.onclick = function(event){ if (!picked().length && !noted().length) event.preventDefault(); };
+  cp.onclick = function(){
+    if (!picked().length && !noted().length) return;
+    var t = text();
+    function done(){ cp.textContent = "Copied"; setTimeout(function(){ cp.textContent = "Copy"; }, 1800); }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function(){ cp.textContent = "Select and copy the review above"; });
+    else cp.textContent = "Select and copy the review above";
+  };
+  refreshBar();
+}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sihan-met-flashcards/sw.js").catch(function () {});
+  });
+}
+</script>
+<script src="/sihan-met-flashcards/nav-toggle.js"></script>
+</body>
+</html>
