@@ -37,7 +37,7 @@ test("new interview levels are appended, stable, and complete", () => {
 });
 
 test("all card IDs remain unique and experience prompts are explicitly fill-in", () => {
-  const ids = ["dis", "jss", "sjc", "cv"].flatMap(world => viva[world].levels.flatMap(level => (level.cards || []).map(card => card.id)));
+  const ids = ["dis", "jss", "sjc", "cv", "dim"].flatMap(world => viva[world].levels.flatMap(level => (level.cards || []).map(card => card.id)));
   assert.equal(new Set(ids).size, ids.length);
   for (const level of viva.jss.levels.slice(-2)) {
     const card = level.cards.find(item => item.id.endsWith("-exp1"));
@@ -100,4 +100,24 @@ test("Concept Viva world: 8 levels of 11 full cards, a Panel Final, no repeats o
   assert.ok(cards.every(card => words(card.a) >= 60 && words(card.a) <= 130), "model answers are 30 to 45 seconds out loud");
   const others = new Set(["jss", "sjc"].flatMap(world => viva[world].levels.flatMap(level => (level.cards || []).map(card => card.q.toLowerCase()))));
   assert.ok(cards.every(card => !others.has(card.q.toLowerCase())), "no question repeats a JSS or St John's card");
+});
+
+test("DIMHANS world: complete cards, a Panel Final, and a fill-in for Kannada", () => {
+  const levels = viva.dim.levels;
+  assert.deepEqual(Array.from(levels, level => level.k), ["open", "inst", "kar", "lang", "case", "final"]);
+  assert.equal(levels.at(-1).final, 12);
+  const cards = levels.flatMap(level => level.cards || []);
+  assert.equal(cards.length, 45);
+  assert.ok(cards.every(card => card.id.startsWith("dim-") && card.q && card.a));
+  assert.ok(cards.every(card => !card.f === !card.fa), "follow-up always has its answer");
+  assert.ok(cards.every(card => !/[\u2013\u2014]/.test(JSON.stringify(card))), "no em or en dashes");
+  const kannada = cards.find(card => card.id === "dim-l1");
+  assert.match(kannada.q, /Kannada/);
+  assert.match(kannada.a, /Personal experience template/);
+  assert.match(kannada.a, /If yes/);
+  assert.match(kannada.a, /Not fluently yet/);
+  assert.match(kannada.h, /Never claim fluency/);
+  const result = cards.find(card => card.id === "dim-o6");
+  assert.match(result.a, /Personal experience template/);
+  assert.match(result.h, /Never invent/);
 });
