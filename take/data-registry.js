@@ -417,6 +417,19 @@ const MOCKS = [
     tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-mock-21",
+    title: "UPSE Mock 21: MClinPsy Mock Test 21",
+    sub: "100 Qs from your UPSE portal · UPSE's own key · +1 / -0.25 like the portal · results by subject · untimed Practice + Full run",
+    path: "../take/screen.html?m=upse-mock-21",
+    total: 100,
+    storageKey: "upse-mock-21-results-v1",
+    sections: { general: 33, assessment: 6, social: 11, personality: 6, physio: 15, dev: 5, clinical: 7, disorders: 10, research: 7 },
+    blurb: "MClinPsy Mock Test 21 from your UPS Education portal (MA Clinical Psychology (RCI) course), all 100 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this mock; take it here instead. On the portal it is 100 questions in 2 hours, 2 marks each and -0.5 for a wrong answer, which is the same +1 / -0.25 the site uses, so your net score x 2 is your portal score. A separate checker solved all 100 blind and matched UPSE on 93. The 7 it disagreed on are arguable and the cards say so: Q8 (Fiske and Taylor tie motivation-driven errors to the naive scientist view only, UPSE says both), Q13 (amniocentesis: R is a benefit of a normal result, not why the test detects Down syndrome), Q37 (social cognition borrowed theories and models from cognitive psychology too, not just methods), Q76 (short-term memory: UPSE says 30 seconds, many books say about 18 to 20), Q77 (modeling vs observational learning, the two swapped codes are about equally defensible), and Q14 and Q71, repeats that carry their earlier key notes. Q44 (the examples are really personal semantic facts) and Q82 (social support, not 'social self', is what research calls crucial) carry key notes too. The match tables in Q66 and Q77 were tables on the portal (Q66 also a picture); both are written out so they read properly on the phone. Q50's statements are numbered (i) to (iv) to match its options. Obvious slips in the raw bank are fixed (Q5, Q9, Q10, Q18, Q24, Q32, Q34, Q36, Q37, Q47, Q48, Q50, Q53, Q57, Q68 and Q74). 57 questions repeat earlier UPSE mocks and practice tests, all with the same key. Covers all nine subjects: general and cognitive (sensation, perception, learning, memory, thinking, motivation, emotion, intelligence), assessment, social, personality, biopsych, developmental, clinical and therapy, psychopathology, and research and stats. Every card has the concept from scratch, why each wrong option is wrong and a Study this link to the right Final Textbook section.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1490,7 +1503,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. All 11 practice tests are in; the 100-question mocks come in one at a time",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02", "upse-mock-03", "upse-mock-04", "upse-mock-05", "upse-mock-06", "upse-mock-07", "upse-mock-08", "upse-mock-09", "upse-mock-10", "upse-mock-11", "upse-mock-12", "upse-mock-13", "upse-mock-14", "upse-mock-15", "upse-mock-16", "upse-mock-17", "upse-mock-18", "upse-mock-19", "upse-mock-20"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02", "upse-mock-03", "upse-mock-04", "upse-mock-05", "upse-mock-06", "upse-mock-07", "upse-mock-08", "upse-mock-09", "upse-mock-10", "upse-mock-11", "upse-mock-12", "upse-mock-13", "upse-mock-14", "upse-mock-15", "upse-mock-16", "upse-mock-17", "upse-mock-18", "upse-mock-19", "upse-mock-20", "upse-mock-21"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
