@@ -111,6 +111,18 @@ def build_assets_full(assets: Path):
     dl = assets / "downloads"
     for junk in set(dl.glob("*.apk")) | set(dl.glob("*.zip")):
         junk.unlink()
+    # UPSE portal mocks (~13 MB packed, +0.3 MB per mock) pushed the APK past
+    # 100 MB again on 9 Dec. Leave them out and point their script tags at the
+    # live site, so this app still loads them when online (the Tests app keeps
+    # its own offline copy).
+    for upse in (assets / "take").glob("data-upse-*.js"):
+        upse.unlink()
+    live_take = "https://msahil515.github.io/sihan-met-flashcards/take/data-upse-"
+    for page, rel in (("take/screen.html", 'src="data-upse-'),
+                      ("tests-app/index.html", 'src="../take/data-upse-')):
+        p = assets / page
+        p.write_text(p.read_text(encoding="utf-8").replace(rel, f'src="{live_take}'),
+                     encoding="utf-8")
     drop_live_only(assets)
 
 
