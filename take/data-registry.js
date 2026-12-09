@@ -755,6 +755,19 @@ const MOCKS = [
     tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
   },
   {
+    id: "upse-rinpas-1",
+    title: "UPSE RINPAS Sample 1: Sample Paper for RINPAS Entrance Test - 1",
+    sub: "100 Qs from your UPSE portal · UPSE's own key · +1 / -0.25 like the portal · results by subject · untimed Practice + Full run",
+    path: "../take/screen.html?m=upse-rinpas-1",
+    total: 100,
+    storageKey: "upse-rinpas-1-results-v1",
+    sections: { general: 40, assessment: 4, social: 12, personality: 3, physio: 13, dev: 8, clinical: 3, disorders: 6, research: 11 },
+    blurb: "Sample Paper for RINPAS Entrance Test - 1 from your UPS Education portal (MA Clinical Psychology (RCI) course), all 100 questions and options word for word, keyed from UPSE's own answer key. It was submitted blank on the portal to unlock that key, so the portal now shows 0 for this paper; take it here instead. 100 questions in 2 hours, 2 marks each and -0.5 for a wrong answer, which is the same +1 / -0.25 the site uses, so your net score x 2 is your portal score. It is UPSE's own sample paper for the RINPAS entrance, not a real past paper (the real RINPAS 2019 and 2024 papers are in the 'RINPAS Ranchi' group). It is built from flashcards, so most items are a one-line definition and you pick the term. Six of them came reversed on the portal, with the answer as the question and flashcard prompts as the options (Q42, Q79, Q89, Q90, Q92, Q93): each now starts with a lead line saying what to pick, options word for word. Q82 is the same kind, kept as it was in NIMHANS Sample 2. A separate checker solved all 100 blind and matched UPSE on 99. The 1 it disagreed on: Q72 (what increases in middle adulthood: everyday, experience-based problem solving holds up in midlife too, so a is defensible; UPSE keys b, wise decisions, and the card explains). Q16, Q17, Q23, Q25, Q37, Q46, Q84, Q86 and Q89 carry key notes too. Obvious slips in the raw bank are fixed (Q12, Q19, Q21, Q42, Q56, Q58, Q59, Q85, Q91, Q99), and the source tags on Q31 '(GATE 2022)' and Q98 '(MA CP NFSU 2025)' are cut. 58 questions repeat earlier UPSE mocks and practice tests, all with the same key. Covers all nine subjects: general and cognitive, assessment, social, personality, biopsych, developmental, clinical and therapy, psychopathology, and research and stats. Every card has the concept from scratch, why each wrong option is wrong and a Study this link to the right Final Textbook section.",
+    fresh: true,
+    deepExp: true,
+    tags: ["UPSE portal", "100 Q", "UPSE key, blind-checked", "-0.25 like the portal", "trap per wrong option", "untimed practice"]
+  },
+  {
     id: "nimhans-2026-recall",
     title: "NIMHANS 2026 Recall: your 9 + cluster",
     sub: "27 Q · your Qs 36-41 + the tamas, dharana and Kegel Qs from the 31 May NIMHANS paper + 18 cluster Qs · untimed Practice",
@@ -1828,7 +1841,7 @@ const GROUPS = [
     members: ["dimhans-mock-1"] },
   { id: "upse", title: "UPSE portal tests",
     sub: "Tests from your UPS Education portal (MA Clinical Psychology (RCI) course), word for word with UPSE's own key. All 11 practice tests are in; the 100-question mocks come in one at a time",
-    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02", "upse-mock-03", "upse-mock-04", "upse-mock-05", "upse-mock-06", "upse-mock-07", "upse-mock-08", "upse-mock-09", "upse-mock-10", "upse-mock-11", "upse-mock-12", "upse-mock-13", "upse-mock-14", "upse-mock-15", "upse-mock-16", "upse-mock-17", "upse-mock-18", "upse-mock-19", "upse-mock-20", "upse-mock-21", "upse-mock-23", "upse-mock-24", "upse-mock-25", "upse-mock-26", "upse-mock-28", "upse-mock-29", "upse-mock-30", "upse-mock-31", "upse-mock-32", "upse-mock-33", "upse-mock-34", "upse-mock-35", "upse-mock-36", "upse-mock-37", "upse-mock-38", "upse-mock-39", "upse-mock-40", "upse-nimhans-1", "upse-nimhans-2", "upse-nimhans-3", "upse-cip-1", "upse-cip-2", "upse-gmch-1", "upse-gwalior-1", "upse-nimhans-manipal"] },
+    members: ["upse-pt-motivation", "upse-pt-attention", "upse-pt-development", "upse-pt-personality", "upse-pt-social", "upse-pt-thinking", "upse-pt-memory", "upse-pt-biopsych", "upse-pt-health-abnormal", "upse-pt-research-stats", "upse-pt-intelligence", "upse-mock-01", "upse-mock-02", "upse-mock-03", "upse-mock-04", "upse-mock-05", "upse-mock-06", "upse-mock-07", "upse-mock-08", "upse-mock-09", "upse-mock-10", "upse-mock-11", "upse-mock-12", "upse-mock-13", "upse-mock-14", "upse-mock-15", "upse-mock-16", "upse-mock-17", "upse-mock-18", "upse-mock-19", "upse-mock-20", "upse-mock-21", "upse-mock-23", "upse-mock-24", "upse-mock-25", "upse-mock-26", "upse-mock-28", "upse-mock-29", "upse-mock-30", "upse-mock-31", "upse-mock-32", "upse-mock-33", "upse-mock-34", "upse-mock-35", "upse-mock-36", "upse-mock-37", "upse-mock-38", "upse-mock-39", "upse-mock-40", "upse-nimhans-1", "upse-nimhans-2", "upse-nimhans-3", "upse-cip-1", "upse-cip-2", "upse-gmch-1", "upse-gwalior-1", "upse-nimhans-manipal", "upse-rinpas-1"] },
   { id: "sjmc", title: "St John's Bengaluru (sat 25 Nov)",
     sub: "St John's MClinPsy entrance: 100 MCQs, 90 minutes, interview straight after the paper. Interview prep on the St John's page",
     members: ["sjmc-mock-1", "sjmc-mock-2"] },
