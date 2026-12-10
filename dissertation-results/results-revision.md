@@ -10,7 +10,7 @@ The dissertation reports a cross-sectional convenience sample of 214 participant
 
 The reported analyses comprised Spearman correlations (Table 4.1), a binary logistic model for ever-consumption (Table 4.2), and ordinal logistic models for frequency and perceived control (Tables 4.3 and 4.4). Each regression included extraversion, agreeableness, conscientiousness, neuroticism, openness to experience, aggression and sexual compulsivity. Thus, the reported regression coefficients describe adjusted associations conditional on the other listed predictors. Age and sex do not appear among these regression predictors.
 
-The significance descriptions below use the printed, unadjusted p-values and a .05 reporting threshold; no new multiple-testing adjustment has been applied. Values printed as .000 are reported as p<.001, not as zero. N=214 is the overall sample and the N printed for the correlation matrix, not a verified denominator for every regression or subgroup. Coding, missing/N/A treatment, model-specific sample sizes and assumption diagnostics require the original output or dataset. Numerical coefficient signs are preserved, but are not translated into “more use” or “less control” without verified coding and model orientation.
+The significance descriptions below use the printed, unadjusted p-values and a .05 reporting threshold; no new multiple-testing adjustment has been applied. Values printed as .000 are reported as p<.001, not as zero. N=214 is the overall sample and the N printed for the correlation matrix, not a verified denominator for every regression or subgroup. Coding, missing/N/A treatment, model-specific sample sizes and assumption diagnostics require the original output or dataset. Coefficient signs are read with the draft's coding: perceived control was coded 1 = complete control to 4 = no control (screening Q8 order; Table 4.4 thresholds Control = 1 to 3), and in SPSS ordinal (PLUM) output a positive B means higher odds of a higher-numbered category, so in the control model a negative B means more perceived control and a positive B means less.
 
 ## Findings by revised hypothesis
 
@@ -24,11 +24,11 @@ Table 4.3 reports a sexual-compulsivity coefficient of B=.115, SE=.036, Wald=10.
 
 ### R3. Conscientiousness score is associated with perceived control over pornography consumption.
 
-Table 4.4 reports B=-.349, SE=.134, Wald=6.830, df=1, p=.009, with a 95% confidence interval for B of [-.611, -.087] (printed p.39 / PDF p.40). This is a statistically significant adjusted association in the reported control model. The negative coefficient is retained without treating it as proof of greater or lesser perceived control before the numeric outcome coding is verified.
+Table 4.4 reports B=-.349, SE=.134, Wald=6.830, df=1, p=.009, with a 95% confidence interval for B of [-.611, -.087] (printed p.39 / PDF p.40). This is a statistically significant adjusted association in the reported control model. Because control was coded 1 = complete control to 4 = no control, the negative coefficient means higher conscientiousness went with the lower, more-control categories, that is, greater perceived control (odds ratio exp(-.349) = about .705, calculated from the printed B).
 
 ### R4a. Neuroticism score is associated with whether participants report ever consuming pornography.
 
-Table 4.2 reports B=-.465, SE=.127, Wald=13.380, df=1, p<.001, Exp(B)=.628 (printed p.37 / PDF p.38). This is a statistically significant adjusted association with the binary consumption outcome. Exp(B) is an odds ratio for the modeled event, not a risk ratio or change in probability. The event coding must be verified before a substantive directional interpretation is finalized.
+Table 4.2 reports B=-.465, SE=.127, Wald=13.380, df=1, p<.001, Exp(B)=.628 (printed p.37 / PDF p.38). This is a statistically significant adjusted association with the binary consumption outcome. Exp(B) is an odds ratio for the modeled event, not a risk ratio or change in probability. Read with the draft's coding (the same sign as its Spearman rho of -.240), the negative coefficient means higher neuroticism went with lower odds of ever having consumed pornography (about 37% lower odds per point), the direction H4 predicted.
 
 ### R4b. Agreeableness score is associated with whether participants report ever consuming pornography.
 
@@ -36,7 +36,7 @@ Table 4.2 reports B=.144, SE=.137, Wald=1.106, df=1, p=.293, Exp(B)=1.154 (print
 
 ### R5. Sexual compulsivity score is associated with perceived control over pornography consumption.
 
-Table 4.4 reports B=.126, SE=.040, Wald=9.666, df=1, p=.002, with a 95% confidence interval for B of [.046, .205] (printed p.40 / PDF p.41). This is a statistically significant adjusted association in the reported control model. Interpretation of the positive coefficient in terms of more or less control awaits coding verification.
+Table 4.4 reports B=.126, SE=.040, Wald=9.666, df=1, p=.002, with a 95% confidence interval for B of [.046, .205] (printed p.40 / PDF p.41). This is a statistically significant adjusted association in the reported control model. With control coded 1 = complete control to 4 = no control, the positive coefficient means higher sexual compulsivity went with less perceived control (odds ratio exp(.126) = about 1.13 toward a less-control category, calculated from the printed B).
 
 ### R6a. Aggression score is associated with whether participants report ever consuming pornography.
 
@@ -121,4 +121,4 @@ The dissertation documents which analyses were performed. The explanations below
 
 ### Further explanation if asked
 
-Normality is not one property that can be certified for an entire mixed-variable dataset. Binary yes/no and ordered response categories are not continuous normal outcomes. For procedures that use normal errors, such as standard linear-model inference, the relevant issue can be residual distributions rather than a blanket test of every predictor. A large sample can detect small deviations and a small sample can miss important ones; plots and context matter. Do not invent the rule “N>50 means use K-S rather than Shapiro-Wilk.” Levene's test concerns equality of variances, not normality, and no Levene result is reported here. No t-test, ANOVA, Mann-Whitney, consumer-only correlation or parallel-lines result is being claimed as newly performed.
+Normality is not one property that can be certified for an entire mixed-variable dataset. Binary yes/no and ordered response categories are not continuous normal outcomes. For procedures that use normal errors, such as standard linear-model inference, the relevant issue can be residual distributions rather than a blanket test of every predictor. A large sample can detect small deviations and a small sample can miss important ones; plots and context matter. Do not present “N>50 means use K-S rather than Shapiro-Wilk” as a fixed rule: it is an old rule of thumb from Shapiro and Wilk's 1965 tables, which stopped at n = 50. Royston (1982) extended the test, and SPSS computes Shapiro-Wilk for N from 3 to 5,000, so it is usable at N = 214. Levene's test concerns equality of variances, not normality, and no Levene result is reported here. No t-test, ANOVA, Mann-Whitney, consumer-only correlation or parallel-lines result is being claimed as newly performed.

@@ -215,12 +215,12 @@
 
 <div class="qa" data-notap>
   <p class="q">"Why Spearman's rank correlation instead of Pearson?" <span style="font-family:var(--sans);font-size:12px;color:var(--muted)">(the classic viva question)</span></p>
-  <p class="a">"Pearson assumes both variables are continuous, interval-level, normally distributed and linearly related. Several of our variables broke those assumptions: sex is dichotomous, ever-consumed is binary, frequency of consumption is an <b>ordinal</b> category, and on a stigmatised topic the data are skewed, not normal. Spearman's rho is the non-parametric, rank-based equivalent — it doesn't assume normality or interval data, works on ordinal variables, captures monotonic (not strictly linear) relationships, and is robust to outliers. So Spearman was the correct, assumption-safe choice for this data."</p>
+  <p class="a">"Pearson assumes both variables are continuous, interval-level, normally distributed and linearly related. Several of our variables broke those assumptions: sex is dichotomous, ever-consumed is binary, frequency of consumption is an <b>ordinal</b> category, and on a stigmatised topic scale scores are often skewed, so we did not want to lean on normality. Spearman's rho is the non-parametric, rank-based equivalent — it doesn't assume normality or interval data, works on ordinal variables, captures monotonic (not strictly linear) relationships, and is robust to outliers. So Spearman was the correct, assumption-safe choice for this data."</p>
 </div>
 
 <div class="qa" data-notap>
   <p class="q">"Why logistic regression and not linear/multiple regression?"</p>
-  <p class="a">"Because our outcomes were categorical, not continuous. 'Ever consumed pornography' is binary (yes/no) so we used <b>binary logistic regression</b>. 'Frequency of consumption' and 'perceived control' are ordered categories, so we used <b>ordinal logistic regression</b>. Linear regression needs a continuous, normally-distributed outcome and would be invalid here. Logistic regression models the log-odds of the outcome and gives us odds ratios — Exp(B) — which tell us how each predictor changes the odds."</p>
+  <p class="a">"Because our outcomes were categorical, not continuous. 'Ever consumed pornography' is binary (yes/no) so we used <b>binary logistic regression</b>. 'Frequency of consumption' and 'perceived control' are ordered categories, so we used <b>ordinal logistic regression</b>. Linear regression needs a continuous outcome (its normality assumption is about the residuals, not the raw outcome), so it would be invalid here. Logistic regression models the log-odds of the outcome and gives us odds ratios — Exp(B) — which tell us how each predictor changes the odds."</p>
 </div>
 
 <div class="qa" data-notap>
@@ -230,17 +230,17 @@
 
 
 <h2 class="yr" id="findings">Your actual findings (with the real numbers)</h2>
-<p class="src">Examiners love "what did you actually find?" Vague answers sink people. Give the direction <i>and</i> the statistic. Significance flags: <code>** p&lt;.01</code>, <code>* p&lt;.05</code>. N = 214 throughout.</p>
+<p class="src">Examiners love "what did you actually find?" Vague answers sink people. Give the direction <i>and</i> the statistic. Significance flags: <code>** p&lt;.01</code>, <code>* p&lt;.05</code>. N = 214 in the correlation table (4.1). The perceived-control model can only include people who answered the control item (non-viewers marked N/A), so its n is smaller, and the draft never prints it.</p>
 
 <div class="qa" data-notap>
   <p class="q">Sex and consumption</p>
-  <p class="a">Males were more likely to have <i>ever</i> watched: Spearman <span class="stat">ρ = .264**</span> between sex and ever-consumed. That is the only sex result in your tables. Sex was not entered in any regression, so "how often" by sex was never tested. Don't give a "times more likely" figure: the draft's Exp(B) = 2.752 has no table behind it, and an odds ratio is about odds, not "likely". Lines up with the literature (Perry &amp; Schleifer, 2018) and the evolutionary visual-stimuli argument (Lykins, Meana &amp; Strauss, 2008).</p>
+  <p class="a">Males were more likely to have <i>ever</i> watched: Spearman <span class="stat">ρ = .264**</span> between sex and ever-consumed. That is the only sex-by-consumption result in your tables (sex also correlated with compulsivity, ρ = .160*, p = .019). Sex was not entered in any regression, so "how often" by sex was never tested. Don't give a "times more likely" figure: the draft's Exp(B) = 2.752 has no table behind it, and an odds ratio is about odds, not "likely". Lines up with the literature (Perry &amp; Schleifer, 2018) and the evolutionary visual-stimuli argument (Lykins, Meana &amp; Strauss, 2008).</p>
 
   <p class="q">Sexual compulsivity — your biggest result</p>
-  <p class="a">Strongest, most consistent predictor. Correlated with ever-consumed at <span class="stat">ρ = .397**</span> (Table 4.1; your discussion calls this frequency, it isn't). In binary logistic it predicted ever-consuming with <span class="stat">B = .438, p &lt; .001, Exp(B) = 1.549</span>; in ordinal logistic it predicted frequency with <span class="stat">B = .115, p = .001, odds ratio 1.12</span> (each SCS point went with about 12% higher odds of a more frequent category; the draft prints 1.158, a slip, since e<sup>.115</sup> = 1.12); and it predicted <b>lower</b> perceived control with <span class="stat">B = .126, p = .002</span>. So compulsivity drove whether, how often, and loss of control.</p>
+  <p class="a">Strongest, most consistent predictor. Correlated with ever-consumed at <span class="stat">ρ = .397**</span> (Table 4.1; your discussion calls this frequency, it isn't). In binary logistic it predicted ever-consuming with <span class="stat">B = .438, p &lt; .001, Exp(B) = 1.549</span>; in ordinal logistic it predicted frequency with <span class="stat">B = .115, p = .001, odds ratio 1.12</span> (each SCS point went with about 12% higher odds of a more frequent category; the draft prints 1.158, a slip, since e<sup>.115</sup> = 1.12); and it predicted <b>lower</b> perceived control with <span class="stat">B = .126, p = .002</span>. So compulsivity went with whether, how often, and less control (association, not cause).</p>
 
   <p class="q">Neuroticism — the counter-intuitive one</p>
-  <p class="a">Higher neuroticism predicted <b>less</b> consumption. Spearman <span class="stat">ρ = −.240**</span>; logistic <span class="stat">B = −.465, p &lt; .001, Exp(B) = .628</span>. A −.24 is a small correlation (Cohen: .1 small, .3 medium), not "moderate" as your abstract says. We read this as guilt/shame and emotional regulation in high-neuroticism people deterring use, or under-reporting (Laier &amp; Brand, 2014). Name the confound before they do: women scored higher on neuroticism (sex × N, ρ = −.246**) and sex was not in the model, so part of this may be the sex difference.</p>
+  <p class="a">Higher neuroticism predicted <b>lower odds of ever</b> consuming (it did not predict frequency, ordinal p = .231). Spearman <span class="stat">ρ = −.240**</span>; logistic <span class="stat">B = −.465, p &lt; .001, Exp(B) = .628</span>. A −.24 is a small correlation (Cohen: .1 small, .3 medium), not "moderate" as your abstract says. We read this as guilt/shame and emotional regulation in high-neuroticism people deterring use, or under-reporting (Laier &amp; Brand, 2014). Name the confound before they do: women scored higher on neuroticism (sex × N, ρ = −.246**) and sex was not in the model, so part of this may be the sex difference.</p>
 
   <p class="q">Conscientiousness and perceived control</p>
   <p class="a">Conscientiousness was the personality trait that mattered for control: <span class="stat">B = −.349, p = .009</span>, odds ratio about .71. Your control item ran 1 = complete control, 2 = some, 3 = little, 4 = no control, so a negative B means more conscientious people were less likely to land in the low-control categories: higher conscientiousness went with more control over consumption — consistent with conscientiousness being the self-discipline / impulse-control trait.</p>
@@ -262,7 +262,7 @@
   <tr><td>H4</td><td>Lower neuroticism &amp; agreeableness → higher likelihood of consuming</td><td><span class="verdict v-part">Partial</span></td><td>Neuroticism yes (ρ = −.240**); agreeableness <b>no</b> (ns)</td></tr>
   <tr><td>H5</td><td>Compulsivity + personality predict perceived control</td><td><span class="verdict v-part">Partial</span></td><td>SC (p=.002), conscientiousness (p=.009), aggression (p=.038) sig; rest ns</td></tr>
   <tr><td>H6</td><td>Higher aggression → more problematic consumption</td><td><span class="verdict v-part">Partial</span></td><td>Less control (p=.038), ρ=.376** with SC; did <b>not</b> predict ever-consumed (p=.300) or frequency (p=.639)</td></tr>
-  <tr><td>H7</td><td>Aggression positively correlated with sexual compulsivity</td><td><span class="verdict v-yes">Supported</span></td><td>ρ = .376**, p &lt; .001</td></tr>
+  <tr><td>H7</td><td>Aggression positively correlated with sexual compulsivity</td><td><span class="verdict v-yes">Supported</span></td><td>ρ = .376**, p &lt; .001 (on all 214; H7 said among viewers, which was not tested separately)</td></tr>
 </table>
 <div class="clin-focus">If they ask "did everything come out as you expected?" — <b>no, and say so confidently.</b> Agreeableness didn't predict consumption, aggression didn't predict ever watching or frequency in either regression, and sex was never tested for frequency. Owning the null and partial findings reads as a researcher who understands their data, not one who's defending it.</div>
 
@@ -276,7 +276,7 @@
   <tr><td><b>Self-report on a taboo topic</b></td><td>"Social-desirability and under-reporting bias are real here, especially in the Indian cultural context and probably more so for female participants. That likely compresses the true effect sizes."</td></tr>
   <tr><td><b>BFI-10 reliability</b></td><td>"Two items per trait keeps it short but lowers reliability versus the full BFI. Some weak personality effects might be measurement, not true nulls."</td></tr>
   <tr><td><b>Author-built consumption/screening items</b></td><td>"The consumption and screening measures weren't standardized instruments, so their psychometric properties aren't established."</td></tr>
-  <tr><td><b>Narrow, young, online sample</b></td><td>"18–28, urban, online — not representative of all Indian young adults."</td></tr>
+  <tr><td><b>Narrow, young, online sample</b></td><td>"18–28, recruited online via social media, and we recorded only age and sex (not location or education), so not representative of all Indian young adults."</td></tr>
 </table>
 
 
@@ -300,7 +300,7 @@
   <p class="q">"Why reverse-score items on the BFI?"</p>
   <p class="a">"Because some items are worded in the opposite direction to the trait, so a high agreement actually means a low trait score. You flip them before summing so every item points the same way and the total reflects the trait correctly. It also helps counter response-set bias."</p>
   <p class="q">"What's Cronbach's alpha and why does the SCS's .85–.91 matter?"</p>
-  <p class="a">"Alpha is internal-consistency reliability — how well the items hang together measuring one thing, from 0 to 1. Above .8 is good, above .9 excellent. The SCS sitting at .85 to .91 tells me my compulsivity measure was reliable, which matters because it carried my main finding."</p>
+  <p class="a">"Alpha is internal-consistency reliability — how well the items hang together measuring one thing, from 0 to 1. Above .8 is good, above .9 excellent. The .85 to .91 is the SCS's published reliability, so it is a well-established scale. We did not compute alpha in our own sample; I would add that next time, because it carried my main finding."</p>
 </div>
 
 
