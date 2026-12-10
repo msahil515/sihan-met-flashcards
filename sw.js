@@ -2,7 +2,7 @@
    Precaches the whole site so it works with no signal after one install.
    Network-first for pages/code/data, so a deploy is picked up on next open;
    the cache is the offline fallback. Bump CACHE when this file's logic changes. */
-const CACHE = "met-prep-20261121-ihbas-cutoff";
+const CACHE = "met-prep-20261210-owncaches";
 const BASE = "/sihan-met-flashcards/";
 const PRECACHE = [
   "/sihan-met-flashcards/",
@@ -166,7 +166,9 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // only this site's own old caches: every app on msahil515.github.io shares one CacheStorage,
+      // so deleting every other name wiped the Notes (library-*) and Psych Arcade offline copies
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("met-prep-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
