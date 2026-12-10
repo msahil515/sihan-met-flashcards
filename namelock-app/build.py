@@ -44,17 +44,12 @@ def run(*cmd):
 
 
 def legacy_icon(size):
-    """PNG launcher icon for Android 7.x (no adaptive icons): same lock as ic_fg.xml."""
-    s = size / 108
-    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=int(24 * s), fill="#5B4BDB")
-    d.arc([42 * s, 29 * s, 66 * s, 53 * s], 180, 360, fill="white", width=int(7 * s))
-    d.line([42 * s, 41 * s, 42 * s, 50 * s], fill="white", width=int(7 * s))
-    d.line([66 * s, 41 * s, 66 * s, 50 * s], fill="white", width=int(7 * s))
-    d.rounded_rectangle([32 * s, 48 * s, 76 * s, 81 * s], radius=int(7 * s), fill="#FFC93C")
-    d.ellipse([49 * s, 57 * s, 59 * s, 67 * s], fill="#3B2DB0")
-    d.rectangle([51.5 * s, 63 * s, 56.5 * s, 72 * s], fill="#3B2DB0")
+    """PNG launcher icon for Android 7.x (no adaptive icons): icon-legacy.png (scripts/app_icons.cjs,
+    the same brain as res/drawable-nodpi/ic_fg.png + ic_bg.png) with rounded corners."""
+    im = Image.open(HERE / "icon-legacy.png").convert("RGBA").resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=int(24 * size / 108), fill=255)
+    im.putalpha(mask)
     return im
 
 

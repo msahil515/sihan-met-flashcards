@@ -320,7 +320,7 @@
     var P = readMap(PROG_KEY);
     var h = '<nav class="side" id="side" aria-label="Library">' +
       '<a class="s-brand" href="#/"><span class="s-logo">' + icon("books") + '</span>' +
-        '<span><span class="s-name">Library</span><span class="s-count">' + FLAT.length + ' books, ' +
+        '<span><span class="s-name">Notes</span><span class="s-count">' + FLAT.length + ' books, ' +
         fmtWords(DATA.words) + ' words</span></span></a>' +
       '<a class="s-search" href="#/search">' + icon("search") + 'Search every book</a>' +
       '<a class="s-item' + (active === "home" ? " on" : "") + '" href="#/">' + icon("home") + '<span>Home</span></a>' +
@@ -337,7 +337,7 @@
   }
   function mtop() {
     return '<div class="mtop"><button class="rb" type="button" id="navBtn" aria-label="Menu">' + icon("menu") + '</button>' +
-      '<b>Library</b><a class="rb" href="#/search" aria-label="Search">' + icon("search") + '</a></div>';
+      '<b>Notes</b><a class="rb" href="#/search" aria-label="Search">' + icon("search") + '</a></div>';
   }
   function shell(active, inner, mainCls) {
     document.body.classList.remove("nav-open");

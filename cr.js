@@ -314,11 +314,11 @@
     ["News", "Notices, results and date changes", "news/", "notices results updates", "var(--wern)"],
     ["Progress", "Waiting on you, still owed, done", "progress/", "tasks board owed done", "var(--pfc)"],
     ["Waiting on you", "Questions that need your answer", "progress/#waiting", "answer questions reply", "var(--pfc)"],
-    ["Apps and downloads", "Install Tests, Name Lock, Library, Textbook Library; PDFs", "downloads/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
+    ["Apps and downloads", "Install Tests, Psych Arcade, Notes, Textbooks; PDFs", "downloads/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
     ["Tests app", "Every mock and past paper", BASE + "tests-app/", "mocks pyq past papers quiz exam", "var(--tests)"],
-    ["Name Lock", "Who said what, and the DIMHANS interview world", BASE + "name-lock/app/index.html", "names theorists interview world flip cards", "var(--namelock)"],
-    ["Library", "All your notes and reading", LIB, "notes reading chapters books", "var(--library)"],
-    ["Textbook Library", "Pinel, Schultz, Eysenck, Final Textbook", "https://msahil515.github.io/sihan-psych-notes/", "textbooks books", "var(--textbooks)"],
+    ["Psych Arcade", "Who said what, and the DIMHANS interview world", BASE + "name-lock/app/index.html", "name lock names theorists interview world flip cards", "var(--namelock)"],
+    ["Notes", "All your notes and reading", LIB, "library notes reading chapters books", "var(--library)"],
+    ["Textbooks", "Pinel, Schultz, Eysenck, Final Textbook", "https://msahil515.github.io/sihan-psych-notes/", "textbook library textbooks books", "var(--textbooks)"],
     ["Full RCI tracker", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/rci.html", "rci colleges fees all", "var(--amyg)"],
     ["Sync devices", "Bring the tab's and phone's progress together", BASE + "sync/", "sync code devices", "var(--grey)"]
   ];
@@ -456,9 +456,9 @@
 
   var APPS = [
     { id: "tests", name: "Tests", what: "Every mock and past paper", icon: BASE + "tests-app/icon.svg", url: BASE + "tests-app/" },
-    { id: "namelock", name: "Name Lock", what: "Who said what, and the interview world", icon: BASE + "name-lock/app/icons/icon-180.png", url: BASE + "name-lock/app/index.html" },
-    { id: "library", name: "Library", what: "All your notes and reading", icon: BASE + "notes-app/icons/icon-192.png", url: BASE + "notes-app/" },
-    { id: "textbooks", name: "Textbook Library", what: "Pinel, Schultz, Eysenck, Final Textbook", icon: "https://msahil515.github.io/sihan-psych-notes/icon-192.png", url: "https://msahil515.github.io/sihan-psych-notes/" }
+    { id: "namelock", name: "Psych Arcade", what: "Who said what, and the interview world", icon: BASE + "name-lock/app/icons/icon-180.png", url: BASE + "name-lock/app/index.html" },
+    { id: "library", name: "Notes", what: "All your notes and reading", icon: BASE + "notes-app/icons/icon-192.png", url: BASE + "notes-app/" },
+    { id: "textbooks", name: "Textbooks", what: "Pinel, Schultz, Eysenck, Final Textbook", icon: "https://msahil515.github.io/sihan-psych-notes/icon-192.png", url: "https://msahil515.github.io/sihan-psych-notes/" }
   ];
 
   window.CR = {

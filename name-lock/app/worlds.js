@@ -333,7 +333,7 @@ function intro(){
   off.width = W; off.height = H; ox.fillStyle = "#fff"; ox.textAlign = "center"; ox.textBaseline = "middle";
   ox.font = "800 " + fs + "px Bricolage, Figtree, system-ui, sans-serif";
   try { ox.fontStretch = "condensed"; ox.letterSpacing = (fs * .01) + "px"; } catch(e){}
-  var ty = H / 2 - 16 * DPR; ox.fillText("NAME LOCK", W / 2, ty);
+  var ty = H / 2 - 16 * DPR; ox.fillText("PSYCH", W / 2, ty - fs * .45); ox.fillText("ARCADE", W / 2, ty + fs * .45); // two lines, like #logo b (line-height .9)
   var step = Math.max(4 * DPR, Math.round(fs / 10)), data = ox.getImageData(0, 0, W, H).data, pts = [];
   for (var y = 0; y < H; y += step) for (var x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 140) pts.push([x, y]);
   pts.sort(function(){ return Math.random() - .5; }); pts = pts.slice(0, 280);
