@@ -137,7 +137,7 @@
 <thead><tr><th>Probability (random) sampling</th><th>Non-probability sampling</th></tr></thead>
 <tbody>
 <tr><td><strong>Simple random</strong> &mdash; every member has equal, independent chance</td><td><strong>Convenience</strong> &mdash; whoever is available</td></tr>
-<tr><td><strong>Systematic</strong> &mdash; every k-th member from a list</td><td><strong>Purposive</strong> &mdash; chosen for a characteristic the researcher wants</td></tr>
+<tr><td><strong>Systematic</strong> &mdash; every k-th member from a list after a random start (A.K. Singh files it as <em>mixed</em> sampling, partly probability and partly non-probability)</td><td><strong>Purposive</strong> &mdash; chosen for a characteristic the researcher wants</td></tr>
 <tr><td><strong>Stratified</strong> &mdash; split into strata, sample within each (proportionate or disproportionate)</td><td><strong>Quota</strong> &mdash; fill preset category counts non-randomly</td></tr>
 <tr><td><strong>Cluster / multistage</strong> &mdash; sample naturally occurring groups, then within them</td><td><strong>Snowball</strong> &mdash; participants recruit further participants</td></tr>
 </tbody>
@@ -220,7 +220,7 @@
 
 <!-- ===================== 5. ANOVA ===================== -->
 <h2 id="sec-anova">5. ANOVA &amp; experimental designs</h2>
-<p><strong>Analysis of variance (ANOVA)</strong> tests mean differences across <strong>two or more</strong> groups simultaneously. It was developed by <strong>Ronald A. Fisher</strong>; the name "F test" was given by <strong>Snedecor</strong> in Fisher's honour, and Snedecor (1934) first tabulated the variance ratios (F ratios). Despite testing means, ANOVA works on <strong>variance</strong> rather than standard deviation and standard errors.</p>
+<p><strong>Analysis of variance (ANOVA)</strong> tests mean differences across <strong>two or more</strong> groups simultaneously. It was developed by <strong>Ronald A. Fisher</strong>; the name "F test" was given by <strong>Snedecor</strong> in Fisher's honour, and Snedecor (1934) tabulated the variance ratio as F (Mahalanobis had already tabulated it in 1932, calling it x). Despite testing means, ANOVA works on <strong>variance</strong> rather than standard deviation and standard errors.</p>
 
 <h3>Why ANOVA instead of many t-tests</h3>
 <p>For k groups, running t-tests on every pair means k(k&minus;1)/2 comparisons. Each comparison carries its own Type I error risk, so <strong>Type I error inflates</strong> as the number of comparisons grows. ANOVA tests all means at once with a single test, holding &alpha; fixed. (For exactly two groups, ANOVA and the t-test agree: <strong>F = t&sup2;</strong>.)</p>
@@ -248,7 +248,7 @@
 <tbody>
 <tr><td><strong>Normality</strong> of the criterion (dependent) variable</td><td>Shapiro&ndash;Wilk, Jarque&ndash;Bera, Kolmogorov&ndash;Smirnov. Not essential: only extreme deviations matter because F is insensitive to smaller ones; symmetric non-normality causes only slight inflation of Type I error</td></tr>
 <tr><td><strong>Homogeneity of variance</strong> (homoscedasticity)</td><td>Bartlett's test, Levene's test. With normal populations and equal Ns, alpha inflation is slight; F is robust to departures</td></tr>
-<tr><td><strong>Independence</strong> of the dependent scores (additivity)</td><td>Each subject's score is independent of all others. This is the <em>most important</em> assumption, followed by homogeneity of variance</td></tr>
+<tr><td><strong>Independence</strong> of the dependent scores (errors). <em>Additivity</em> of effects (no unit &times; treatment interaction; Tukey's one-df test) is a separate assumption</td><td>Each subject's score is independent of all others. This is the <em>most important</em> assumption, followed by homogeneity of variance</td></tr>
 </tbody>
 </table>
 <p>If assumptions are violated, either use a suitable <strong>non-parametric test</strong> or apply a <strong>transformation</strong> of the measurement scale. Monotonic transformations leave the ordinal relationship unchanged: <strong>square-root</strong> (Poisson data, where mean = variance; e.g. &radic;(X+0.5)), <strong>logarithmic</strong> (when SD varies with the mean, transform X to log X), <strong>reciprocal</strong> (when treatment SDs are proportional to the square of the means, transform to 1/X), and <strong>arcsine</strong> (for binomial data, i.e. proportions/percentages, transform to the angle whose sine is the square root of the proportion: sin&#8315;&sup1;&radic;p).</p>
@@ -269,7 +269,7 @@
 
 <h3>Experimental designs that control error variance</h3>
 <ul>
-<li><strong>Randomised block design.</strong> Random assignment equalises groups in theory but fails at low N, so <strong>blocking</strong> groups subjects on an initial measure (taken before the experiment with the same or a closely resembling instrument) to minimise within-group variance. The number of subjects per block is usually kept equal to the number of treatments; it can be run with one subject per block or n subjects per block.</li>
+<li><strong>Randomised block design.</strong> Random assignment equalises groups in theory but fails at low N, so <strong>blocking</strong> groups subjects on an initial measure (taken before the experiment with the same or a closely resembling instrument) to minimise within-group variance. The number of subjects per block is usually kept equal to the number of treatments; it can be run with one subject per cell (one per treatment in each block) or n subjects per cell.</li>
 <li><strong>Repeated-measures design.</strong> Error variance is minimised by using the <em>same subject across treatments</em>; the same sample is exposed to all treatment conditions (with one treatment, this becomes a pre-test/post-test on the same group). SS is partitioned into between-subjects SS, within-subjects SS and between-treatments SS, with the <em>residual</em> from within-subjects SS treated as the error term.</li>
 <li><strong>Latin square design.</strong> Tries to eliminate row and column effects (e.g. order of presentation of treatments). Each treatment appears only once in each row and each column. For a p&times;p square: total df = <strong>p&sup2;&minus;1</strong>, row df = <strong>p&minus;1</strong>, column df = <strong>p&minus;1</strong>, residual (error) df = <strong>(p&minus;1)(p&minus;2)</strong>; F is the ratio of treatment MS to residual MS. The number of Latin squares that can be generated from one standard square (first row and column in natural order) of n treatments is (n!)&times;[(n&minus;1)!]; the total is this times the number of standard squares (n = 4: 4 &times; 144 = 576).</li>
 </ul>
@@ -282,7 +282,7 @@
 <li><strong>Alternating-treatment (multielement) design.</strong> Compares two treatments within the single-subject framework: establish a baseline, introduce the first treatment, then alternate the two treatments until distinct, stable response patterns to each can be discerned.</li>
 </ul>
 
-<div class="callout key"><div class="co-h">High-yield</div><p>ANOVA: Fisher developed it, Snedecor named F. <strong>F = MS<sub>between</sub>/MS<sub>within</sub></strong>; one-way df = (k&minus;1) and k(n&minus;1). Two-way splits SS into A + B + A&times;B + error and finds <strong>interactions</strong>. The most important assumption is <strong>independence/additivity</strong>, then homogeneity of variance; normality matters least. Significant F &rarr; <strong>Tukey's HSD</strong> (most recommended) post-hoc. Effect size = <strong>&omega;&sup2;</strong>. For two groups, F = t&sup2;.</p></div>
+<div class="callout key"><div class="co-h">High-yield</div><p>ANOVA: Fisher developed it, Snedecor named F. <strong>F = MS<sub>between</sub>/MS<sub>within</sub></strong>; one-way df = (k&minus;1) and k(n&minus;1). Two-way splits SS into A + B + A&times;B + error and finds <strong>interactions</strong>. The most important assumption is <strong>independence</strong> (Snedecor 1957 ranked <strong>additivity</strong>, a separate assumption, first), then homogeneity of variance; normality matters least. Significant F &rarr; <strong>Tukey's HSD</strong> (most recommended) post-hoc. Effect size = <strong>&omega;&sup2;</strong>. For two groups, F = t&sup2;.</p></div>
 
 <!-- ===================== 6. MANOVA & ANCOVA ===================== -->
 <h2 id="sec-manova">6. MANOVA &amp; ANCOVA</h2>
@@ -296,7 +296,7 @@
 <li>The <strong>regression coefficient of Y on X is the same for all groups and is linear</strong> &mdash; the <em>homogeneity-of-regression-slopes</em> assumption.</li>
 <li>The <strong>correlations between X and Y are the same for all groups</strong>.</li>
 </ul>
-<p><strong>How ANCOVA works.</strong> It uses ANOVA on an <em>adjusted</em> SS: first the DV's (Y) SS is computed for total, between and within groups; then the same is done for the covariate's (X) SS; and the adjusted SS on Y is calculated as <strong>SS<sub>adj</sub> = SS<sub>Y</sub> &minus; (SP)&sup2; / SS<sub>X</sub></strong>, where <strong>SP</strong> is the sum of <em>products</em> (of X and Y) rather than the sum of squares, computed for total, between and within groups.</p>
+<p><strong>How ANCOVA works.</strong> It uses ANOVA on an <em>adjusted</em> SS: first the DV's (Y) SS is computed for total, between and within groups; then the same is done for the covariate's (X) SS; and the adjusted SS on Y is calculated as <strong>SS<sub>adj</sub> = SS<sub>Y</sub> &minus; (SP)&sup2; / SS<sub>X</sub></strong>, where <strong>SP</strong> is the sum of <em>products</em> (of X and Y) rather than the sum of squares, computed for total, between and within groups. The formula adjusts only the total and within SS; the adjusted between (treatment) SS = adjusted total SS &minus; adjusted within SS.</p>
 <p><strong>Degrees of freedom: ANCOVA loses one extra df</strong> (for estimating the regression on the covariate):</p>
 <table>
 <thead><tr><th>Source</th><th>ANOVA df</th><th>ANCOVA df</th></tr></thead>
