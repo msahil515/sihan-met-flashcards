@@ -1,7 +1,7 @@
 /* Library — service worker. Own cache, scoped to /notes-app/.
    Precaches the shell + every chapter page so the whole library works offline.
    CACHE name is stamped by build_notes_app.py on each build so updates self-apply. */
-var CACHE = "library-028d7b11ad";
+var CACHE = "library-471d3dbf29";
 var BASE = "/sihan-met-flashcards/notes-app/";
 var SHELL = [
   BASE,
