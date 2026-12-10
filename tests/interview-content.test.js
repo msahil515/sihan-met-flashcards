@@ -13,7 +13,7 @@ const viva = context.window.NL_VIVA;
 test("legacy dissertation and JSS levels retain their IDs and content", () => {
   const expected = {
     dis: "11cf7d59f762ecb42aff1d031daa050c15ce8a273f89cbb61300eb5ed55703fc", // re-pinned 28 Nov 2026: full fact-check (13 cards), IDs unchanged
-    jss: "402d54d995eed96c93531cc71c3ba3cabe676483960a945d9f3c3f9e8a2e22af", // re-pinned 28 Nov 2026: fact-checks (9 legacy cards, then jss-l2 M.Clin.Psy rename), IDs unchanged
+    jss: "309dc9f9e0eba0ef63c079fab975a4b22bb1454f8a6ea7c0c17a5d9a8bd4f977", // re-pinned 10 Dec 2026: Notes check part 51 (jss-ps8 SCID-5 semi-structured, jss-cg8 serial position), IDs unchanged
   };
   for (const world of Object.keys(expected)) {
     const originalLevels = viva[world].levels.slice(0, world === "dis" ? 10 : 14);
