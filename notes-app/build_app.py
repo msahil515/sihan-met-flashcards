@@ -314,6 +314,10 @@ BOOKS = [
          short="Cheat Sheets",
          blurb="The rapid-revision recall bank: who-did-what for theories, tests, therapies and experiments, the named effects, a compressed DSM table and the full discipline timeline, all as scannable tables."),
     # --- Interview Prep ---
+    # generated from the Name Lock viva cards (cv, dim, jss, sjc) for the 10 Dec 2026 DIMHANS interview
+    dict(slug="dimhans-interview", shelf="interview", kind="merged", search_cap=40000,
+         short="DIMHANS Interview: Concepts to Say",
+         blurb="For the DIMHANS interview on Thu 10 Dec: 215 concept questions a hospital panel asks, each with an answer to say out loud, the key facts, the trap and the follow-up they push with. Core concepts and the MSE, disorders and how to tell them apart, the causal models, therapies, tests (Indian ones included), hospital and addiction tools, Karnataka's DMHP, Manochaitanya and Tele-MANAS, the RCI and MHCA 2017 sections, personality, learning, the brain, and the definitions bank. Drill mode hides every answer."),
     dict(slug="manipal-viva", shelf="interview", kind="merged", search_cap=40000, site="manipal-viva",
          short="The Full Manipal Viva Sheet",
          blurb="All 179 viva questions with the model answer written word for word, in the order a clinical psychology panel actually walks through them: openers, the Definitions Bank, core definitions, MSE and assessment, psychometrics, psychopathology, therapy schools, ethics, research and the dissertation, and the closing questions. The Definitions Bank is the general-concept section, 29 of them, personality through conformity, each one as a single-line definition with the theorist attached and the follow-up they always push with. Every answer is built to one shape, definition then theorist then example then stop, because that is what gets marked in an oral. Drill mode hides every answer so you can say it out loud first and tap the card to check yourself."),
