@@ -66,9 +66,11 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
-  // cache-first, fall back to network and warm the cache
+  // cache-first, fall back to network and warm the cache. Look only in this app's
+  // own cache: every app on msahil515.github.io shares one CacheStorage, and a bare
+  // caches.match() returned the prep site's older copy of the icon (old icon after reinstall).
   e.respondWith(
-    caches.match(req).then(function (hit) {
+    caches.open(CACHE).then(function (c) { return c.match(req); }).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
         if (res && res.ok && res.type === "basic") {
