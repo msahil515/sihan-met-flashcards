@@ -296,9 +296,15 @@ var TASKS = [
   ]},
   { group: "Still owed, in the order they get done", items: [
     { t: "Apps for getting through the course", pct: 0, tag: "queued",
-      n: "<b>You asked 11 Dec.</b> Waiting on what you want built for the course. Tell me on WhatsApp." },
+      n: "<b>You asked 11 Dec.</b> The list of 11 things I can build is under Waiting on you. Whatever numbers you pick get built here, top down.",
+      link: "#waiting", linkText: "Pick them" },
   ]},
   { group: "Waiting on you (tap an answer, then Send)", items: [
+    { k: "course-help", t: "Course help: pick the numbers you want", pct: 0, tag: "blocked",
+      n: "<b>You asked 11 Dec</b> what else I can do for M.Clin.Psy. Pick any; each one gets built and shows up under Done.<br><b>Day to day:</b> 1. Case workup kit in Notes: case history and MSE format, what to ask at each step, and RCI's layout for your 5 psychodiagnostic records. 2. Test cards for the 21 core tests (how to give, score and read each one, the usual mistakes), plus calculators for the simple maths ones like the VSMS social quotient and mental age IQ. 3. Logbook app on your phone: cases seen, tests given, therapy hours, supervisor sign-offs, initials and reg no only. 4. Kannada phrasebook for history taking and MSE.<br><b>Exams:</b> 5. Notes for all 6 papers, written the way the essay exams ask. 6. Old M.Phil Clinical Psychology essay papers from RGUHS and NIMHANS, if I can find them, with model answers and essay drills. 7. Viva practice in Psych Arcade for each paper and for case presentations.<br><b>Therapy and thesis:</b> 8. Therapy kit: session plans for CBT, behaviour therapy, family therapy and the rest, plus the format for your 5 therapy records. 9. Thesis help: topic ideas that suit DIMHANS, finding papers, SPSS walkthroughs, the RCI thesis layout and a timeline.<br><b>Admin:</b> 10. The rules the RCI doc leaves out (pass marks, minimum cases and hours, attendance), from RGUHS and DIMHANS. 11. A course calendar with reminders for record deadlines, internals and exams, once you get the timetable.",
+      opts: [{ l: "build these numbers", ask: "The numbers, like 1 2 10" }, "all 11", { l: "something else is bugging me first", ask: "What is it" }] },
+    { k: "dimhans-report", t: "Report to DIMHANS on Mon 14 Dec", pct: 0, tag: "blocked",
+      n: "<b>By Mon 14 Dec</b>, the day the course starts: take your original marks cards, certificates and a set of photocopies. Nothing to tap here; this comes off the list once you've reported." },
   ]},
   { group: "Live watch", items: [
     { t: "Work run, every 15 to 60 minutes", pct: null, tag: "live",
