@@ -29,66 +29,50 @@
   var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1";
 
   /* ---------- where each book is shelved ----------
-     Six subjects plus an Archive. manifest.json still owns the books; this
-     only decides which subject each one sits under, in reading order. A book
-     that is not listed lands in Exam prep, so a rebuild that adds one can't
-     hide it. acc = cover colour, ink = the same hue dark enough for text on
-     paper, night = light enough for text on the night page. */
+     The course subject, six study subjects and an Archive. manifest.json still
+     owns the books; this only decides which subject each one sits under, in
+     reading order. A book that is not listed lands in Reference, so a rebuild
+     that adds one can't hide it. acc = cover colour, ink = the same hue dark
+     enough for text on paper, night = light enough for text on the night page.
+     Entrance prep went to the Archive on 11 Dec 2026 (Sihan selected at DIMHANS,
+     "Archive anything thats not relevant"): whole shelves, listed in ARCHIVE.shelves. */
   var SUBJECTS = [
     { key: "course", name: "M.Clin.Psy Course", short: "Course",
       acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
       sub: "Your DIMHANS course: RCI's syllabus paper by paper, the marks, placements, records and thesis",
       books: ["mclinpsy-syllabus"] },
-    { key: "exams", name: "Exams and Interview", short: "Exams",
-      acc: "#A3324F", ink: "#8E2843", night: "#EE93A9",
-      sub: "The DIMHANS plan, every college's pattern and syllabus, your dissertation and the viva answers",
-      books: ["dimhans-plan", "last-minute-revision", "syllabus-hub", "six-areas", "rci-syllabus",
-              "dissertation", "dissertation-spoken", "personality-viva", "interview-brief",
-              "dissertation-results", "dissertation-hypotheses", "pyq-order", "pyq-list",
-              "nimhans-mclinpsy-2026", "nimhans-cutoff", "ihbas-cutoff", "study-plan", "what-to-watch",
-              "flare-study", "clinical-refs"] },
-    { key: "final", name: "Final Textbook", short: "Final",
-      acc: "#155F6B", ink: "#155F6B", night: "#74C3CE",
-      sub: "The exam textbook by JSS subject, with A4 PDFs to print",
-      books: [] },  /* filled in shelve() from the "final" shelf: one book per chapter */
     { key: "biopsych", name: "Biopsych", short: "Biopsych",
       acc: "#C0462D", ink: "#A3361F", night: "#EC8E76",
       sub: "Neurons, the brain, neurotransmitters, sensation",
-      books: ["pinel", "pinel-figures", "biopsychology", "unit4-biopsych", "psycho-didi-biology"] },
+      books: ["pinel", "pinel-figures", "biopsychology", "unit4-biopsych"] },
     { key: "cognitive", name: "Cognitive", short: "Cognitive",
       acc: "#1C7684", ink: "#155F6B", night: "#72C3CF",
       sub: "Attention, perception, memory, learning, thinking, intelligence",
-      books: ["eysenck", "cognitive", "unit5-cognition1", "unit6-thinking", "psycho-didi-cognitive"] },
+      books: ["eysenck", "cognitive", "unit5-cognition1", "unit6-thinking"] },
     { key: "clinical", name: "Clinical and DSM", short: "Clinical",
       acc: "#6A3A7C", ink: "#5E3270", night: "#C9A0DA",
       sub: "Every disorder, DSM-5-TR, therapy, clinical foundations",
-      books: ["dsm5tr", "abnormal-barlow-durand", "abnormal", "psycho-didi-psychopathology",
-              "clinical-positive-foundations", "therapy", "psycho-didi-interventions", "psycho-didi-health"] },
+      books: ["dsm5tr", "abnormal-barlow-durand", "abnormal", "clinical-positive-foundations", "therapy"] },
     { key: "social", name: "Social and Personality", short: "Social",
       acc: "#3E7C45", ink: "#2F6436", night: "#8FC795",
       sub: "Social, personality, emotion and motivation, lifespan development",
       books: ["social", "personality", "developmental", "unit7-personality", "unit8-social",
-              "unit9-development", "unit10-emerging", "psycho-didi-personality", "psycho-didi-social",
-              "psycho-didi-developmental"] },
+              "unit9-development", "unit10-emerging"] },
     { key: "stats", name: "Stats and Tests", short: "Stats",
       acc: "#244F8C", ink: "#224A84", night: "#90B2E8",
       sub: "Statistics, research methods, psychometrics, every test",
-      books: ["statistics", "research", "research-stats", "psycho-didi-research", "unit3-psychometrics",
-              "assessment", "psych-tests", "psycho-didi-testing"] },
-    { key: "prep", name: "Exam prep", short: "Exam prep",
+      books: ["statistics", "research", "research-stats", "unit3-psychometrics", "assessment", "psych-tests"] },
+    { key: "prep", name: "Reference and Theory", short: "Reference",
       acc: "#CF721C", ink: "#9E500E", night: "#EFA75F",
-      sub: "Strategy, quick reference, systems and history, your misses and gap maps, interview",
-      books: ["master-guide", "high-yield-gaps", "nimhans-2026-paper", "concepts", "lookalikes", "textbook", "requested-topics", "systems-theories",
-              "systems-theories-explained", "psycho-didi-history", "psycho-didi-cheatsheets", "mocks",
-              "exam-papers", "therapy-style", "gap-map", "gap-analysis", "jss-misses", "missed-concepts",
-              "recall-14", "ihbas-2024-topics", "books"] }
+      sub: "Quick reference, systems and history, the topics you asked for, UGC NET papers",
+      books: ["concepts", "lookalikes", "textbook", "systems-theories", "systems-theories-explained",
+              "requested-topics", "blatt-spitz-depression", "exam-papers"] }
   ];
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
-    sub: "Amity, RML, SGT, the Manipal viva sheet and the St John's, JSS and IHBAS prep. Closed cycles, every page kept.",
-    books: ["amity", "amity-task", "amity-study-pack", "amity-syllabus", "rml-study-material", "rml-task",
-            "rml-2020-cutoff", "rml-2020-nine", "rml-2020-wrong", "sgt-study-material", "sgt-plan", "manipal-viva", "manipal-interview",
-            "st-johns", "jss-interview", "ihbas-vs-rml", "ihbas-last-days", "pyq-coverage"] };
+    sub: "All the entrance prep: exam plans, interview prep, strategy, mocks and weak spots, the Final Exam Textbook, Psycho Didi, Amity, RML and SGT. Every page kept.",
+    shelves: ["plans", "interview", "strategy", "mocks", "final", "psychodidi", "amity", "rml", "sgt"],
+    books: [] };  /* filled in shelve() from those shelves, in that order */
   var GROUPS = {};
 
   /* the line printed at the foot of each cover: which set the book came from */
@@ -104,8 +88,11 @@
     var all = SUBJECTS.concat([ARCHIVE]);
     function put(g, e) { e.group = g.key; e.acc = g.acc; g.list.push(e); }
     all.forEach(function (g) { GROUPS[g.key] = g; g.list = []; });
-    DATA.shelves.forEach(function (sh) {
-      if (sh.key === "final") GROUPS.final.books = sh.chapters.map(function (c) { return c.slug; });
+    ARCHIVE.books = [];
+    ARCHIVE.shelves.forEach(function (k) {
+      DATA.shelves.forEach(function (sh) {
+        if (sh.key === k) sh.chapters.forEach(function (c) { ARCHIVE.books.push(c.slug); });
+      });
     });
     all.forEach(function (g) {
       g.books.forEach(function (slug) { var e = BYSLUG[slug]; if (e && !e.group) put(g, e); });
@@ -374,7 +361,8 @@
     SUBJECTS.forEach(function (g) { h += subjCard(g, P); });
     h += '</div>';
     h += '<a class="arc" href="#/s/archive">' + icon("box") + '<b>Archive</b><span>' + esc(ARCHIVE.sub) + '</span>' +
-      '<span class="fan">' + ARCHIVE.list.map(function (e) { return cover(e, 34, null, true); }).join("") + '</span></a>';
+      '<span class="fan">' + ARCHIVE.list.slice(0, 8).map(function (e) { return cover(e, 34, null, true); }).join("") +
+      (ARCHIVE.list.length > 8 ? '<span class="more">+' + (ARCHIVE.list.length - 8) + '</span>' : '') + '</span></a>';
     shell("home", h, "home");
   }
 
@@ -419,8 +407,10 @@
       '<div class="bl-h"><h1><i></i>' + esc(g.name) + '</h1><p>' + esc(g.sub) + '</p>' +
       '<p>' + g.list.length + ' books, ' + fmtTime(mins) + ' of reading' + (pct ? ', ' + pct + '% read' : '') + '</p>' +
       '<span class="bar"><b style="width:' + pct + '%"></b></span></div>';
+    var shelfH = null;   /* the archive holds whole shelves: head each one */
     g.list.forEach(function (e) {
       var cp = coverParts(e), st = pctOf(e, P);
+      if (key === "archive" && e.shelfName !== shelfH) { shelfH = e.shelfName; h += '<p class="bl-shelf">' + esc(shelfH) + '</p>'; }
       h += '<a class="brow' + (e === sel ? " on" : "") + '" href="#/b/' + e.slug + '">' + cover(e, 50, null, true) +
         '<span class="br-txt"><span class="br-t">' + esc(cp.t) + '</span>' +
         (cp.by ? '<span class="br-by">' + esc(cp.by) + '</span>' : '') +

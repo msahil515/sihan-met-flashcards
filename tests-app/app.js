@@ -553,9 +553,11 @@
     var auto = filtered && hits <= 8;   /* a short result opens straight away; a long one stays as college rows */
     var open = "", closed = "";
     GROUPS.forEach(function (g, gi) { var h = collegeHTML(g, gi, st, auto); if (g.archived) closed += h; else open += h; });
-    var names = GROUPS.filter(function (g) { return g.archived; }).map(function (g) { return g.title; }).join(", ");
+    var arcG = GROUPS.filter(function (g) { return g.archived; }), arcN = 0;
+    arcG.forEach(function (g) { arcN += g.members.length; });
+    var names = arcG.length + (arcG.length === 1 ? " college or set, " : " colleges and sets, ") + arcN + (arcN === 1 ? " paper" : " papers");
     box.innerHTML = (open || closed ? open : '<p class="hint">No paper matches. Clear the search or pick All.</p>') +
-      (closed ? '<details class="closed"' + (pick.cl || (filtered && !open) ? " open" : "") + "><summary>Closed colleges (still playable)<small>" + esc(names) + "</small></summary>" + closed + "</details>" : "");
+      (closed ? '<details class="closed"' + (pick.cl || (filtered && !open) ? " open" : "") + "><summary>Archive: the entrance papers (still playable)<small>" + esc(names) + "</small></summary>" + closed + "</details>" : "");
     var d = box.querySelector("details.closed"); if (d) d.ontoggle = function () { pick.cl = d.open; };
     box.querySelectorAll(".crow").forEach(function (b) {
       b.onclick = function () {

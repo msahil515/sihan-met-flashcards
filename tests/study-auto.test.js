@@ -53,7 +53,10 @@ assert.ok(count[0] > 0 && count[1] > 0);
     await page.goto("http://127.0.0.1:8766/tests-app/index.html", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !!window.TAPP && !!window.StudyList);
     const mockId = "jss-mock-2";
-    /* since the 21 Nov picker redesign, cards sit folded inside their college row */
+    /* since the 21 Nov picker redesign, cards sit folded inside their college row;
+       since 11 Dec every college sits inside the folded Archive block */
+    const arc = page.locator("details.closed:not([open]) > summary");
+    if (await arc.count()) await arc.click();
     const col = page.locator('.college:not(.open) .crow[data-col="jss"]');
     if (await col.count()) await col.click();
     await page.locator(`[data-go="lobby"][data-id="${mockId}"]`).click();

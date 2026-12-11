@@ -23,11 +23,12 @@
     prog: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.3"/>',
     apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
     find: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
-    up: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    box: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V9M10 13h4"/>'
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; }
-  var TABS = [["", "Home", "home", "var(--acc)"], ["admissions/", "Admissions", "adm", "var(--amyg)"], ["news/", "News", "news", "var(--wern)"],
-    ["progress/", "Progress", "prog", "var(--pfc)"], ["downloads/", "Apps", "apps", "var(--hipp)"]];
+  var TABS = [["", "Home", "home", "var(--acc)"], ["progress/", "Progress", "prog", "var(--pfc)"],
+    ["downloads/", "Apps", "apps", "var(--hipp)"], ["archive/", "Archive", "box", "var(--grey)"]];
   document.addEventListener("DOMContentLoaded", function () {
     var here = location.pathname.replace(/index\.html$/, "");
     document.body.insertAdjacentHTML("beforeend", '<nav class="tabbar" aria-label="Pages">' + TABS.map(function (t) {
@@ -309,17 +310,18 @@
   /* ---- search: colleges, news, Library chapters, progress cards and the pages themselves, as you type ---- */
   var LIB = BASE + "notes-app/";
   var PAGES = [
-    ["Home", "Countdown, closing soon, the plan, your numbers", "", "start front", "var(--acc)"],
-    ["Admissions", "Every college on your radar, with dates", "admissions/", "colleges tracker deadlines forms", "var(--amyg)"],
-    ["News", "Notices, results and date changes", "news/", "notices results updates", "var(--wern)"],
+    ["Home", "Your course, the apps, the archive", "", "start front course dimhans", "var(--acc)"],
+    ["Archive", "All the entrance prep, kept whole", "archive/", "archive old entrance closed", "var(--grey)"],
+    ["Admissions (archived)", "Every college you were watching, with dates", "admissions/", "colleges tracker deadlines forms", "var(--amyg)"],
+    ["News (archived)", "Notices, results and date changes", "news/", "notices results updates", "var(--wern)"],
     ["Progress", "Waiting on you, still owed, done", "progress/", "tasks board owed done", "var(--pfc)"],
     ["Waiting on you", "Questions that need your answer", "progress/#waiting", "answer questions reply", "var(--pfc)"],
     ["Apps and downloads", "Install Tests, Psych Arcade, Notes, Textbooks; PDFs", "downloads/", "downloads apk install pdf widgets archive met prep notes", "var(--hipp)"],
     ["Tests app", "Every mock and past paper", BASE + "tests-app/", "mocks pyq past papers quiz exam", "var(--tests)"],
-    ["Psych Arcade", "Who said what, and the DIMHANS interview world", BASE + "name-lock/app/index.html", "name lock names theorists interview world flip cards", "var(--namelock)"],
+    ["Psych Arcade", "Who said what, term cards, Biopsych and Stats", BASE + "name-lock/app/index.html", "name lock names theorists interview world flip cards", "var(--namelock)"],
     ["Notes", "All your notes and reading", LIB, "library notes reading chapters books", "var(--library)"],
     ["Textbooks", "Pinel, Schultz, Eysenck, Final Textbook", "https://msahil515.github.io/sihan-psych-notes/", "textbook library textbooks books", "var(--textbooks)"],
-    ["Full RCI tracker", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/rci.html", "rci colleges fees all", "var(--amyg)"],
+    ["Full RCI tracker (archived)", "All 96 RCI colleges, fees, the metro list", BASE + "admissions/rci.html", "rci colleges fees all", "var(--amyg)"],
     ["Sync devices", "Bring the tab's and phone's progress together", BASE + "sync/", "sync code devices", "var(--grey)"]
   ];
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " "); }
