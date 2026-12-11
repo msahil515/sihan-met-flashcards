@@ -28,6 +28,7 @@ OUT_CONTENT = os.path.join(ROOT, "content")
 
 # ---- Shelves (display order) -------------------------------------------
 SECTIONS = [
+    ("course",    "M.Clin.Psy Course",    "The DIMHANS M.Clin.Psy course itself: RCI's syllabus paper by paper, the marks, the placements, the records and the thesis", "#8A6A12", "#5C460A"),
     ("plans",     "Exam Plans & Syllabus", "The day-by-day plans, every college's paper pattern and syllabus, and what to read and watch", "#0369a1", "#0c4a6e"),
     ("interview", "Interview Prep",        "Your dissertation, the viva sheets, each college's interview prep and your own clinical voice", "#0f766e", "#134e4a"),
     ("final",     "Final Exam Textbook",  "One textbook for the JSS entrance, by subject, written Pinel style from every paper and syllabus, with A4 PDFs to print", "#155F6B", "#0F4650"),
@@ -56,6 +57,10 @@ SW_REG = r'<script>\s*if \("serviceWorker" in navigator\).*?</script>'  # the pr
 # kind "merged"  -> merged/<slug>.html (inner article HTML, uses book.css classes)
 # kind "note"    -> notes/<src>/index.html (or notes/<src>.html), chrome stripped
 BOOKS = [
+    # --- M.Clin.Psy Course: the DIMHANS course he joins 14 Dec 2026 (Sihan 11 Dec: "fetch the RCI syllabus") ---
+    dict(slug="mclinpsy-syllabus", shelf="course", kind="merged", search_cap=40000,
+         short="RCI Syllabus: M.Clin.Psy, Paper by Paper",
+         blurb="The official RCI syllabus for your DIMHANS course (Master in Clinical Psychology, course code 0211), read off RCI's own 40-page PDF: all six theory papers unit by unit with the full topic lists, the 21 core tests, Clinical Placements I and II, the psychodiagnostic and therapy record formats, the thesis format, the marks for both years, attendance and leave, and what the document leaves to RGUHS."),
     # --- Exam Plans & Syllabus: old prep-site reading pages, moved here 3 Dec 2026 (kind "page", see main()) ---
     dict(slug="dimhans-plan", shelf="plans", kind="page", src="dimhans",
          short="DIMHANS: Plan to 7 Dec, then the Interview",

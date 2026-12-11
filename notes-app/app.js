@@ -35,6 +35,10 @@
      hide it. acc = cover colour, ink = the same hue dark enough for text on
      paper, night = light enough for text on the night page. */
   var SUBJECTS = [
+    { key: "course", name: "M.Clin.Psy Course", short: "Course",
+      acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
+      sub: "Your DIMHANS course: RCI's syllabus paper by paper, the marks, placements, records and thesis",
+      books: ["mclinpsy-syllabus"] },
     { key: "exams", name: "Exams and Interview", short: "Exams",
       acc: "#A3324F", ink: "#8E2843", night: "#EE93A9",
       sub: "The DIMHANS plan, every college's pattern and syllabus, your dissertation and the viva answers",
@@ -93,7 +97,7 @@
     reference: "Quick reference", strategy: "Exam strategy", coursework: "MA coursework",
     dsm: "DSM-5-TR", tests: "Test bank", requested: "You asked", stats: "From scratch",
     systems: "Systems and theories", amity: "Amity", rml: "RML CET-166", sgt: "SGT",
-    mocks: "Mock fixes", interview: "Interview", plans: "Exam plans"
+    mocks: "Mock fixes", interview: "Interview", plans: "Exam plans", course: "M.Clin.Psy"
   };
 
   function shelve() {
