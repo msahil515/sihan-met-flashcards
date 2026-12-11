@@ -80,13 +80,13 @@ var WORLDS = [
   {id: "bio", x: .80, y: .60, kick: "WORLD 2", name: "Biopsych", tag: "A glowing brain with pulsing neurons",
     c: ["#8bb8ff", "#2563eb", "#1745ad"], pc: "#8bb8ff", pd: "#1745ad", spin: 40, built: true, open: true,
     lockText: "", prog: bioW / BIO.length, best: +best.combo ? best.combo + " in a row" : "--", next: nextBio ? nextBio[2] + " " + nextBio[1] : "All won 🏆"},
-  {id: "dis", x: .66, y: .26, kick: "WORLD 3", name: "Dissertation", tag: "Your own study, the way a viva panel walks it",
+  {id: "dis", arc: true, x: .66, y: .26, kick: "WORLD 3", name: "Dissertation", tag: "Your own study, the way a viva panel walks it",
     c: ["#8fe0c0", "#087f5b", "#07583f"], pc: "#54b995", pd: "#07583f", spin: 60, built: true, open: true,
     lockText: "", prog: DIS.length ? disW / DIS.length : 0, best: disN + "/" + disT, bestK: "Nailed", next: nextDis ? nextDis[2] + " " + nextDis[1] : "All cleared 🏆", nextK: "Next level"},
-  {id: "jss", x: .265, y: .52, kick: "WORLD 4", name: "JSS Interview", tag: "The panel room: openers, your work, cases, ethics, law, definitions",
+  {id: "jss", arc: true, x: .265, y: .52, kick: "WORLD 4", name: "JSS Interview", tag: "The panel room: openers, your work, cases, ethics, law, definitions",
     c: ["#ffab9d", "#ff755f", "#bd493b"], pc: "#ffab9d", pd: "#bd493b", spin: 52, built: true, open: true,
     lockText: "", prog: JSS.length ? jssW / JSS.length : 0, best: jssN + "/" + jssT, bestK: "Nailed", next: nextJss ? nextJss[2] + " " + nextJss[1] : "All cleared 🏆", nextK: "Next level"},
-  {id: "sjc", x: .47, y: .55, kick: "WORLD 5", name: "St John's Interview", tag: "Their panel on 25 Nov: why St John's, their services, their cases, their tools",
+  {id: "sjc", arc: true, x: .47, y: .55, kick: "WORLD 5", name: "St John's Interview", tag: "Their panel on 25 Nov: why St John's, their services, their cases, their tools",
     c: ["#ffe2a8", "#f2a93b", "#9a5a12"], pc: "#ffd08a", pd: "#9a5a12", spin: 50, built: true, open: true,
     lockText: "", prog: SJC.length ? sjcW / SJC.length : 0, best: sjcN + "/" + sjcT, bestK: "Nailed", next: nextSjc ? nextSjc[2] + " " + nextSjc[1] : "All cleared 🏆", nextK: "Next level"},
   {id: "stats", x: .43, y: .17, kick: "WORLD 6", name: "Stats and Research", tag: "A lab of data towers: six games and the Normal Curve Boss",
@@ -95,10 +95,15 @@ var WORLDS = [
   {id: "cv", x: .87, y: .34, kick: "WORLD 7", name: "Concept Viva", tag: "Explain it out loud: disorders, causes, therapies, tests, theories, the brain",
     c: ["#ead6ff", "#a970ff", "#5a2a9e"], pc: "#d9bcff", pd: "#5a2a9e", spin: 54, built: true, open: true,
     lockText: "", prog: CV.length ? cvW / CV.length : 0, best: cvN + "/" + cvT, bestK: "Nailed", next: nextCv ? nextCv[2] + " " + nextCv[1] : "All cleared 🏆", nextK: "Next level"},
-  {id: "dim", x: .30, y: .34, kick: "WORLD 8", name: "DIMHANS Interview", tag: "Their panel on 10 Dec: why DIMHANS, Karnataka's services, Kannada-speaking patients, their cases",
+  {id: "dim", arc: true, x: .30, y: .34, kick: "WORLD 8", name: "DIMHANS Interview", tag: "Their panel on 10 Dec: why DIMHANS, Karnataka's services, Kannada-speaking patients, their cases",
     c: ["#ffc9dc", "#e86a96", "#9c2f55"], pc: "#ffb3cd", pd: "#9c2f55", spin: 46, built: true, open: true,
     lockText: "", prog: DIM.length ? dimW / DIM.length : 0, best: dimN + "/" + dimT, bestK: "Nailed", next: nextDim ? nextDim[2] + " " + nextDim[1] : "All cleared 🏆", nextK: "Next level"}
 ];
+/* the entrance-prep worlds were archived on 11 Dec 2026 (Sihan got DIMHANS): off the
+   city map, one tap away under the Archive button. Each world keeps its own music. */
+WORLDS.forEach(function(w, i){ w.mood = i; });
+var ARC = WORLDS.filter(function(w){ return w.arc; });
+WORLDS = WORLDS.filter(function(w){ return !w.arc; });
 if (!seen.wsw){ seen.wsw = 1; localStorage.setItem(SEEN, JSON.stringify(seen)); }
 
 /* ================= feel: haptics, audio ================= */
@@ -132,11 +137,11 @@ var MOODS = [
 function startAmb(ix){
   if (!AC || ambFor === ix) return;
   stopAmb(); ambFor = ix;
-  var m = MOODS[ix], t = AC.currentTime, out = AC.createGain(), f = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain(), oscs = [];
+  var mi = WORLDS[ix].mood, m = MOODS[mi], t = AC.currentTime, out = AC.createGain(), f = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain(), oscs = [];
   out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(1, t + 1.5); out.connect(master);
   f.type = "lowpass"; f.frequency.value = m.cut; f.Q.value = 2; f.connect(out);
-  lfo.frequency.value = m.lfo; lg.gain.value = m.cut * .45; lfo.connect(lg); lg.connect(ix === 1 ? out.gain : f.frequency);
-  if (ix === 1){ lg.gain.value = .35; }
+  lfo.frequency.value = m.lfo; lg.gain.value = m.cut * .45; lfo.connect(lg); lg.connect(mi === 1 ? out.gain : f.frequency);
+  if (mi === 1){ lg.gain.value = .35; }
   m.pad.forEach(function(fr){ [-5, 5].forEach(function(c){ var o = AC.createOscillator(), gn = AC.createGain();
     o.type = m.type; o.frequency.value = fr; o.detune.value = c; gn.gain.value = .045 / m.pad.length * 2.2; o.connect(gn); gn.connect(f); o.start(t); oscs.push(o); }); });
   lfo.start(t); oscs.push(lfo);
@@ -145,7 +150,7 @@ function startAmb(ix){
     if (m.sparse && Math.random() > m.sparse) return;
     var n = m.seq ? m.notes[k++ % m.notes.length] : m.notes[Math.floor(Math.random() * m.notes.length)];
     tone(n, m.voice, AC.currentTime + .02, m.vol, m.dur, out);
-    if (ix === 1 && Math.random() < .3) tone(n * 1.5, "sine", AC.currentTime + .09, m.vol * .7, m.dur, out);
+    if (mi === 1 && Math.random() < .3) tone(n * 1.5, "sine", AC.currentTime + .09, m.vol * .7, m.dur, out);
   }, m.step * 1000);
   amb = {out: out, oscs: oscs, timer: timer};
 }
@@ -377,7 +382,18 @@ layout(); setCur(Math.max(0, Math.min(WORLDS.length - 1, start)), false);
 if (location.hash === "#skip" || matchMedia("(prefers-reduced-motion: reduce)").matches) finishIntro();
 else if (document.fonts && document.fonts.load) document.fonts.load("800 100px Bricolage").then(intro, intro); else intro();
 
-/* Android back on this screen exits the app */
-window.nlBack = function(){ return false; };
+/* ================= archive: the entrance worlds ================= */
+var arcBox = $("#arc");
+$("#arc-list").innerHTML = ARC.map(function(w){
+  return '<a class="arow" href="index.html#' + w.id + '" style="--c:' + w.pc + '"><b>' + esc(w.name) + '</b><span>' +
+    Math.round(w.prog * 100) + '% · ' + esc(w.best) + ' ' + esc((w.bestK || "").toLowerCase()) + '</span></a>';
+}).join("");
+function arcOpen(on){ arcBox.hidden = !on; buzz([10]); if (on) $("#arc-x").focus(); }
+$("#arcbtn").onclick = function(){ audio(); arcOpen(true); };
+$("#arc-x").onclick = function(){ arcOpen(false); };
+arcBox.addEventListener("click", function(e){ if (e.target === arcBox) arcOpen(false); });
+
+/* Android back on this screen exits the app (closes the archive first) */
+window.nlBack = function(){ if (!arcBox.hidden){ arcOpen(false); return true; } return false; };
 window.NLWORLDS = {go: go, shatter: shatter, cur: function(){ return CUR; }};
 })();

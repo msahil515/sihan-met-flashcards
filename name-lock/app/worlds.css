@@ -121,6 +121,16 @@ body.ready #sheet{transform:none;opacity:1}
 #dots i.on{width:40px}
 #dots i.on:before{width:28px;background:var(--sun);box-shadow:0 0 10px rgba(255,194,75,.8)}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+/* ---------- archive: the entrance worlds ---------- */
+#arc{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(14px + var(--safe-b));background:rgba(2,16,20,.55)}
+#arc[hidden]{display:none}
+#arc .glass{width:100%;max-width:560px}
+#arc h2{margin:4px 0 0;font:800 38px/.95 var(--display);font-stretch:75%;color:#FFF6E8}
+#arc-list{display:grid;gap:8px;margin:14px 0 16px}
+.arow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(6,36,44,.45);border:1px solid rgba(255,225,190,.14);border-left:4px solid var(--c);color:inherit;text-decoration:none;min-height:44px}
+.arow b{font:800 19px/1.15 var(--display);min-width:0}
+.arow span{flex:none;font:700 12.5px var(--text);color:var(--sand2)}
+@media (max-width:380px){#top{gap:8px}#top .iconbtn{width:40px;height:40px;border-radius:13px}}
 
 /* ---------- intro ---------- */
 #intro{position:fixed;inset:0;z-index:30;transition:opacity .6s,visibility .6s;
