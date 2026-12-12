@@ -1,7 +1,7 @@
 /* Library — service worker. Own cache, scoped to /notes-app/.
-   Precaches the shell + every chapter page so the whole library works offline.
+   Precaches the shell + every chapter page + every drawn cover so the whole library works offline.
    CACHE name is stamped by build_notes_app.py on each build so updates self-apply. */
-var CACHE = "library-7eccdce9fb-d4";
+var CACHE = "library-7eccdce9fb-d5";
 var BASE = "/sihan-met-flashcards/notes-app/";
 var SHELL = [
   BASE,
@@ -40,13 +40,16 @@ self.addEventListener("install", function (e) {
         return fetch(BASE + "manifest.json", { cache: "no-cache" })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            var urls = [];
+            var urls = [], covers = [];
             (d.shelves || []).forEach(function (sh) {
               (sh.chapters || []).forEach(function (c) {
                 urls.push(BASE + "content/" + c.slug + ".html");
+                covers.push(BASE + "covers/" + c.slug + ".webp");
               });
             });
-            return cache.addAll(urls).catch(function () {});
+            // the drawn covers one by one, so a missing one can't stop the rest (or the pages) being saved
+            return Promise.all([cache.addAll(urls).catch(function () {})].concat(
+              covers.map(function (u) { return cache.add(u).catch(function () {}); })));
           })
           .catch(function () {});
       });

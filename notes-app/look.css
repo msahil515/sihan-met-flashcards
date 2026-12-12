@@ -438,3 +438,9 @@ html.up .d-back { height: 44px; padding: 0 16px 0 10px; border-radius: 999px; ba
   html.up .sh-row { gap: 14px; }
 }
 html.up .split.show-detail .d-back { margin-left: 0; }
+
+/* ---------- drawn covers (Sihan, 12 Dec 2026: "do the same thing for the covers: not just a random gradient. Put a
+   proper cover like you did in textbooks"): each book's own printed cover, covers/<slug>.webp (covers/render.cjs), over
+   the type cover above, which stays as the fallback; how far you are still runs along the foot ---------- */
+html.up .cv-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; border-radius: inherit; }
+html.up .cv-prog { z-index: 2; }

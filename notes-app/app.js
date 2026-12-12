@@ -29,7 +29,7 @@
   var PROG_KEY = "nfe:prog", OPENS_KEY = "nfe:opens";
   var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1";
   var SECP_KEY = "nfe:secs";  /* how far into each chapter: {slug: {section id: 0..1}} */
-  var UP = document.documentElement.classList.contains("up");  /* the design upgrade (look.css), a preview at ?look=dash */
+  var UP = document.documentElement.classList.contains("up");  /* the redo (look.css), live since 12 Dec 2026 */
 
   /* ---------- where each book is shelved ----------
      The course subject, six study subjects and an Archive. manifest.json still
@@ -185,7 +185,10 @@
       prog = '<span class="cv-prog"><b style="width:' + Math.round(100 * Math.min(1, P[e.slug])) + '%"></b></span>';
     }
     var tone = UP ? " v" + (g.list.indexOf(e) % 3) : "";   /* the upgrade: books in one subject in three shades of its colour */
-    return '<span class="cover' + (tiny ? " tiny" : w < 110 ? " small" : "") + tone + '" style="--w:' + w + 'px;--c:' + g.acc + '" aria-hidden="true">' +
+    /* each book's drawn cover (covers/<slug>.webp, made by covers/render.cjs; Sihan, 12 Dec 2026: "Put a proper cover
+       like you did in textbooks") lies over the type cover, which shows if the picture is missing */
+    var art = UP ? '<img class="cv-art" src="covers/' + e.slug + '.webp" alt="" decoding="async" onerror="this.remove()">' : "";
+    return '<span class="cover' + (tiny ? " tiny" : w < 110 ? " small" : "") + tone + '" style="--w:' + w + 'px;--c:' + g.acc + '" aria-hidden="true">' + art +
       '<span class="cv-top"><span class="cv-mark">' + esc(g.short) + '</span></span>' +
       '<span class="cv-mid"><span class="cv-t" style="font-size:' + fs.toFixed(2) + 'em">' + esc(cp.t) + '</span>' +
         (cp.by ? '<span class="cv-by">' + esc(cp.by) + '</span>' : '') + '</span>' +

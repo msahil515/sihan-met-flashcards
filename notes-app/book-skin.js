@@ -12,7 +12,7 @@
   var root = document.documentElement;
   // the M.Clin.Psy app's look (html.dash) keeps its own setting and starts on Night, to match the app (Sihan, 12 Dec)
   var DASH = root.classList.contains("dash");
-  var UP = root.classList.contains("up");  // the design upgrade, a preview at ?look=dash (reader.css, data-up)
+  var UP = root.classList.contains("up");  // the redo, live since 12 Dec 2026 (reader.css, data-up)
   var KEY = DASH ? "lib:theme-dash" : "lib:theme";  // "auto" | "day" | "night"; absent = auto (Night in the new look)
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 

@@ -1,0 +1,502 @@
+/* The Notes app's covers: the subject shelves (the M.Clin.Psy course and the six study subjects). Kit: kit.js.
+   Each book: its own art, colours and words. Books that are also in Textbooks wear that book's cover (o.alias). */
+(function () {
+  "use strict";
+  var N = window.Notes, L = N.L, hex = L.hex, mix = L.mix, SANS = N.SANS, SERIF = N.SERIF, W = L.W;
+  var TAU = Math.PI * 2;
+
+  // ---------- small drawing helpers ----------
+  function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
+  function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+  function grid(ctx, b, step, color, lw) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 1;
+    for (var x = b.x + (b.w % step) / 2; x <= b.x + b.w; x += step) line(ctx, x, b.y, x, b.y + b.h);
+    for (var y = b.y; y <= b.y + b.h; y += step) line(ctx, b.x, y, b.x + b.w, y);
+  }
+  // a neuron: soma, branching dendrites (recursive), an axon with myelin and terminal buttons
+  function neuron(ctx, R, x, y, s, color, glow) {
+    ctx.strokeStyle = color; ctx.lineCap = "round";
+    function branch(px, py, a, len, w, d) {
+      if (d === 0 || len < 6) return;
+      var nx = px + Math.cos(a) * len, ny = py + Math.sin(a) * len;
+      ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(px, py);
+      ctx.quadraticCurveTo(px + Math.cos(a + 0.3) * len * 0.5, py + Math.sin(a + 0.3) * len * 0.5, nx, ny); ctx.stroke();
+      var k = R() < 0.35 ? 3 : 2;
+      for (var i = 0; i < k; i++) branch(nx, ny, a + (R() - 0.5) * 1.3, len * (0.62 + R() * 0.18), w * 0.66, d - 1);
+    }
+    for (var i = 0; i < 7; i++) branch(x, y, Math.PI * 0.55 + i * 0.62 + (R() - 0.5) * 0.3, s * (0.32 + R() * 0.12), s * 0.05, 5);
+    if (glow) L.glowDot(ctx, x, y, s * 0.55, glow, 0.5);
+    ctx.fillStyle = color; circle(ctx, x, y, s * 0.11); ctx.fill();
+    // the axon runs down-right, sheathed in myelin, to its terminals
+    var ax = x, ay = y, a = 0.95, seg = s * 0.16;
+    ctx.lineWidth = s * 0.025;
+    for (var j = 0; j < 7; j++) {
+      var nx = ax + Math.cos(a) * seg, ny = ay + Math.sin(a) * seg;
+      line(ctx, ax, ay, nx, ny);
+      if (j > 0 && j < 6) {
+        ctx.save(); ctx.translate((ax + nx) / 2, (ay + ny) / 2); ctx.rotate(a); ctx.fillStyle = hex(color.length === 7 ? color : "#ffffff", 0.9);
+        rr(ctx, -seg * 0.36, -s * 0.035, seg * 0.72, s * 0.07, s * 0.035); ctx.fill(); ctx.restore();
+      }
+      ax = nx; ay = ny; a += (R() - 0.5) * 0.25;
+    }
+    for (var t = 0; t < 4; t++) {
+      var ta = a + (t - 1.5) * 0.45, tx = ax + Math.cos(ta) * s * 0.18, ty = ay + Math.sin(ta) * s * 0.18;
+      ctx.lineWidth = s * 0.014; line(ctx, ax, ay, tx, ty); ctx.fillStyle = color; circle(ctx, tx, ty, s * 0.022); ctx.fill();
+    }
+  }
+  // an inkblot: soft blobs mirrored about a vertical axis
+  function inkblot(ctx, R, cx, cy, s, color) {
+    ctx.fillStyle = color;
+    var blobs = [];
+    for (var i = 0; i < 26; i++) {
+      var a = R() * TAU, r = Math.pow(R(), 0.7) * s;
+      blobs.push([Math.abs(Math.cos(a) * r * 0.9) + 6, Math.sin(a) * r * 1.15, s * (0.06 + R() * 0.2)]);
+    }
+    for (var k = 0; k < 40; k++) blobs.push([R() * s * 1.05 + 4, (R() - 0.5) * s * 2.2, 3 + R() * 9]);
+    [-1, 1].forEach(function (sd) {
+      blobs.forEach(function (bl) {
+        ctx.beginPath();
+        for (var t = 0; t <= 24; t++) {
+          var aa = t / 24 * TAU, wob = 1 + Math.sin(aa * 3 + bl[0]) * 0.18 + Math.cos(aa * 5 + bl[1]) * 0.1;
+          var px = cx + sd * bl[0] + Math.cos(aa) * bl[2] * wob, py = cy + bl[1] + Math.sin(aa) * bl[2] * wob;
+          t ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.fill();
+      });
+    });
+  }
+  function bell(x) { return Math.exp(-x * x / 2); }
+
+  // ======================= M.Clin.Psy course (gold) =======================
+  N.add("mclinpsy-syllabus", { layout: "top", bg: ["#3a2a0a", "#0d0902"], ink: "#fbf1d6", acc: "#f2c14e",
+    kicker: "M.Clin.Psy  ·  RCI", title: "The Syllabus, Paper by Paper", sub: "Six papers, unit by unit, the 21 core tests and the marks",
+    foot: "Master in Clinical Psychology, DIMHANS", art: function (ctx, R, b, o) {
+      // six columns of unit blocks: the six theory papers
+      var n = 6, gw = 82, gap = 22, x0 = (W - (n * gw + (n - 1) * gap)) / 2, base = b.y + b.h - 30;
+      ctx.fillStyle = hex(o.acc, 0.25); ctx.fillRect(60, base + 8, W - 120, 4);
+      for (var i = 0; i < n; i++) {
+        var units = 5 + Math.floor(R() * 4), bh = Math.min(46, (b.h - 120) / 9), x = x0 + i * (gw + gap);
+        for (var u = 0; u < units; u++) {
+          var y = base - (u + 1) * (bh + 8);
+          ctx.fillStyle = u === units - 1 ? o.acc : hex(mix("#f2c14e", "#7a5a12", u / units), 0.55 + 0.45 * (u / units));
+          rr(ctx, x, y, gw, bh, 8); ctx.fill();
+        }
+        ctx.fillStyle = hex(o.ink, 0.8); L.setFont(ctx, 700, 30, SERIF); ctx.textAlign = "center";
+        ctx.fillText(["I", "II", "III", "IV", "V", "VI"][i], x + gw / 2, base + 52); ctx.textAlign = "left";
+      }
+    } });
+
+  N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
+    kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
+      // a head in profile drawn as the lines of a case record
+      var pts = L.head(150, 70, 560, false);
+      ctx.save(); L.poly(ctx, pts, true); ctx.clip();
+      for (var y = 60; y < 800; y += 22) { ctx.fillStyle = hex("#f3ead8", y % 110 === 82 ? 0.5 : 0.16); ctx.fillRect(0, y, W, y % 110 === 82 ? 4 : 2); }
+      ctx.restore();
+      ctx.strokeStyle = "#f3ead8"; ctx.lineWidth = 4; L.poly(ctx, pts, false); ctx.stroke();
+      // the five records: tabs along the right
+      ["History", "MSE", "Tests", "Formulation", "Plan"].forEach(function (t, i) {
+        var y = 150 + i * 106; ctx.fillStyle = i === 1 ? "#e7a83e" : hex("#f3ead8", 0.12); rr(ctx, 560, y, 200, 76, 14); ctx.fill();
+        ctx.fillStyle = i === 1 ? "#0f3337" : "#f3ead8"; L.setFont(ctx, 600, 26, SANS); ctx.fillText(t, 582, y + 48);
+      });
+    } });
+
+  N.add("mclinpsy-tests", { layout: "top", bg: ["#f6efe2", "#e6dccb"], ink: "#1d1b19", acc: "#c2412d",
+    kicker: "M.Clin.Psy  ·  Test cards", title: "The 21 Core Tests", sub: "What each one measures, how it is given and scored",
+    foot: "From the WAIS to the Rorschach", art: function (ctx, R, b, o) {
+      inkblot(ctx, R, W / 2, b.y + b.h / 2, Math.min(b.h * 0.42, 250), "#1d1b19");
+      ctx.globalCompositeOperation = "source-atop"; L.glowDot(ctx, W / 2, b.y + b.h * 0.42, 160, "#c2412d", 0.55); ctx.globalCompositeOperation = "source-over";
+    } });
+
+  N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
+    kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
+      // speech bubbles with Kannada letters
+      var bubbles = [[230, 250, 170, "ಕನ್ನಡ"], [540, 420, 150, "ನಮಸ್ಕಾರ"], [260, 600, 120, "ಹೇಗಿದ್ದೀರಾ?"]];
+      bubbles.forEach(function (bb, i) {
+        ctx.fillStyle = i === 0 ? "#ffd23f" : hex("#ffffff", 0.94);
+        ctx.beginPath(); ctx.ellipse(bb[0], bb[1], bb[2] * 1.45, bb[2] * 0.82, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(bb[0] + (i === 1 ? 60 : -60), bb[1] + bb[2] * 0.6); ctx.lineTo(bb[0] + (i === 1 ? 120 : -130), bb[1] + bb[2] * 1.05);
+        ctx.lineTo(bb[0] + (i === 1 ? 10 : -10), bb[1] + bb[2] * 0.75); ctx.fill();
+        ctx.fillStyle = "#3a0710"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        L.setFont(ctx, 700, Math.min(bb[2] * 0.62, 2.6 * bb[2] / Math.max(bb[3].length * 0.42, 1)), "'Kannada Sangam MN'");
+        ctx.fillText(bb[3], bb[0], bb[1] + 4); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      });
+    } });
+
+  N.add("mclinpsy-books", { layout: "top", bg: ["#22324a", "#080d16"], ink: "#f2f4f8", acc: "#ff9f6b",
+    kicker: "M.Clin.Psy  ·  The reading list", title: "The Books, Paper by Paper", sub: "Latest editions, checked for every paper",
+    art: function (ctx, R, b, o) {
+      // a shelf of spines
+      var x = 70, base = b.y + b.h - 40, cols = ["#ff9f6b", "#f2c14e", "#7cc4a8", "#8fb3ff", "#e2768c", "#c9b7ff", "#f2f4f8", "#5fa8d3"];
+      ctx.fillStyle = "#3a2a1c"; ctx.fillRect(40, base, W - 80, 22);
+      while (x < W - 90) {
+        var w = 38 + R() * 34, h = b.h * (0.5 + R() * 0.38), c = cols[Math.floor(R() * cols.length)], lean = x > W - 200 && R() < 0.5;
+        ctx.save(); ctx.translate(x, base); if (lean) ctx.rotate(-0.18);
+        ctx.fillStyle = c; ctx.fillRect(0, -h, w, h);
+        ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(0, -h + 18, w, 8); ctx.fillRect(0, -30, w, 8);
+        ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(3, -h, 4, h);
+        ctx.restore(); x += w + 4 + (lean ? 26 : 0);
+      }
+    } });
+
+  // ======================= Biopsych (red) =======================
+  N.add("biopsychology", { layout: "panel", bg: ["#5a1408", "#160401"], cx: 300, cy: 300, panel: "#f6e6da", rule: "#e8553a", ink: "#4a1307", acc: "#c0462d",
+    kicker: "Core notes", title: "Biopsychology & Neuroscience", sub: "Neurons, the brain, neurotransmitters and the senses", art: function (ctx, R, b, o) {
+      neuron(ctx, R, 300, 300, 520, "#ffb199", "#ff6a3d");
+    } });
+  N.add("pinel-figures", { layout: "top", bg: ["#f7efe4", "#eadfcd"], ink: "#3b1a10", acc: "#c0462d",
+    kicker: "Pinel & Barnes  ·  Full depth", title: "The Diagram Atlas", sub: "Every figure in Pinel, drawn out and explained", art: function (ctx, R, b, o) {
+      // an atlas plate: a neuron with numbered leader lines
+      neuron(ctx, R, 330, b.y + b.h * 0.42, Math.min(460, b.h * 0.95), "#3b1a10", null);
+      var tags = [[150, 0.12], [610, 0.2], [640, 0.52], [140, 0.66], [560, 0.86]];
+      tags.forEach(function (t, i) {
+        var ty = b.y + b.h * t[1], tx = t[0], ax = 330 + (tx < 330 ? -60 : 70), ay = b.y + b.h * 0.42 + (t[1] - 0.42) * 120;
+        ctx.strokeStyle = "#c0462d"; ctx.lineWidth = 2; line(ctx, tx, ty, ax, ay);
+        ctx.fillStyle = "#c0462d"; circle(ctx, tx, ty, 20); ctx.fill();
+        ctx.fillStyle = "#fff"; L.setFont(ctx, 700, 22, SANS); ctx.textAlign = "center"; ctx.fillText(String(i + 1), tx, ty + 8); ctx.textAlign = "left";
+      });
+    } });
+  N.add("unit4-biopsych", { layout: "top", bg: ["#3d0f0a", "#0d0302"], ink: "#fde8e0", acc: "#ff8a6b",
+    kicker: "Rodrick Sir  ·  Unit 4", title: "Biological Basis of Behaviour", art: function (ctx, R, b, o) {
+      // a synapse: two terminals and the vesicles crossing the cleft
+      var cy = b.y + b.h / 2;
+      ctx.fillStyle = "#c0462d"; ctx.beginPath(); ctx.ellipse(W / 2, cy - 150, 230, 140, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#7a2416"; ctx.beginPath(); ctx.ellipse(W / 2, cy + 230, 300, 120, 0, Math.PI, TAU); ctx.fill();
+      for (var i = 0; i < 26; i++) {
+        var a = R() * TAU, r = R() * 150; ctx.fillStyle = "#ffd2c2"; circle(ctx, W / 2 + Math.cos(a) * r, cy - 170 + Math.sin(a) * r * 0.5, 9 + R() * 6); ctx.fill();
+      }
+      for (var k = 0; k < 40; k++) { var x = W / 2 + (R() - 0.5) * 380, y = cy - 20 + R() * 130; L.glowDot(ctx, x, y, 22, "#ffb199", 0.7); ctx.fillStyle = "#fff"; circle(ctx, x, y, 3.5); ctx.fill(); }
+      for (var j = 0; j < 7; j++) { ctx.fillStyle = "#ff8a6b"; rr(ctx, W / 2 - 240 + j * 70, cy + 104, 36, 28, 8); ctx.fill(); }
+    } });
+
+  // ======================= Cognitive (teal) =======================
+  N.add("cognitive", { layout: "panel", bg: ["#0e4a55", "#031a1f"], panel: "#e4f3f1", rule: "#2fb3c4", ink: "#0b3b44", acc: "#1c7684",
+    kicker: "Core notes", title: "Cognitive Psychology", sub: "The whole domain, explained cold", art: function (ctx, R, b, o) {
+      // a lens bending rays to a point: perception as construction
+      var cx = 400, cy = 380;
+      for (var i = -6; i <= 6; i++) {
+        var y = cy + i * 38; ctx.strokeStyle = hex("#9fe7ef", 0.35 + 0.05 * (6 - Math.abs(i))); ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(cx, y); ctx.lineTo(660, cy + i * 2); ctx.lineTo(780, cy - i * 22); ctx.stroke();
+      }
+      ctx.fillStyle = hex("#2fb3c4", 0.35); ctx.strokeStyle = "#bff4f8"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 46, 260, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      L.glowDot(ctx, 660, cy, 120, "#ffffff", 0.6); ctx.fillStyle = "#fff"; circle(ctx, 660, cy, 8); ctx.fill();
+    } });
+  N.add("unit5-cognition1", { layout: "top", bg: ["#123c45", "#03141a"], ink: "#e9fbfd", acc: "#5fd3e0",
+    kicker: "Rodrick Sir  ·  Unit 5", title: "Attention, Perception & Memory", art: function (ctx, R, b, o) {
+      // a field of dots, one spotlight where they come alive
+      var sx = 470, sy = b.y + b.h * 0.5, sr = Math.min(190, b.h * 0.42);
+      var g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; circle(ctx, sx, sy, sr); ctx.fill();
+      for (var y = b.y + 20; y < b.y + b.h; y += 34) for (var x = 60; x < 760; x += 34) {
+        var d = Math.hypot(x - sx, y - sy), on = d < sr;
+        ctx.fillStyle = on ? (R() < 0.2 ? "#ffcf6b" : "#5fd3e0") : "rgba(95,211,224,.22)"; circle(ctx, x, y, on ? 7 : 3.5); ctx.fill();
+      }
+      ctx.strokeStyle = hex("#ffffff", 0.5); ctx.lineWidth = 2; circle(ctx, sx, sy, sr); ctx.stroke();
+    } });
+  N.add("unit6-thinking", { layout: "top", bg: ["#0f3f4a", "#041419"], ink: "#eafcff", acc: "#ffcf6b",
+    kicker: "Rodrick Sir  ·  Unit 6", title: "Intelligence, Creativity & Thinking", art: function (ctx, R, b, o) {
+      // a decision tree branching out, one path lit to the answer
+      var lv = 5, x0 = W / 2, y0 = b.y + 20, dy = (b.h - 50) / lv, lit = [];
+      var p = 0; for (var l = 0; l < lv; l++) { p = p * 2 + (R() < 0.5 ? 0 : 1); lit.push(p); }
+      for (var l2 = 0; l2 < lv; l2++) {
+        var n = Math.pow(2, l2 + 1), n0 = Math.pow(2, l2);
+        for (var i = 0; i < n; i++) {
+          var px = 80 + (Math.floor(i / 2) + 0.5) * (640 / n0), py = y0 + l2 * dy, cx = 80 + (i + 0.5) * (640 / n), cy = y0 + (l2 + 1) * dy;
+          var on = lit[l2] === i && (l2 === 0 || lit[l2 - 1] === Math.floor(i / 2));
+          ctx.strokeStyle = on ? "#ffcf6b" : "rgba(160,230,240,.3)"; ctx.lineWidth = on ? 5 : 2; line(ctx, l2 === 0 ? x0 : px, py, cx, cy);
+          ctx.fillStyle = on ? "#ffcf6b" : "rgba(160,230,240,.55)"; circle(ctx, cx, cy, on ? 10 : 5); ctx.fill();
+        }
+      }
+      L.glowDot(ctx, x0, y0, 60, "#ffcf6b", 0.6); ctx.fillStyle = "#ffcf6b"; circle(ctx, x0, y0, 12); ctx.fill();
+    } });
+
+  // ======================= Clinical (purple) =======================
+  N.add("abnormal", { layout: "top", bg: ["#f4eef6", "#e3d8e8"], ink: "#2b1433", acc: "#6a3a7c",
+    kicker: "Core notes", title: "Abnormal Psychology & Classification", art: function (ctx, R, b, o) {
+      // the normal curve, its two tails shaded: where "abnormal" starts
+      var x0 = 70, x1 = 730, base = b.y + b.h - 40, hgt = b.h - 90, cx = (x0 + x1) / 2, sd = (x1 - x0) / 7.2;
+      grid(ctx, { x: 40, y: b.y, w: 720, h: b.h - 20 }, 36, "rgba(106,58,124,.12)", 1);
+      function y(x) { return base - bell((x - cx) / sd) * hgt; }
+      [[x0, cx - 2 * sd], [cx + 2 * sd, x1]].forEach(function (t) {
+        ctx.fillStyle = "#b04a9a"; ctx.beginPath(); ctx.moveTo(t[0], base);
+        for (var x = t[0]; x <= t[1]; x += 2) ctx.lineTo(x, y(x)); ctx.lineTo(t[1], base); ctx.fill();
+      });
+      ctx.fillStyle = "rgba(106,58,124,.14)"; ctx.beginPath(); ctx.moveTo(cx - 2 * sd, base); for (var x2 = cx - 2 * sd; x2 <= cx + 2 * sd; x2 += 2) ctx.lineTo(x2, y(x2)); ctx.lineTo(cx + 2 * sd, base); ctx.fill();
+      ctx.strokeStyle = "#2b1433"; ctx.lineWidth = 5; ctx.beginPath(); for (var x3 = x0; x3 <= x1; x3 += 2) x3 === x0 ? ctx.moveTo(x3, y(x3)) : ctx.lineTo(x3, y(x3)); ctx.stroke();
+      ctx.lineWidth = 3; line(ctx, x0 - 10, base, x1 + 10, base);
+      [-2, 2].forEach(function (k) { ctx.setLineDash([8, 8]); ctx.strokeStyle = "#6a3a7c"; line(ctx, cx + k * sd, base, cx + k * sd, b.y + 30); ctx.setLineDash([]); });
+    } });
+  N.add("clinical-positive-foundations", { layout: "panel", bg: ["#ffb35c", "#c2410c"], cx: 400, cy: 640, panel: "#3b1f4a", rule: "#ffd27a", ink: "#fff4e6", acc: "#ffd27a",
+    kicker: "MA coursework", title: "Foundations of Clinical Psychology", sub: "and Positive Psychology", art: function (ctx, R, b, o) {
+      // a sun rising over the horizon, rays fanning out
+      var cx = 400, cy = 700;
+      for (var i = 0; i < 26; i++) { var a = Math.PI + (i + 0.5) * Math.PI / 26; ctx.strokeStyle = hex("#fff4d6", i % 2 ? 0.25 : 0.5); ctx.lineWidth = i % 2 ? 6 : 12; line(ctx, cx + Math.cos(a) * 250, cy + Math.sin(a) * 250, cx + Math.cos(a) * 900, cy + Math.sin(a) * 900); }
+      L.glowDot(ctx, cx, cy, 380, "#fff1c1", 0.8); ctx.fillStyle = "#fff6da"; circle(ctx, cx, cy, 200); ctx.fill();
+      for (var k = 0; k < 4; k++) { ctx.fillStyle = hex("#3b1f4a", 0.35 + k * 0.2); ctx.fillRect(0, 690 + k * 24, W, 24); }
+    } });
+  N.add("therapy", { layout: "panel", bg: ["#2c1640", "#0c0514"], panel: "#efe6f5", rule: "#c08bd8", ink: "#2c1640", acc: "#8e4fae",
+    kicker: "Core notes", title: "Therapy, Counselling & Ethics", art: function (ctx, R, b, o) {
+      // two faces in profile, in conversation, the space between them full of soft waves
+      var l = L.head(-60, 190, 380, false), r = L.head(480, 190, 380, true);
+      ctx.fillStyle = "#c08bd8"; L.poly(ctx, l, true); ctx.fill();
+      ctx.fillStyle = "#f1c27d"; L.poly(ctx, r, true); ctx.fill();
+      // what passes between them: arcs from each side meeting in the middle
+      for (var i = 1; i <= 5; i++) {
+        ctx.lineWidth = 5; ctx.lineCap = "round";
+        ctx.strokeStyle = hex("#c08bd8", 1 - i * 0.14); ctx.beginPath(); ctx.arc(300, 440, 26 + i * 22, -0.55, 0.55); ctx.stroke();
+        ctx.strokeStyle = hex("#f1c27d", 1 - i * 0.14); ctx.beginPath(); ctx.arc(500, 440, 26 + i * 22, Math.PI - 0.55, Math.PI + 0.55); ctx.stroke();
+      }
+    } });
+
+  // ======================= Social and Personality (green) =======================
+  N.add("social", { layout: "panel", bg: ["#1f5a2c", "#07190b"], panel: "#eaf4e4", rule: "#9be07a", ink: "#163d1e", acc: "#3e7c45",
+    kicker: "Core notes", title: "Social & General Psychology", art: function (ctx, R, b, o) {
+      // in-group and out-group: clusters of people-dots, ringed
+      var groups = [[260, 300, 150, "#9be07a"], [560, 470, 130, "#ffd166"], [230, 620, 90, "#eaf4e4"]];
+      groups.forEach(function (gp) {
+        ctx.strokeStyle = hex(gp[3], 0.45); ctx.lineWidth = 3; ctx.setLineDash([10, 10]); circle(ctx, gp[0], gp[1], gp[2] + 26); ctx.stroke(); ctx.setLineDash([]);
+        for (var i = 0; i < gp[2] / 6; i++) {
+          var a = R() * TAU, r = Math.sqrt(R()) * gp[2];
+          var x = gp[0] + Math.cos(a) * r, y = gp[1] + Math.sin(a) * r;
+          ctx.fillStyle = gp[3]; circle(ctx, x, y - 9, 8); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + 10, 11, 9, 0, Math.PI, TAU); ctx.fill();
+        }
+      });
+    } });
+  N.add("personality", { layout: "top", bg: ["#173e22", "#04120a"], ink: "#eefbe9", acc: "#ffd166",
+    kicker: "Core notes", title: "Personality", sub: "The full book, chapter by chapter", art: function (ctx, R, b, o) {
+      // a head in profile cut into strata: the layers of a personality
+      var s = Math.min(b.h * 0.8, 520), pts = L.head(W / 2 - s * 0.48, b.y + 10, s, false);
+      ctx.save(); L.poly(ctx, pts, true); ctx.clip();
+      var cols = ["#ffd166", "#9be07a", "#4fb286", "#2d8a6e", "#f4a259", "#e76f51", "#8ecae6"], y = b.y + 10;
+      for (var i = 0; y < b.y + b.h + 40; i++) { var h = 38 + R() * 60; ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.moveTo(0, y);
+        for (var x = 0; x <= W; x += 20) ctx.lineTo(x, y + Math.sin(x * 0.012 + i) * 14); ctx.lineTo(W, y + h + 20); ctx.lineTo(0, y + h + 20); ctx.fill(); y += h; }
+      ctx.restore();
+    } });
+  N.add("developmental", { layout: "panel", bg: ["#2c6b39", "#0a2410"], panel: "#fff6dd", rule: "#f4a259", ink: "#24502c", acc: "#c76b1c",
+    kicker: "Core notes", title: "Developmental Psychology", sub: "From the first year to old age", art: function (ctx, R, b, o) {
+      // a growth spiral: dots growing as the line turns outward
+      var cx = 440, cy = 360, a = 0, r = 6, END = 9.3;
+      ctx.strokeStyle = hex("#fff6dd", 0.5); ctx.lineWidth = 4; ctx.beginPath();
+      for (a = 0; a < END; a += 0.03) { r = 8 * Math.exp(0.38 * a); var x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+      for (a = 1.6; a < END; a += 0.62) { r = 8 * Math.exp(0.38 * a); var x2 = cx + Math.cos(a) * r, y2 = cy + Math.sin(a) * r, s = 2 + a * 3.4;
+        L.glowDot(ctx, x2, y2, s * 2.6, "#ffe08a", 0.35); ctx.fillStyle = mix("#fff1b8", "#f4a259", a / END); circle(ctx, x2, y2, s); ctx.fill(); }
+    } });
+  N.add("unit7-personality", { layout: "top", bg: ["#13361d", "#030c06"], ink: "#effbe9", acc: "#ffd166",
+    kicker: "Rodrick Sir  ·  Unit 7", title: "Personality, Emotion & Motivation", art: function (ctx, R, b, o) {
+      // a wheel of eight emotions
+      var cx = W / 2, cy = b.y + b.h / 2, r = Math.min(b.h / 2 - 10, 260), cols = ["#ffd166", "#9be07a", "#3aa76d", "#4ea8de", "#5e60ce", "#b5179e", "#e63946", "#f4a259"];
+      for (var i = 0; i < 8; i++) {
+        var a0 = i * TAU / 8 - Math.PI / 2 - TAU / 16, a1 = a0 + TAU / 8;
+        for (var k = 3; k >= 1; k--) { ctx.fillStyle = hex(cols[i], 0.35 + 0.22 * (3 - k)); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r * k / 3, a0 + 0.02, a1 - 0.02); ctx.closePath(); ctx.fill(); }
+      }
+      ctx.fillStyle = "#13361d"; circle(ctx, cx, cy, r * 0.16); ctx.fill();
+    } });
+  N.add("unit8-social", { layout: "top", bg: ["#f2f6ee", "#dfe8d6"], ink: "#18361f", acc: "#3e7c45",
+    kicker: "Rodrick Sir  ·  Unit 8", title: "Social Psychology", sub: "Conformity, attitudes, groups and helping", art: function (ctx, R, b, o) {
+      // Asch's lines: the standard on the left, three to compare, a row of faces agreeing on the wrong one
+      var base = b.y + b.h * 0.62, unit = Math.min(1.1, b.h / 520);
+      ctx.fillStyle = "#18361f"; ctx.fillRect(150, base - 250 * unit, 18, 250 * unit);
+      [[430, 300, "A"], [520, 250, "B"], [610, 180, "C"]].forEach(function (c) {
+        ctx.fillStyle = c[2] === "A" ? "#e76f51" : "#18361f"; ctx.fillRect(c[0], base - c[1] * unit, 18, c[1] * unit);
+        L.setFont(ctx, 700, 30, SANS); ctx.fillStyle = "#18361f"; ctx.textAlign = "center"; ctx.fillText(c[2], c[0] + 9, base + 44); ctx.textAlign = "left";
+      });
+      ctx.strokeStyle = "rgba(24,54,31,.3)"; ctx.lineWidth = 3; line(ctx, 300, base - 260 * unit, 300, base + 10);
+      for (var i = 0; i < 7; i++) { var x = 130 + i * 86, y = b.y + b.h - 40; ctx.fillStyle = i === 5 ? "#3e7c45" : "#e76f51"; circle(ctx, x, y - 22, 16); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + 6, 24, 18, 0, Math.PI, TAU); ctx.fill(); }
+    } });
+  N.add("unit9-development", { layout: "top", bg: ["#1d4a28", "#06150a"], ink: "#effbe9", acc: "#ffd166",
+    kicker: "Rodrick Sir  ·  Unit 9", title: "Human Development & Intervention", art: function (ctx, R, b, o) {
+      // steps climbing, a figure at each stage growing taller
+      var n = 6, sw = 640 / n, base = b.y + b.h - 20, sh = (b.h - 120) / n;
+      for (var i = 0; i < n; i++) {
+        var x = 80 + i * sw, y = base - (i + 1) * sh;
+        ctx.fillStyle = mix("#3e7c45", "#9be07a", i / n); ctx.fillRect(x, y, sw + 1, base - y);
+        var fh = 26 + i * 9; ctx.fillStyle = "#ffd166"; circle(ctx, x + sw / 2, y - fh - 12, 9 + i * 1.6); ctx.fill();
+        rr(ctx, x + sw / 2 - (6 + i), y - fh, 12 + 2 * i, fh, 6 + i); ctx.fill();
+      }
+    } });
+  N.add("unit10-emerging", { layout: "panel", bg: ["#0d3a2a", "#02110b"], panel: "#e9f8ee", rule: "#5ee39b", ink: "#0f3b29", acc: "#1f8a5b",
+    kicker: "Rodrick Sir  ·  Unit 10", title: "Emerging Areas", sub: "Positive, health, cyber, environmental and more", art: function (ctx, R, b, o) {
+      // new shoots coming up out of the ground
+      for (var k = 0; k < 4; k++) { ctx.fillStyle = hex("#3b2a1a", 0.5 + k * 0.15); ctx.fillRect(0, 640 + k * 36, W, 36); }
+      [[200, 0.8], [400, 1.15], [600, 0.95]].forEach(function (s, i) {
+        var h = 330 * s[1], x = s[0], top = 640 - h;
+        ctx.strokeStyle = "#5ee39b"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, 650); ctx.quadraticCurveTo(x - 30, 640 - h / 2, x, top); ctx.stroke();
+        [[-1, 0.35], [1, 0.55], [-1, 0.75], [1, 0.95]].forEach(function (lf) {
+          var ly = 650 - h * lf[1], lx = x - 12 * (1 - lf[1]); ctx.fillStyle = lf[1] > 0.9 ? "#b8f5cf" : "#5ee39b";
+          ctx.save(); ctx.translate(lx, ly); ctx.rotate(lf[0] * -0.7); ctx.beginPath(); ctx.ellipse(lf[0] * 46, 0, 50, 20, 0, 0, TAU); ctx.fill(); ctx.restore();
+        });
+      });
+      L.glowDot(ctx, 640, 150, 160, "#ffe8a3", 0.6);
+    } });
+
+  // ======================= Stats and Tests (blue) =======================
+  N.add("research", { layout: "top", bg: ["#f1f4fa", "#dde4f0"], ink: "#14274a", acc: "#244f8c",
+    kicker: "Core notes", title: "Research Methods & Statistics", art: function (ctx, R, b, o) {
+      // a scatter on graph paper and its regression line
+      var bx = { x: 70, y: b.y + 10, w: 660, h: b.h - 30 };
+      grid(ctx, bx, 33, "rgba(36,79,140,.14)", 1);
+      ctx.strokeStyle = "#14274a"; ctx.lineWidth = 3; line(ctx, bx.x, bx.y + bx.h, bx.x + bx.w, bx.y + bx.h); line(ctx, bx.x, bx.y, bx.x, bx.y + bx.h);
+      for (var i = 0; i < 60; i++) { var t = R(), x = bx.x + 30 + t * (bx.w - 60), y = bx.y + bx.h - 30 - t * (bx.h - 80) + (R() - 0.5) * bx.h * 0.36;
+        ctx.fillStyle = R() < 0.15 ? "#e76f51" : "#244f8c"; circle(ctx, x, Math.min(bx.y + bx.h - 10, Math.max(bx.y + 10, y)), 8); ctx.fill(); }
+      ctx.strokeStyle = "#e76f51"; ctx.lineWidth = 5; line(ctx, bx.x + 20, bx.y + bx.h - 20, bx.x + bx.w - 10, bx.y + 40);
+    } });
+  N.add("research-stats", { layout: "top", bg: ["#173a6e", "#050f22"], ink: "#eef3ff", acc: "#ffb86b",
+    kicker: "Rodrick Sir  ·  Research", title: "Research Methods & Statistics", art: function (ctx, R, b, o) {
+      // two distributions overlapping: the t-test picture
+      var base = b.y + b.h - 30, hgt = b.h - 70, sd = 80;
+      [[310, "#8fb3ff"], [490, "#ffb86b"]].forEach(function (d) {
+        ctx.fillStyle = hex(d[1], 0.35); ctx.strokeStyle = d[1]; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(60, base);
+        for (var x = 60; x <= 740; x += 3) ctx.lineTo(x, base - bell((x - d[0]) / sd) * hgt); ctx.lineTo(740, base); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([8, 8]); ctx.lineWidth = 2; line(ctx, d[0], base, d[0], base - hgt - 10); ctx.setLineDash([]);
+      });
+      ctx.strokeStyle = "#eef3ff"; ctx.lineWidth = 3; line(ctx, 50, base, 750, base);
+    } });
+  N.add("unit3-psychometrics", { layout: "top", bg: ["#1b3f78", "#061227"], ink: "#eef3ff", acc: "#7fd1ff",
+    kicker: "Rodrick Sir  ·  Unit 3", title: "Psychometrics & Test Construction", art: function (ctx, R, b, o) {
+      // reliability and validity: two targets, one tight off-centre cluster, one tight on the bullseye
+      var r = Math.min(150, b.h / 2 - 20), cy = b.y + b.h / 2;
+      [[220, -0.55], [580, 0]].forEach(function (t, k) {
+        for (var i = 5; i >= 1; i--) { ctx.fillStyle = i % 2 ? "#eef3ff" : "#2c5aa0"; circle(ctx, t[0], cy, r * i / 5); ctx.fill(); }
+        var ox = t[0] + t[1] * r * 0.9, oy = cy - (k ? 0 : r * 0.45);
+        for (var j = 0; j < 7; j++) { ctx.fillStyle = "#ff6b6b"; circle(ctx, ox + (R() - 0.5) * 30, oy + (R() - 0.5) * 30, 8); ctx.fill(); }
+        L.setFont(ctx, 600, 24, SANS); ctx.fillStyle = "#7fd1ff"; ctx.textAlign = "center"; ctx.fillText(k ? "Reliable, valid" : "Reliable", t[0], cy + r + 44); ctx.textAlign = "left";
+      });
+    } });
+  N.add("assessment", { layout: "top", bg: ["#16335f", "#050e1e"], ink: "#eef3ff", acc: "#ff7b7b",
+    kicker: "Core notes", title: "Psychological Assessment & Testing", art: function (ctx, R, b, o) {
+      // block design: nine red and white cubes, the pattern half done
+      var s = Math.min(150, (b.h - 30) / 3), x0 = W / 2 - 1.5 * s, y0 = b.y + (b.h - 3 * s) / 2;
+      for (var i = 0; i < 9; i++) {
+        var x = x0 + (i % 3) * s, y = y0 + Math.floor(i / 3) * s, k = Math.floor(R() * 4), gap = 6;
+        ctx.fillStyle = "#f6f2ea"; ctx.fillRect(x + gap, y + gap, s - 2 * gap, s - 2 * gap);
+        ctx.fillStyle = "#d63b3b"; ctx.beginPath();
+        var c = [[x + gap, y + gap], [x + s - gap, y + gap], [x + s - gap, y + s - gap], [x + gap, y + s - gap]];
+        if (i === 4 || i === 8) ctx.rect(x + gap, y + gap, s - 2 * gap, s - 2 * gap);
+        else { ctx.moveTo(c[k][0], c[k][1]); ctx.lineTo(c[(k + 1) % 4][0], c[(k + 1) % 4][1]); ctx.lineTo(c[(k + 2) % 4][0], c[(k + 2) % 4][1]); ctx.closePath(); }
+        ctx.fill();
+      }
+    } });
+  N.add("psych-tests", { layout: "panel", bg: ["#1f4a8a", "#07152d"], panel: "#eef2fa", rule: "#ffb86b", ink: "#14274a", acc: "#244f8c",
+    kicker: "Test bank", title: "Psychological Tests", sub: "Authors, versions, items and subtests", art: function (ctx, R, b, o) {
+      // an answer sheet: rows of bubbles, some filled
+      ctx.save(); ctx.translate(400, 400); ctx.rotate(-0.08);
+      ctx.fillStyle = "#f7f9fd"; ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 30; ctx.fillRect(-270, -330, 540, 680); ctx.shadowBlur = 0;
+      for (var r = 0; r < 12; r++) {
+        var y = -280 + r * 54, pick = Math.floor(R() * 4);
+        ctx.fillStyle = "#8a98b5"; L.setFont(ctx, 600, 22, SANS); ctx.fillText(String(r + 1), -240, y + 8);
+        for (var c = 0; c < 4; c++) { var x = -150 + c * 100; ctx.strokeStyle = "#244f8c"; ctx.lineWidth = 3; circle(ctx, x, y, 17); ctx.stroke();
+          if (c === pick) { ctx.fillStyle = r === 7 ? "#e76f51" : "#14274a"; circle(ctx, x, y, 13); ctx.fill(); } }
+      }
+      ctx.restore();
+    } });
+
+  // ======================= Reference and Theory (orange) =======================
+  N.add("concepts", { layout: "top", bg: ["#1d1a3a", "#07061a"], ink: "#fff3e6", acc: "#ffb35c",
+    kicker: "Quick reference", title: "Effects, Theories & Originators", art: function (ctx, R, b, o) {
+      // constellations: every effect a star, its originator the bright one
+      for (var i = 0; i < 160; i++) { ctx.fillStyle = hex("#ffffff", 0.2 + R() * 0.5); circle(ctx, R() * W, b.y + R() * b.h, R() * 2.2); ctx.fill(); }
+      for (var c = 0; c < 4; c++) {
+        var cx = 150 + (c % 2) * 330 + R() * 120, cy = b.y + 60 + Math.floor(c / 2) * (b.h / 2) + R() * (b.h / 2 - 140), pts = [];
+        for (var k = 0; k < 5; k++) pts.push([cx + (R() - 0.5) * 230, cy + (R() - 0.5) * 150]);
+        ctx.strokeStyle = hex("#ffb35c", 0.55); ctx.lineWidth = 2; ctx.beginPath(); pts.forEach(function (p, j) { j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+        pts.forEach(function (p, j) { L.glowDot(ctx, p[0], p[1], j ? 18 : 40, "#ffd59e", 0.8); ctx.fillStyle = j ? "#ffe7c4" : "#fff"; circle(ctx, p[0], p[1], j ? 4 : 7); ctx.fill(); });
+      }
+    } });
+  N.add("lookalikes", { layout: "panel", bg: ["#a34a0c", "#2e1203"], panel: "#fff1e0", rule: "#ffb35c", ink: "#4a2206", acc: "#cf721c",
+    kicker: "Quick reference", title: "Lookalikes", sub: "Telling two close terms apart on the options", art: function (ctx, R, b, o) {
+      // two near-identical grids of dots: spot the one that differs
+      var odd = Math.floor(R() * 25);
+      [[210, 380], [590, 380]].forEach(function (g, k) {
+        ctx.fillStyle = "rgba(255,241,224,.08)"; rr(ctx, g[0] - 165, g[1] - 165, 330, 330, 30); ctx.fill();
+        for (var i = 0; i < 25; i++) { var x = g[0] - 120 + (i % 5) * 60, y = g[1] - 120 + Math.floor(i / 5) * 60, diff = k === 1 && i === odd;
+          ctx.fillStyle = diff ? "#ffe066" : "#ffb35c"; if (diff) { L.glowDot(ctx, x, y, 50, "#ffe066", 0.6); rr(ctx, x - 17, y - 17, 34, 34, 6); } else circle(ctx, x, y, 17); ctx.fill(); }
+      });
+      ctx.fillStyle = "#fff1e0"; L.setFont(ctx, 700, 60, SANS); ctx.textAlign = "center"; ctx.fillText("≠", 400, 400); ctx.textAlign = "left";
+    } });
+  N.add("textbook", { layout: "top", bg: ["#3a2412", "#0f0904"], ink: "#fff3e6", acc: "#ffb35c",
+    kicker: "Quick reference", title: "The Complete Textbook", sub: "Everything in one page", art: function (ctx, R, b, o) {
+      // an open book, every line of both pages filled: everything in one place
+      var cx = W / 2, cy = b.y + b.h / 2 + 10, pw = 300, ph = Math.min(400, b.h - 70);
+      L.glowDot(ctx, cx, cy, 380, "#ffb35c", 0.25);
+      [-1, 1].forEach(function (sd) {
+        ctx.fillStyle = "#c98a3d"; ctx.beginPath(); ctx.moveTo(cx, cy - ph / 2 + 18); ctx.quadraticCurveTo(cx + sd * pw * 0.5, cy - ph / 2 - 6, cx + sd * (pw + 10), cy - ph / 2 + 4);
+        ctx.lineTo(cx + sd * (pw + 10), cy + ph / 2 + 12); ctx.quadraticCurveTo(cx + sd * pw * 0.5, cy + ph / 2 + 2, cx, cy + ph / 2 + 22); ctx.fill();
+        ctx.fillStyle = "#fbf1e1"; ctx.beginPath(); ctx.moveTo(cx, cy - ph / 2 + 10); ctx.quadraticCurveTo(cx + sd * pw * 0.5, cy - ph / 2 - 14, cx + sd * pw, cy - ph / 2);
+        ctx.lineTo(cx + sd * pw, cy + ph / 2); ctx.quadraticCurveTo(cx + sd * pw * 0.5, cy + ph / 2 - 10, cx, cy + ph / 2 + 12); ctx.fill();
+        for (var l = 0; l < 13; l++) { var y = cy - ph / 2 + 36 + l * ((ph - 70) / 12), x0 = cx + sd * 30, x1 = cx + sd * (pw - 30) * (l % 5 === 4 ? 0.6 : 1);
+          ctx.strokeStyle = l === 0 ? "#cf721c" : "rgba(58,36,18,.42)"; ctx.lineWidth = l === 0 ? 9 : 5; line(ctx, x0, y, x1, y); }
+      });
+      ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(cx - 2, cy - ph / 2 + 6, 4, ph + 10);
+    } });
+  N.add("systems-theories", { layout: "top", bg: ["#f7efe5", "#ead9c4"], ink: "#3a1f08", acc: "#cf721c",
+    kicker: "Systems and theories", title: "Systems & Theories of Psychology", art: function (ctx, R, b, o) {
+      // the schools as a family tree from one root
+      var root = [W / 2, b.y + b.h - 30], kids = ["Structuralism", "Functionalism", "Behaviourism", "Gestalt", "Psychoanalysis", "Humanism", "Cognitive"];
+      kids.forEach(function (k, i) {
+        var x = 90 + i * (620 / (kids.length - 1)), y = b.y + 40 + (i % 2) * 70;
+        ctx.strokeStyle = hex("#3a1f08", 0.6); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(root[0], root[1]); ctx.bezierCurveTo(root[0], root[1] - 160, x, y + 200, x, y); ctx.stroke();
+        ctx.fillStyle = i === 2 ? "#cf721c" : "#3a1f08"; circle(ctx, x, y, 14); ctx.fill();
+      });
+      ctx.fillStyle = "#cf721c"; circle(ctx, root[0], root[1], 22); ctx.fill();
+    } });
+  N.add("systems-theories-explained", { layout: "top", bg: ["#3a1f08", "#120802"], ink: "#fff3e6", acc: "#ffb35c",
+    kicker: "Systems and theories", title: "Answer Explanations", sub: "Why each answer is right, school by school", art: function (ctx, R, b, o) {
+      // the same tree, each school ticked
+      var root = [W / 2, b.y + b.h - 30];
+      for (var i = 0; i < 7; i++) {
+        var x = 90 + i * (620 / 6), y = b.y + 40 + (i % 2) * 70;
+        ctx.strokeStyle = hex("#ffb35c", 0.5); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(root[0], root[1]); ctx.bezierCurveTo(root[0], root[1] - 160, x, y + 200, x, y); ctx.stroke();
+        ctx.fillStyle = "#ffb35c"; circle(ctx, x, y, 22); ctx.fill();
+        ctx.strokeStyle = "#3a1f08"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x - 2, y + 8); ctx.lineTo(x + 11, y - 8); ctx.stroke();
+      }
+      ctx.fillStyle = "#fff3e6"; circle(ctx, root[0], root[1], 22); ctx.fill();
+    } });
+  N.add("requested-topics", { layout: "panel", bg: ["#b9561a", "#3a1404"], panel: "#2a1305", rule: "#ffb35c", ink: "#fff1e0", acc: "#ffb35c",
+    kicker: "You asked", title: "Requested Topics", sub: "Diathesis-stress, Bleuler's four A's, planned behaviour, brain scans", art: function (ctx, R, b, o) {
+      // a question mark made of points of light
+      ctx.save(); ctx.translate(400, 390);
+      var path = []; for (var a = -Math.PI * 1.05; a <= Math.PI * 0.45; a += 0.08) path.push([Math.cos(a) * 150, -110 + Math.sin(a) * 150]);
+      for (var t = 0; t <= 1; t += 0.1) path.push([150 * Math.cos(Math.PI * 0.45) * (1 - t), -110 + 150 * Math.sin(Math.PI * 0.45) + t * 120]);
+      path.forEach(function (p) { L.glowDot(ctx, p[0], p[1], 30, "#ffe0b0", 0.55); ctx.fillStyle = "#fff4e2"; circle(ctx, p[0], p[1], 9); ctx.fill(); });
+      L.glowDot(ctx, 0, 250, 60, "#ffe0b0", 0.8); ctx.fillStyle = "#fff"; circle(ctx, 0, 250, 20); ctx.fill();
+      ctx.restore();
+    } });
+  N.add("blatt-spitz-depression", { layout: "top", bg: ["#2b1a3a", "#0b0612"], ink: "#fff3e6", acc: "#ffb35c",
+    kicker: "Blatt & Spitz", title: "Anaclitic vs Introjective Depression", art: function (ctx, R, b, o) {
+      // left: one leaning on another (anaclitic); right: one alone, a hard ring inside (introjective)
+      var cy = b.y + b.h / 2, r = Math.min(110, b.h / 3);
+      ctx.fillStyle = "#ffb35c"; circle(ctx, 180, cy + 20, r); ctx.fill();
+      ctx.fillStyle = hex("#ffb35c", 0.35); circle(ctx, 300, cy - 10, r * 0.9); ctx.fill();
+      ctx.strokeStyle = hex("#fff3e6", 0.4); ctx.lineWidth = 2; ctx.setLineDash([6, 8]); line(ctx, 400, b.y + 10, 400, b.y + b.h - 10); ctx.setLineDash([]);
+      ctx.fillStyle = "#8ecae6"; circle(ctx, 600, cy, r); ctx.fill();
+      ctx.strokeStyle = "#1d3557"; ctx.lineWidth = 10; circle(ctx, 600, cy, r * 0.55); ctx.stroke();
+    } });
+  N.add("exam-papers", { layout: "top", bg: ["#3d2510", "#100903"], ink: "#fff3e6", acc: "#ffb35c",
+    kicker: "Rodrick Sir  ·  UGC NET", title: "Past Papers & Syllabus", sub: "UGC NET Psychology", art: function (ctx, R, b, o) {
+      // a fanned stack of question papers
+      for (var i = 0; i < 4; i++) {
+        ctx.save(); ctx.translate(400 + (i - 1.5) * 40, b.y + b.h / 2 + 20); ctx.rotate((i - 1.5) * 0.1);
+        var w = 380, h = Math.min(500, b.h * 0.92);
+        ctx.fillStyle = mix("#e9dcc6", "#fffaf1", i / 3); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 24; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowBlur = 0;
+        if (i === 3) {
+          ctx.fillStyle = "#3d2510"; L.setFont(ctx, 700, 24, SANS); ctx.fillText("Paper II  ·  Psychology", -w / 2 + 30, -h / 2 + 50);
+          for (var q = 0; q < 6; q++) { var y = -h / 2 + 100 + q * ((h - 130) / 6); ctx.fillStyle = "rgba(61,37,16,.35)"; ctx.fillRect(-w / 2 + 30, y, w - 60, 8); ctx.fillRect(-w / 2 + 30, y + 18, w * 0.5, 8);
+            for (var c = 0; c < 4; c++) { ctx.strokeStyle = "#cf721c"; ctx.lineWidth = 2; circle(ctx, -w / 2 + 44 + c * 60, y + 46, 9); ctx.stroke(); } }
+        }
+        ctx.restore();
+      }
+    } });
+
+  // ======================= shared with Textbooks: same book, same cover =======================
+  N.add("pinel", { alias: "pinel-biopsychology" });
+  N.add("eysenck", { alias: "cognitive-eysenck-keane" });
+  N.add("dsm5tr", { alias: "dsm5tr-exam-cut" });
+  N.add("abnormal-barlow-durand", { alias: "barlow-durand-abnormal" });
+  N.add("statistics", { alias: "statistics-research" });
+
+  // export the helpers for archive.js
+  N.h = { circle: circle, line: line, rr: rr, grid: grid, neuron: neuron, inkblot: inkblot, bell: bell, TAU: TAU };
+})();
