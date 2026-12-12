@@ -39,8 +39,8 @@
   var SUBJECTS = [
     { key: "course", name: "M.Clin.Psy Course", short: "Course",
       acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
-      sub: "Your DIMHANS course: RCI's syllabus paper by paper, the marks, placements, records and thesis",
-      books: ["mclinpsy-syllabus", "mclinpsy-books"] },
+      sub: "Your DIMHANS course: RCI's syllabus paper by paper, the case workup kit, and the books for each paper",
+      books: ["mclinpsy-syllabus", "mclinpsy-workup", "mclinpsy-books"] },
     { key: "biopsych", name: "Biopsych", short: "Biopsych",
       acc: "#C0462D", ink: "#A3361F", night: "#EC8E76",
       sub: "Neurons, the brain, neurotransmitters, sensation",
