@@ -474,3 +474,26 @@ html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article table > :first
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article table > caption + * > tr:first-child > :last-child { border-top-right-radius: 14px; }
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article thead + tbody > tr:first-child > td { border-top: 0; }
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article table caption { padding: 0 0 0.5em; font-family: "Inter", sans-serif; font-weight: 600; text-align: left; }
+
+/* The reading page, redone (Sihan, 12 Dec 2026: "The reading page is basic, manageable but basic"). Still data-up,
+   a preview at ?look=dash. A heavier chapter title, card labels in plain case instead of capitals, bullets and
+   numbers in the accent, tables without the second frame around them, a little more air between blocks. */
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article h1 { font-size: 2.15em; font-weight: 800; line-height: 1.08; letter-spacing: -0.038em; margin-bottom: 0.6em; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article h2 { font-size: 1.55em; font-weight: 750; margin-top: 2.3em; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article h3 { font-weight: 680; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article :is(p, ul, ol) { margin-top: 0; margin-bottom: 0.95em; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article li { margin: 0.32em 0; padding-left: 0.15em; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article li::marker { color: var(--k-acc); font-weight: 700; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article strong { font-weight: 650; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article :is(.co-h, .tb-bh, .traps-h, .px-h, .px-v) {
+  font-size: 0.86em; letter-spacing: -0.005em; text-transform: none; margin-bottom: 0.45em;
+}
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article :is(.callout, .tb-box, .tb-scan, .tb-inthis, .traps, .px-a, .px-w) {
+  padding: 1.05em 1.2em 1.1em; margin: 1.6em 0; line-height: 1.6;
+}
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article :is(.callout, .tb-box, .traps) li { margin: 0.25em 0; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article :is(.callout, .tb-box, .traps) > :last-child { margin-bottom: 0; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article .tw { border: 0; border-radius: 14px; margin: 1.5em 0; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article .tw > table { margin: 0; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article th { font-size: 0.84em; letter-spacing: 0; text-transform: none; }
+html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article table { font-size: 0.9em; line-height: 1.5; }

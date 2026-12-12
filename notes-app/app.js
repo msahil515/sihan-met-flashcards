@@ -178,11 +178,14 @@
     // word (which must fit the cover's width)
     var n = cp.t.length, lw = Math.max.apply(null, cp.t.split(/[\s\/]+/).map(textWidth));
     var fs = Math.min(n > 30 ? 1.1 : n > 16 ? 1.3 : 1.62, 7.3 / Math.max(lw, 1));
+    /* the upgrade's covers set the title left-aligned in Inter, a little wider than Cabin: own sizes (look.css) */
+    if (UP) fs = Math.min(n > 30 ? 1.3 : n > 16 ? 1.55 : 1.95, 8.2 / Math.max(lw, 1));
     var prog = "";
     if (P && P[e.slug] != null) {
       prog = '<span class="cv-prog"><b style="width:' + Math.round(100 * Math.min(1, P[e.slug])) + '%"></b></span>';
     }
-    return '<span class="cover' + (tiny ? " tiny" : w < 110 ? " small" : "") + '" style="--w:' + w + 'px;--c:' + g.acc + '" aria-hidden="true">' +
+    var tone = UP ? " v" + (g.list.indexOf(e) % 3) : "";   /* the upgrade: books in one subject in three shades of its colour */
+    return '<span class="cover' + (tiny ? " tiny" : w < 110 ? " small" : "") + tone + '" style="--w:' + w + 'px;--c:' + g.acc + '" aria-hidden="true">' +
       '<span class="cv-top"><span class="cv-mark">' + esc(g.short) + '</span></span>' +
       '<span class="cv-mid"><span class="cv-t" style="font-size:' + fs.toFixed(2) + 'em">' + esc(cp.t) + '</span>' +
         (cp.by ? '<span class="cv-by">' + esc(cp.by) + '</span>' : '') + '</span>' +
@@ -412,13 +415,12 @@
     SUBJECTS.forEach(function (g) {
       var pct = groupPct(g, P);
       h += '<section class="shelf" style="--i:' + (i++) + ';--c:' + g.acc + '"><div class="sh-h"><b><i></i>' + esc(g.name) + '</b>' +
-        '<em>' + (pct ? pct + "% read" : g.list.length + (g.list.length === 1 ? " book" : " books")) + '</em>' +
+        '<em>' + g.list.length + (g.list.length === 1 ? " book" : " books") + (pct ? ", " + pct + "% read" : "") + '</em>' +
         '<a href="#/s/' + g.key + '">See all' + icon("fwd") + '</a></div><div class="sh-row">' +
         byRecent(g.list).map(function (e) { return tile(e, P, "#/b/" + e.slug); }).join("") + '</div></section>';
     });
-    h += '<a class="arc" href="#/s/archive" style="--i:' + i + '">' + icon("box") + '<b>Archive</b><span>' + esc(ARCHIVE.sub) + '</span>' +
-      '<span class="fan">' + ARCHIVE.list.slice(0, 8).map(function (e) { return cover(e, 34, null, true); }).join("") +
-      (ARCHIVE.list.length > 8 ? '<span class="more">+' + (ARCHIVE.list.length - 8) + '</span>' : '') + '</span></a>';
+    h += '<a class="arc-row" href="#/s/archive" style="--i:' + i + '">' + icon("box") + '<span><b>Archive</b><small>' +
+      ARCHIVE.list.length + ' books from the entrance prep, every page kept</small></span>' + icon("fwd") + '</a>';
     shell("home", h, "home");
   }
   /* books you opened recently first (newest first), then the rest in shelf order */
@@ -438,8 +440,8 @@
   }
   function tile(e, P, href) {
     var st = bookState(e, P);
-    return '<a class="tile' + (st.done ? " done" : "") + '" href="' + href + '" title="' + esc(e.short) + '">' + cover(e, 112) +
-      '<span class="tl-bar"><b style="width:' + st.pct + '%"></b></span><span class="tl-st">' + st.label + '</span></a>';
+    return '<a class="tile' + (st.done ? " done" : "") + '" href="' + href + '" title="' + esc(e.short) + '">' + cover(e, 112, P) +
+      '<span class="tl-st">' + st.label + '</span></a>';
   }
   /* "Chapter 4: Neural conduction" or "4. Neural conduction" -> {n: "4", t: "Neural conduction"} */
   function splitNum(l) {
@@ -456,11 +458,11 @@
     return '<a class="cont" href="#/read/' + e.slug + '" style="' + cvars(e) + '" aria-label="' + (isLast ? "Resume " : "Open ") + esc(e.short) + '">' +
       '<span class="ct-cv">' + cover(e, 150) + '</span><span class="ct-txt">' +
         '<span class="ct-k">' + (isLast ? "Continue reading" : "Start here") + '</span>' +
-        '<span class="ct-t">' + esc(cp.t) + '</span>' + (cp.by ? '<span class="ct-by">' + esc(cp.by) + '</span>' : '') + chap +
-        '<span class="ct-prog"><span class="bar"><b style="width:' + st.pct + '%"></b></span>' +
-          '<span class="ct-pos"><span>' + pos + '</span><b>' + (P[e.slug] != null ? st.pct + "%" : "") + '</b></span></span>' +
-        '<span class="ct-go">' + (isLast ? "Resume" : "Start reading") + icon("fwd") + '</span>' +
-      '</span><span class="ct-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>' +
+        '<span class="ct-t">' + esc(cp.t) + '</span>' + (cp.by ? '<span class="ct-by">' + esc(cp.by) + '</span>' : '') + chap + '</span>' +
+      '<span class="ct-prog"><span class="bar"><b style="width:' + st.pct + '%"></b></span>' +
+        '<span class="ct-pos"><span>' + pos + '</span><b>' + (P[e.slug] != null ? st.pct + "%" : "") + '</b></span></span>' +
+      '<span class="ct-go">' + (isLast ? "Resume" : "Start reading") + icon("fwd") + '</span>' +
+      '<span class="ct-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>' +
         '<circle class="fl" cx="60" cy="60" r="52" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - st.pct / 100)).toFixed(1) + '"/></svg>' +
         '<b>' + st.pct + '%</b><small>of the book</small></span></a>';
   }
@@ -823,6 +825,7 @@
     FRAME.addEventListener("load", onFrameLoad);
 
     $("tocBtn").addEventListener("click", function () { openPanel("toc"); });
+    if (UP) document.querySelector(".rb-title").addEventListener("click", function () { openPanel("toc"); });
     $("findBtn").addEventListener("click", function () { openPanel("find"); });
     $("aaBtn").addEventListener("click", function () { document.body.classList.toggle("aa-open"); paintLayoutSeg(); });
     $("fsBtn").addEventListener("click", toggleFS);
@@ -933,7 +936,7 @@
     var gap, ph;
     if (NCOLS === 1) {
       ph = Math.round(Math.min(96, Math.max(34, W * 0.085)));
-      ph = Math.max(ph, Math.round((W - 760) / 2));
+      ph = Math.max(ph, Math.round((W - (UP ? 660 : 760)) / 2));   /* the upgrade: a shorter line, about 75 characters */
       gap = ph + 12;
     } else {
       gap = Math.round(Math.min(110, Math.max(58, W * 0.072)));
