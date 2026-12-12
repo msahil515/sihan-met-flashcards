@@ -46,7 +46,7 @@
   function home() {
     var today = ymd(new Date()), h = "";
     var due = DUE.filter(function (x) { return x.date >= today; });
-    h += '<section class="card due"><h2>Coming up</h2>';
+    h += '<section class="card due"><h2>Coming up</h2><p class="offl" id="offl" hidden><i></i><span></span></p>';
     due.forEach(function (x) {
       h += '<div class="dueitem"><span class="when">' + esc(x.date === today ? "Today" : niceDate(x.date)) + "</span>" +
         "<b>" + esc(x.t) + "</b><p>" + esc(x.d) + "</p></div>";
@@ -63,6 +63,24 @@
     });
     h += '<section class="grp">' + row("#/p/rules", "Rules", PAGE.rules.title) + "</section>";
     return h;
+  }
+
+  /* "Offline ready" (DIMHANS has no internet): asks the service worker whether every file the app needs is saved on this phone */
+  function offline() {
+    var el = document.getElementById("offl");
+    if (!el || !("serviceWorker" in navigator)) return;
+    function show(ok, text) { el.hidden = false; el.classList.toggle("ok", ok); el.lastChild.textContent = text; }
+    show(false, "Saving for offline");
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg.active) return;
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function (e) {
+        if (!document.getElementById("offl")) return;
+        if (e.data && e.data.ready) show(true, "Offline ready: saved on this phone");
+        else show(false, "Not saved for offline yet. Open once on wifi");
+      };
+      reg.active.postMessage("ready?", [ch.port2]);
+    });
   }
 
   /* ---------- one paper: units, then its notes, then its books ---------- */
@@ -306,6 +324,7 @@
     else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : toolsTab(); }
     else h = home();
     main.innerHTML = h;
+    if (tab === "home" && a[0] !== "p") offline();
     document.querySelectorAll(".tabs a").forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-t") === tab); });
     if (location.hash !== lastHash && !r.opts.u && !r.opts.b) window.scrollTo(0, 0);
     lastHash = location.hash;
