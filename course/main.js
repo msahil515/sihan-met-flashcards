@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var C = window.COURSE, main = document.getElementById("main");
-  var NOTES = "/sihan-met-flashcards/notes-app/", TEXTBOOKS = "https://msahil515.github.io/sihan-psych-notes/";
+  var NOTES = "/sihan-met-flashcards/notes-app/", TEXTBOOKS = "/sihan-psych-notes/";
   var DAY = 864e5, HOUR = 36e5, MIN = 6e4;
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PAGE = {};
@@ -90,7 +90,7 @@
     PAPERS.forEach(function (id) { h += paperSec(id); });
     h += rest();
     h += '<footer class="foot"><div class="in-w"><a href="' + notesLink("mclinpsy-syllabus") + '" target="_blank" rel="noopener">RCI syllabus</a>' +
-      '<a href="' + NOTES + '" target="_blank" rel="noopener">Notes app</a><a href="' + TEXTBOOKS + '" target="_blank" rel="noopener">Textbooks</a></div></footer>';
+      '<a href="' + NOTES + '" target="_blank" rel="noopener">Notes app</a><a href="' + TEXTBOOKS + '">Textbooks</a></div></footer>';
     return h;
   }
   function paperSec(id) {
@@ -202,9 +202,9 @@
   function bookItem(e, kind) {
     var h = '<li class="bk" data-t="' + esc(e.t) + '">';
     if (kind === "have") {
-      h += '<a href="' + TEXTBOOKS + (e.tb ? "#book=" + e.tb : "") + '" target="_blank" rel="noopener"><b>' + esc(e.t) + "</b>" +
+      h += '<a href="' + TEXTBOOKS + (e.tb ? "#book=" + e.tb : "") + '"><b>' + esc(e.t) + "</b>" +
         (e.by ? ' <span class="by">' + esc(e.by) + "</span>" : "") +
-        '<span class="ed">In Textbooks' + (e.ed ? ": " + esc(e.ed) : "") + " &#8599;</span></a>";
+        '<span class="ed">In Textbooks' + (e.ed ? ": " + esc(e.ed) : "") + " &#8250;</span></a>";
     } else if (kind === "free") {
       h += '<a href="' + esc(e.url) + '" target="_blank" rel="noopener"><b>' + esc(e.t) + "</b>" +
         (e.by ? ' <span class="by">' + esc(e.by) + "</span>" : "") +
@@ -293,7 +293,7 @@
       h += '<section class="grp" style="' + col(LOOK[p.id][0]) + '"><p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + '.</b></span></p>' +
         '<h2><a href="#/p/' + p.id + '">' + esc(LOOK[p.id][1]) + ".</a></h2>" + booksFor(p.id, true) + "</section>";
     });
-    h += '<div class="acts" style="' + col(TABC.books) + '"><a class="btn" href="' + TEXTBOOKS + '" target="_blank" rel="noopener">Open the Textbooks app</a></div></div>';
+    h += '<div class="acts" style="' + col(TABC.books) + '"><a class="btn" href="' + TEXTBOOKS + '">Open the Textbooks app</a></div></div>';
     if (opts.b) setTimeout(function () { spot(opts.b); }, 0);
     return h;
   }

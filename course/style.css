@@ -35,6 +35,12 @@ button { font: inherit; }
   background: rgba(118, 118, 128, .24); color: #c7c7cc; font-size: 15px; cursor: pointer; }
 .srch svg, .sd-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; flex: none; }
 
+/* going into Textbooks (same site, same tab): its top bar and tabs take this bar's and tabs' place without a jump, the
+   page under them cross-fades (Chrome's cross-page view transition; Textbooks opts in too) */
+@view-transition { navigation: auto; }
+.lnav { view-transition-name: mtop; }
+.tabbar { view-transition-name: mctab; }
+
 /* ---------- bottom tab bar: only four ---------- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px);
   background: rgba(14, 14, 16, .86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(255, 255, 255, .13); }
