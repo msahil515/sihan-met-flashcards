@@ -160,3 +160,53 @@ mark { background: var(--acc-soft); color: inherit; border-radius: 3px; padding:
   text-decoration: none; color: var(--ink); font-weight: 650; line-height: 1.35; }
 .tnav a span { display: block; font: 700 11.5px var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; }
 .tnav a.nx { text-align: right; }
+
+/* logbook (item 3) */
+.lb .btn { border: 0; font: 700 15px var(--sans); cursor: pointer; }
+.lb .btn.ghost { background: none; color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc); }
+.lb-priv { font-size: 14.5px; color: var(--ink2); background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 8px; padding: 9px 12px; margin: 0 0 12px; }
+.lb-add, .lb-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.lb-add .btn { flex: 1 1 140px; text-align: center; margin: 0; }
+.lb-acts .btn { margin: 0; }
+.lb-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+.lb-stats div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.lb-stats b { display: block; font-size: 24px; line-height: 1.1; }
+.lb-stats span { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.lb-stats .lb-warn b { color: var(--warn); }
+@media (max-width: 600px) { .lb-stats { grid-template-columns: 1fr 1fr; } }
+.lb-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
+.lb-box h2 { font-size: 15px; }
+.lb-rec { padding: 8px 0; border-top: 1px solid var(--border); }
+.lb-rec b { display: block; }
+.lb-rec span { font-size: 13.5px; color: var(--muted); }
+.lb-rec i { font-style: normal; font-weight: 600; margin-right: 8px; white-space: nowrap; }
+.lb-rec i.ok { color: var(--acc); }
+.lb-rec i.no { color: var(--warn); }
+p.lb-warn { color: var(--warn); }
+.lb-core summary { cursor: pointer; font-weight: 700; color: var(--acc); }
+.lb-core ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.lb-core li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+.lb-core li a { color: var(--ink); text-decoration: none; }
+.lb-core li span { color: var(--muted); white-space: nowrap; }
+.lb-core li.ok span { color: var(--acc); font-weight: 600; }
+.lb-chips { display: flex; gap: 6px; overflow-x: auto; margin: 4px 0 6px; padding-bottom: 2px; }
+.lb-chips button { flex: none; border: 1px solid var(--border); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 14px var(--sans); cursor: pointer; }
+.lb-chips button span { color: var(--muted); font-weight: 500; }
+.lb-chips button[aria-pressed="true"] { background: var(--acc); color: var(--bg); border-color: var(--acc); }
+.lb-chips button[aria-pressed="true"] span { color: inherit; }
+.lb-m { font: 700 12.5px var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px 2px; }
+.lb-item { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "k t d" "k x s"; column-gap: 10px; align-items: center;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; color: var(--ink); text-decoration: none; }
+.lb-item b { grid-area: t; font-weight: 650; }
+.lb-k { grid-area: k; font: 700 12px var(--sans); border-radius: 8px; padding: 5px 8px; min-width: 64px; text-align: center; background: var(--acc-soft); color: var(--acc); }
+.lb-k.k-test { background: var(--panel-2); color: var(--ink2); }
+.lb-k.k-ther { background: var(--warn-soft); color: var(--warn); }
+.lb-d { grid-area: d; font-size: 13px; color: var(--muted); text-align: right; }
+.lb-x { grid-area: x; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.lb-s { grid-area: s; font: 600 12.5px var(--sans); color: var(--warn); text-align: right; white-space: nowrap; }
+.lb-s.ok { color: var(--acc); }
+.lb-empty { color: var(--muted); padding: 10px 2px; }
+.lb-form .lb-chk { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; }
+.lb-form .lb-chk input { display: inline-block; width: 22px; height: 22px; margin: 0; flex: none; }
+.lb-err { color: #fff; background: #B3261E; border-radius: 9px; padding: 8px 12px; font-weight: 600; }
+.lb-del { margin-left: auto !important; }

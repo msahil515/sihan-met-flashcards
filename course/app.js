@@ -187,6 +187,7 @@
 
   /* ---------- Tools ---------- */
   var TOOLS = [
+    { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
@@ -219,6 +220,12 @@
     h += '<p class="small">All 21 cards are also one book in Notes: <a href="' + notesLink("mclinpsy-tests", t.id) +
       '" target="_blank" rel="noopener">Test Cards: the 21 Core Tests</a></p></article>';
     return h;
+  }
+  /* item 3: the logbook (logbook.js, shared with the new look; stays on this phone) */
+  function logbook(parts) {
+    var v = window.LOGBOOK.view(parts);
+    return '<div class="crumb"><a href="#/tools">Tools</a> / ' + (v.title === "Logbook" ? "Logbook" : '<a href="#/tools/log">Logbook</a> / ' + esc(v.title)) +
+      "</div><h1>" + esc(v.title) + "</h1>" + (v.lead ? '<p class="lead">' + esc(v.lead) + "</p>" : "") + '<div class="lb">' + v.html + "</div>";
   }
   function calc() {
     var h = '<div class="crumb"><a href="#/tools">Tools</a> / Calculators</div><h1>Age and quotient calculators</h1>';
@@ -354,7 +361,7 @@
     if (a[0] === "p") h = paper(a[1], r.opts);
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
     else h = home();
     main.innerHTML = h;
     if (tab === "home" && a[0] !== "p") offline();

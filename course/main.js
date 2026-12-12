@@ -298,6 +298,7 @@
     return h;
   }
   var TOOLS = [
+    { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
@@ -330,6 +331,14 @@
       (prev ? row("#/tools/tests/" + prev.id, TABC.tools, "Previous: " + prev.n + ". " + prev.t, "") : "") +
       row(notesLink("mclinpsy-tests", t.id), TABC.tools, "All 21 cards as one book in Notes", "Test Cards: the 21 Core Tests", true) + "</div></div></div>";
     return h;
+  }
+  /* item 3: the logbook (logbook.js, shared with the old look; stays on this phone) */
+  function logbook(parts) {
+    var v = window.LOGBOOK.view(parts), list = v.title === "Logbook";
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w">' +
+      (list ? '<a class="back" href="#/tools">&#8249; Tools</a>' : '<a class="back" href="#/tools/log">&#8249; Logbook</a>') +
+      '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
+      '</div></header><div class="in-w body lb">' + v.html + "</div></div>";
   }
   function calc() {
     var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
@@ -518,7 +527,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
     document.querySelectorAll(".tabbar a").forEach(function (t) {
