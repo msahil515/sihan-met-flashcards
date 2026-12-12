@@ -15,12 +15,22 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preload" href="fonts/literata-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cabin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- the M.Clin.Psy app's look (look.css), a preview at ?look=dash until Sihan says yes -->
+<script>if (/[?&]look=dash(&|$)/.test(location.search)) document.documentElement.classList.add("dash");</script>
 <!-- Day / Night before the stylesheet, so the first paint is already right -->
 <script src="book-skin.js"></script>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="app"></div>
+<!-- the M.Clin.Psy app's four tabs (shown only in its look): Home goes back to the app, Notes is here -->
+<nav class="mctab" aria-label="M.Clin.Psy">
+  <a href="/sihan-met-flashcards/course/#/" target="_blank" rel="noopener" style="--c:#ff7b47"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Home</a>
+  <a href="#/" aria-current="page" style="--c:#ffd60a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5l4 4V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h7"/></svg>Notes</a>
+  <a href="/sihan-met-flashcards/course/#/books" target="_blank" rel="noopener" style="--c:#5ac8fa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2 2 0 0 1 7 3.5h12v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h12v-4"/></svg>Books</a>
+  <a href="/sihan-met-flashcards/course/#/tools" target="_blank" rel="noopener" style="--c:#b98cff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8 7h8v3H8zM8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></svg>Tools</a>
+</nav>
 
 <script src="app.js"></script>
 <script>

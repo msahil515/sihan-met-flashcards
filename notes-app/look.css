@@ -1,0 +1,170 @@
+/* Notes in the M.Clin.Psy app's look (Sihan, 12 Dec 2026: "there is no continuity or consistency in the design when I
+   switch over to any of the books or notes"). Same tokens as course/style.css: black, Inter, one orange accent, the
+   blurred top bar and the same four tabs at the bottom (Home, Notes, Books, Tools), where Home takes you back to the
+   M.Clin.Psy app. Every rule is scoped to html.dash, so the app looks exactly as before until that class is on
+   (index.html turns it on for ?look=dash while this is a preview). Reading pages: reader.css, html[data-look="dash"]. */
+
+@font-face { font-family: "Inter"; src: url("fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* only the new look has these two */
+.mctab, .rb-home { display: none; }
+
+html.dash {
+  --canvas: #000; --surface: #141416; --surface-2: #1d1d20; --line: #2c2c30;
+  --ink: #f5f5f7; --ink-2: #c7c7cc; --muted: #8e8e93;
+  --green: #0b0b0c; --green-2: #141416; --green-ink: #f5f5f7; --green-mut: #a1a1a6; --brass: #ff7b47;
+  --acc: #ff7b47; --nav: 54px; --tab: calc(62px + env(safe-area-inset-bottom, 0px));
+  --gut: max(18px, calc((100vw - 1124px) / 2));
+  --serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark; background: #000;
+}
+/* the reading page follows Day / Night; everything around it stays black */
+html.dash[data-mode="dark"] { --page: #000; --page-ink: #f5f5f7; --page-mut: #8e8e93; }
+html.dash[data-mode="light"] { --page: #f7f6f2; --page-ink: #1d1d1f; --page-mut: #6e6e73; }
+html.dash body { background: #000; color: var(--ink); font-family: var(--sans); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
+html.dash :focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+
+/* ---------- the top bar: same as the M.Clin.Psy app's, on every screen size ---------- */
+html.dash .mtop {
+  display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 25;
+  height: auto; min-height: calc(var(--nav) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) var(--gut) 0;
+  margin: 0 calc(-1 * var(--gut)) 26px;
+  background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+html.dash .mtop b { flex: 1; font: 600 20px/1 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+html.dash .mtop .rb { color: var(--ink); border-radius: 999px; }
+html.dash .mtop #navBtn { margin-left: -10px; }
+html.dash .mtop a.rb[href="#/search"] {
+  gap: 9px; height: 40px; padding: 0 16px 0 13px; background: rgba(118, 118, 128, .24); color: #c7c7cc;
+  font: 400 15px/1 var(--sans);
+}
+html.dash .mtop a.rb[href="#/search"]::after { content: "Search"; }
+html.dash .mtop a.rb[href="#/search"] .ic { width: 18px; height: 18px; stroke-width: 2.2; }
+@media (min-width: 700px) { html.dash .mtop a.rb[href="#/search"] { min-width: 240px; justify-content: flex-start; } }
+
+/* ---------- the four tabs at the bottom: the M.Clin.Psy app's own ---------- */
+html.dash .mctab {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(14, 14, 16, .86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, .13);
+}
+html.dash .mctab a { flex: 1 1 0; max-width: 160px; height: 61px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #98989d; text-decoration: none; font: 600 12px/1 var(--sans); letter-spacing: 0; }
+html.dash .mctab svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.dash .mctab a[aria-current="page"] { color: var(--c); }
+html.dash .mctab a[aria-current="page"] svg { filter: drop-shadow(0 0 8px var(--c)); }
+html.dash body.reading .mctab { display: none; }
+
+/* ---------- the side rail is a drawer on every screen size, opened from the top bar ---------- */
+html.dash .shell { display: block; }
+html.dash .side {
+  position: fixed; z-index: 50; left: 0; top: 0; bottom: 0; height: auto; width: min(300px, 84vw);
+  padding-top: calc(26px + env(safe-area-inset-top, 0px)); background: #0b0b0c; border-right: 1px solid rgba(255, 255, 255, .1);
+  transform: translateX(-104%); transition: transform .26s cubic-bezier(.2, .7, .2, 1);
+}
+html.dash .s-foot { width: min(300px, 84vw); z-index: 51; background: #0b0b0c; border-top-color: rgba(255, 255, 255, .1);
+  transform: translateX(-104%); transition: transform .26s cubic-bezier(.2, .7, .2, 1); }
+html.dash body.nav-open .side, html.dash body.nav-open .s-foot { transform: none; }
+html.dash .navscrim { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .2s; }
+html.dash body.nav-open .navscrim { opacity: 1; pointer-events: auto; }
+html.dash .s-logo { color: var(--acc); }
+html.dash .s-name { font: 600 22px/1.05 var(--sans); letter-spacing: -.015em; }
+html.dash .s-search { border-radius: 999px; background: rgba(118, 118, 128, .24); color: #c7c7cc; }
+html.dash .s-item { border-radius: 12px; font-weight: 500; }
+html.dash .s-item.on { background: rgba(255, 255, 255, .1); }
+html.dash .s-item.on .ic { color: var(--acc); }
+html.dash .s-sw { width: 9px; height: 9px; border-radius: 50%; margin: 0 8px 0 7px; box-shadow: 0 0 8px var(--c); }
+html.dash .s-label { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 600; }
+html.dash .s-foot .seg button.on { background: var(--acc); color: #000; }
+/* the Update button lives in the drawer's foot, out of the way of the tabs */
+html.dash body:not(.nav-open):not(.reading) #met-force-sync-btn { display: none; }
+html.dash body.nav-open #met-force-sync-btn { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: transparent;
+  color: var(--ink); border-color: rgba(255, 255, 255, .22); box-shadow: none; font-family: var(--sans); z-index: 2147483646; }
+
+/* ---------- screens ---------- */
+html.dash .main { padding: 0 var(--gut) calc(var(--tab) + 48px); }
+html.dash .main.split {
+  display: grid; grid-template-columns: calc(var(--gut) + 400px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh; height: 100svh; padding: 0;
+}
+html.dash .main.split .mtop { grid-column: 1 / -1; margin: 0; }
+html.dash .blist { padding: 26px 18px calc(var(--tab) + 40px) var(--gut); border-right-color: var(--line); }
+html.dash .detail { padding: 34px var(--gut) calc(var(--tab) + 40px) 46px; }
+@media (max-width: 899px) {
+  html.dash .main.split { display: block; height: auto; padding: 0 var(--gut) calc(var(--tab) + 48px); }
+  html.dash .main.split .mtop { margin: 0 calc(-1 * var(--gut)) 18px; }
+  html.dash .blist, html.dash .detail { padding: 0; }
+}
+
+/* type: Inter everywhere, tight like the M.Clin.Psy app; no fake italics */
+html.dash .hero-by, html.dash .cv-by, html.dash .br-by, html.dash .d-by { font-style: normal; font-family: var(--sans); color: var(--muted); }
+html.dash .hero-t, html.dash .d-info h1, html.dash .bl-h h1 { font-weight: 700; letter-spacing: -.03em; }
+html.dash .recent h2, html.dash .sect-h, html.dash .d-h { font: 700 clamp(26px, 3.6vw, 34px)/1.1 var(--sans); letter-spacing: -.03em; margin-bottom: 18px; }
+html.dash .subj-h b, html.dash .arc > b { font-weight: 700; letter-spacing: -.02em; }
+html.dash .br-t, html.dash .sr-t, html.dash .ph-t { font-weight: 600; letter-spacing: -.015em; }
+html.dash .d-blurb, html.dash .sr-snip, html.dash .d-toc a, html.dash .fh-s { font-family: var(--sans); }
+html.dash .hero-k, html.dash .bl-shelf { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+/* cards: dark tiles with a glow of the book's own colour, like the paper sections */
+html.dash .hero {
+  border: 0; border-radius: 22px;
+  background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--c) 26%, transparent), transparent 62%), #141416;
+}
+html.dash .subj { border: 0; border-radius: 18px; background: rgba(28, 28, 32, .9); }
+html.dash .subj:hover { background: rgba(40, 40, 46, .95); }
+html.dash .subj::before { width: 3px; }
+html.dash .arc { border: 1px dashed #3a3a3e; border-radius: 18px; }
+html.dash .brow { border-radius: 16px; }
+html.dash .brow.on { background: rgba(28, 28, 32, .9); box-shadow: none; }
+/* covers are pictures of the books: they keep their printed type, which app.js measures to fit each title */
+html.dash .cover { --sans: "Cabin", system-ui, sans-serif; --serif: "Literata", Georgia, serif; }
+html.dash .cv-by { font-family: var(--serif); font-style: italic; color: #5A5A52; }
+html.dash .sv-bar { border: 0; border-radius: 999px; background: rgba(118, 118, 128, .24); }
+html.dash .sv-bar input { font: 400 20px/1 var(--sans); }
+html.dash .sv-try a { border-radius: 999px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); color: #e5e5ea; }
+html.dash mark { background: none; color: var(--acc); }
+html.dash .bar { background: #2c2c30; }
+html.dash .d-toc .here a { background: rgba(28, 28, 32, .9); box-shadow: inset 3px 0 0 var(--c); }
+
+/* buttons: the M.Clin.Psy app's pills, one orange */
+html.dash .btn { height: 48px; border-radius: 999px; border: 0; background: transparent; color: var(--acc);
+  box-shadow: inset 0 0 0 1.5px var(--acc); font: 600 16px/1 var(--sans); }
+html.dash .btn:hover { background: rgba(255, 123, 71, .1); }
+html.dash .btn-fill, html.dash .btn-fill:hover { background: var(--acc); color: #000; box-shadow: none; filter: none; }
+html.dash .seg { background: rgba(118, 118, 128, .24); border-radius: 999px; }
+html.dash .seg button { border-radius: 999px; }
+html.dash .seg button.on { background: var(--acc); color: #000; }
+
+/* ---------- the reader: same blurred black bars, over a black page (or the Day page) ---------- */
+html.dash .rbar { background: rgba(0, 0, 0, .78); color: #f5f5f7; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html.dash .rtop { height: calc(60px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid rgba(255, 255, 255, .14); }
+html.dash .rbot { border-top: 1px solid rgba(255, 255, 255, .13); padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(74px + env(safe-area-inset-bottom, 0px)); }
+html.dash[data-mode="light"] .rbar { background: rgba(16, 16, 18, .95); }
+html.dash .rbar .rb { color: #f5f5f7; border-radius: 999px; }
+html.dash .rbar .rb:hover, html.dash .rbar .rb.on { background: rgba(255, 255, 255, .1); }
+html.dash .rb-aa { font: 600 17px/1 var(--sans); }
+html.dash .rb-title b { font: 600 16px/1.2 var(--sans); letter-spacing: -.01em; }
+html.dash .rb-title span, html.dash .rnav, html.dash .scrub-lab { color: #a1a1a6; }
+html.dash .scrub-lab b { color: #f5f5f7; }
+html.dash .scrub { --c: var(--acc); }
+html.dash .ticks i { background: rgba(255, 255, 255, .28); }
+html.dash .scrub input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--acc) var(--fill, 0%), rgba(255, 255, 255, .16) var(--fill, 0%)); }
+html.dash .scrub input[type=range]::-webkit-slider-thumb { background: #000; box-shadow: 0 0 8px rgba(255, 123, 71, .6); }
+html.dash .rb-home { display: inline-flex; color: var(--acc) !important; }
+html.dash body.mode-scroll .stage { top: calc(60px + env(safe-area-inset-top, 0px)); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+html.dash .fo { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+html.dash .panel, html.dash .aa { background: #1c1c1e; color: var(--ink); }
+html.dash .aa { border-radius: 22px; border: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+html.dash .p-tabs button.on { background: rgba(255, 255, 255, .1); box-shadow: none; }
+html.dash .toc a.active { background: rgba(255, 123, 71, .12); box-shadow: inset 3px 0 0 var(--acc); }
+html.dash .find-bar { border: 0; border-radius: 999px; background: rgba(118, 118, 128, .24); }
+html.dash .aa-upd { border-radius: 999px; }
+html.dash .scrim { background: rgba(0, 0, 0, .6); }
+@media (max-width: 600px) {
+  html.dash .rtop .rb > span { display: none; }
+  html.dash .rtop .rb { padding: 0 9px; min-width: 40px; }
+  html.dash .rb-title { padding: 0 4px; }
+}

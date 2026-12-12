@@ -684,6 +684,7 @@
         '<div class="hint" id="turnHint">Tap the right edge or swipe to turn. Tap the middle for the menu.<br>Underlined words show their definition when tapped.</div>' +
       '</div>' +
       '<header class="rbar rtop">' +
+        '<a class="rb rb-home" href="/sihan-met-flashcards/course/#/" target="_blank" rel="noopener" aria-label="M.Clin.Psy app">' + icon("home") + '</a>' +
         '<a class="rb" id="backBtn" href="#/b/' + slug + '" aria-label="Back to ' + esc(g.name) + '">' + icon("back") + '<span>' + esc(g.short) + '</span></a>' +
         '<button class="rb" type="button" id="tocBtn" aria-label="Contents">' + icon("list") + '<span>Contents</span></button>' +
         '<div class="rb-title"><b>' + esc(cp.t) + '</b><span id="secLab">' + esc(cp.by || g.name) + '</span></div>' +

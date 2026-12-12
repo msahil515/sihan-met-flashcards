@@ -1,44 +1,6 @@
 <!doctype html>
-<html lang="en" class="js">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>M.Clin.Psy</title>
-<meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<nav class="lnav" aria-label="Top">
-  <div class="in-w">
-    <a class="ttl" href="#/">M.Clin.Psy</a>
-    <button class="srch" id="srch" type="button" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span></button>
-  </div>
-</nav>
-<main id="main"></main>
-<nav class="tabbar" aria-label="Sections">
-  <a href="#/" data-t="home" style="--c:#ff7b47"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Home</a>
-  <a href="#/notes" data-t="notes" style="--c:#ffd60a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5l4 4V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h7"/></svg>Notes</a>
-  <a href="#/books" data-t="books" style="--c:#5ac8fa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2 2 0 0 1 7 3.5h12v14H7a2 2 0 0 0-2 2z"/><path d="M5 19.5a2 2 0 0 0 2 2h12v-4"/></svg>Books</a>
-  <a href="#/tools" data-t="tools" style="--c:#b98cff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8 7h8v3H8zM8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></svg>Tools</a>
-</nav>
-<div class="sd" id="sd" role="dialog" aria-modal="true" aria-label="Search" hidden>
-  <div class="sd-in">
-    <div class="sd-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="q" type="search" placeholder="Search topics, tests, books" autocomplete="off" enterkeyhint="search"><button class="sd-x" id="sdx" type="button">Close</button></div>
-    <div class="sd-res" id="sdres"></div>
-  </div>
-</div>
-<script src="data.js"></script>
-<script src="logbook.js"></script>
-<script src="brain.js"></script>
-<script src="main.js"></script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
-}
-</script>
-</body>
-</html>
+<!-- the new look went live on 12 Dec: the old preview link opens the app itself -->
+<script>location.replace("./" + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=./"></noscript>

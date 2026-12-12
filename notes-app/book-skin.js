@@ -9,14 +9,17 @@
 (function () {
   "use strict";
 
-  var KEY = "lib:theme";                 // "auto" | "day" | "night"; absent = auto
   var root = document.documentElement;
+  // the M.Clin.Psy app's look (html.dash) keeps its own setting and starts on Night, to match the app (Sihan, 12 Dec)
+  var DASH = root.classList.contains("dash");
+  var KEY = DASH ? "lib:theme-dash" : "lib:theme";  // "auto" | "day" | "night"; absent = auto (Night in the new look)
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
   function pref() {
     var v;
     try { v = localStorage.getItem(KEY); } catch (e) { v = null; }
-    return v === "day" || v === "night" ? v : "auto";
+    if (v === "day" || v === "night" || v === "auto") return v;
+    return DASH ? "night" : "auto";
   }
   function mode() {
     var p = pref();
@@ -27,8 +30,9 @@
   function paintRoot() {
     root.setAttribute("data-book", "on");
     root.setAttribute("data-mode", mode());
+    if (DASH) root.setAttribute("data-look", "dash");
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", mode() === "dark" ? "#0B120F" : "#1F3A32");
+    if (m) m.setAttribute("content", DASH ? "#000000" : mode() === "dark" ? "#0B120F" : "#1F3A32");
   }
 
   /* Copy the look onto a reader iframe's document (same origin). Safe to
@@ -39,6 +43,7 @@
     if (!doc || !doc.documentElement) return;
     doc.documentElement.setAttribute("data-book", "on");
     doc.documentElement.setAttribute("data-mode", root.getAttribute("data-mode"));
+    if (DASH) doc.documentElement.setAttribute("data-look", "dash");
   }
 
   function refresh() {

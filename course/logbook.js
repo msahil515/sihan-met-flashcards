@@ -4,7 +4,7 @@
    and all 21 core tests before the Year 1 exams.
    Privacy: initials and the hospital reg no only, never a name (the form refuses more than 4 letters of initials).
    Everything stays in this phone's localStorage under one key that sync.js never touches; nothing is sent anywhere.
-   Backup = a file he saves himself. Both looks (app.js, main.js) call LOGBOOK.view(parts) and wrap it in their own header. */
+   Backup = a file he saves himself. main.js calls LOGBOOK.view(parts) and wraps it in its own header. */
 (function () {
   "use strict";
   var KEY = "mclinpsy-logbook-v1", C = window.COURSE || {}, TESTS = C.tests || [], TNAME = {};
