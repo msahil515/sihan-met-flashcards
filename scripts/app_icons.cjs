@@ -3,6 +3,7 @@
      Notes (the Library, notes-app/)          gold
      Psych Arcade (Name Lock app + APK)       orange
      Textbooks (sihan-psych-notes repo)       blue
+     M.Clin.Psy (the course app, course/)     teal (added 11 Dec 2026)
    Run: NODE_PATH=~/node_modules node scripts/app_icons.cjs   (needs playwright-core + its Chromium)
    Then rebuild the Name Lock APKs (namelock-app/build.py, phone and --tab) and the Textbook Library
    (sihan-psych-notes: scripts/build.py copies scripts/icons/ into docs/). */
@@ -14,7 +15,7 @@ const ROOT = path.resolve(__dirname, "..");
 const NOTES_REPO = path.join(process.env.HOME, "sihan-repos", "sihan-psych-notes");
 const M = 2048; // master size; every output is scaled down from it
 
-const TINT = { gold: [255, 196, 84], orange: [255, 128, 44], blue: [92, 156, 255] };
+const TINT = { gold: [255, 196, 84], orange: [255, 128, 44], blue: [92, 156, 255], teal: [64, 214, 176] };
 
 // kind "full": dark square with the brain inside the maskable safe circle (any + maskable + apple-touch)
 // kind "fg" / "bg": the two layers of the Android adaptive icon (108dp, safe circle 66dp)
@@ -28,6 +29,9 @@ const OUT = [
   ["orange", "bg", [["namelock-app/res/drawable-nodpi/ic_bg.png", 432]]],
   ["blue", "full", [[path.join(NOTES_REPO, "scripts/icons/icon-512.png"), 512],
     [path.join(NOTES_REPO, "scripts/icons/icon-192.png"), 192]]],
+  ["teal", "full", [["course/icons/icon-512.png", 512], ["course/icons/icon-192.png", 192],
+    ["course/icons/icon-512-maskable.png", 512], ["course/icons/icon-192-maskable.png", 192],
+    ["course/icons/apple-touch-icon.png", 180]]],
 ];
 
 const PAGE = `<!doctype html><body style="margin:0;background:#000">

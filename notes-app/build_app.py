@@ -61,6 +61,9 @@ BOOKS = [
     dict(slug="mclinpsy-syllabus", shelf="course", kind="merged", search_cap=40000,
          short="RCI Syllabus: M.Clin.Psy, Paper by Paper",
          blurb="The official RCI syllabus for your DIMHANS course (Master in Clinical Psychology, course code 0211), read off RCI's own 40-page PDF: all six theory papers unit by unit with the full topic lists, the 21 core tests, Clinical Placements I and II, the psychodiagnostic and therapy record formats, the thesis format, the marks for both years, attendance and leave, and what the document leaves to RGUHS."),
+    dict(slug="mclinpsy-books", shelf="course", kind="merged", search_cap=20000,
+         short="M.Clin.Psy Books, Paper by Paper",
+         blurb="What to get for each paper of the course: the must-have books in their latest editions (two have new names now), the ones already in the Textbooks app, the free WHO and government texts, and RCI's own full reference list paper by paper. The same list as the Books tab in the M.Clin.Psy app."),
     # --- Exam Plans & Syllabus: old prep-site reading pages, moved here 3 Dec 2026 (kind "page", see main()) ---
     dict(slug="dimhans-plan", shelf="plans", kind="page", src="dimhans",
          short="DIMHANS: Plan to 7 Dec, then the Interview",
