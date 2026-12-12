@@ -1,8 +1,9 @@
 /* Notes in the M.Clin.Psy app's look (Sihan, 12 Dec 2026: "there is no continuity or consistency in the design when I
    switch over to any of the books or notes"). Same tokens as course/style.css: black, Inter, one orange accent, the
    blurred top bar and the same four tabs at the bottom (Home, Notes, Books, Tools), where Home takes you back to the
-   M.Clin.Psy app. Every rule is scoped to html.dash, so the app looks exactly as before until that class is on
-   (index.html turns it on for ?look=dash while this is a preview). Reading pages: reader.css, html[data-look="dash"]. */
+   M.Clin.Psy app. Every rule is scoped to html.dash, which index.html always turns on (live since Sihan said yes,
+   12 Dec 2026). The upgrade at the end is scoped to html.up, on only with ?look=dash while it is a preview.
+   Reading pages: reader.css, html[data-look="dash"]. */
 
 @font-face { font-family: "Inter"; src: url("fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
@@ -127,6 +128,7 @@ html.dash .sv-bar input { font: 400 20px/1 var(--sans); }
 html.dash .sv-try a { border-radius: 999px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); color: #e5e5ea; }
 html.dash mark { background: none; color: var(--acc); }
 html.dash .bar { background: #2c2c30; }
+html.dash .d-toc .here a { background: rgba(28, 28, 32, .9); box-shadow: inset 3px 0 0 var(--c); }
 
 /* buttons: the M.Clin.Psy app's pills, one orange */
 html.dash .btn { height: 48px; border-radius: 999px; border: 0; background: transparent; color: var(--acc);
@@ -173,126 +175,127 @@ html.dash .scrim { background: rgba(0, 0, 0, .6); }
    Home opens on one big Continue reading card, then shelves of covers with a progress bar on each
    (the ones you opened recently first); chapter lists with a bar per chapter and a tick when it is
    done; a thin progress line over the page; screens and pages ease in instead of popping.
+   Scoped to html.up: a preview at ?look=dash until Sihan says yes to it (index.html).
    ============================================================ */
 
 /* ---------- Continue reading: the whole card is one tap back in ---------- */
-html.dash .cont {
+html.up .cont {
   position: relative; display: flex; gap: 30px; align-items: center; margin: 0 0 42px; padding: 28px;
   border-radius: 26px; color: var(--ink); text-decoration: none; overflow: hidden;
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 60%), #141416;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
 }
-html.dash .cont .cover { --w: 150px !important; box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .85); }
-html.dash .ct-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-html.dash .ct-k { margin-bottom: 12px; font: 600 13px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--acc); }
-html.dash .ct-t { font: 700 clamp(28px, 4.2vw, 40px)/1.05 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
-html.dash .ct-by { margin-top: 6px; font-size: 17px; color: var(--muted); }
-html.dash .ct-ch { display: block; margin-top: 20px; font: 600 19px/1.3 var(--sans); letter-spacing: -.015em; }
-html.dash .ct-ch small { display: block; margin-bottom: 5px; font: 500 13.5px/1 var(--sans); letter-spacing: 0; color: var(--muted); }
-html.dash .ct-prog { display: block; margin-top: 16px; max-width: 520px; }
-html.dash .ct-prog .bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); }
-html.dash .ct-prog .bar b { background: var(--fill); }
-html.dash .ct-pos { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-html.dash .ct-pos b { color: var(--ink); font-weight: 600; }
-html.dash .ct-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; height: 52px; padding: 0 20px 0 26px;
+html.up .cont .cover { --w: 150px !important; box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .85); }
+html.up .ct-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+html.up .ct-k { margin-bottom: 12px; font: 600 13px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--acc); }
+html.up .ct-t { font: 700 clamp(28px, 4.2vw, 40px)/1.05 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
+html.up .ct-by { margin-top: 6px; font-size: 17px; color: var(--muted); }
+html.up .ct-ch { display: block; margin-top: 20px; font: 600 19px/1.3 var(--sans); letter-spacing: -.015em; }
+html.up .ct-ch small { display: block; margin-bottom: 5px; font: 500 13.5px/1 var(--sans); letter-spacing: 0; color: var(--muted); }
+html.up .ct-prog { display: block; margin-top: 16px; max-width: 520px; }
+html.up .ct-prog .bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); }
+html.up .ct-prog .bar b { background: var(--fill); }
+html.up .ct-pos { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+html.up .ct-pos b { color: var(--ink); font-weight: 600; }
+html.up .ct-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; height: 52px; padding: 0 20px 0 26px;
   border-radius: 999px; background: var(--acc); color: #000; font: 600 17px/1 var(--sans); }
-html.dash .ct-go .ic { width: 20px; height: 20px; stroke-width: 2.4; }
-html.dash .ct-ab { font: 400 16px/1.5 var(--sans); letter-spacing: 0; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-html.dash .ct-ring { display: none; }
+html.up .ct-go .ic { width: 20px; height: 20px; stroke-width: 2.4; }
+html.up .ct-ab { font: 400 16px/1.5 var(--sans); letter-spacing: 0; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+html.up .ct-ring { display: none; }
 @media (min-width: 1000px) {
-  html.dash .ct-ring { position: relative; flex: none; display: grid; place-items: center; align-content: center; width: 190px; height: 190px; margin-right: 18px; }
-  html.dash .ct-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-  html.dash .ct-ring circle { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 9; }
-  html.dash .ct-ring circle.fl { stroke: var(--acc); stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 123, 71, .6)); }
-  html.dash .ct-ring b { font: 700 44px/1 var(--sans); letter-spacing: -.04em; }
-  html.dash .ct-ring small { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  html.up .ct-ring { position: relative; flex: none; display: grid; place-items: center; align-content: center; width: 190px; height: 190px; margin-right: 18px; }
+  html.up .ct-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  html.up .ct-ring circle { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 9; }
+  html.up .ct-ring circle.fl { stroke: var(--acc); stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 123, 71, .6)); }
+  html.up .ct-ring b { font: 700 44px/1 var(--sans); letter-spacing: -.04em; }
+  html.up .ct-ring small { margin-top: 6px; font-size: 13px; color: var(--muted); }
 }
 
 /* ---------- shelves of covers, each with how far you are ---------- */
-html.dash .shelf { margin: 0 0 36px; }
-html.dash .sh-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
-html.dash .sh-h b { display: flex; align-items: center; gap: 10px; font: 700 23px/1.15 var(--sans); letter-spacing: -.025em; }
-html.dash .sh-h b i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
-html.dash .sh-h em { font-style: normal; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-html.dash .sh-h a { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--acc); font: 600 15px/1 var(--sans); text-decoration: none; white-space: nowrap; }
-html.dash .sh-h a .ic { width: 17px; height: 17px; stroke-width: 2.4; }
-html.dash .sh-row { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+html.up .shelf { margin: 0 0 36px; }
+html.up .sh-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
+html.up .sh-h b { display: flex; align-items: center; gap: 10px; font: 700 23px/1.15 var(--sans); letter-spacing: -.025em; }
+html.up .sh-h b i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+html.up .sh-h em { font-style: normal; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.up .sh-h a { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--acc); font: 600 15px/1 var(--sans); text-decoration: none; white-space: nowrap; }
+html.up .sh-h a .ic { width: 17px; height: 17px; stroke-width: 2.4; }
+html.up .sh-row { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
   margin: 0 calc(-1 * var(--gut)); padding: 4px var(--gut) 12px; scroll-padding: 0 var(--gut); }
-html.dash .sh-row::-webkit-scrollbar { display: none; }
-html.dash .tile { flex: none; width: 112px; display: flex; flex-direction: column; gap: 9px; color: var(--ink); text-decoration: none; scroll-snap-align: start; }
-html.dash .tile .cover { box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .9); }
-html.dash .tl-bar { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-html.dash .tl-bar b { display: block; height: 100%; border-radius: inherit; background: var(--fill); }
-html.dash .done .tl-bar b { background: var(--go); }
-html.dash .tl-st { font: 500 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
-html.dash .tile.done .tl-st, html.dash .br-st.done { color: var(--go); }
-html.dash .tile.done .tl-st::before, html.dash .br-st.done::before { content: "\2713\00a0"; font-weight: 700; }
+html.up .sh-row::-webkit-scrollbar { display: none; }
+html.up .tile { flex: none; width: 112px; display: flex; flex-direction: column; gap: 9px; color: var(--ink); text-decoration: none; scroll-snap-align: start; }
+html.up .tile .cover { box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .9); }
+html.up .tl-bar { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+html.up .tl-bar b { display: block; height: 100%; border-radius: inherit; background: var(--fill); }
+html.up .done .tl-bar b { background: var(--go); }
+html.up .tl-st { font: 500 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+html.up .tile.done .tl-st, html.up .br-st.done { color: var(--go); }
+html.up .tile.done .tl-st::before, html.up .br-st.done::before { content: "\2713\00a0"; font-weight: 700; }
 
 /* ---------- a subject's books: cards, recent first, a bar on each ---------- */
-html.dash .brow { gap: 16px; padding: 12px 16px 12px 12px; margin-bottom: 8px; background: #141416; }
-html.dash .brow:hover { background: #1d1d20; }
-html.dash .brow.on { background: #1d1d20; box-shadow: inset 0 0 0 1.5px rgba(255, 123, 71, .55); }
-html.dash .brow .cover { --w: 56px !important; }
-html.dash .brow .tl-bar { margin-top: 9px; max-width: 240px; height: 3px; }
-html.dash .br-st { width: auto; min-width: 48px; font-weight: 600; color: var(--muted); }
-html.dash .br-st.on { color: var(--ink); }
+html.up .brow { gap: 16px; padding: 12px 16px 12px 12px; margin-bottom: 8px; background: #141416; }
+html.up .brow:hover { background: #1d1d20; }
+html.up .brow.on { background: #1d1d20; box-shadow: inset 0 0 0 1.5px rgba(255, 123, 71, .55); }
+html.up .brow .cover { --w: 56px !important; }
+html.up .brow .tl-bar { margin-top: 9px; max-width: 240px; height: 3px; }
+html.up .br-st { width: auto; min-width: 48px; font-weight: 600; color: var(--muted); }
+html.up .br-st.on { color: var(--ink); }
 
 /* ---------- a book's page: a glowing head card and the chapter list ---------- */
-html.dash .d-head { padding: 28px; border-radius: 26px; gap: 30px;
+html.up .d-head { padding: 28px; border-radius: 26px; gap: 30px;
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 62%), #141416;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
-html.dash .d-head .cover { box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .85); }
-html.dash .d-prog .bar { border-radius: 999px; background: rgba(255, 255, 255, .14); }
-html.dash .d-prog .bar b { background: var(--fill); }
-html.dash .d-h small { display: block; margin-top: 8px; font: 500 15px/1.2 var(--sans); letter-spacing: 0; color: var(--muted); }
-html.dash .d-toc li { margin: 0 0 8px; }
-html.dash .d-toc a { align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #141416;
+html.up .d-head .cover { box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .85); }
+html.up .d-prog .bar { border-radius: 999px; background: rgba(255, 255, 255, .14); }
+html.up .d-prog .bar b { background: var(--fill); }
+html.up .d-h small { display: block; margin-top: 8px; font: 500 15px/1.2 var(--sans); letter-spacing: 0; color: var(--muted); }
+html.up .d-toc li { margin: 0 0 8px; }
+html.up .d-toc a { align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #141416;
   font: 500 16px/1.35 var(--sans); color: var(--ink); text-decoration: none; }
-html.dash .d-toc a:hover { background: #1d1d20; }
-html.dash .d-toc .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+html.up .d-toc a:hover { background: #1d1d20; }
+html.up .d-toc .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; text-align: center;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22); font: 600 13px/1 var(--sans); color: var(--ink-2); }
-html.dash .d-toc .n:empty::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
-html.dash .d-toc li.done .n { background: var(--go); box-shadow: none; font-size: 0; }
-html.dash .d-toc li.done .n::before { content: ""; width: 11px; height: 6px; border: solid #000; border-width: 0 0 2.5px 2.5px; border-radius: 0; background: none;
+html.up .d-toc .n:empty::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
+html.up .d-toc li.done .n { background: var(--go); box-shadow: none; font-size: 0; }
+html.up .d-toc li.done .n::before { content: ""; width: 11px; height: 6px; border: solid #000; border-width: 0 0 2.5px 2.5px; border-radius: 0; background: none;
   transform: translateY(-2px) rotate(-45deg); }
-html.dash .d-toc .tt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; }
-html.dash .d-toc .cbar { display: block; height: 3px; max-width: 260px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
-html.dash .d-toc .cbar b { display: block; height: 100%; border-radius: inherit; background: var(--fill); }
-html.dash .d-toc .done .cbar b { background: var(--go); }
-html.dash .d-toc .pc { flex: none; font: 500 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
-html.dash .d-toc .tag { padding: 7px 11px; border-radius: 999px; background: rgba(255, 123, 71, .16); color: var(--acc); font: 600 12.5px/1 var(--sans); }
-html.dash .d-toc .here a { background: #1d1d20; box-shadow: inset 0 0 0 1.5px rgba(255, 123, 71, .55); }
-html.dash .d-toc li.here:not(.done) .n { color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc); }
-html.dash .d-toc .ld { padding: 14px 4px; }
+html.up .d-toc .tt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+html.up .d-toc .cbar { display: block; height: 3px; max-width: 260px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+html.up .d-toc .cbar b { display: block; height: 100%; border-radius: inherit; background: var(--fill); }
+html.up .d-toc .done .cbar b { background: var(--go); }
+html.up .d-toc .pc { flex: none; font: 500 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+html.up .d-toc .tag { padding: 7px 11px; border-radius: 999px; background: rgba(255, 123, 71, .16); color: var(--acc); font: 600 12.5px/1 var(--sans); }
+html.up .d-toc .here a { background: #1d1d20; box-shadow: inset 0 0 0 1.5px rgba(255, 123, 71, .55); }
+html.up .d-toc li.here:not(.done) .n { color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc); }
+html.up .d-toc .ld { padding: 14px 4px; }
 
 /* ---------- the reader: a thin line over the page for how far through the book, ticks in Contents ---------- */
-html.dash .rprog { display: block; position: absolute; top: 0; left: 0; right: 0; z-index: 7; height: 3px; pointer-events: none; }
-html.dash .rprog b { display: block; width: 0; height: 100%; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ffb06b, #ff7b47, #ff5f7e);
+html.up .rprog { display: block; position: absolute; top: 0; left: 0; right: 0; z-index: 7; height: 3px; pointer-events: none; }
+html.up .rprog b { display: block; width: 0; height: 100%; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #ffb06b, #ff7b47, #ff5f7e);
   box-shadow: 0 0 10px rgba(255, 123, 71, .55); transition: width .3s ease; }
-html.dash .toc a { position: relative; }
-html.dash .toc a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px;
+html.up .toc a { position: relative; }
+html.up .toc a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px;
   background: linear-gradient(90deg, rgba(255, 123, 71, .8) var(--f, 0%), transparent var(--f, 0%)); }
-html.dash .toc a.done::after { background: rgba(48, 209, 88, .45); }
-html.dash .toc a.done > span:first-child::before { content: "\2713\00a0\00a0"; color: var(--go); font-weight: 700; }
+html.up .toc a.done::after { background: rgba(48, 209, 88, .45); }
+html.up .toc a.done > span:first-child::before { content: "\2713\00a0\00a0"; color: var(--go); font-weight: 700; }
 
 /* ---------- motion: screens ease in, a book opens with a fade once its pages are laid out ---------- */
-html.dash .tile .cover, html.dash .cont, html.dash .brow, html.dash .d-toc a { transition: transform .16s ease, background .2s; }
-html.dash .tile:active .cover, html.dash .cont:active, html.dash .brow:active, html.dash .d-toc a:active { transform: scale(.97); }
+html.up .tile .cover, html.up .cont, html.up .brow, html.up .d-toc a { transition: transform .16s ease, background .2s; }
+html.up .tile:active .cover, html.up .cont:active, html.up .brow:active, html.up .d-toc a:active { transform: scale(.97); }
 @keyframes lk-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  html.dash .cont, html.dash .shelf, html.dash .home > .arc, html.dash .searchview,
-  html.dash .blist.fresh .bl-h, html.dash .blist.fresh .brow, html.dash .d-head, html.dash .d-h, html.dash .d-toc li {
+  html.up .cont, html.up .shelf, html.up .home > .arc, html.up .searchview,
+  html.up .blist.fresh .bl-h, html.up .blist.fresh .brow, html.up .d-head, html.up .d-h, html.up .d-toc li {
     animation: lk-in .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 32ms);
   }
-  html.dash body.reading .stage { transition: opacity .32s ease; }
-  html.dash body.reading:not(.r-ready) .stage { opacity: 0; }
+  html.up body.reading .stage { transition: opacity .32s ease; }
+  html.up body.reading:not(.r-ready) .stage { opacity: 0; }
 }
 
 @media (max-width: 600px) {
-  html.dash .cont { flex-direction: column; align-items: flex-start; gap: 20px; padding: 22px; margin-bottom: 34px; }
-  html.dash .cont .cover { --w: 108px !important; }
-  html.dash .ct-go { align-self: stretch; justify-content: center; }
-  html.dash .tile { width: 100px; }
-  html.dash .tile .cover { --w: 100px !important; }
-  html.dash .d-head { padding: 22px; }
+  html.up .cont { flex-direction: column; align-items: flex-start; gap: 20px; padding: 22px; margin-bottom: 34px; }
+  html.up .cont .cover { --w: 108px !important; }
+  html.up .ct-go { align-self: stretch; justify-content: center; }
+  html.up .tile { width: 100px; }
+  html.up .tile .cover { --w: 100px !important; }
+  html.up .d-head { padding: 22px; }
 }

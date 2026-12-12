@@ -12,6 +12,7 @@
   var root = document.documentElement;
   // the M.Clin.Psy app's look (html.dash) keeps its own setting and starts on Night, to match the app (Sihan, 12 Dec)
   var DASH = root.classList.contains("dash");
+  var UP = root.classList.contains("up");  // the design upgrade, a preview at ?look=dash (reader.css, data-up)
   var KEY = DASH ? "lib:theme-dash" : "lib:theme";  // "auto" | "day" | "night"; absent = auto (Night in the new look)
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -31,6 +32,7 @@
     root.setAttribute("data-book", "on");
     root.setAttribute("data-mode", mode());
     if (DASH) root.setAttribute("data-look", "dash");
+    if (UP) root.setAttribute("data-up", "on");
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", DASH ? "#000000" : mode() === "dark" ? "#0B120F" : "#1F3A32");
   }
@@ -44,6 +46,7 @@
     doc.documentElement.setAttribute("data-book", "on");
     doc.documentElement.setAttribute("data-mode", root.getAttribute("data-mode"));
     if (DASH) doc.documentElement.setAttribute("data-look", "dash");
+    if (UP) doc.documentElement.setAttribute("data-up", "on");
   }
 
   function refresh() {

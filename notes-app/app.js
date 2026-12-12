@@ -29,7 +29,7 @@
   var PROG_KEY = "nfe:prog", OPENS_KEY = "nfe:opens";
   var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1";
   var SECP_KEY = "nfe:secs";  /* how far into each chapter: {slug: {section id: 0..1}} */
-  var DASH = document.documentElement.classList.contains("dash");  /* the M.Clin.Psy app's look (look.css) */
+  var UP = document.documentElement.classList.contains("up");  /* the design upgrade (look.css), a preview at ?look=dash */
 
   /* ---------- where each book is shelved ----------
      The course subject, six study subjects and an Archive. manifest.json still
@@ -346,7 +346,7 @@
 
   /* ---------- home ---------- */
   function renderHome() {
-    if (DASH) { renderHomeDash(); return; }
+    if (UP) { renderHomeDash(); return; }
     var P = readMap(PROG_KEY), PL = readMap(PLACE_KEY), O = readOpens();
     var lastE = BYSLUG[localStorage.getItem(LAST_KEY)] || null;
     var recent = recentList().filter(function (e) { return e !== lastE; }).slice(0, 6);
@@ -481,16 +481,16 @@
       '<p>' + g.list.length + ' books, ' + fmtTime(mins) + ' of reading' + (pct ? ', ' + pct + '% read' : '') + '</p>' +
       '<span class="bar"><b style="width:' + pct + '%"></b></span></div>';
     var shelfH = null;   /* the archive holds whole shelves: head each one */
-    var rows = DASH && key !== "archive" ? byRecent(g.list) : g.list;
+    var rows = UP && key !== "archive" ? byRecent(g.list) : g.list;
     rows.forEach(function (e, i) {
       var cp = coverParts(e), st = pctOf(e, P);
       if (key === "archive" && e.shelfName !== shelfH) { shelfH = e.shelfName; h += '<p class="bl-shelf">' + esc(shelfH) + '</p>'; }
-      h += '<a class="brow' + (e === sel ? " on" : "") + '" href="#/b/' + e.slug + '"' + (DASH ? ' style="--i:' + Math.min(i, 12) + '"' : '') + '>' + cover(e, 50, null, true) +
+      h += '<a class="brow' + (e === sel ? " on" : "") + '" href="#/b/' + e.slug + '"' + (UP ? ' style="--i:' + Math.min(i, 12) + '"' : '') + '>' + cover(e, 50, null, true) +
         '<span class="br-txt"><span class="br-t">' + esc(cp.t) + '</span>' +
         (cp.by ? '<span class="br-by">' + esc(cp.by) + '</span>' : '') +
         '<span class="br-src">' + esc(e.shelfName) + ', ' + fmtTime(e.minutes) + '</span>' +
-        (DASH ? '<span class="tl-bar"><b style="width:' + bookState(e, P).pct + '%"></b></span>' : '') + '</span>' +
-        (DASH ? '<span class="br-st' + (bookState(e, P).done ? " done" : st ? " on" : "") + '">' + bookState(e, P).label + '</span></a>'
+        (UP ? '<span class="tl-bar"><b style="width:' + bookState(e, P).pct + '%"></b></span>' : '') + '</span>' +
+        (UP ? '<span class="br-st' + (bookState(e, P).done ? " done" : st ? " on" : "") + '">' + bookState(e, P).label + '</span></a>'
               : '<span class="br-st' + (st ? " on" : "") + '">' + (st ? st + "%" : (P[e.slug] != null ? "Started" : "")) + '</span></a>');
     });
     h += '</section>' + detailHTML(sel, g, P, PL);
@@ -564,7 +564,7 @@
       var here = pl && pl.id, num = numbered(items), SP = readMap(SECP_KEY)[e.slug] || {};
       ol.innerHTML = items.map(function (it, i) {
         var on = it.id === here;
-        if (DASH) {
+        if (UP) {
           var sp = splitNum(it.label), f = Math.min(1, SP[it.id] || 0), done = f >= 0.98;
           return '<li class="' + (on ? "here" : "") + (done ? " done" : "") + '" style="--i:' + Math.min(i, 14) + '"><a href="#/read/' + e.slug + '?at=' + encodeURIComponent(it.id) + '">' +
             '<span class="n">' + (sp.n || (num ? i + 1 : '')) + '</span><span class="tt"><span>' + esc(sp.t) + '</span>' +
@@ -575,7 +575,7 @@
           '<span class="n">' + (num ? i + 1 : '') + '</span><span>' + esc(it.label) + '</span>' +
           (on ? '<span class="tag">You are here</span>' : '') + '</a></li>';
       }).join("");
-      if (DASH) {
+      if (UP) {
         var nd = items.filter(function (it) { return (SP[it.id] || 0) >= 0.98; }).length, hh = $("dTocH");
         if (hh && nd) hh.innerHTML = 'Contents<small>' + nd + ' of ' + items.length + ' chapters done</small>';
       }
@@ -1242,7 +1242,7 @@
   /* the reader's own Contents panel: the same ticks */
   function paintTocDone() {
     var list = $("tocList");
-    if (!DASH || !list || !RSLUG) return;
+    if (!UP || !list || !RSLUG) return;
     var SP = readMap(SECP_KEY)[RSLUG] || {};
     SECS.forEach(function (s, i) {
       var a = list.children[i], f = Math.min(1, SP[s.id] || 0);
