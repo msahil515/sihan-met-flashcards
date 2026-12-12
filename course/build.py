@@ -37,7 +37,7 @@ PAGES = [
 
 # Notes books that cover each page, best first. All of these are already in the Notes app.
 NOTES = {
-    "y1p1": ["abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
+    "y1p1": ["mclinpsy-y1p1", "abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
     "y1p2": ["dsm5tr", "abnormal", "abnormal-barlow-durand"],
     "y1p3": ["statistics", "research-stats", "research"],
     "y1prac": ["mclinpsy-tests", "mclinpsy-workup", "psych-tests", "assessment", "unit3-psychometrics"],
