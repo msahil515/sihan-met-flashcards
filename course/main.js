@@ -301,7 +301,8 @@
     { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
-    { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
+    { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
+    { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
   ];
   function toolsTab() {
     return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
@@ -518,6 +519,145 @@
     else if (e.key === "/" && sd.hidden && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
   });
 
+  /* ---------- Your files (Sihan, 12 Dec: "put in all of the PDFs and every resource that I give you") ----------
+     Every file he sent on WhatsApp, kept in msahil515/sihan-files by ~/bin/sihan-files-sync (runs every 15 min) and read
+     from raw.githubusercontent.com. index.json: free files (papers, notices) are plain links; locked ones (books, coaching
+     material, his documents, photos) are AES-GCM pieces under b/<id>/, and their list is the encrypted index.lock.
+     The passphrase goes through PBKDF2 here, on the phone; "Remember" keeps the derived key in localStorage. */
+  var FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/", FKEY = "yf-key";
+  var yf = { idx: null, key: null, locked: null };
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function fdate(iso) { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+  function fsize(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+  function filesView() {
+    setTimeout(loadFiles, 0);
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Your files.</h1><p class="lead2"><b>Every file you\'ve sent me on WhatsApp,</b> sorted by type, newest first. ' +
+      "New ones land here by themselves. Needs internet.</p></div></header>" +
+      '<div class="in-w body" id="yf"><p class="small">Loading your files...</p></div></div>';
+  }
+  function loadFiles() {
+    fetch(FILES + "index.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (idx) {
+      yf.idx = idx;
+      var saved = localStorage.getItem(FKEY);
+      if (yf.key) return openIndex(yf.key);
+      if (saved) return aesKey(b64(saved)).then(openIndex).catch(function () { localStorage.removeItem(FKEY); });
+    }).then(renderFiles, function () {
+      if ($("yf")) $("yf").innerHTML = '<p class="small">Couldn\'t load your files. They need internet: try again on wifi or data.</p>';
+    });
+  }
+  function aesKey(raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); }
+  function openIndex(key) {
+    var L = yf.idx.lock;
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(L.iv) }, key, b64(L.ct)).then(function (pt) {
+      yf.locked = JSON.parse(new TextDecoder().decode(pt));
+      yf.key = key;
+    });
+  }
+  function unlock() {
+    var inp = $("yf-pass"), msg = $("yf-msg"), L = yf.idx && yf.idx.lock;
+    var p = (inp ? inp.value : "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(" ");
+    if (!p || !L) return;
+    msg.textContent = "Checking...";
+    crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveBits"]).then(function (k) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", salt: b64(L.salt), iterations: L.iter, hash: "SHA-256" }, k, 256);
+    }).then(function (bits) {
+      return aesKey(bits).then(openIndex).then(function () {
+        if ($("yf-rem") && $("yf-rem").checked) localStorage.setItem(FKEY, btoa(String.fromCharCode.apply(null, new Uint8Array(bits))));
+        renderFiles();
+      });
+    }).catch(function () {
+      if ($("yf-msg")) $("yf-msg").textContent = "That passphrase doesn't match. Check the one I sent you on WhatsApp.";
+    });
+  }
+  function lockBox(L) {
+    if (yf.locked) return '<p class="small yf-on">The ' + L.ok + ' locked files are open on this phone. <button type="button" data-yf-lock>Lock them again</button></p>';
+    return '<section class="calc yf-lock"><h2>' + L.ok + " locked files</h2>" +
+      '<p class="small">Books, coaching material, your documents, photos and videos. Type the passphrase I sent you on WhatsApp.</p>' +
+      '<label>Passphrase<input type="text" id="yf-pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
+      '<label class="yf-rem"><input type="checkbox" id="yf-rem" checked> Remember on this phone</label>' +
+      '<button type="button" class="btn" data-yf-unlock>Unlock</button><p class="small" id="yf-msg" aria-live="polite"></p></section>';
+  }
+  function fileRow(f) {
+    var n = f.dates.length, sub = "Sent " + fdate(f.dates[0]) + (n > 1 ? ", and " + (n - 1) + " more time" + (n > 2 ? "s" : "") : "") +
+      " · " + f.ext.toUpperCase() + ", " + fsize(f.size);
+    var href = f.free ? FILES + f.path.split("/").map(encodeURIComponent).join("/") : "#";
+    return '<a class="row" href="' + href + '"' + (f.free ? ' target="_blank" rel="noopener"' : ' data-yf="' + f.id + '"') + "><i></i>" +
+      '<span class="t">' + esc(f.title) + '</span><span class="s" id="yfs-' + f.id + '">' + esc(sub) + "</span>" +
+      '<span class="go" aria-hidden="true">' + (f.free ? "&#8599;" : "&#8250;") + "</span></a>";
+  }
+  function renderFiles() {
+    var box = $("yf"), idx = yf.idx;
+    if (!box || !idx) return;
+    var all = idx.free.map(function (f) { f.free = true; return f; }).concat(yf.locked || []), h = lockBox(idx.lock);
+    idx.types.forEach(function (t) {
+      var its = all.filter(function (f) { return f.type === t.k; }).sort(function (a, b) { return a.dates[0] < b.dates[0] ? 1 : -1; });
+      var ok = its.filter(function (f) { return !f.missing; }), gone = its.filter(function (f) { return f.missing; });
+      if (!its.length) return;
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(t.t) + ".</b>" + (ok.length ? " " + ok.length : "") + "</span></p>" +
+        (ok.length ? '<div class="rows">' + ok.map(fileRow).join("") + "</div>" : "");
+      if (gone.length) h += '<details class="knhow yf-gone"><summary>' + gone.length + " not saved</summary><p>WhatsApp no longer has " +
+        (gone.length > 1 ? "these, so I couldn't keep them. Send them again and they land here." : "this one, so I couldn't keep it. Send it again and it lands here.") +
+        "</p><ul>" + gone.map(function (f) { return "<li>" + esc(f.title) + " <span>sent " + fdate(f.dates[0]) + "</span></li>"; }).join("") + "</ul></details>";
+      h += "</section>";
+    });
+    box.innerHTML = h;
+  }
+  function openLocked(id) {
+    var f = (yf.locked || []).filter(function (x) { return x.id === id; })[0], s = $("yfs-" + id), parts = [], n = 0;
+    if (!f || !yf.key || f.busy) return;
+    f.busy = true;
+    function next() {
+      if (n === f.chunks) return Promise.resolve();
+      if (s) s.textContent = "Opening..." + (f.chunks > 1 ? " part " + (n + 1) + " of " + f.chunks : "");
+      return fetch(FILES + "b/" + id + "/" + n).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, yf.key, new Uint8Array(buf, 12));
+      }).then(function (pt) { parts.push(pt); n++; return next(); });
+    }
+    next().then(function () {
+      var url = URL.createObjectURL(new Blob(parts, { type: f.mime }));
+      f.busy = false;
+      if (/^(image|video)\//.test(f.mime)) { viewer(f, url); if (s) s.textContent = "Open. Tap to see it again."; }
+      else { save(url, f.name); if (s) s.textContent = "Saved to your Downloads as " + f.name + ". Tap to save it again."; }
+    }, function () {
+      f.busy = false;
+      if (s) s.textContent = "Couldn't open it. Check your internet and tap again.";
+    });
+  }
+  function save(url, name) {
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function viewer(f, url) {
+    var v = document.createElement("div");
+    v.className = "yf-view";
+    v.innerHTML = (/^video\//.test(f.mime) ? '<video src="' + url + '" controls playsinline></video>' : '<img src="' + url + '" alt="">') +
+      '<div class="acts"><button type="button" class="btn" data-a="save">Save to phone</button><button type="button" class="btn ghost" data-a="x">Close</button></div>';
+    v.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-a]");
+      if (!a) return;
+      if (a.getAttribute("data-a") === "save") save(url, f.name);
+      else { v.remove(); URL.revokeObjectURL(url); }
+    });
+    document.body.appendChild(v);
+  }
+  main.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-yf],[data-yf-unlock],[data-yf-lock]");
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute("data-yf")) openLocked(t.getAttribute("data-yf"));
+    else if (t.hasAttribute("data-yf-unlock")) unlock();
+    else { yf.key = yf.locked = null; localStorage.removeItem(FKEY); renderFiles(); }
+  });
+  main.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "yf-pass") unlock(); });
+
   /* ---------- reveal and count up as things scroll in ---------- */
   var rio = null;
   function countUp(el) {
@@ -563,7 +703,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;

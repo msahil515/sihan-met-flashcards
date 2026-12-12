@@ -107,6 +107,37 @@
     </div>
   </section>
 
+  <section class="grp-s" aria-labelledby="yf-h">
+    <div class="sec-h"><h2 id="yf-h"><span id="your-files"></span>Your files</h2><span class="count" id="yf-count">Every file you've sent me on WhatsApp</span></div>
+    <p>Sorted by type, newest first, with the date you sent each one. New files land here by themselves. Question papers, notices and syllabi open straight from here. Books, coaching material, your documents, photos and videos are locked: they open in the M.Clin.Psy app with the passphrase I sent you.</p>
+    <div class="acts" style="margin-bottom:18px"><a class="btn" href="/sihan-met-flashcards/course/#/tools/files">Open the locked ones in the M.Clin.Psy app</a></div>
+    <div class="shelf" id="yf"><div class="sheet"><p>Loading your files...</p></div></div>
+  </section>
+  <script>
+  /* Your files: the free half of index.json from msahil515/sihan-files (kept by ~/bin/sihan-files-sync). The locked half
+     only opens in the M.Clin.Psy app (course/main.js, Tools > Your files). */
+  (function () {
+    var BASE = "https://raw.githubusercontent.com/msahil515/sihan-files/main/", box = document.getElementById("yf");
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function day(iso) { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+    function size(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+    fetch(BASE + "index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (idx) {
+      var free = idx.free.filter(function (f) { return !f.missing; }), h = "";
+      document.getElementById("yf-count").textContent = free.length + " open here, " + idx.lock.ok + " locked in the M.Clin.Psy app";
+      idx.types.forEach(function (t) {
+        var its = free.filter(function (f) { return f.type === t.k; }).sort(function (a, b) { return a.dates[0] < b.dates[0] ? 1 : -1; });
+        if (!its.length) return;
+        h += '<div class="sheet"><h3>' + esc(t.t) + "</h3><p>" + its.length + (its.length > 1 ? " files" : " file") + '</p><ul class="files">' +
+          its.map(function (f) {
+            return '<li><a href="' + BASE + f.path.split("/").map(encodeURIComponent).join("/") + '" target="_blank" rel="noopener"><b>' + esc(f.title) +
+              "</b><span>" + esc("Sent " + day(f.dates[0]) + ", " + f.ext.toUpperCase() + ", " + size(f.size)) + "</span><i>Open</i></a></li>";
+          }).join("") + "</ul></div>";
+      });
+      box.innerHTML = h;
+    }).catch(function () { box.innerHTML = '<div class="sheet"><p>Couldn\'t load your files. Try again on wifi or data.</p></div>'; });
+  })();
+  </script>
+
   <section class="grp-s" aria-labelledby="lib-h">
     <div class="sec-h"><h2 id="lib-h">Now in the Library</h2></div>
     <p>Moved 3 Dec. Each one opens as a chapter in the Library (Exams and Interview; Exam prep for your misses and gap maps; Biopsych for the Pinel diagrams; Archive for the finished colleges). The old links open the same chapter.</p>

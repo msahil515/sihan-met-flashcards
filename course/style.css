@@ -371,3 +371,17 @@ p.lb-warn { color: var(--warn); }
 .kp .kd b { color: var(--text); }
 .kp .kd span { font-size: 17px; color: var(--text); letter-spacing: 0; }
 .kp .kt { font-size: 14px; color: var(--grey); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+/* Your files (Tools): the passphrase box, the not-saved lists, and the full-screen photo/video viewer */
+.yf-lock .small { margin: 0 0 14px; }
+.yf-lock .yf-rem { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.calc .yf-rem input { display: inline-block; width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--c); }
+.yf-lock .small:last-child { margin: 12px 0 0; }
+.yf-on { margin: 0 0 40px; }
+.yf-on button { padding: 0; border: 0; background: none; color: var(--c); text-decoration: underline; cursor: pointer; }
+.yf-gone { margin: 14px 0 0; }
+.yf-gone p { margin: 10px 0 0; }
+.yf-gone li span { color: var(--grey); }
+.yf-view { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); background: rgba(0, 0, 0, .96); --c: rgb(185, 140, 255); }
+.yf-view img, .yf-view video { max-width: 100%; max-height: calc(100% - 90px); object-fit: contain; border-radius: 12px; }
