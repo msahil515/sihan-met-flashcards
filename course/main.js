@@ -306,7 +306,9 @@
   function toolsTab() {
     return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
       '<div class="in-w body"><div class="rows" style="margin-top:0">' +
-      TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") + "</div></div>";
+      TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") +
+      row("/sihan-met-flashcards/downloads/", TABC.tools, "Downloads",
+        "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet", true) + "</div></div>";
   }
   /* item 2: one card per core test (same cards as the Notes book mclinpsy-tests, built into data.js) */
   var TESTS = C.tests || [], TGROUPS = C.testgroups || [], TEST = {};
