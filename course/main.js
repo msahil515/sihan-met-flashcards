@@ -1,0 +1,514 @@
+/* M.Clin.Psy app, in the prep site's look (Sihan, 12 Dec 2026: "this is a very shitty looking ai. The dashboard in the
+   met prep was relatively better"). Home opens on a countdown over the brain of points of light, the way the DIMHANS
+   countdown did, then the 6 papers as full-width sections, then the rest of the course. Four tabs only: Home, Notes,
+   Books, Tools; search opens full screen from the top bar. Same routes and data as before (app.js), so links into the
+   app keep working. Data: window.COURSE from data.js (built by build.py). */
+(function () {
+  "use strict";
+  var C = window.COURSE, main = document.getElementById("main");
+  var NOTES = "/sihan-met-flashcards/notes-app/", TEXTBOOKS = "https://msahil515.github.io/sihan-psych-notes/";
+  var DAY = 864e5, HOUR = 36e5, MIN = 6e4;
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PAGE = {};
+  C.pages.forEach(function (p) { PAGE[p.id] = p; });
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Each paper's colour (as rgb, so its glow can fade) and the short name its section leads with; the chip name is
+     for the jump row under the countdown. Grey for the pages that are not papers. */
+  var LOOK = {
+    y1p1: ["255,123,71", "Psychosocial foundations and psychopathology", "Psychosocial"],
+    y1p2: ["255,96,84", "Psychiatry", "Psychiatry"],
+    y1p3: ["90,200,250", "Statistics and research", "Statistics"],
+    y2p1: ["185,140,255", "Biology and neuropsychology", "Neuropsychology"],
+    y2p2: ["48,209,88", "Behavioral medicine", "Behavioral medicine"],
+    y2p3: ["255,179,64", "Psychotherapy and counseling", "Psychotherapy"],
+    y1prac: ["210,210,215", "Year 1 practical"], y2prac: ["210,210,215", "Year 2 practical"],
+    thesis: ["210,210,215", "Thesis"], rules: ["210,210,215", "Rules"]
+  };
+  var PAPERS = ["y1p1", "y1p2", "y1p3", "y2p1", "y2p2", "y2p3"], REST = ["y1prac", "y2prac", "thesis", "rules"];
+  var TABC = { home: "255,123,71", notes: "255,214,10", books: "90,200,250", tools: "185,140,255" };
+  function col(rgb) { return "--c:rgb(" + rgb + ");--cr:" + rgb; }
+
+  /* What Home counts down to, in order; each one drops off when its day is over. The course calendar (item 11) adds
+     internals, record deadlines and exams once DIMHANS gives the timetable; until then only dates actually known go here.
+     No reporting time is known, so it counts down to the start of the day (IST). */
+  var DUE = [
+    { from: "2026-12-14T00:00:00+05:30", to: "2026-12-15T00:00:00+05:30", to_: "reporting", on: "Mon 14 Dec",
+      eb: "Next up: report to DIMHANS", tomorrow: "Reporting is tomorrow.", today: "Reporting day.",
+      d: "Take your original marks cards and certificates, plus a set of photocopies. The course starts the same day." }
+  ];
+  var START = Date.parse("2026-12-14T00:00:00+05:30");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function ymd(d) {
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function istDay(t) { return Math.floor((t + 5.5 * HOUR) / DAY); }
+  function pageName(p) { return p.year ? "Year " + p.year + ", " + p.tag : p.tag; }
+  function notesLink(slug, at) { return NOTES + "#/read/" + slug + (at ? "?at=" + at : ""); }
+  function row(href, rgb, title, sub, ext) {
+    return '<a class="row" style="' + col(rgb) + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
+      '<span class="t">' + esc(title) + "</span>" + (sub ? '<span class="s">' + esc(sub) + "</span>" : "") +
+      '<span class="go" aria-hidden="true">' + (ext ? "&#8599;" : "&#8250;") + "</span></a>";
+  }
+
+  /* the units of a paper in order, with its Part A / Part B headings, read off the syllabus html */
+  function unitsOf(p) {
+    var out = [], re = /<h3>([^<]*)<\/h3>|<b class="u">([^<]*?):?<\/b>([^<]*)/g, m;
+    while ((m = re.exec(p.html))) {
+      if (m[1] != null) { out.push({ part: m[1] }); continue; }
+      var k = m[2].match(/^Unit ([IVXL]+),?\s*(.*)$/) || [null, "", m[2]], name = k[2];
+      if (!name) name = m[3].trim().split(/[;.]/)[0];   // a unit with no name: its first topic
+      out.push({ u: m[2], n: k[1], name: name.charAt(0).toUpperCase() + name.slice(1) });
+    }
+    return out;
+  }
+  /* hours, marks and how it's examined, off the paper's meta line */
+  function meta(p) {
+    var m = (p.html.match(/<div class="paper-meta">([\s\S]*?)<\/div>/) || [])[1] || "";
+    var exam = m.split(" · ").filter(function (s) { return /^examined by/.test(s); })[0] || "";
+    return { hrs: (m.match(/(\d+) hours?/) || [])[1], mk: m.match(/(\d+) final \+ (\d+) internal = (\d+)/),
+      exam: exam && exam.charAt(0).toUpperCase() + exam.slice(1) };
+  }
+
+  /* ---------- Home ---------- */
+  function home() {
+    var h = '<section class="hero" id="top"><div class="hb" id="hb" aria-hidden="true"></div>' +
+      '<p class="tagline in-w"><b>Sihan.</b> M.Clin.Psy at DIMHANS Dharwad.</p>' +
+      '<div class="box in-w"><p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w">&nbsp;</p>' +
+      '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
+      '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div>' +
+      '<p class="offl" id="offl" hidden><i></i><span></span></p>' +
+      '<nav class="jumps" aria-label="Jump to a paper">' +
+      PAPERS.map(function (id) { return '<button type="button" data-go="sec-' + id + '" style="' + col(LOOK[id][0]) + '">' + esc(LOOK[id][2]) + "</button>"; }).join("") +
+      '<button type="button" data-go="sec-rest" style="--c:#fff">The rest</button></nav></div></section>';
+    PAPERS.forEach(function (id) { h += paperSec(id); });
+    h += rest();
+    h += '<footer class="foot"><div class="in-w"><a href="' + notesLink("mclinpsy-syllabus") + '" target="_blank" rel="noopener">RCI syllabus</a>' +
+      '<a href="' + NOTES + '" target="_blank" rel="noopener">Notes app</a><a href="' + TEXTBOOKS + '" target="_blank" rel="noopener">Textbooks</a></div></footer>';
+    return h;
+  }
+  function paperSec(id) {
+    var p = PAGE[id], L = LOOK[id], M = meta(p), us = unitsOf(p);
+    var n = us.filter(function (u) { return u.u; }).length;
+    var h = '<section class="psec" id="sec-' + id + '" style="' + col(L[0]) + '"><div class="in-w pgrid"><div class="rv">' +
+      '<p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + ".</b></span></p>" +
+      "<h2>" + esc(L[1]) + ".</h2>" + (L[1] !== p.title ? '<p class="full">' + esc(p.title) + "</p>" : "") +
+      '<div class="specs">' + spec(n, n === 1 ? "unit" : "units");
+    if (M.hrs) h += spec(M.hrs, "hour paper");
+    if (M.mk) h += spec(M.mk[3], "marks: " + M.mk[1] + " final, " + M.mk[2] + " internal");
+    h += "</div>" + (M.exam ? '<p class="exam">' + esc(M.exam) + ".</p>" : "") +
+      '<div class="acts"><a class="btn" href="#/p/' + id + '">Open ' + esc(p.tag) + '</a><a class="btn ghost" href="#/p/' + id + '?s=n">Notes</a>' +
+      (C.books.papers[id] ? '<a class="btn ghost" href="#/p/' + id + '?s=b">Books</a>' : "") + "</div></div>";
+    h += '<ol class="units rv" style="--dl:.12s" aria-label="Units">' + us.map(function (u) {
+      if (u.part) return '<li class="part">' + esc(u.part) + "</li>";
+      return '<li><a href="#/p/' + id + "?u=" + encodeURIComponent(u.u) + '"><span>' + esc(u.n) + "</span>" + esc(u.name) + "</a></li>";
+    }).join("") + "</ol>";
+    return h + "</div></section>";
+  }
+  function spec(n, u) {
+    return '<div class="spec"><div class="n" data-count="' + n + '">' + n + '</div><div class="u">' + esc(u) + "</div></div>";
+  }
+  function rest() {
+    function stat(n, suf, u, go) {
+      return '<a class="stat" href="' + go + '"><span class="n" data-count="' + n + '" data-suf="' + suf + '">' + n + suf + '</span><span class="u">' + esc(u) + "</span></a>";
+    }
+    return '<section class="sec" id="sec-rest"><div class="in-w"><h2 class="rv">The rest of the course.</h2>' +
+      '<p class="lead2 rv"><b>Two practicals, the thesis and the rules.</b> And the three things Year 1 can\'t go without.</p>' +
+      '<div class="stats rv">' +
+      stat(21, "", "core tests. The HOD's certificate on all of them, or no Year 1 exams", "#/p/y1prac?u=The 21 core tests") +
+      stat(5, "", "psychodiagnostic records. One child case, one neuropsychological; 100 marks", "#/p/y1prac") +
+      stat(80, "%", "attendance in each year, counting every academic activity, or no exam that year", "#/p/rules") + "</div>" +
+      '<div class="rows rv">' + REST.map(function (id) {
+        var p = PAGE[id];
+        return row("#/p/" + id, LOOK[id][0], LOOK[id][1], p.title);
+      }).join("") + "</div></div></section>";
+  }
+
+  /* the countdown: to whatever's next, else the day of the course */
+  var ticker = 0;
+  function tick() {
+    var h1 = $("h-h");
+    if (!h1) { clearInterval(ticker); return; }
+    var now = Date.now(), next = null, eb, line, when, ms = 0;
+    DUE.some(function (x) { if (Date.parse(x.to) > now) { next = x; return true; } return false; });
+    if (next && Date.parse(next.from) > now) {
+      ms = Date.parse(next.from) - now;
+      // the headline counts calendar days in India (no reporting time is known); the clock runs to the start of that day
+      var d = Math.floor(ms / DAY), cal = istDay(Date.parse(next.from)) - istDay(now);
+      eb = next.eb; line = cal > 1 ? cal + " days to " + next.to_ + "." : next.tomorrow; when = "<b>" + esc(next.on) + ".</b> " + esc(next.d);
+      $("k-d").textContent = d; $("k-dl").textContent = d === 1 ? "day" : "days"; $("k-h").textContent = pad(Math.floor(ms % DAY / HOUR));
+      $("k-m").textContent = pad(Math.floor(ms % HOUR / MIN)); $("k-s").textContent = pad(Math.floor(ms % MIN / 1000));
+      $("clock").setAttribute("aria-label", d + " days " + Math.floor(ms % DAY / HOUR) + " hours to go");
+    } else if (next) {
+      eb = next.eb.replace(/^Next up/, "Today"); line = next.today; when = "<b>Today.</b> " + esc(next.d);
+    } else {
+      eb = "DIMHANS Dharwad, M.Clin.Psy 2026-27";
+      line = "Day " + (Math.floor((now - START) / DAY) + 1) + ".";
+      when = "<b>No dates yet.</b> Internals, record deadlines and exams count down here once DIMHANS gives you the timetable.";
+    }
+    $("clock").hidden = !ms;
+    if (h1.textContent !== line) h1.textContent = line;
+    if ($("h-eb").textContent !== eb) $("h-eb").textContent = eb;
+    if ($("h-w").innerHTML !== when) $("h-w").innerHTML = when;
+  }
+
+  /* the brain of points of light behind the countdown, made once and moved into each new Home */
+  var B = null, canvas = null, bio = null;
+  function brainLayout() {
+    if (!B) return;
+    var w = innerWidth;
+    if (w >= 1100) B.set({ cx: 0.73, cy: 0.5, scale: 0.68 });
+    else if (w > 700) B.set({ cx: 0.5, cy: 0.36, scale: 0.78 });
+    else B.set({ cx: 0.5, cy: 0.3, scale: 0.76 });
+  }
+  function mountBrain() {
+    var hb = $("hb");
+    if (!window.Brain || !hb) return;
+    if (!B) { canvas = document.createElement("canvas"); B = Brain.create(canvas); B.view(-0.3, 0.14); }
+    hb.appendChild(canvas);
+    brainLayout();
+    if (bio) bio.disconnect();
+    bio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) B.start(); else B.stop(); }); });
+    bio.observe(hb);
+  }
+  function unmountBrain() { if (bio) bio.disconnect(); if (B) B.stop(); }
+  addEventListener("resize", function () { if ($("hb")) { brainLayout(); B && B.draw(); } });
+
+  /* "Offline ready": asks the service worker whether every file the app needs is saved on this phone */
+  function offline() {
+    var el = $("offl");
+    if (!el || !("serviceWorker" in navigator)) return;
+    function show(ok, text) { el.hidden = false; el.classList.toggle("ok", ok); el.lastChild.textContent = text; }
+    show(false, "Saving for offline");
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg.active) return;
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function (e) {
+        if (!$("offl")) return;
+        if (e.data && e.data.ready) show(true, "Offline ready: saved on this phone");
+        else show(false, "Not saved for offline yet. Open once on wifi");
+      };
+      reg.active.postMessage("ready?", [ch.port2]);
+    });
+  }
+
+  /* ---------- one paper: units, then its notes, then its books ---------- */
+  function bookItem(e, kind) {
+    var h = '<li class="bk" data-t="' + esc(e.t) + '">';
+    if (kind === "have") {
+      h += '<a href="' + TEXTBOOKS + (e.tb ? "#book=" + e.tb : "") + '" target="_blank" rel="noopener"><b>' + esc(e.t) + "</b>" +
+        (e.by ? ' <span class="by">' + esc(e.by) + "</span>" : "") +
+        '<span class="ed">In Textbooks' + (e.ed ? ": " + esc(e.ed) : "") + " &#8599;</span></a>";
+    } else if (kind === "free") {
+      h += '<a href="' + esc(e.url) + '" target="_blank" rel="noopener"><b>' + esc(e.t) + "</b>" +
+        (e.by ? ' <span class="by">' + esc(e.by) + "</span>" : "") +
+        '<span class="ed">Free' + (e.ed ? ": " + esc(e.ed) : "") + " &#8599;</span></a>";
+    } else {
+      h += "<b>" + esc(e.t) + "</b>" + (e.by ? ' <span class="by">' + esc(e.by) + "</span>" : "") +
+        '<span class="ed">' + esc(e.ed) + "</span>";
+    }
+    if (e.note) h += '<span class="note">' + esc(e.note) + "</span>";
+    return h + "</li>";
+  }
+  function booksFor(id, withRefs) {
+    var b = C.books.papers[id], p = PAGE[id], h = "";
+    if (!b) return "";
+    if (b.get && b.get.length) h += '<h3 class="bh">Get these</h3><ul class="bl">' + b.get.map(function (e) { return bookItem(e, "get"); }).join("") + "</ul>";
+    if (b.have && b.have.length) h += '<h3 class="bh">Already in Textbooks</h3><ul class="bl">' + b.have.map(function (e) { return bookItem(e, "have"); }).join("") + "</ul>";
+    if (b.free && b.free.length) h += '<h3 class="bh">Free online</h3><ul class="bl">' + b.free.map(function (e) { return bookItem(e, "free"); }).join("") + "</ul>";
+    if (b.note) h += '<p class="small">' + esc(b.note) + "</p>";
+    if (withRefs && p.refs.length) {
+      h += '<details class="refs"><summary>RCI\'s full list for this paper (' + p.refs.length +
+        " titles, as RCI prints them)</summary><ul>" + p.refs.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></details>";
+    }
+    return h;
+  }
+  function notesFor(p) {
+    var rgb = LOOK[p.id][0];
+    var h = '<div class="nl">' + row(notesLink("mclinpsy-syllabus", p.at), rgb, "This " + (p.year ? "part" : "section") + " in the RCI syllabus",
+      "RCI Syllabus: M.Clin.Psy, Paper by Paper", true);
+    p.notes.forEach(function (n) { h += row(notesLink(n.slug), rgb, n.t, n.d, true); });
+    return h + "</div>";
+  }
+  function paper(id, opts) {
+    var p = PAGE[id], L = LOOK[id], hasBooks = !!C.books.papers[id];
+    var h = '<div style="' + col(L[0]) + '"><header class="ph"><div class="in-w"><a class="back" href="#/">&#8249; Home</a>' +
+      '<p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + ".</b></span></p><h1>" + esc(L[1]) + ".</h1>" +
+      (L[1] !== p.title ? '<p class="full">' + esc(p.title) + "</p>" : "") + "</div></header>" +
+      '<nav class="pjump" aria-label="Parts of this page"><div class="in-w"><div class="jumps"><button type="button" data-go="u">Syllabus</button>' +
+      '<button type="button" data-go="n">Notes</button>' + (hasBooks ? '<button type="button" data-go="b">Books</button>' : "") + "</div></div></nav>" +
+      '<div class="in-w body"><section id="u" class="syl">' + p.html + "</section>" +
+      '<section id="n"><h2 class="sh">Notes for this.</h2>' + notesFor(p) + "</section>" +
+      (hasBooks ? '<section id="b"><h2 class="sh">Books for this.</h2>' + booksFor(id, true) + "</section>" : "") + "</div></div>";
+    setTimeout(function () {
+      if (opts.u) spot(opts.u);
+      else if (opts.s && $(opts.s)) $(opts.s).scrollIntoView({ block: "start" });
+    }, 0);
+    return h;
+  }
+  /* scroll to and light up the unit / test / book a link pointed at */
+  function spot(label) {
+    var want = label.toLowerCase(), hit = null;
+    main.querySelectorAll("p.unit, ol.tests li, li.bk, .syl h3").forEach(function (el) {
+      if (hit) return;
+      var k = el.classList.contains("bk") ? el.getAttribute("data-t") : (el.querySelector("b.u") || el).textContent;
+      if (k.toLowerCase().replace(/:$/, "").trim() === want) hit = el;
+    });
+    if (hit) {
+      hit.scrollIntoView({ block: "center" });
+      hit.classList.add("flash");
+      setTimeout(function () { hit.classList.remove("flash"); }, 2200);
+    }
+  }
+
+  /* ---------- tab pages ---------- */
+  function tabHead(rgb, title, lead) {
+    return '<header class="ph" style="' + col(rgb) + '"><div class="in-w"><h1 class="big">' + title + '</h1><p class="lead2">' + lead + "</p></div></header>";
+  }
+  function notesTab() {
+    var h = tabHead(TABC.notes, "Notes.", "<b>What to read for each paper.</b> Everything opens in the Notes app.");
+    h += '<div class="in-w body"><section class="grp" style="' + col(TABC.notes) + '"><div class="nl">' +
+      row(notesLink("mclinpsy-syllabus"), TABC.notes, "RCI Syllabus: M.Clin.Psy, Paper by Paper",
+        "All six papers, the 21 core tests, placements, records, thesis, marks and rules", true) + "</div></section>";
+    C.pages.forEach(function (p) {
+      if (!p.notes.length) return;
+      h += '<section class="grp rv" style="' + col(LOOK[p.id][0]) + '"><p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + '.</b></span></p>' +
+        '<h2><a href="#/p/' + p.id + '">' + esc(LOOK[p.id][1]) + ".</a></h2>" + notesFor(p) + "</section>";
+    });
+    h += '<p class="small">These are your Notes books from before the course, matched to each paper. Notes written for the course papers show up here first as they go in.</p>' +
+      '<div class="acts th-acts" style="' + col(TABC.notes) + '"><a class="btn" href="' + NOTES + '" target="_blank" rel="noopener">Open the Notes app</a></div></div>';
+    return h;
+  }
+  function booksTab(opts) {
+    var h = tabHead(TABC.books, "Books.", "<b>What to get for each paper,</b> in the latest editions.");
+    h += '<div class="in-w body"><p class="small" style="margin:0 0 48px">' + esc(C.books.intro) + "</p>";
+    C.pages.forEach(function (p) {
+      if (!C.books.papers[p.id]) return;
+      h += '<section class="grp" style="' + col(LOOK[p.id][0]) + '"><p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + '.</b></span></p>' +
+        '<h2><a href="#/p/' + p.id + '">' + esc(LOOK[p.id][1]) + ".</a></h2>" + booksFor(p.id, true) + "</section>";
+    });
+    h += '<div class="acts" style="' + col(TABC.books) + '"><a class="btn" href="' + TEXTBOOKS + '" target="_blank" rel="noopener">Open the Textbooks app</a></div></div>';
+    if (opts.b) setTimeout(function () { spot(opts.b); }, 0);
+    return h;
+  }
+  var TOOLS = [
+    { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
+  ];
+  function toolsTab() {
+    return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
+      '<div class="in-w body"><div class="rows" style="margin-top:0">' +
+      TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") + "</div></div>";
+  }
+  function calc() {
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Calculators.</h1><p class="lead2"><b>Age first,</b> then ratio IQ, SQ or DQ.</p></div></header><div class="in-w body">';
+    h += '<section class="calc"><h2>1. Chronological age</h2>' +
+      '<label>Date of birth<input type="date" id="dob"></label>' +
+      '<label>Date of testing<input type="date" id="dot"></label>' +
+      '<div class="out" id="ca-out">Enter the date of birth.</div>' +
+      '<p class="small">Worked the way most test manuals do it: test date minus birth date, borrowing 30 days for a month and 12 months for a year. Days are left out of the months total; check your test\'s manual for its own rule on rounding days.</p></section>';
+    h += '<section class="calc"><h2>2. Quotient</h2>' +
+      '<label>Which one<select id="qt">' +
+      '<option value="iq">Ratio IQ, from mental age (MA)</option>' +
+      '<option value="sq">Social quotient (VSMS), from social age (SA)</option>' +
+      '<option value="dq">Developmental quotient, from developmental age (DA)</option></select></label>' +
+      '<div class="two"><label><span id="ae-l">Mental age</span>, years<input type="number" id="aey" min="0" max="30" inputmode="numeric"></label>' +
+      '<label>and months<input type="number" id="aem" min="0" max="11" inputmode="numeric"></label></div>' +
+      '<div class="two"><label>Chronological age, years<input type="number" id="cay" min="0" max="99" inputmode="numeric"></label>' +
+      '<label>and months<input type="number" id="cam" min="0" max="11" inputmode="numeric"></label></div>' +
+      '<div class="out" id="q-out">Fill in both ages.</div>' +
+      '<p class="small" id="q-note"></p></section></div></div>';
+    setTimeout(wireCalc, 0);
+    return h;
+  }
+  function wireCalc() {
+    var NAMES = { iq: ["Mental age", "MA", "Ratio IQ"], sq: ["Social age", "SA", "Social quotient"], dq: ["Developmental age", "DA", "Developmental quotient"] };
+    var NOTE = {
+      iq: "Ratio IQ = MA / CA x 100, the formula behind Binet-type tests such as the Binet-Kamat. ICD-10 IQ ranges for intellectual disability: mild 50 to 69, moderate 35 to 49, severe 20 to 34, profound under 20. An IQ alone never makes the diagnosis: adaptive functioning (the VSMS) has to be low too.",
+      sq: "SQ = SA / CA x 100, as on Malin's Indian adaptation of the Vineland Social Maturity Scale.",
+      dq: "DQ = DA / CA x 100, for developmental schedules such as Gesell's."
+    };
+    $("dot").value = ymd(new Date());
+    function ca() {
+      var b = $("dob").value, t = $("dot").value;
+      if (!b || !t) { $("ca-out").textContent = "Enter the date of birth."; return; }
+      var Bd = b.split("-").map(Number), T = t.split("-").map(Number);
+      var y = T[0] - Bd[0], m = T[1] - Bd[1], d = T[2] - Bd[2];
+      if (d < 0) { d += 30; m -= 1; }
+      if (m < 0) { m += 12; y -= 1; }
+      if (y < 0) { $("ca-out").textContent = "The testing date is before the date of birth."; return; }
+      $("ca-out").innerHTML = "<b>" + y + " years " + m + " months " + d + " days</b><span>= " + (y * 12 + m) + " months (plus " + d + " days)</span>";
+      $("cay").value = y; $("cam").value = m;
+      quot();
+    }
+    function quot() {
+      var k = $("qt").value, n = NAMES[k];
+      $("ae-l").textContent = n[0];
+      $("q-note").textContent = NOTE[k];
+      var ay = +$("aey").value || 0, am = +$("aem").value || 0, cy = +$("cay").value || 0, cm = +$("cam").value || 0;
+      var a = ay * 12 + am, c = cy * 12 + cm;
+      if (($("aey").value === "" && $("aem").value === "") || !c) { $("q-out").textContent = "Fill in both ages."; return; }
+      if (am > 11 || cm > 11) { $("q-out").textContent = "Months go from 0 to 11."; return; }
+      var v = Math.round(a / c * 100), band = "";
+      if (k === "iq" && v < 70) band = v >= 50 ? "mild range" : v >= 35 ? "moderate range" : v >= 20 ? "severe range" : "profound range";
+      $("q-out").innerHTML = "<b>" + n[2] + " = " + v + (band ? " (" + band + ")" : "") + "</b><span>" + n[1] + " " + ay + " y " + am + " m = " + a +
+        " months; CA " + cy + " y " + cm + " m = " + c + " months; " + a + " / " + c + " x 100 = " + (a / c * 100).toFixed(1) + "</span>";
+    }
+    ["dob", "dot"].forEach(function (id) { $(id).addEventListener("input", ca); });
+    ["qt", "aey", "aem", "cay", "cam"].forEach(function (id) { $(id).addEventListener("input", quot); });
+    quot();
+  }
+
+  /* ---------- search: units, core tests, books, Notes books; then all of Notes ---------- */
+  var NOTEIDX = [];
+  (function () {
+    var seen = {};
+    C.pages.forEach(function (p) {
+      p.notes.forEach(function (n) {
+        if (!seen[n.slug]) { seen[n.slug] = 1; NOTEIDX.push({ k: "note", p: p.id, slug: n.slug, t: n.t, x: n.d }); }
+      });
+    });
+  })();
+  function results(s) {
+    var words = s.toLowerCase().split(/\s+/).filter(Boolean), out = [];
+    C.search.concat(NOTEIDX).forEach(function (e) {
+      var title = e.t.toLowerCase(), all = title + " " + (e.x || "").toLowerCase();
+      if (!words.every(function (w) { return all.indexOf(w) >= 0; })) return;
+      out.push({ e: e, score: words.every(function (w) { return title.indexOf(w) >= 0; }) ? 0 : 1 });
+    });
+    out.sort(function (a, b) { return a.score - b.score; });
+    return out.slice(0, 40).map(function (r) { return r.e; });
+  }
+  function snippet(x, words) {
+    if (!x) return "";
+    var low = x.toLowerCase(), i = -1;
+    words.some(function (w) { i = low.indexOf(w); return i >= 0; });
+    var a = Math.max(0, i - 50), s = (a ? "..." : "") + x.slice(a, a + 140) + (a + 140 < x.length ? "..." : "");
+    var h = esc(s);
+    words.forEach(function (w) {
+      if (w.length < 2) return;
+      h = h.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>");
+    });
+    return h;
+  }
+  var sd = $("sd"), q = $("q"), sdres = $("sdres");
+  function searchList(s) {
+    if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
+    var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes" };
+    h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
+    if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
+    rs.forEach(function (e) {
+      var href, ext = false, P = PAGE[e.p];
+      if (e.k === "note") { href = notesLink(e.slug); ext = true; }
+      else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
+      else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
+      h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
+        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
+    });
+    h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
+    return h;
+  }
+  function openSearch() {
+    sd.hidden = false; document.documentElement.classList.add("sd-open");
+    q.value = ""; sdres.innerHTML = searchList("");
+    history.pushState({ sd: 1 }, "");
+    setTimeout(function () { q.focus(); }, 30);
+  }
+  function closeSearch(viaBack) {
+    if (sd.hidden) return;
+    sd.hidden = true; document.documentElement.classList.remove("sd-open");
+    if (!viaBack && history.state && history.state.sd) history.back();
+  }
+  var qt = null;
+  q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { sdres.innerHTML = searchList(q.value.trim()); }, 120); });
+  $("srch").addEventListener("click", openSearch);
+  $("sdx").addEventListener("click", function () { closeSearch(false); });
+  sd.addEventListener("click", function (e) {
+    if (e.target === sd) closeSearch(false);
+    else if (e.target.closest("a")) { sd.hidden = true; document.documentElement.classList.remove("sd-open"); }
+  });
+  addEventListener("popstate", function () { closeSearch(true); });
+  addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSearch(false);
+    else if (e.key === "/" && sd.hidden && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
+  });
+
+  /* ---------- reveal and count up as things scroll in ---------- */
+  var rio = null;
+  function countUp(el) {
+    var to = +el.getAttribute("data-count"), suf = el.getAttribute("data-suf") || "", t0 = 0;
+    if (still || !to) return;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var f = Math.min(1, (ts - t0) / 900);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - f, 3))) + suf;
+      if (f < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function reveal() {
+    if (rio) rio.disconnect();
+    rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        e.target.querySelectorAll("[data-count]").forEach(countUp);
+        rio.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    main.querySelectorAll(".rv").forEach(function (el) { rio.observe(el); });
+  }
+
+  /* ---------- router ---------- */
+  function parse() {
+    var h = location.hash.replace(/^#/, "") || "/", i = h.indexOf("?"), opts = {};
+    if (i >= 0) {
+      h.slice(i + 1).split("&").forEach(function (kv) {
+        var p = kv.split("="); opts[p[0]] = decodeURIComponent(p[1] || "");
+      });
+      h = h.slice(0, i);
+    }
+    return { parts: h.split("/").filter(Boolean), opts: opts };
+  }
+  var lastHash = null, fromPaper = null;
+  function route() {
+    clearInterval(ticker);
+    var r = parse(), a = r.parts, tab = "home", h, back = fromPaper, isHome = false;
+    fromPaper = null;
+    if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
+    else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
+    else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : toolsTab(); }
+    else { h = home(); isHome = true; }
+    main.innerHTML = h;
+    document.querySelectorAll(".tabbar a").forEach(function (t) {
+      if (t.getAttribute("data-t") === tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    });
+    if (isHome) { mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
+    else unmountBrain();
+    reveal();
+    // back on Home from a paper: land on that paper's section, not the top
+    if (isHome && back && $("sec-" + back)) $("sec-" + back).scrollIntoView({ block: "start", behavior: "instant" });
+    else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s) window.scrollTo({ top: 0, behavior: "instant" });
+    lastHash = location.hash;
+  }
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-go]");
+    if (!b) return;
+    var t = $(b.getAttribute("data-go"));
+    if (t) t.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+  });
+  window.addEventListener("hashchange", route);
+  /* tapping the tab you're already on goes back to its top */
+  document.querySelectorAll(".tabbar a").forEach(function (t) {
+    t.addEventListener("click", function () { if (t.getAttribute("href") === (location.hash || "#/")) window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); });
+  });
+  route();
+})();

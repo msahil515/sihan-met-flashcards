@@ -1,15 +1,17 @@
 /* M.Clin.Psy app service worker. Own cache, scoped to /course/.
-   Network first, so a push shows up the next time he opens the app online;
-   the cached copy is the fallback offline. Every app on msahil515.github.io
-   shares one CacheStorage, so this only ever reads and deletes its own "mclinpsy-" caches. */
-var CACHE = "mclinpsy-v1";
-var BASE = "/sihan-met-flashcards/course/";
-var SHELL = [BASE, BASE + "index.html", BASE + "app.css", BASE + "app.js", BASE + "data.js",
-  BASE + "manifest.webmanifest", BASE + "icons/icon-192.png"];
+   DIMHANS has no internet (Sihan, 12 Dec), so the app loads from the phone first: every file it needs is saved at
+   install, each open shows the saved copy straight away, and a fresh copy is fetched in the background for next time.
+   Every app on msahil515.github.io shares one CacheStorage, so this only ever reads and deletes its own "mclinpsy-" caches. */
+var CACHE = "mclinpsy-v2";
+var BASE = new URL("./", self.location).pathname;
+var SHELL = ["", "index.html", "app.css", "app.js", "preview.html", "style.css", "main.js", "brain.js", "data.js",
+  "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png"].map(function (p) { return BASE + p; });
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
+  }));
 });
 
 self.addEventListener("activate", function (e) {
@@ -23,15 +25,25 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || new URL(req.url).pathname.indexOf(BASE) !== 0) return;
-  e.respondWith(fetch(req).then(function (res) {
+  var net = fetch(req).then(function (res) {
     if (res && res.ok) {
       var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return caches.open(CACHE).then(function (c) { return c.put(req, copy); }).then(function () { return res; });
     }
     return res;
-  }).catch(function () {
-    return caches.open(CACHE).then(function (c) {
-      return c.match(req, { ignoreSearch: true }).then(function (hit) { return hit || c.match(BASE + "index.html"); });
+  });
+  e.waitUntil(net.then(function () {}, function () {}));
+  e.respondWith(caches.open(CACHE).then(function (c) {
+    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || net.catch(function () { return c.match(BASE + "index.html"); });
     });
   }));
+});
+
+/* the page asks "ready?": yes only if every file above is in the cache */
+self.addEventListener("message", function (e) {
+  if (e.data !== "ready?" || !e.ports[0]) return;
+  caches.open(CACHE).then(function (c) {
+    return Promise.all(SHELL.map(function (u) { return c.match(u); }));
+  }).then(function (hits) { e.ports[0].postMessage({ ready: hits.every(Boolean) }); });
 });

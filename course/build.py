@@ -6,7 +6,7 @@ The syllabus text comes straight from the Notes book notes-app/content/mclinpsy-
 The book picks per paper live in books.json (latest editions, checked 11 Dec 2026).
 Notes links point at books already in the Notes app (titles read from its manifest.json).
 
-Run: python3 course/build.py   (then bump nothing: sw.js is network-first)
+Run: python3 course/build.py   (then bump nothing: sw.js shows the saved copy and fetches the new one in the background, so it shows on the next open)
 """
 import html, json, pathlib, re
 
