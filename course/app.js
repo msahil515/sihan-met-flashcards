@@ -187,11 +187,37 @@
 
   /* ---------- Tools ---------- */
   var TOOLS = [
+    { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
   function toolsTab() {
     var h = "<h1>Tools</h1>";
     h += '<section class="grp">' + TOOLS.map(function (t) { return row("#/tools/" + t.id, "", t.t, t.d); }).join("") + "</section>";
+    return h;
+  }
+  /* item 2: one card per core test (same cards as the Notes book mclinpsy-tests, built into data.js) */
+  var TESTS = C.tests || [], TGROUPS = C.testgroups || [], TEST = {};
+  TESTS.forEach(function (t, i) { TEST[t.id] = i; });
+  function testsList() {
+    var h = '<div class="crumb"><a href="#/tools">Tools</a> / Test cards</div><h1>Test cards: the 21 core tests</h1>' +
+      '<p class="lead">How to give, score and read each one, the usual mistakes, and the viva questions. You need the HOD\'s certificate on all 21 to sit the Year 1 exams.</p>';
+    TGROUPS.forEach(function (g) {
+      h += '<section class="grp"><h2>' + esc(g.g) + "</h2>" + g.ids.map(function (id) {
+        var t = TESTS[TEST[id]];
+        return t ? row("#/tools/tests/" + id, String(t.n), t.t, t.m) : "";
+      }).join("") + "</section>";
+    });
+    return h;
+  }
+  function testCard(id) {
+    if (!(id in TEST)) return testsList();
+    var i = TEST[id], t = TESTS[i], prev = TESTS[i - 1], next = TESTS[i + 1];
+    var h = '<article class="paper"><div class="crumb"><a href="#/tools">Tools</a> / <a href="#/tools/tests">Test cards</a> / ' + t.n + " of 21</div>" +
+      "<h1>" + esc(t.n + ". " + t.t) + '</h1><section class="syl tcard">' + t.html + "</section>";
+    h += '<nav class="tnav">' + (prev ? '<a href="#/tools/tests/' + prev.id + '"><span>Previous</span>' + esc(prev.n + ". " + prev.t) + "</a>" : "<i></i>") +
+      (next ? '<a class="nx" href="#/tools/tests/' + next.id + '"><span>Next</span>' + esc(next.n + ". " + next.t) + "</a>" : "<i></i>") + "</nav>";
+    h += '<p class="small">All 21 cards are also one book in Notes: <a href="' + notesLink("mclinpsy-tests", t.id) +
+      '" target="_blank" rel="noopener">Test Cards: the 21 Core Tests</a></p></article>';
     return h;
   }
   function calc() {
@@ -257,6 +283,12 @@
   /* ---------- search: units, core tests, books, Notes books; then all of Notes ---------- */
   var NOTEIDX = [];
   (function () {
+    var div = document.createElement("div");
+    C.search.forEach(function (e) {
+      if (e.k !== "test" || !(e.c in TEST)) return;
+      div.innerHTML = TESTS[TEST[e.c]].html;
+      e.x = "Test card. " + div.textContent.replace(/\s+/g, " ").trim();
+    });
     var seen = {};
     C.pages.forEach(function (p) {
       p.notes.forEach(function (n) {
@@ -294,6 +326,7 @@
       var href, ext = false, where = "";
       if (e.k === "note") { href = notesLink(e.slug); ext = true; where = "Notes app"; }
       else if (e.k === "book") { href = "#/books?b=" + encodeURIComponent(e.t); where = pageName(PAGE[e.p]); }
+      else if (e.k === "test" && e.c in TEST) { href = "#/tools/tests/" + e.c; where = "Test cards"; }
       else { href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t)); where = pageName(PAGE[e.p]); }
       h += '<a class="hit" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
         '<span class="k">' + KIND[e.k] + " &middot; " + esc(where) + "</span><b>" + esc(e.t) + "</b>" +
@@ -321,7 +354,7 @@
     if (a[0] === "p") h = paper(a[1], r.opts);
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
     else h = home();
     main.innerHTML = h;
     if (tab === "home" && a[0] !== "p") offline();

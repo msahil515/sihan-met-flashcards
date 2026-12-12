@@ -298,12 +298,38 @@
     return h;
   }
   var TOOLS = [
+    { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
   function toolsTab() {
     return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
       '<div class="in-w body"><div class="rows" style="margin-top:0">' +
       TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") + "</div></div>";
+  }
+  /* item 2: one card per core test (same cards as the Notes book mclinpsy-tests, built into data.js) */
+  var TESTS = C.tests || [], TGROUPS = C.testgroups || [], TEST = {};
+  TESTS.forEach(function (t, i) { TEST[t.id] = i; });
+  function testsList() {
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Test cards.</h1><p class="lead2"><b>All 21 core tests.</b> How to give, score and read each one, the usual mistakes and the viva questions.</p></div></header><div class="in-w body">';
+    TGROUPS.forEach(function (g) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(g.g) + '.</b></span></p><div class="rows">' + g.ids.map(function (id) {
+        var t = TESTS[TEST[id]];
+        return t ? row("#/tools/tests/" + id, TABC.tools, t.n + ". " + t.t, t.m) : "";
+      }).join("") + "</div></section>";
+    });
+    return h + "</div></div>";
+  }
+  function testCard(id) {
+    if (!(id in TEST)) return testsList();
+    var i = TEST[id], t = TESTS[i], prev = TESTS[i - 1], next = TESTS[i + 1];
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools/tests">&#8249; Test cards</a>' +
+      '<p class="eyebrow"><i></i><span><b>Core test ' + t.n + " of 21.</b></span></p><h1>" + esc(t.t) + ".</h1></div></header>" +
+      '<div class="in-w body"><section class="syl tcard">' + t.html + "</section>" +
+      '<div class="rows tnav">' + (next ? row("#/tools/tests/" + next.id, TABC.tools, "Next: " + next.n + ". " + next.t, "") : "") +
+      (prev ? row("#/tools/tests/" + prev.id, TABC.tools, "Previous: " + prev.n + ". " + prev.t, "") : "") +
+      row(notesLink("mclinpsy-tests", t.id), TABC.tools, "All 21 cards as one book in Notes", "Test Cards: the 21 Core Tests", true) + "</div></div></div>";
+    return h;
   }
   function calc() {
     var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
@@ -368,6 +394,12 @@
   /* ---------- search: units, core tests, books, Notes books; then all of Notes ---------- */
   var NOTEIDX = [];
   (function () {
+    var div = document.createElement("div");
+    C.search.forEach(function (e) {
+      if (e.k !== "test" || !(e.c in TEST)) return;
+      div.innerHTML = TESTS[TEST[e.c]].html;
+      e.x = "Test card. " + div.textContent.replace(/\s+/g, " ").trim();
+    });
     var seen = {};
     C.pages.forEach(function (p) {
       p.notes.forEach(function (n) {
@@ -408,6 +440,7 @@
       var href, ext = false, P = PAGE[e.p];
       if (e.k === "note") { href = notesLink(e.slug); ext = true; }
       else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
+      else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
       else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
       h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
         "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
@@ -485,7 +518,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
     document.querySelectorAll(".tabbar a").forEach(function (t) {
