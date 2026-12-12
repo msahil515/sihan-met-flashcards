@@ -300,6 +300,7 @@
   var TOOLS = [
     { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
+    { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
   function toolsTab() {
@@ -330,6 +331,38 @@
       '<div class="rows tnav">' + (next ? row("#/tools/tests/" + next.id, TABC.tools, "Next: " + next.n + ". " + next.t, "") : "") +
       (prev ? row("#/tools/tests/" + prev.id, TABC.tools, "Previous: " + prev.n + ". " + prev.t, "") : "") +
       row(notesLink("mclinpsy-tests", t.id), TABC.tools, "All 21 cards as one book in Notes", "Test Cards: the 21 Core Tests", true) + "</div></div></div>";
+    return h;
+  }
+  /* item 4: the Kannada phrasebook (same lines as the Notes book mclinpsy-kannada, built into data.js from kannada.json) */
+  var KN = C.kannada || { groups: [], secs: [] }, KNI = {};
+  KN.secs.forEach(function (x, i) { KNI[x.id] = i; });
+  function knList() {
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Kannada.</h1><p class="lead2"><b>For the ward and the test room.</b> What to say at each step of a workup, and what patients mean.</p></div></header><div class="in-w body">' +
+      '<details class="knhow"><summary>How to use it (and how Dharwad Kannada differs)</summary><ul>' + KN.how + "</ul></details>";
+    KN.groups.forEach(function (g) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(g.g) + '.</b></span></p><div class="rows">' + g.ids.map(function (id) {
+        var x = KN.secs[KNI[id]];
+        return x ? row("#/tools/kn/" + id, TABC.tools, x.t, x.n + " lines") : "";
+      }).join("") + "</div></section>";
+    });
+    return h + '<div class="rows">' + row(notesLink("mclinpsy-kannada"), TABC.tools, "The whole phrasebook as one book in Notes", "Kannada Phrasebook", true) + "</div></div></div>";
+  }
+  function knSec(id, opts) {
+    if (!(id in KNI)) return knList();
+    var i = KNI[id], x = KN.secs[i], prev = KN.secs[i - 1], next = KN.secs[i + 1];
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools/kn">&#8249; Kannada</a>' +
+      '<p class="eyebrow"><i></i><span><b>' + esc(x.g) + ".</b></span></p><h1>" + esc(x.t) + ".</h1></div></header>" +
+      '<div class="in-w body"><section class="knsec">' + x.html + "</section>" +
+      '<div class="rows tnav">' + (next ? row("#/tools/kn/" + next.id, TABC.tools, "Next: " + next.t, "") : "") +
+      (prev ? row("#/tools/kn/" + prev.id, TABC.tools, "Previous: " + prev.t, "") : "") + "</div></div></div>";
+    if (opts.f) setTimeout(function () {
+      var el = $(opts.f);
+      if (!el) return;
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("flash");
+      setTimeout(function () { el.classList.remove("flash"); }, 2200);
+    }, 0);
     return h;
   }
   /* item 3: the logbook (logbook.js, shared with the old look; stays on this phone) */
@@ -442,7 +475,7 @@
   function searchList(s) {
     if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
     var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes" };
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada" };
     h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
     if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
     rs.forEach(function (e) {
@@ -450,9 +483,10 @@
       if (e.k === "note") { href = notesLink(e.slug); ext = true; }
       else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
       else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
+      else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
       else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
       h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
-        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
+        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
     });
     h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
     return h;
@@ -527,7 +561,8 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+      a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
     document.querySelectorAll(".tabbar a").forEach(function (t) {
@@ -538,7 +573,7 @@
     reveal();
     // back on Home from a paper: land on that paper's section, not the top
     if (isHome && back && $("sec-" + back)) $("sec-" + back).scrollIntoView({ block: "start", behavior: "instant" });
-    else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s) window.scrollTo({ top: 0, behavior: "instant" });
+    else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
     lastHash = location.hash;
   }
   main.addEventListener("click", function (e) {

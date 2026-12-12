@@ -189,6 +189,7 @@
   var TOOLS = [
     { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
+    { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" }
   ];
   function toolsTab() {
@@ -219,6 +220,36 @@
       (next ? '<a class="nx" href="#/tools/tests/' + next.id + '"><span>Next</span>' + esc(next.n + ". " + next.t) + "</a>" : "<i></i>") + "</nav>";
     h += '<p class="small">All 21 cards are also one book in Notes: <a href="' + notesLink("mclinpsy-tests", t.id) +
       '" target="_blank" rel="noopener">Test Cards: the 21 Core Tests</a></p></article>';
+    return h;
+  }
+  /* item 4: the Kannada phrasebook (same lines as the Notes book mclinpsy-kannada, built into data.js from kannada.json) */
+  var KN = C.kannada || { groups: [], secs: [] }, KNI = {};
+  KN.secs.forEach(function (x, i) { KNI[x.id] = i; });
+  function knList() {
+    var h = '<div class="crumb"><a href="#/tools">Tools</a> / Kannada phrasebook</div><h1>Kannada phrasebook</h1><p class="lead">' + esc(KN.lead) + "</p>" +
+      '<details class="knhow"><summary>How to use it (and how Dharwad Kannada differs)</summary><ul>' + KN.how + "</ul></details>";
+    KN.groups.forEach(function (g) {
+      h += '<section class="grp"><h2>' + esc(g.g) + "</h2>" + g.ids.map(function (id) {
+        var x = KN.secs[KNI[id]];
+        return x ? row("#/tools/kn/" + id, String(x.n), x.t, "") : "";
+      }).join("") + "</section>";
+    });
+    return h + '<p class="small">Also one book in Notes: <a href="' + notesLink("mclinpsy-kannada") + '" target="_blank" rel="noopener">Kannada Phrasebook</a></p>';
+  }
+  function knSec(id, opts) {
+    if (!(id in KNI)) return knList();
+    var i = KNI[id], x = KN.secs[i], prev = KN.secs[i - 1], next = KN.secs[i + 1];
+    var h = '<article class="paper"><div class="crumb"><a href="#/tools">Tools</a> / <a href="#/tools/kn">Kannada</a> / ' + esc(x.g) + "</div>" +
+      "<h1>" + esc(x.t) + '</h1><section class="knsec">' + x.html + "</section>";
+    h += '<nav class="tnav">' + (prev ? '<a href="#/tools/kn/' + prev.id + '"><span>Previous</span>' + esc(prev.t) + "</a>" : "<i></i>") +
+      (next ? '<a class="nx" href="#/tools/kn/' + next.id + '"><span>Next</span>' + esc(next.t) + "</a>" : "<i></i>") + "</nav></article>";
+    if (opts.f) setTimeout(function () {
+      var el = document.getElementById(opts.f);
+      if (!el) return;
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("flash");
+      setTimeout(function () { el.classList.remove("flash"); }, 2200);
+    }, 0);
     return h;
   }
   /* item 3: the logbook (logbook.js, shared with the new look; stays on this phone) */
@@ -327,13 +358,14 @@
   }
   function searchView(s) {
     var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes" };
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada" };
     h += '<h1 class="sr-h">' + rs.length + (rs.length === 40 ? "+" : "") + " found for “" + esc(s) + "”</h1><div class=\"sr\">";
     rs.forEach(function (e) {
       var href, ext = false, where = "";
       if (e.k === "note") { href = notesLink(e.slug); ext = true; where = "Notes app"; }
       else if (e.k === "book") { href = "#/books?b=" + encodeURIComponent(e.t); where = pageName(PAGE[e.p]); }
       else if (e.k === "test" && e.c in TEST) { href = "#/tools/tests/" + e.c; where = "Test cards"; }
+      else if (e.k === "phrase") { href = "#/tools/kn/" + e.p + "?f=" + e.f; where = "Kannada phrasebook"; }
       else { href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t)); where = pageName(PAGE[e.p]); }
       h += '<a class="hit" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
         '<span class="k">' + KIND[e.k] + " &middot; " + esc(where) + "</span><b>" + esc(e.t) + "</b>" +
@@ -361,12 +393,13 @@
     if (a[0] === "p") h = paper(a[1], r.opts);
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) : toolsTab(); }
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+      a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) : toolsTab(); }
     else h = home();
     main.innerHTML = h;
     if (tab === "home" && a[0] !== "p") offline();
     document.querySelectorAll(".tabs a").forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-t") === tab); });
-    if (location.hash !== lastHash && !r.opts.u && !r.opts.b) window.scrollTo(0, 0);
+    if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.f) window.scrollTo(0, 0);
     lastHash = location.hash;
     q.value = ""; qx.hidden = true;
   }

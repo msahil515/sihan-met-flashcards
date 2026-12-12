@@ -16,6 +16,9 @@ NOTES_MAN = json.loads((ROOT / "notes-app/manifest.json").read_text())
 BOOKS = json.loads((ROOT / "course/books.json").read_text())
 # item 2 (12 Dec 2026): the 21 test cards. The Notes book is the source; the app shows the same cards under Tools.
 TESTS_SRC = (ROOT / "notes-app/merged/mclinpsy-tests.html").read_text()
+# item 4 (12 Dec 2026): the Kannada phrasebook. kannada.json is the source (written and checked line by line,
+# kit ~/sihan-fx/kannada); this writes it as a Notes book and into data.js for Tools > Kannada phrasebook.
+KN = json.loads((ROOT / "course/kannada.json").read_text())
 
 # Home rows, in course order. secs = the syllabus sections (h2 ids) shown on the page.
 PAGES = [
@@ -166,10 +169,71 @@ for p in listed:
 nb.append('<h2 id="source">Source</h2>\n<p class="src-note">%s</p>' % html.escape(BOOKS["source"]))
 (ROOT / "notes-app/merged/mclinpsy-books.html").write_text("\n".join(nb) + "\n")
 
+# ---- item 4: the Kannada phrasebook, as a Notes book and as the app's Tools > Kannada phrasebook ----
+def kn_line(sid, i, it, kind):
+    e = html.escape
+    kn = '<p class="kk" lang="kn">%s</p><p class="kr">%s</p>' % (e(it["kn"]), e(it["ro"]))
+    if kind == "ask" or it.get("say"):
+        body = '<p class="kq">%s</p>' % e(it["en"]) + kn
+    else:
+        body = kn + '<p class="kq"><b>%s</b> %s</p>' % ("Literally:" if sid == "kn-prov" else "Means:", e(it["en"]))
+    if it.get("dw"):
+        body += '<p class="kd"><b>Dharwad:</b> <span lang="kn">%s</span> <i>%s</i></p>' % (e(it["dw"]), e(it["dwro"]))
+    if it.get("note"):
+        body += '<p class="kt">%s</p>' % e(it["note"])
+    return '<div class="kp" id="%s-%d">%s</div>' % (sid, i + 1, body)
+
+
+kn_secs, KNSEC = [], {}
+for sec in KN["sections"]:
+    if not re.fullmatch(r"kn-[a-z0-9-]+", sec["id"]) or sec["kind"] not in ("ask", "hear") or not sec["items"]:
+        raise SystemExit("kannada.json: bad section " + sec.get("id", "?"))
+    body = ('<p class="kin">%s</p>' % html.escape(sec["intro"]) if sec.get("intro") else "") + \
+        "".join(kn_line(sec["id"], i, it, sec["kind"]) for i, it in enumerate(sec["items"]))
+    kn_secs.append(dict(id=sec["id"], t=sec["title"], n=len(sec["items"]), html=body))
+    KNSEC[sec["id"]] = sec
+    for i, it in enumerate(sec["items"]):
+        x = it["kn"] + " (" + it["ro"] + ")" + (" Dharwad: " + it["dw"] + " (" + it["dwro"] + ")" if it.get("dw") else "")
+        search.append(dict(k="phrase", p=sec["id"], t=it["en"], x=x, f="%s-%d" % (sec["id"], i + 1)))
+if sorted(i for g in KN["groups"] for i in g["ids"]) != sorted(KNSEC):
+    raise SystemExit("kannada.json: the groups do not list every section once")
+kn_how = "".join("<li><b>%s.</b> %s</li>" % (html.escape(a), html.escape(b)) for a, b in KN["how"])
+kb = ['<style>\n'
+      '  .kp{margin:0 0 12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}\n'
+      '  .kp p{margin:0}\n'
+      '  .kp .kq{font-family:var(--sans);font-size:14.5px;line-height:1.45;color:var(--muted)}\n'
+      '  .kp .kq b{color:var(--ink,inherit)}\n'
+      '  .kp .kk{font-family:"Noto Sans Kannada","Tunga","Kedage",var(--sans);font-size:20px;line-height:1.55;font-weight:600;margin:3px 0 1px}\n'
+      '  .kp .kr{font-family:var(--sans);font-size:15px;font-style:italic;line-height:1.45}\n'
+      '  .kp .kd{font-family:var(--sans);font-size:14px;line-height:1.5;margin-top:6px}\n'
+      '  .kp .kd span{font-size:16.5px}\n'
+      '  .kp .kt{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}\n'
+      '  .kin{font-family:var(--sans);font-size:14.5px;color:var(--muted);line-height:1.55}\n'
+      '  ul.how li{margin:6px 0;line-height:1.5}\n'
+      '  .nfe-article .booktoc .tgrp{margin:10px 0 0;line-height:1.6}\n'
+      '</style>\n',
+      "<h1>%s</h1>\n" % html.escape(KN["title"]),
+      '<p class="lead">%s</p>\n' % html.escape(KN["lead"]),
+      '<div class="booktoc"><b>In this book</b>\n<p class="tgrp"><a href="#kn-how">How to use it</a></p>']
+for g in KN["groups"]:
+    kb.append('<p class="tgrp"><b>%s:</b> %s</p>' % (html.escape(g["g"]), "; ".join(
+        '<a href="#%s">%s</a>' % (i, html.escape(KNSEC[i]["title"])) for i in g["ids"])))
+kb.append("</div>\n")
+kb.append('<h2 id="kn-how">How to use it</h2>\n<ul class="how">%s</ul>' % kn_how)
+for g in KN["groups"]:
+    for i in g["ids"]:
+        sec = next(x for x in kn_secs if x["id"] == i)
+        kb.append('<h2 id="%s">%s</h2>\n%s' % (i, html.escape(sec["t"]), sec["html"]))
+(ROOT / "notes-app/merged/mclinpsy-kannada.html").write_text("\n".join(kb) + "\n")
+kannada = dict(title=KN["title"], lead=KN["lead"], how=kn_how, groups=KN["groups"],
+               secs=[dict(id=x["id"], t=x["t"], n=x["n"], g=next(g["g"] for g in KN["groups"] if x["id"] in g["ids"]), html=x["html"])
+                     for x in kn_secs])
+
 data = dict(built=__import__("time").strftime("%Y-%m-%d %H:%M"), pages=pages, books=BOOKS, search=search,
-            tests=tests, testgroups=testgroups)
+            tests=tests, testgroups=testgroups, kannada=kannada)
 out = ROOT / "course/data.js"
 out.write_text("/* generated by course/build.py from the Notes syllabus book + books.json; do not edit */\n"
                "window.COURSE = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("wrote", out, out.stat().st_size, "bytes;", len(pages), "pages,", len(search), "search entries,", len(tests), "test cards,",
+      sum(x["n"] for x in kn_secs), "Kannada lines,",
       sum(len(p["refs"]) for p in pages), "RCI refs")
