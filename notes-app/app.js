@@ -14,7 +14,8 @@
 
    Reading state is the old app's, kept as is: nfe:last, nfe:prog,
    nfe:spread, nfe:scroll, nfe:opens, nfe:fs. New: nfe:place (section and
-   page you are on per book), nfe:recent, nfe:layout. */
+   page you are on per book), nfe:recent, nfe:layout, nfe:secs (how far
+   into each chapter, for the ticks in the chapter lists). */
 (function () {
   "use strict";
 
@@ -27,6 +28,8 @@
   var FS_KEY = "nfe:fs", LAST_KEY = "nfe:last", SCROLL_KEY = "nfe:scroll", SPREAD_KEY = "nfe:spread";
   var PROG_KEY = "nfe:prog", OPENS_KEY = "nfe:opens";
   var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1";
+  var SECP_KEY = "nfe:secs";  /* how far into each chapter: {slug: {section id: 0..1}} */
+  var DASH = document.documentElement.classList.contains("dash");  /* the M.Clin.Psy app's look (look.css) */
 
   /* ---------- where each book is shelved ----------
      The course subject, six study subjects and an Archive. manifest.json still
@@ -343,6 +346,7 @@
 
   /* ---------- home ---------- */
   function renderHome() {
+    if (DASH) { renderHomeDash(); return; }
     var P = readMap(PROG_KEY), PL = readMap(PLACE_KEY), O = readOpens();
     var lastE = BYSLUG[localStorage.getItem(LAST_KEY)] || null;
     var recent = recentList().filter(function (e) { return e !== lastE; }).slice(0, 6);
@@ -392,6 +396,75 @@
       '<span class="subj-f"><span>' + g.list.length + (g.list.length === 1 ? ' book' : ' books') + '</span><span>' + fmtTime(mins) + '</span></span></a>';
   }
 
+  /* ---------- home in the M.Clin.Psy app's look ----------
+     One big Continue reading card (the whole card taps back in), the other
+     books you opened recently, then a shelf of covers per subject with how
+     far you are in each, the ones you opened recently first. */
+  function renderHomeDash() {
+    var P = readMap(PROG_KEY), PL = readMap(PLACE_KEY);
+    var lastE = BYSLUG[localStorage.getItem(LAST_KEY)] || null;
+    var recent = recentList().filter(function (e) { return e !== lastE; }).slice(0, 8);
+    var h = mtop() + contCard(lastE || FLAT[0], !!lastE, P, PL), i = 1;
+    if (recent.length) {
+      h += '<section class="shelf" style="--i:' + (i++) + '"><div class="sh-h"><b>Recently opened</b></div><div class="sh-row">' +
+        recent.map(function (e) { return tile(e, P, "#/read/" + e.slug); }).join("") + '</div></section>';
+    }
+    SUBJECTS.forEach(function (g) {
+      var pct = groupPct(g, P);
+      h += '<section class="shelf" style="--i:' + (i++) + ';--c:' + g.acc + '"><div class="sh-h"><b><i></i>' + esc(g.name) + '</b>' +
+        '<em>' + (pct ? pct + "% read" : g.list.length + (g.list.length === 1 ? " book" : " books")) + '</em>' +
+        '<a href="#/s/' + g.key + '">See all' + icon("fwd") + '</a></div><div class="sh-row">' +
+        byRecent(g.list).map(function (e) { return tile(e, P, "#/b/" + e.slug); }).join("") + '</div></section>';
+    });
+    h += '<a class="arc" href="#/s/archive" style="--i:' + i + '">' + icon("box") + '<b>Archive</b><span>' + esc(ARCHIVE.sub) + '</span>' +
+      '<span class="fan">' + ARCHIVE.list.slice(0, 8).map(function (e) { return cover(e, 34, null, true); }).join("") +
+      (ARCHIVE.list.length > 8 ? '<span class="more">+' + (ARCHIVE.list.length - 8) + '</span>' : '') + '</span></a>';
+    shell("home", h, "home");
+  }
+  /* books you opened recently first (newest first), then the rest in shelf order */
+  function byRecent(list) {
+    var rank = {};
+    recentList().forEach(function (e, i) { rank[e.slug] = i; });
+    return list.slice().sort(function (a, b) {
+      return (rank[a.slug] == null ? 1e9 : rank[a.slug]) - (rank[b.slug] == null ? 1e9 : rank[b.slug]);
+    });
+  }
+  function bookState(e, P) {
+    var f = P[e.slug];
+    if (f == null) return { pct: 0, label: "New", done: false };
+    if (f >= 0.98) return { pct: 100, label: "Finished", done: true };
+    var pct = pctOf(e, P);
+    return { pct: pct, label: pct ? pct + "%" : "Started", done: false };
+  }
+  function tile(e, P, href) {
+    var st = bookState(e, P);
+    return '<a class="tile' + (st.done ? " done" : "") + '" href="' + href + '" title="' + esc(e.short) + '">' + cover(e, 112) +
+      '<span class="tl-bar"><b style="width:' + st.pct + '%"></b></span><span class="tl-st">' + st.label + '</span></a>';
+  }
+  /* "Chapter 4: Neural conduction" or "4. Neural conduction" -> {n: "4", t: "Neural conduction"} */
+  function splitNum(l) {
+    var m = l.match(/^(?:chapter|ch\.?|unit|part|section)\s+(\d{1,3}|[IVXL]{1,6})\b[\s.:)\-\u2013\u2014]*(.+)$/i) ||
+            l.match(/^(\d{1,3}|[IVXL]{1,6})[.:)]\s+(.+)$/);
+    return m ? { n: m[1], t: m[2] } : { n: "", t: l };
+  }
+  function contCard(e, isLast, P, PL) {
+    var cp = coverParts(e), pl = PL[e.slug] || {}, st = bookState(e, P), sp = pl.s ? splitNum(pl.s) : null;
+    var pos = pl.p && pl.n ? "Page " + pl.p + " of " + pl.n : P[e.slug] != null ? "Through the book" : "Not started yet";
+    var chap = sp ? '<span class="ct-ch"><small>' + (pl.ci && pl.cn ? "Chapter " + pl.ci + " of " + pl.cn : "Chapter") + '</small>' + esc(sp.t) + '</span>'
+                  : (isLast ? "" : '<span class="ct-ch ct-ab"><small>About this book</small>' + esc(e.blurb) + '</span>');
+    var C = 326.73;   /* the ring on wide screens: how far through the book */
+    return '<a class="cont" href="#/read/' + e.slug + '" style="' + cvars(e) + '" aria-label="' + (isLast ? "Resume " : "Open ") + esc(e.short) + '">' +
+      '<span class="ct-cv">' + cover(e, 150) + '</span><span class="ct-txt">' +
+        '<span class="ct-k">' + (isLast ? "Continue reading" : "Start here") + '</span>' +
+        '<span class="ct-t">' + esc(cp.t) + '</span>' + (cp.by ? '<span class="ct-by">' + esc(cp.by) + '</span>' : '') + chap +
+        '<span class="ct-prog"><span class="bar"><b style="width:' + st.pct + '%"></b></span>' +
+          '<span class="ct-pos"><span>' + pos + '</span><b>' + (P[e.slug] != null ? st.pct + "%" : "") + '</b></span></span>' +
+        '<span class="ct-go">' + (isLast ? "Resume" : "Start reading") + icon("fwd") + '</span>' +
+      '</span><span class="ct-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>' +
+        '<circle class="fl" cx="60" cy="60" r="52" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - st.pct / 100)).toFixed(1) + '"/></svg>' +
+        '<b>' + st.pct + '%</b><small>of the book</small></span></a>';
+  }
+
   /* ---------- a subject: book list + the chosen book's page ---------- */
   var LIST_SCROLL = { key: null, top: 0 };
   function renderSubject(key, slug) {
@@ -403,19 +476,22 @@
     if (bl && LIST_SCROLL.key === key) LIST_SCROLL.top = bl.scrollTop; else LIST_SCROLL.top = -1;
     LIST_SCROLL.key = key;
 
-    var h = mtop() + '<section class="blist" id="blist" style="--c:' + g.acc + '">' +
+    var h = mtop() + '<section class="blist' + (LIST_SCROLL.top < 0 ? " fresh" : "") + '" id="blist" style="--c:' + g.acc + '">' +
       '<div class="bl-h"><h1><i></i>' + esc(g.name) + '</h1><p>' + esc(g.sub) + '</p>' +
       '<p>' + g.list.length + ' books, ' + fmtTime(mins) + ' of reading' + (pct ? ', ' + pct + '% read' : '') + '</p>' +
       '<span class="bar"><b style="width:' + pct + '%"></b></span></div>';
     var shelfH = null;   /* the archive holds whole shelves: head each one */
-    g.list.forEach(function (e) {
+    var rows = DASH && key !== "archive" ? byRecent(g.list) : g.list;
+    rows.forEach(function (e, i) {
       var cp = coverParts(e), st = pctOf(e, P);
       if (key === "archive" && e.shelfName !== shelfH) { shelfH = e.shelfName; h += '<p class="bl-shelf">' + esc(shelfH) + '</p>'; }
-      h += '<a class="brow' + (e === sel ? " on" : "") + '" href="#/b/' + e.slug + '">' + cover(e, 50, null, true) +
+      h += '<a class="brow' + (e === sel ? " on" : "") + '" href="#/b/' + e.slug + '"' + (DASH ? ' style="--i:' + Math.min(i, 12) + '"' : '') + '>' + cover(e, 50, null, true) +
         '<span class="br-txt"><span class="br-t">' + esc(cp.t) + '</span>' +
         (cp.by ? '<span class="br-by">' + esc(cp.by) + '</span>' : '') +
-        '<span class="br-src">' + esc(e.shelfName) + ', ' + fmtTime(e.minutes) + '</span></span>' +
-        '<span class="br-st' + (st ? " on" : "") + '">' + (st ? st + "%" : (P[e.slug] != null ? "Started" : "")) + '</span></a>';
+        '<span class="br-src">' + esc(e.shelfName) + ', ' + fmtTime(e.minutes) + '</span>' +
+        (DASH ? '<span class="tl-bar"><b style="width:' + bookState(e, P).pct + '%"></b></span>' : '') + '</span>' +
+        (DASH ? '<span class="br-st' + (bookState(e, P).done ? " done" : st ? " on" : "") + '">' + bookState(e, P).label + '</span></a>'
+              : '<span class="br-st' + (st ? " on" : "") + '">' + (st ? st + "%" : (P[e.slug] != null ? "Started" : "")) + '</span></a>');
     });
     h += '</section>' + detailHTML(sel, g, P, PL);
     shell(key, h, "split" + (slug ? " show-detail" : ""));
@@ -444,7 +520,7 @@
         '<div class="d-btns"><a class="btn btn-fill" href="#/read/' + e.slug + '">' + (started ? "Resume reading" : "Start reading") + '</a>' +
         (started ? '<a class="btn" href="#/read/' + e.slug + '?at=start">From the beginning</a>' : '') + '</div>' +
       '</div></div>' +
-      '<h2 class="d-h">Contents</h2><ol class="d-toc" id="dToc" data-slug="' + e.slug + '"><li class="ld">Loading the contents</li></ol></section>';
+      '<h2 class="d-h" id="dTocH">Contents</h2><ol class="d-toc" id="dToc" data-slug="' + e.slug + '"><li class="ld">Loading the contents</li></ol></section>';
   }
 
   /* The book page lists the same sections the reader's Contents panel does,
@@ -485,13 +561,24 @@
       var ol = $("dToc");
       if (!ol || ol.getAttribute("data-slug") !== e.slug) return;
       if (!items.length) { ol.innerHTML = '<li class="ld">This one reads straight through, no chapter list. Open it and turn the pages.</li>'; return; }
-      var here = pl && pl.id, num = numbered(items);
+      var here = pl && pl.id, num = numbered(items), SP = readMap(SECP_KEY)[e.slug] || {};
       ol.innerHTML = items.map(function (it, i) {
         var on = it.id === here;
+        if (DASH) {
+          var sp = splitNum(it.label), f = Math.min(1, SP[it.id] || 0), done = f >= 0.98;
+          return '<li class="' + (on ? "here" : "") + (done ? " done" : "") + '" style="--i:' + Math.min(i, 14) + '"><a href="#/read/' + e.slug + '?at=' + encodeURIComponent(it.id) + '">' +
+            '<span class="n">' + (sp.n || (num ? i + 1 : '')) + '</span><span class="tt"><span>' + esc(sp.t) + '</span>' +
+            (f > 0 ? '<i class="cbar"><b style="width:' + Math.round(f * 100) + '%"></b></i>' : '') + '</span>' +
+            (on ? '<span class="tag">You are here</span>' : done ? '' : f > 0 ? '<span class="pc">' + Math.round(f * 100) + '%</span>' : '') + '</a></li>';
+        }
         return '<li' + (on ? ' class="here"' : '') + '><a href="#/read/' + e.slug + '?at=' + encodeURIComponent(it.id) + '">' +
           '<span class="n">' + (num ? i + 1 : '') + '</span><span>' + esc(it.label) + '</span>' +
           (on ? '<span class="tag">You are here</span>' : '') + '</a></li>';
       }).join("");
+      if (DASH) {
+        var nd = items.filter(function (it) { return (SP[it.id] || 0) >= 0.98; }).length, hh = $("dTocH");
+        if (hh && nd) hh.innerHTML = 'Contents<small>' + nd + ' of ' + items.length + ' chapters done</small>';
+      }
     });
   }
 
@@ -657,14 +744,18 @@
   function leaveReader() {
     if (!READING) return;
     READING = false; FRAME = null;
-    document.body.classList.remove("reading", "ui-on", "mode-1up", "mode-2up", "mode-scroll", "panel-open", "aa-open");
+    if (document.body.classList.contains("fs")) setFS(false);
+    document.body.classList.remove("reading", "ui-on", "mode-1up", "mode-2up", "mode-scroll", "panel-open", "aa-open", "r-ready");
   }
 
   function renderReader(slug, params) {
     var e = BYSLUG[slug], g = GROUPS[e.group], cp = coverParts(e), P = readMap(PROG_KEY);
     READING = true;
-    document.body.classList.remove("nav-open", "mode-1up", "mode-2up", "mode-scroll");
-    document.body.classList.add("reading", "ui-on");
+    document.body.classList.remove("nav-open", "mode-1up", "mode-2up", "mode-scroll", "r-ready");
+    document.body.classList.add("reading");
+    setUI(!document.body.classList.contains("fs"));
+    clearTimeout(READY_T);
+    READY_T = setTimeout(pageReady, 2500);   /* never leave the page hidden */
     RLIST = g.list; RSLUG = slug; RBOOK = e; RIDX = RLIST.indexOf(e);
     PREV = RLIST[RIDX - 1] || null; NEXT = RLIST[RIDX + 1] || null;
     SECS = []; PAGED = false; NSPREADS = 1; NPAGES = 1; CUR = 0; ANCHOR = null;
@@ -676,6 +767,7 @@
     pushRecent(slug);
 
     var h = '<div class="reader" style="' + cvars(e) + '">' +
+      '<div class="rprog" aria-hidden="true"><b id="rProg" style="width:' + pctOf(e, P) + '%"></b></div>' +
       '<div class="stage" id="stage">' +
         '<iframe id="reader" title="' + esc(e.title) + '" src="content/' + esc(slug) + '.html"></iframe>' +
         '<div class="fold"></div>' +
@@ -690,7 +782,7 @@
         '<div class="rb-title"><b>' + esc(cp.t) + '</b><span id="secLab">' + esc(cp.by || g.name) + '</span></div>' +
         '<button class="rb" type="button" id="findBtn" aria-label="Find in this book">' + icon("search") + '</button>' +
         '<button class="rb rb-aa" type="button" id="aaBtn" aria-label="Text and page settings">Aa</button>' +
-        '<button class="rb" type="button" id="fsBtn" aria-label="Full screen">' + icon(isFS() ? "shrink" : "expand") + '</button>' +
+        '<button class="rb" type="button" id="fsBtn" aria-label="Full screen">' + icon(document.body.classList.contains("fs") ? "shrink" : "expand") + '</button>' +
       '</header>' +
       '<footer class="rbar rbot">' +
         '<button class="rb rnav" type="button" id="prevBtn"' + (PREV ? ' title="' + esc(PREV.short) + '"' : ' disabled') + '>' +
@@ -788,9 +880,12 @@
       layoutReader();
       applyOpenParams();
       maybeShowHint();
+      pageReady();
     });
     try { if (doc.fonts) doc.fonts.addEventListener("loadingdone", scheduleRemeasure); } catch (e) {}
   }
+  var READY_T = null;
+  function pageReady() { clearTimeout(READY_T); if (READING) document.body.classList.add("r-ready"); }
   function whenFontsReady(doc, fn) {
     var done = false;
     function run() { if (!done) { done = true; fn(); } }
@@ -974,6 +1069,7 @@
     spyActiveId(sec ? sec.id : null);
     persistSpread();
     savePlace(sec);
+    markPaged();
   }
 
   function colOfX(x) { return Math.max(0, Math.floor((x - PAD_H + 2) / COL_PITCH)); }
@@ -1080,12 +1176,15 @@
     if (RSLUG) saveProg(RSLUG, frac);
     var b = $("pBar");
     if (b) b.style.width = Math.floor(frac * 100) + "%";
+    paintLine(frac);
   }
+  function paintLine(frac) { var l = $("rProg"); if (l) l.style.width = (100 * Math.min(1, Math.max(0, frac))).toFixed(1) + "%"; }
   function savePlace(sec) {
     var m = readMap(PLACE_KEY);
     m[RSLUG] = {
       id: sec ? sec.id : null, s: sec ? sec.label : "",
-      p: PAGED ? CUR * NCOLS + 1 : 0, n: PAGED ? NSPREADS * NCOLS : 0, t: Date.now()
+      p: PAGED ? CUR * NCOLS + 1 : 0, n: PAGED ? NSPREADS * NCOLS : 0, t: Date.now(),
+      ci: sec ? SECS.indexOf(sec) + 1 : 0, cn: SECS.length
     };
     writeMap(PLACE_KEY, m);
   }
@@ -1102,6 +1201,55 @@
     if (pl && pl.n === NSPREADS * NCOLS && sp != null) return sp;
     if (f != null) return Math.max(0, Math.round(f * NSPREADS) - 1);
     return sp || 0;
+  }
+
+  /* ----- how far into each chapter (the bars and ticks in the chapter lists) -----
+     A chapter counts as read up to the last page or line you have had on
+     screen; read to its end it gets the tick. The first time a book is
+     opened with this, everything before where you already were counts too. */
+  function markSecs(spans, from, to, atEnd) {
+    if (!SECS.length || !RSLUG) return;
+    var m = readMap(SECP_KEY), first = !m[RSLUG], b = m[RSLUG] || (m[RSLUG] = {}), ch = first;
+    if (first && readMap(PROG_KEY)[RSLUG] != null) from = -Infinity;
+    spans.forEach(function (sp, i) {
+      if (!sp || sp.a > to || sp.b < from) return;
+      var f = atEnd && i === spans.length - 1 ? 1 : Math.min(1, (Math.min(to, sp.b) - sp.a + 1) / (sp.b - sp.a + 1));
+      f = Math.round(f * 100) / 100;
+      if (f > (b[SECS[i].id] || 0)) { b[SECS[i].id] = f; ch = true; }
+    });
+    if (ch) { writeMap(SECP_KEY, m); paintTocDone(); }
+  }
+  function markPaged() {
+    var first = CUR * NCOLS + 1, last = Math.min(NPAGES, first + NCOLS - 1);
+    markSecs(SECS.map(function (s, i) {
+      var nx = SECS[i + 1];
+      return { a: s.page, b: nx ? Math.max(s.page, nx.page - 1) : NPAGES };
+    }), first, last, last >= NPAGES);
+  }
+  function markScroll(win, doc) {
+    var y0 = win.scrollY || 0, H = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+    var tops = SECS.map(function (s) {
+      var r = s.el && s.el.getBoundingClientRect();
+      return r && (r.width || r.height) ? r.top + y0 : null;
+    });
+    markSecs(tops.map(function (t, i) {
+      if (t == null) return null;
+      var e = H;
+      for (var k = i + 1; k < tops.length; k++) if (tops[k] != null) { e = tops[k]; break; }
+      return { a: Math.round(t), b: Math.max(Math.round(t), Math.round(e) - 1) };
+    }), Math.round(y0), Math.round(y0 + win.innerHeight), y0 + win.innerHeight >= H - 4);
+  }
+  /* the reader's own Contents panel: the same ticks */
+  function paintTocDone() {
+    var list = $("tocList");
+    if (!DASH || !list || !RSLUG) return;
+    var SP = readMap(SECP_KEY)[RSLUG] || {};
+    SECS.forEach(function (s, i) {
+      var a = list.children[i], f = Math.min(1, SP[s.id] || 0);
+      if (!a) return;
+      a.classList.toggle("done", f >= 0.98);
+      a.style.setProperty("--f", Math.round(f * 100) + "%");
+    });
   }
 
   /* ----- scroll (phones, or "Scroll" in Aa) ----- */
@@ -1138,6 +1286,7 @@
       $("scrubPg") && ($("scrubPg").textContent = Math.round(f * 100) + "% read");
       var s2 = $("scrub");
       if (s2) { s2.value = String(Math.round(f * 1000)); s2.style.setProperty("--fill", (f * 100) + "%"); }
+      paintLine(f);
       var active = null;
       if (SECS.length) {
         var line = 130;
@@ -1156,6 +1305,7 @@
         setProgress(f);
         var s = readMap(SCROLL_KEY); s[RSLUG] = st; writeMap(SCROLL_KEY, s);
         savePlace(active);
+        markScroll(win, doc);
       }, 250);
     }
     if (!FRAME._scrollWired) {
@@ -1179,6 +1329,7 @@
       return '<a data-sec="' + esc(it.id) + '"><span>' + esc(it.label) + '</span><span class="pg"></span></a>';
     }).join("");
     items.forEach(function (it) { SECS.push({ id: it.id, label: it.label, el: doc.getElementById(it.id), spread: 0, page: 1 }); });
+    paintTocDone();
     list.addEventListener("click", function (ev) {
       var a = ev.target.closest("a[data-sec]");
       if (!a) return;
@@ -1377,7 +1528,7 @@
     var EDGE = 0.3;
     if (PAGED && f < EDGE) { turnPage(-1); afterTurn(); }
     else if (PAGED && f > 1 - EDGE) { turnPage(1); afterTurn(); }
-    else if (PAGED) setUI(!document.body.classList.contains("ui-on"));
+    else if (PAGED || document.body.classList.contains("fs")) setUI(!document.body.classList.contains("ui-on"));
   }
   function afterTurn() { dismissHint(); if (!document.body.classList.contains("panel-open")) setUI(false); }
 
@@ -1530,17 +1681,35 @@
     clearTimeout(relayoutTimer);
     relayoutTimer = setTimeout(maybeRelayout, 180);
   });
+  /* Full screen = only the page. The browser's full screen alone hid
+     Chrome's bars but left the reader's own top and bottom bars on screen
+     (Sihan, 12 Dec 2026). body.fs hides them too and lets the page fill the
+     screen in every layout; tapping the middle of the page brings them back
+     and tapping again hides them. Leaving the browser's full screen (the
+     button, or Android's back) brings the bars back. */
+  var FS_NATIVE = false;
   function isFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function toggleFS() {
+  function setFS(on) {
+    document.body.classList.toggle("fs", on);
+    setUI(!on);
     try {
-      if (isFS()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
-      var el = document.documentElement, r = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (r) { var p = r.call(el); if (p && p.catch) p.catch(function () {}); }
+      if (on && !isFS()) {
+        var el = document.documentElement, r = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (r) { var p = r.call(el); if (p && p.catch) p.catch(function () {}); }
+      } else if (!on && isFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     } catch (e) {}
+    paintFS();
+    if (READING && !PAGED && FRAME && FRAME._scrollUpdate) setTimeout(FRAME._scrollUpdate, 60);
   }
-  function paintFS() { var b = $("fsBtn"); if (b) b.innerHTML = icon(isFS() ? "shrink" : "expand"); }
-  document.addEventListener("fullscreenchange", paintFS);
-  document.addEventListener("webkitfullscreenchange", paintFS);
+  function toggleFS() { setFS(!document.body.classList.contains("fs")); }
+  function paintFS() { var b = $("fsBtn"); if (b) b.innerHTML = icon(document.body.classList.contains("fs") ? "shrink" : "expand"); }
+  function onFSChange() {
+    if (isFS()) FS_NATIVE = true;
+    else if (FS_NATIVE) { FS_NATIVE = false; if (document.body.classList.contains("fs")) setFS(false); }
+    paintFS();
+  }
+  document.addEventListener("fullscreenchange", onFSChange);
+  document.addEventListener("webkitfullscreenchange", onFSChange);
 
   /* ---------- update ----------
      The shared Update control (force-sync.js) does the real work; the Aa

@@ -525,6 +525,10 @@ body.aa-open .scrim { opacity: 1; pointer-events: auto; background: transparent;
 /* scroll mode (phones, or picked in settings): bars stay, page scrolls */
 body.mode-scroll .stage { top: 60px; bottom: 74px; }
 body.mode-scroll .rtop, body.mode-scroll .rbot { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+/* full screen (app.js setFS): only the page, in every layout; a tap in the middle brings the bars back over it */
+html body.reading.fs.mode-scroll .stage { top: 0; bottom: 0; }
+body.reading.fs.mode-scroll:not(.ui-on) .rtop { transform: translateY(-101%) !important; opacity: 0 !important; pointer-events: none !important; }
+body.reading.fs.mode-scroll:not(.ui-on) .rbot { transform: translateY(101%) !important; opacity: 0 !important; pointer-events: none !important; }
 
 /* ============================================================
    RESPONSIVE
