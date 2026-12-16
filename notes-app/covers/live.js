@@ -87,6 +87,47 @@
       }
     } });
 
+  N.add("mclinpsy-y1p1", { layout: "top", bg: ["#2a1d3a", "#0b0712"], ink: "#f6f0ff", acc: "#f2c14e",
+    kicker: "M.Clin.Psy  ·  Year 1 Paper I", title: "Essay Answers: Psychosocial Foundations", sub: "All 12 units as long and short essays",
+    foot: "Plan line, diagram to draw, facts to quote", art: function (ctx, R, b, o) {
+      // ruled answer-book pages, a margin line and the essay's headings as gold bars
+      var x0 = 110, w = W - 220, y0 = b.y + 20, h = b.h - 40;
+      ctx.fillStyle = "#f3ead8"; rr(ctx, x0, y0, w, h, 14); ctx.fill();
+      ctx.strokeStyle = "rgba(60,90,160,.28)"; ctx.lineWidth = 2;
+      for (var y = y0 + 46; y < y0 + h - 16; y += 30) line(ctx, x0 + 16, y, x0 + w - 16, y);
+      ctx.strokeStyle = "rgba(200,60,60,.55)"; line(ctx, x0 + 82, y0 + 10, x0 + 82, y0 + h - 10);
+      for (var yy = y0 + 46, i = 0; yy < y0 + h - 40; yy += 30, i++) {
+        var head = i % 5 === 0, len = head ? w * (0.32 + R() * 0.2) : w * (0.45 + R() * 0.38);
+        ctx.fillStyle = head ? o.acc : "rgba(40,30,60,.38)";
+        rr(ctx, x0 + (head ? 96 : 110), yy - (head ? 20 : 14), Math.min(len, w - 130), head ? 16 : 8, 4); ctx.fill();
+      }
+    } });
+
+  N.add("mclinpsy-y1p2", { layout: "top", bg: ["#0f2f2a", "#04110f"], ink: "#eefaf5", acc: "#6fe0b8",
+    kicker: "M.Clin.Psy  ·  Year 1 Paper II", title: "Essay Answers: Psychiatry", sub: "All 6 units, ICD-11 first, drugs to forensic",
+    foot: "Plan line, diagram to draw, facts to quote", art: function (ctx, R, b, o) {
+      // a capsule over four EEG-like traces: the disorders and their treatment
+      var cy = b.y + b.h * 0.5, lanes = 4, gap = Math.min(110, b.h / 4.6);
+      for (var k = 0; k < lanes; k++) {
+        var ly = cy + (k - (lanes - 1) / 2) * gap, f = 30 + k * 9, ph = R() * 6;
+        ctx.strokeStyle = hex(o.acc, 0.35 + 0.18 * k); ctx.lineWidth = 3 + k; ctx.lineJoin = "round"; ctx.beginPath();
+        for (var x = 40; x <= W - 40; x += 5) {
+          var t = (x - 40) / (W - 80), spike = Math.abs(t - (0.2 + 0.2 * k)) < 0.012 ? 2.4 : 1;
+          var yv = ly + Math.sin(t * f + ph) * gap * 0.28 * spike * (0.6 + 0.4 * Math.sin(t * 5 + k));
+          if (x === 40) ctx.moveTo(x, yv); else ctx.lineTo(x, yv);
+        }
+        ctx.stroke();
+      }
+      ctx.save(); ctx.translate(W / 2, cy - 10); ctx.rotate(-0.5);
+      var cw = 300, ch = 120;
+      ctx.fillStyle = "#eefaf5"; rr(ctx, -cw / 2, -ch / 2, cw / 2, ch, ch / 2); ctx.fill();
+      ctx.fillStyle = o.acc; rr(ctx, 0, -ch / 2, cw / 2, ch, ch / 2); ctx.fill();
+      ctx.fillRect(0, -ch / 2, ch / 2, ch);
+      ctx.fillStyle = "#eefaf5"; ctx.fillRect(-ch / 2 + 10, -ch / 2, ch / 2 - 10, ch);
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-3, -ch / 2, 6, ch);
+      ctx.restore();
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
