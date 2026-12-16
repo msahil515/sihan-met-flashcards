@@ -128,6 +128,29 @@
       ctx.restore();
     } });
 
+  N.add("mclinpsy-y1p3", { layout: "top", bg: ["#1b2340", "#080b18"], ink: "#eef1fb", acc: "#f2b84b",
+    kicker: "M.Clin.Psy  ·  Year 1 Paper III", title: "Essay Answers: Statistics and Research", sub: "All 6 units, with worked problems",
+    foot: "Plan line, steps to show, formulas to quote", art: function (ctx, R, b, o) {
+      // a histogram of scores under a normal curve, the upper tail shaded: the rejection region
+      var base = b.y + b.h * 0.86, x0 = 70, x1 = W - 70, mid = (x0 + x1) / 2, sd = (x1 - x0) / 6.4, peak = b.h * 0.66;
+      function nrm(x) { var z = (x - mid) / sd; return Math.exp(-z * z / 2); }
+      var bw = (x1 - x0) / 15;
+      for (var i = 0; i < 15; i++) {
+        var cx = x0 + bw * (i + 0.5), hgt = peak * nrm(cx) * (0.82 + R() * 0.3);
+        ctx.fillStyle = hex("#eef1fb", 0.1 + 0.08 * (i % 2)); rr(ctx, cx - bw / 2 + 3, base - hgt, bw - 6, hgt, 4); ctx.fill();
+      }
+      var cut = mid + sd * 1.645;
+      ctx.fillStyle = hex(o.acc, 0.55); ctx.beginPath(); ctx.moveTo(cut, base);
+      for (var x = cut; x <= x1; x += 4) ctx.lineTo(x, base - peak * nrm(x));
+      ctx.lineTo(x1, base); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.beginPath();
+      for (var x2 = x0; x2 <= x1; x2 += 4) { var y2 = base - peak * nrm(x2); if (x2 === x0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2); }
+      ctx.stroke();
+      ctx.strokeStyle = hex("#eef1fb", 0.7); ctx.lineWidth = 3; line(ctx, x0 - 20, base, x1 + 20, base);
+      ctx.setLineDash([10, 10]); line(ctx, cut, base, cut, base - peak * 0.95); ctx.setLineDash([]);
+      ctx.fillStyle = "#eef1fb"; L.setFont(ctx, 600, 34, SANS); ctx.fillText("p < .05", cut + 18, base - peak * 0.62);
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
