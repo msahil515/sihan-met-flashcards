@@ -164,6 +164,24 @@
       ctx.fillStyle = "#f8eefb"; L.setFont(ctx, 600, 30, SANS); ctx.fillText("-70 mV", x1 - 120, rest - 16);
     } });
 
+  N.add("mclinpsy-y2p2", { layout: "top", bg: ["#3a0f14", "#120406"], ink: "#fdf0ec", acc: "#ff8a7a",
+    kicker: "M.Clin.Psy  ·  Year 2 Paper II", title: "Essay Answers: Behavioral Medicine", sub: "Stress, illness and the psychologist in the ward",
+    foot: "Plan line, diagram to draw, facts to quote", art: function (ctx, R, b, o) {
+      // a heart outline with the ECG trace running through it: the mind and the body's systems
+      var cx = W / 2, cy = b.y + b.h * 0.46, s = Math.min(420, b.h * 0.8);
+      ctx.strokeStyle = hex("#fdf0ec", 0.9); ctx.lineWidth = 7; ctx.lineJoin = "round"; ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.42);
+      ctx.bezierCurveTo(cx - s * 0.95, cy - s * 0.15, cx - s * 0.5, cy - s * 0.85, cx, cy - s * 0.38);
+      ctx.bezierCurveTo(cx + s * 0.5, cy - s * 0.85, cx + s * 0.95, cy - s * 0.15, cx, cy + s * 0.42); ctx.stroke();
+      var base = cy + s * 0.02, x0 = 50, x1 = W - 50, q = cx - 30;
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, base);
+      ctx.lineTo(q - 150, base); ctx.quadraticCurveTo(q - 125, base - 34, q - 100, base);
+      ctx.lineTo(q - 40, base); ctx.lineTo(q - 22, base + 26); ctx.lineTo(q + 4, base - s * 0.5);
+      ctx.lineTo(q + 30, base + 52); ctx.lineTo(q + 48, base);
+      ctx.lineTo(q + 110, base); ctx.quadraticCurveTo(q + 150, base - 60, q + 190, base); ctx.lineTo(x1, base); ctx.stroke();
+      ctx.fillStyle = hex("#fdf0ec", 0.8); L.setFont(ctx, 600, 30, SANS); ctx.fillText("HPA · SAM · immune", 60, b.y + b.h * 0.93);
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
