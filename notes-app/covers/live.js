@@ -182,6 +182,33 @@
       ctx.fillStyle = hex("#fdf0ec", 0.8); L.setFont(ctx, 600, 30, SANS); ctx.fillText("HPA · SAM · immune", 60, b.y + b.h * 0.93);
     } });
 
+  N.add("mclinpsy-y2p3", { layout: "top", bg: ["#10304a", "#050f19"], ink: "#eef5fb", acc: "#f2b660",
+    kicker: "M.Clin.Psy  ·  Year 2 Paper III", title: "Essay Answers: Psychotherapy and Counseling", sub: "Every therapy, its technique and its evidence",
+    foot: "Plan line, diagram to draw, facts to quote", art: function (ctx, R, b, o) {
+      // two armchairs facing each other, with the talk between them: the therapy room
+      var floor = b.y + b.h * 0.78, s = Math.min(230, b.h * 0.42);
+      function chair(x, dir) { // dir 1 = faces right (back on the left), -1 = faces left
+        ctx.beginPath();
+        ctx.moveTo(x, floor); ctx.lineTo(x, floor - s * 1.35);                         // back post
+        ctx.quadraticCurveTo(x + dir * s * 0.12, floor - s * 1.5, x + dir * s * 0.24, floor - s * 1.32);
+        ctx.lineTo(x + dir * s * 0.26, floor - s * 0.6);                               // back cushion
+        ctx.lineTo(x + dir * s * 1.0, floor - s * 0.6);                                // seat
+        ctx.lineTo(x + dir * s * 1.0, floor);                                          // front leg
+        ctx.moveTo(x + dir * s * 0.1, floor - s * 0.85); ctx.lineTo(x + dir * s * 0.95, floor - s * 0.85); // armrest
+        ctx.lineTo(x + dir * s * 0.95, floor - s * 0.6);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = hex("#eef5fb", 0.9); ctx.lineWidth = 7; ctx.lineJoin = "round"; ctx.lineCap = "round";
+      chair(70, 1); chair(W - 70, -1);
+      ctx.strokeStyle = hex("#eef5fb", 0.35); ctx.lineWidth = 3; line(ctx, 40, floor + 6, W - 40, floor + 6);
+      // the conversation: a dotted arc across, and a warm arc back
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 6; ctx.setLineDash([2, 16]);
+      ctx.beginPath(); ctx.moveTo(70 + s * 0.6, floor - s * 1.1); ctx.quadraticCurveTo(W / 2, floor - s * 2.1, W - 70 - s * 0.6, floor - s * 1.1); ctx.stroke();
+      ctx.setLineDash([]); ctx.strokeStyle = hex("#f2b660", 0.75); ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(W - 70 - s * 0.7, floor - s * 0.95); ctx.quadraticCurveTo(W / 2, floor - s * 1.6, 70 + s * 0.7, floor - s * 0.95); ctx.stroke();
+      ctx.fillStyle = hex("#eef5fb", 0.8); L.setFont(ctx, 600, 30, SANS); ctx.fillText("alliance · technique · evidence", 60, b.y + b.h * 0.93);
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record

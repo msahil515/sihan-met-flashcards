@@ -43,7 +43,7 @@ NOTES = {
     "y1prac": ["mclinpsy-tests", "mclinpsy-workup", "psych-tests", "assessment", "unit3-psychometrics"],
     "y2p1": ["mclinpsy-y2p1", "pinel", "pinel-figures", "biopsychology"],
     "y2p2": ["mclinpsy-y2p2", "therapy"],
-    "y2p3": ["therapy", "unit9-development"],
+    "y2p3": ["mclinpsy-y2p3", "therapy", "unit9-development"],
 }
 
 
