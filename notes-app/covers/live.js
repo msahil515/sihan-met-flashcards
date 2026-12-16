@@ -151,6 +151,19 @@
       ctx.fillStyle = "#eef1fb"; L.setFont(ctx, 600, 34, SANS); ctx.fillText("p < .05", cut + 18, base - peak * 0.62);
     } });
 
+  N.add("mclinpsy-y2p1", { layout: "top", bg: ["#2b1433", "#0c0510"], ink: "#f8eefb", acc: "#ee8fd2",
+    kicker: "M.Clin.Psy  ·  Year 2 Paper I", title: "Essay Answers: Brain and Behaviour", sub: "Biological determinants and neuropsychology",
+    foot: "Plan line, diagram to draw, facts to quote", art: function (ctx, R, b, o) {
+      // a myelinated neuron, and along the foot the action potential it fires
+      neuron(ctx, R, b.x + b.w * 0.3, b.y + b.h * 0.3, Math.min(470, b.h * 0.92), "#f8eefb", o.acc);
+      var base = b.y + b.h * 0.9, x0 = 60, x1 = W - 60, rest = base - 10, top = base - b.h * 0.34, k = x0 + (x1 - x0) * 0.42;
+      ctx.strokeStyle = hex("#f8eefb", 0.35); ctx.lineWidth = 2; ctx.setLineDash([8, 10]); line(ctx, x0, rest, x1, rest); ctx.setLineDash([]);
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x0, rest);
+      ctx.lineTo(k - 40, rest); ctx.lineTo(k - 14, rest - 26); ctx.lineTo(k, top); ctx.lineTo(k + 26, rest + 30);
+      ctx.quadraticCurveTo(k + 70, rest + 44, k + 130, rest + 6); ctx.lineTo(x1, rest); ctx.stroke();
+      ctx.fillStyle = "#f8eefb"; L.setFont(ctx, 600, 30, SANS); ctx.fillText("-70 mV", x1 - 120, rest - 16);
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record

@@ -41,7 +41,7 @@ NOTES = {
     "y1p2": ["mclinpsy-y1p2", "dsm5tr", "abnormal", "abnormal-barlow-durand"],
     "y1p3": ["mclinpsy-y1p3", "statistics", "research-stats", "research"],
     "y1prac": ["mclinpsy-tests", "mclinpsy-workup", "psych-tests", "assessment", "unit3-psychometrics"],
-    "y2p1": ["pinel", "pinel-figures", "biopsychology"],
+    "y2p1": ["mclinpsy-y2p1", "pinel", "pinel-figures", "biopsychology"],
     "y2p2": ["therapy"],
     "y2p3": ["therapy", "unit9-development"],
 }
