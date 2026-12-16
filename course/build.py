@@ -232,8 +232,86 @@ kannada = dict(title=KN["title"], lead=KN["lead"], how=kn_how, groups=KN["groups
                secs=[dict(id=x["id"], t=x["t"], n=x["n"], g=next(g["g"] for g in KN["groups"] if x["id"] in g["ids"]), html=x["html"])
                      for x in kn_secs])
 
+# ---- item 7: viva practice. viva.json is the source (writer sets checked line by line, kit ~/sihan-fx/viva);
+# the "tests" set is read off the viva questions already on the 21 test cards. Written as the Notes book
+# mclinpsy-viva and into data.js for Tools > Viva practice (a say-it-then-check drill). ----
+VV = json.loads((ROOT / "course/viva.json").read_text())
+BOOKSRC = {}
+
+
+def heading(slug, at):
+    """the heading a 'more' link lands on, read off its Notes book (fails the build if the id is gone)"""
+    if slug not in BOOKSRC:
+        BOOKSRC[slug] = (ROOT / ("notes-app/merged/%s.html" % slug)).read_text()
+    m = re.search(r'<h[234] id="%s">(.*?)</h[234]>' % re.escape(at), BOOKSRC[slug], re.S)
+    if not m:
+        raise SystemExit("viva.json: no id %s in %s" % (at, slug))
+    t = re.sub(r"^(Long essay|Short essay|Short note): ", "", text(m.group(1)))
+    return t if len(t) <= 90 else t[:90].rsplit(" ", 1)[0].rstrip(",;:(") + "..."
+
+
+for s in VV["sets"]:
+    if s.get("from") == "tests":  # one group per card, its dl.viva pairs as the items
+        s["groups"] = []
+        for t in tests:
+            dl = re.search(r'<dl class="viva">(.*?)</dl>', t["html"], re.S)
+            pairs = re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", dl.group(1), re.S) if dl else []
+            if not pairs:
+                raise SystemExit("test card without viva questions: " + t["id"])
+            s["groups"].append(dict(t="%d. %s" % (t["n"], t["t"]),
+                                    items=[dict(q=text(q), a=text(a), more=["mclinpsy-tests", t["id"]]) for q, a in pairs]))
+    n = 0
+    for g in s["groups"]:
+        for it in g["items"]:
+            n += 1
+            it["id"] = "%s-%d" % (s["id"], n)
+            if it.get("more"):
+                it["more"] = [it["more"][0], it["more"][1], heading(*it["more"])]
+    s["n"] = n  # main.js adds every question to search from data.js viva itself (no second copy here)
+
+
+def viva_item(it):
+    e = html.escape
+    h = '<p class="vq-q">%s</p><p class="vq-a">%s</p>' % (e(it["q"]), e(it["a"]))
+    if it.get("push"):
+        h += '<p class="vq-p"><b>If they push:</b> <i>%s</i> %s</p>' % (e(it["push"][0]), e(it["push"][1]))
+    if it.get("trap"):
+        h += '<p class="vq-t"><b>Trap:</b> %s</p>' % e(it["trap"])
+    if it.get("more"):
+        h += '<p class="more">More depth: <a href="../#/read/%s?at=%s">%s</a></p>' % (it["more"][0], it["more"][1], e(it["more"][2]))
+    return '<div class="vq" id="%s">%s</div>' % (it["id"], h)
+
+
+vb = ['<style>\n'
+      '  .vq{margin:0 0 14px;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}\n'
+      '  .vq p{margin:0}\n'
+      '  .vq .vq-q{font-weight:700;line-height:1.45}\n'
+      '  .vq .vq-a{margin-top:6px;line-height:1.55}\n'
+      '  .vq .vq-p,.vq .vq-t{font-family:var(--sans);font-size:14.5px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}\n'
+      '  .vq .more{font-family:var(--sans);font-size:13.5px;margin-top:8px}\n'
+      '  .vin{font-family:var(--sans);font-size:14.5px;color:var(--muted);line-height:1.55}\n'
+      '  ul.how li{margin:6px 0;line-height:1.5}\n'
+      '  .nfe-article .booktoc .tgrp{margin:10px 0 0;line-height:1.6}\n'
+      '</style>\n',
+      "<h1>%s</h1>\n" % html.escape(VV["title"]),
+      '<p class="lead">%s</p>\n' % html.escape(VV["lead"]),
+      '<div class="booktoc"><b>In this book</b>\n<p class="tgrp"><a href="#v-how">How to practise</a></p>']
+for yr in (1, 2):
+    vb.append('<p class="tgrp"><b>Year %d:</b> %s</p>' % (yr, "; ".join(
+        '<a href="#v-%s">%s</a>' % (s["id"], html.escape(s["t"])) for s in VV["sets"] if s["year"] == yr)))
+vb.append("</div>\n")
+vb.append('<h2 id="v-how">How to practise</h2>\n<ul class="how">%s</ul>' % "".join(
+    "<li><b>%s.</b> %s</li>" % (html.escape(a), html.escape(b)) for a, b in VV["how"]))
+for s in VV["sets"]:
+    vb.append('<h2 id="v-%s">Year %d %s</h2>\n<p class="vin">%s</p>' % (s["id"], s["year"], html.escape(s["t"]), html.escape(s["intro"])))
+    for gi, g in enumerate(s["groups"]):
+        vb.append('<h3 id="v-%s-g%d">%s</h3>\n%s' % (s["id"], gi + 1, html.escape(g["t"]), "\n".join(viva_item(it) for it in g["items"])))
+(ROOT / "notes-app/merged/mclinpsy-viva.html").write_text("\n".join(vb) + "\n")
+viva = dict(title=VV["title"], lead=VV["lead"], how=VV["how"],
+            sets=[dict(id=s["id"], p=s["p"], year=s["year"], t=s["t"], intro=s["intro"], n=s["n"], groups=s["groups"]) for s in VV["sets"]])
+
 data = dict(built=__import__("time").strftime("%Y-%m-%d %H:%M"), pages=pages, books=BOOKS, search=search,
-            tests=tests, testgroups=testgroups, kannada=kannada)
+            tests=tests, testgroups=testgroups, kannada=kannada, viva=viva)
 out = ROOT / "course/data.js"
 out.write_text("/* generated by course/build.py from the Notes syllabus book + books.json; do not edit */\n"
                "window.COURSE = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")

@@ -244,7 +244,7 @@
       '<nav class="pjump" aria-label="Parts of this page"><div class="in-w"><div class="jumps"><button type="button" data-go="u">Syllabus</button>' +
       '<button type="button" data-go="n">Notes</button>' + (hasBooks ? '<button type="button" data-go="b">Books</button>' : "") + "</div></div></nav>" +
       '<div class="in-w body"><section id="u" class="syl">' + p.html + "</section>" +
-      '<section id="n"><h2 class="sh">Notes for this.</h2>' + notesFor(p) + "</section>" +
+      '<section id="n"><h2 class="sh">Notes for this.</h2>' + notesFor(p) + (vivaRows(id) ? '<div class="nl">' + vivaRows(id) + "</div>" : "") + "</section>" +
       (hasBooks ? '<section id="b"><h2 class="sh">Books for this.</h2>' + booksFor(id, true) + "</section>" : "") + "</div></div>";
     setTimeout(function () {
       if (opts.u) spot(opts.u);
@@ -300,6 +300,7 @@
   var TOOLS = [
     { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
+    { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
     { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
@@ -367,6 +368,129 @@
       setTimeout(function () { el.classList.remove("flash"); }, 2200);
     }, 0);
     return h;
+  }
+  /* item 7: viva practice (same sets as the Notes book mclinpsy-viva, built into data.js from viva.json + the test cards).
+     A set page lists every question (tap to see the answer); Practise is a drill: say it out loud, show the answer, then
+     Knew it or Again. Again ones come back at the end of the round. Marks stay on this phone: id -> 1 knew, 0 again. */
+  var VV = C.viva || { sets: [], how: [] }, VS = {}, VKEY = "mclinpsy-viva";
+  VV.sets.forEach(function (s, i) { VS[s.id] = i; });
+  function vmarks() { try { return JSON.parse(localStorage.getItem(VKEY)) || {}; } catch (e) { return {}; } }
+  function vsave(m) { try { localStorage.setItem(VKEY, JSON.stringify(m)); } catch (e) { /* private mode: marks just don't stick */ } }
+  function vitems(s) { return s.groups.reduce(function (a, g) { return a.concat(g.items.map(function (it) { it.g = g.t; return it; })); }, []); }
+  function vcount(s, m) {
+    var c = { k: 0, miss: 0 };
+    vitems(s).forEach(function (it) { if (m[it.id] === 1) c.k++; else if (m[it.id] === 0) c.miss++; });
+    return c;
+  }
+  function vsub(s, m) {
+    var c = vcount(s, m);
+    return s.n + " questions" + (c.k ? " · " + c.k + " known" : "") + (c.miss ? " · " + c.miss + " to go again" : "");
+  }
+  function vans(it) {
+    return '<p class="va">' + esc(it.a) + "</p>" +
+      (it.push ? '<p class="vp"><b>If they push:</b> <i>' + esc(it.push[0]) + "</i> " + esc(it.push[1]) + "</p>" : "") +
+      (it.trap ? '<p class="vt"><b>Trap:</b> ' + esc(it.trap) + "</p>" : "") +
+      (it.more ? '<a class="vm" href="' + notesLink(it.more[0], it.more[1]) + '" target="_blank" rel="noopener">More depth: ' + esc(it.more[2]) + " &#8599;</a>" : "");
+  }
+  function vivaList() {
+    var m = vmarks(), h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Viva.</h1><p class="lead2"><b>What the examiners ask,</b> for each paper and for presenting your cases. Say the answer out loud, then check it.</p></div></header><div class="in-w body">' +
+      '<details class="knhow"><summary>How to practise</summary><ul>' + VV.how.map(function (x) { return "<li><b>" + esc(x[0]) + ".</b> " + esc(x[1]) + "</li>"; }).join("") + "</ul></details>";
+    [1, 2].forEach(function (yr) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>Year ' + yr + '.</b></span></p><div class="rows">' +
+        VV.sets.filter(function (s) { return s.year === yr; }).map(function (s) { return row("#/tools/viva/" + s.id, TABC.tools, s.t, vsub(s, m)); }).join("") + "</div></section>";
+    });
+    return h + '<div class="rows">' + row(notesLink("mclinpsy-viva"), TABC.tools, "Every set as one book in Notes", "Viva Practice", true) + "</div></div></div>";
+  }
+  function vivaSet(id, opts) {
+    if (!(id in VS)) return vivaList();
+    var s = VV.sets[VS[id]], m = vmarks(), c = vcount(s, m);
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools/viva">&#8249; Viva</a>' +
+      '<p class="eyebrow"><i></i><span><b>Year ' + s.year + ", " + s.n + " questions.</b></span></p><h1>" + esc(s.t) + '.</h1><p class="full">' + esc(s.intro) + "</p>" +
+      '<div class="acts vacts"><a class="btn" href="#/tools/viva/' + id + '/go">Practise all ' + s.n + "</a>" +
+      (c.miss ? '<a class="btn ghost" href="#/tools/viva/' + id + '/go?m=miss">Go again on the ' + c.miss + " you missed</a>" : "") + "</div>" +
+      (c.k || c.miss ? '<p class="small">' + c.k + " known, " + c.miss + ' to go again. <button type="button" class="vclear" data-vclear="' + id + '">Clear my marks</button></p>' : "") +
+      '</div></header><div class="in-w body">';
+    s.groups.forEach(function (g) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(g.t) + '.</b></span></p>' + g.items.map(function (it) {
+        return '<details class="vq' + (m[it.id] === 1 ? " vk" : m[it.id] === 0 ? " vx" : "") + '" id="' + it.id + '"><summary>' + esc(it.q) + "</summary>" + vans(it) + "</details>";
+      }).join("") + "</section>";
+    });
+    h += '<div class="rows tnav">' + row(notesLink("mclinpsy-viva", "v-" + id), TABC.tools, "This set in Notes", "Viva Practice", true) + "</div></div></div>";
+    if (opts.f) setTimeout(function () {
+      var el = $(opts.f);
+      if (!el) return;
+      el.open = true;
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("flash");
+      setTimeout(function () { el.classList.remove("flash"); }, 2200);
+    }, 0);
+    return h;
+  }
+  var vd = null;  // the drill in progress: set, queue, position, first-time tallies
+  function vivaDrill(id, opts) {
+    if (!(id in VS)) return vivaList();
+    var s = VV.sets[VS[id]], m = vmarks(), its = vitems(s);
+    if (opts.m === "miss") its = its.filter(function (it) { return m[it.id] === 0; });
+    if (!its.length) its = vitems(s);
+    for (var i = its.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = its[i]; its[i] = its[j]; its[j] = t; }
+    vd = { s: s, q: its, i: 0, total: its.length, knew: 0, again: {}, open: false };
+    setTimeout(vdraw, 0);
+    return '<div style="' + col(TABC.tools) + '"><header class="ph vdh"><div class="in-w"><a class="back" href="#/tools/viva/' + id + '">&#8249; ' + esc(s.t) + "</a>" +
+      '<div class="vbar" aria-hidden="true"><i id="vbar"></i></div><p class="eyebrow"><i></i><span id="vpos"></span></p></div></header>' +
+      '<div class="in-w body"><section class="vcard" id="vcard" aria-live="polite"></section></div></div>';
+  }
+  function vdraw() {
+    var box = $("vcard");
+    if (!box || !vd) return;
+    var done = vd.i >= vd.q.length, n = Object.keys(vd.again).length;
+    $("vbar").style.width = Math.round(100 * Math.min(vd.i, vd.q.length) / vd.q.length) + "%";
+    if (done) {
+      $("vpos").innerHTML = "<b>Round done.</b>";
+      box.innerHTML = '<h2 class="vdone">You knew ' + vd.knew + " of " + vd.total + " first time.</h2>" +
+        '<p class="small">' + (n ? "The " + n + " you marked Again stay in your missed pile until you get them." : "Nothing left in your missed pile for this set.") + "</p>" +
+        '<div class="acts vacts">' + (n ? '<button type="button" class="btn" data-vd="miss">Go again on the ' + n + "</button>" : "") +
+        '<a class="btn' + (n ? " ghost" : "") + '" href="#/tools/viva/' + vd.s.id + '">Back to the set</a></div>';
+      return;
+    }
+    var it = vd.q[vd.i];
+    $("vpos").innerHTML = "<b>Question " + Math.min(vd.i + 1, vd.q.length) + " of " + vd.q.length + ".</b> " + esc(it.g);
+    box.innerHTML = '<h2 class="vqq">' + esc(it.q) + "</h2>" +
+      (vd.open ? '<div class="vbody">' + vans(it) + '</div><div class="acts vacts"><button type="button" class="btn ghost" data-vd="again">Again</button>' +
+        '<button type="button" class="btn" data-vd="knew">Knew it</button></div>'
+        : '<p class="small">Say your answer out loud first, the way you would to the examiner.</p><div class="acts vacts"><button type="button" class="btn" data-vd="show">Show the answer</button></div>');
+  }
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-vd],[data-vclear]");
+    if (!b) return;
+    if (b.hasAttribute("data-vclear")) {
+      var s = VV.sets[VS[b.getAttribute("data-vclear")]], m = vmarks();
+      vitems(s).forEach(function (it) { delete m[it.id]; });
+      vsave(m); route();
+      return;
+    }
+    var a = b.getAttribute("data-vd");
+    if (!vd) return;
+    if (a === "show") { vd.open = true; vdraw(); return; }
+    if (a === "miss") {
+      var miss = vd.q.filter(function (it) { return vd.again[it.id]; }).filter(function (it, i, arr) { return arr.indexOf(it) === i; });
+      vd = { s: vd.s, q: miss, i: 0, total: miss.length, knew: 0, again: {}, open: false };
+      vdraw(); window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    var it = vd.q[vd.i], mk = vmarks(), first = vd.q.indexOf(it) === vd.i;
+    if (a === "knew") { mk[it.id] = 1; if (first) vd.knew++; delete vd.again[it.id]; }
+    else { mk[it.id] = 0; vd.again[it.id] = 1; if (first) vd.q.push(it); }
+    vsave(mk);
+    vd.i++; vd.open = false; vdraw();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  /* the viva sets for a paper page (Year 2 Paper I has its theory set and the neuro case set) */
+  function vivaRows(pid) {
+    var m = vmarks();
+    return VV.sets.filter(function (s) { return s.p === pid; }).map(function (s) {
+      return row("#/tools/viva/" + s.id, LOOK[pid][0], "Viva practice: " + s.t, vsub(s, m));
+    }).join("");
   }
   /* item 3: the logbook (logbook.js, shared with the old look; stays on this phone) */
   function logbook(parts) {
@@ -445,6 +569,10 @@
       div.innerHTML = TESTS[TEST[e.c]].html;
       e.x = "Test card. " + div.textContent.replace(/\s+/g, " ").trim();
     });
+    (C.viva || { sets: [] }).sets.forEach(function (s) {
+      NOTEIDX.push({ k: "vivaset", p: s.p, v: s.id, t: "Viva practice: " + s.t, x: s.n + " questions" });
+      s.groups.forEach(function (g) { g.items.forEach(function (it) { NOTEIDX.push({ k: "viva", p: s.p, v: s.id, f: it.id, t: it.q, x: it.a }); }); });
+    });
     var seen = {};
     C.pages.forEach(function (p) {
       p.notes.forEach(function (n) {
@@ -457,7 +585,8 @@
     C.search.concat(NOTEIDX).forEach(function (e) {
       var title = e.t.toLowerCase(), all = title + " " + (e.x || "").toLowerCase();
       if (!words.every(function (w) { return all.indexOf(w) >= 0; })) return;
-      out.push({ e: e, score: words.every(function (w) { return title.indexOf(w) >= 0; }) ? 0 : 1 });
+      // a viva question ranks just behind the syllabus, tests and books that match the same way
+      out.push({ e: e, score: (words.every(function (w) { return title.indexOf(w) >= 0; }) ? 0 : 1) + (e.k === "viva" ? 0.5 : 0) });
     });
     out.sort(function (a, b) { return a.score - b.score; });
     return out.slice(0, 40).map(function (r) { return r.e; });
@@ -478,7 +607,7 @@
   function searchList(s) {
     if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
     var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada" };
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question" };
     h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
     if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
     rs.forEach(function (e) {
@@ -487,9 +616,11 @@
       else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
       else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
       else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
+      else if (e.k === "vivaset") href = "#/tools/viva/" + e.v;
+      else if (e.k === "viva") href = "#/tools/viva/" + e.v + "?f=" + e.f;
       else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
       h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
-        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
+        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
     });
     h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
     return h;
@@ -704,7 +835,8 @@
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
     else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
-      a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) : toolsTab(); }
+      a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
+      a[1] === "viva" ? (a[3] === "go" ? vivaDrill(a[2], r.opts) : a[2] ? vivaSet(a[2], r.opts) : vivaList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
     document.querySelectorAll(".tabbar a").forEach(function (t) {

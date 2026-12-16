@@ -257,6 +257,24 @@
       ctx.globalCompositeOperation = "source-atop"; L.glowDot(ctx, W / 2, b.y + b.h * 0.42, 160, "#c2412d", 0.55); ctx.globalCompositeOperation = "source-over";
     } });
 
+  N.add("mclinpsy-viva", { layout: "top", bg: ["#123b33", "#04140f"], ink: "#eef7f1", acc: "#ffb340",
+    kicker: "M.Clin.Psy  ·  Viva", title: "Viva Practice", sub: "Say it out loud, then check",
+    foot: "Every paper and every case", art: function (ctx, R, b, o) {
+      // the examiner's question bubble (a big ?) and the answer bubble ruled with spoken lines, facing each other
+      var qx = W * 0.36, qy = b.y + b.h * 0.33, qr = Math.min(b.h * 0.26, 150);
+      ctx.fillStyle = o.acc; ctx.beginPath(); ctx.ellipse(qx, qy, qr * 1.25, qr, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(qx - qr * 0.55, qy + qr * 0.8); ctx.lineTo(qx - qr * 1.05, qy + qr * 1.35); ctx.lineTo(qx - qr * 0.05, qy + qr * 0.96); ctx.fill();
+      ctx.fillStyle = "#123b33"; L.setFont(ctx, 800, qr * 1.25, SERIF); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", qx, qy + qr * 0.06); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      var ax = W * 0.62, ay = b.y + b.h * 0.7, aw = qr * 2.7, ah = qr * 1.5;
+      ctx.fillStyle = hex("#eef7f1", 0.94); rr(ctx, ax - aw / 2, ay - ah / 2, aw, ah, 36); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ax + aw * 0.28, ay + ah / 2 - 4); ctx.lineTo(ax + aw * 0.42, ay + ah / 2 + qr * 0.5); ctx.lineTo(ax + aw * 0.1, ay + ah / 2 - 4); ctx.fill();
+      ctx.strokeStyle = hex("#123b33", 0.7); ctx.lineWidth = 9; ctx.lineCap = "round";
+      [0.78, 0.62, 0.7].forEach(function (f, i) { line(ctx, ax - aw * 0.38, ay - ah * 0.22 + i * ah * 0.22, ax - aw * 0.38 + aw * f * 0.76, ay - ah * 0.22 + i * ah * 0.22); });
+      ctx.strokeStyle = "#30d158"; ctx.lineWidth = 11; ctx.beginPath();
+      ctx.moveTo(ax + aw * 0.3, ay - ah * 0.05); ctx.lineTo(ax + aw * 0.36, ay + ah * 0.08); ctx.lineTo(ax + aw * 0.47, ay - ah * 0.2); ctx.stroke();
+    } });
+
   N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
     kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
       // speech bubbles with Kannada letters
