@@ -233,7 +233,7 @@
     var rgb = LOOK[p.id][0];
     var h = '<div class="nl">' + row(notesLink("mclinpsy-syllabus", p.at), rgb, "This " + (p.year ? "part" : "section") + " in the RCI syllabus",
       "RCI Syllabus: M.Clin.Psy, Paper by Paper", true);
-    p.notes.forEach(function (n) { h += row(notesLink(n.slug), rgb, n.t, n.d, true); });
+    p.notes.forEach(function (n) { h += row(notesLink(n.slug, n.at), rgb, n.t, n.d, true); });
     return h + "</div>";
   }
   function paper(id, opts) {

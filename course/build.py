@@ -37,13 +37,13 @@ PAGES = [
 
 # Notes books that cover each page, best first. All of these are already in the Notes app.
 NOTES = {
-    "y1p1": ["mclinpsy-y1p1", "abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
-    "y1p2": ["mclinpsy-y1p2", "dsm5tr", "abnormal", "abnormal-barlow-durand"],
-    "y1p3": ["mclinpsy-y1p3", "statistics", "research-stats", "research"],
+    "y1p1": ["mclinpsy-y1p1", "mclinpsy-oldpapers", "abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
+    "y1p2": ["mclinpsy-y1p2", "mclinpsy-oldpapers", "dsm5tr", "abnormal", "abnormal-barlow-durand"],
+    "y1p3": ["mclinpsy-y1p3", "mclinpsy-oldpapers", "statistics", "research-stats", "research"],
     "y1prac": ["mclinpsy-tests", "mclinpsy-workup", "psych-tests", "assessment", "unit3-psychometrics"],
-    "y2p1": ["mclinpsy-y2p1", "pinel", "pinel-figures", "biopsychology"],
-    "y2p2": ["mclinpsy-y2p2", "therapy"],
-    "y2p3": ["mclinpsy-y2p3", "therapy", "unit9-development"],
+    "y2p1": ["mclinpsy-y2p1", "mclinpsy-oldpapers", "pinel", "pinel-figures", "biopsychology"],
+    "y2p2": ["mclinpsy-y2p2", "mclinpsy-oldpapers", "therapy"],
+    "y2p3": ["mclinpsy-y2p3", "mclinpsy-oldpapers", "therapy", "unit9-development"],
 }
 
 
@@ -124,7 +124,10 @@ for p in PAGES:
         d = c.get("blurb", "")
         if len(d) > 160:
             d = d[:160].rsplit(" ", 1)[0].rstrip(",;:") + "..."
-        notes.append(dict(slug=slug, t=c["short"].replace(" \u2014 ", ": "), d=d.replace(" \u2014 ", ": ")))
+        n = dict(slug=slug, t=c["short"].replace(" \u2014 ", ": "), d=d.replace(" \u2014 ", ": "))
+        if slug == "mclinpsy-oldpapers":  # item 6: land on this paper's group, not the book's start
+            n.update(at="op-g-" + p["id"], d="The old M.Phil papers for this paper, printed as set, with a model answer to every question and a drill paper.")
+        notes.append(n)
     page = dict(id=p["id"], year=p["year"], tag=p["tag"], title=p["title"], at=p["secs"][0],
                 html="\n".join(parts), refs=refs, notes=notes)
     pages.append(page)

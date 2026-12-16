@@ -209,6 +209,32 @@
       ctx.fillStyle = hex("#eef5fb", 0.8); L.setFont(ctx, 600, 30, SANS); ctx.fillText("alliance · technique · evidence", 60, b.y + b.h * 0.93);
     } });
 
+  N.add("mclinpsy-oldpapers", { layout: "top", bg: ["#3b2a17", "#150d05"], ink: "#f8efe0", acc: "#e0533d",
+    kicker: "M.Clin.Psy  ·  Old papers", title: "Old M.Phil Papers with Model Answers", sub: "18 real papers, every question answered",
+    foot: "Sit it, then mark yourself", art: function (ctx, R, b, o) {
+      // a fanned stack of question papers; the top one ruled with questions, marked 70 and ticked in red
+      var cx = W / 2, cy = b.y + b.h * 0.5, ph = b.h * 0.86, pw = Math.min(470, ph / 1.28);
+      [-0.16, 0.09, -0.03].forEach(function (a, i) {
+        ctx.save(); ctx.translate(cx + (i - 1) * 26, cy); ctx.rotate(a);
+        ctx.fillStyle = i === 2 ? "#f8efe0" : hex("#f8efe0", 0.35 + i * 0.2); rr(ctx, -pw / 2, -ph / 2, pw, ph, 10); ctx.fill();
+        if (i === 2) {
+          ctx.fillStyle = "#3b2a17"; L.setFont(ctx, 700, 24, SERIF);
+          ctx.fillText("QUESTION PAPER", -pw / 2 + 40, -ph / 2 + 58);
+          ctx.strokeStyle = hex("#3b2a17", 0.55); ctx.lineWidth = 3;
+          for (var k = 0; k < 9; k++) {
+            var y = -ph / 2 + 104 + k * 40, x0 = -pw / 2 + 40;
+            if (k % 3 === 0) { ctx.fillStyle = "#3b2a17"; L.setFont(ctx, 700, 22, SANS); ctx.fillText(["I.", "II.", "III."][k / 3], x0, y + 8); }
+            line(ctx, x0 + 46, y, (k < 2 ? pw / 2 - 124 : pw / 2 - 40) - (k % 3) * 46, y);
+          }
+          ctx.strokeStyle = o.acc; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(pw / 2 - 62, -ph / 2 + 112, 44, 0, TAU); ctx.stroke();
+          ctx.fillStyle = o.acc; L.setFont(ctx, 700, 38, SANS); ctx.textAlign = "center"; ctx.fillText("70", pw / 2 - 62, -ph / 2 + 125); ctx.textAlign = "left";
+          ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.beginPath();
+          ctx.moveTo(-pw / 2 + 60, ph / 2 - 92); ctx.lineTo(-pw / 2 + 92, ph / 2 - 60); ctx.lineTo(-pw / 2 + 150, ph / 2 - 130); ctx.stroke();
+        }
+        ctx.restore();
+      });
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
