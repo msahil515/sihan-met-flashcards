@@ -275,6 +275,32 @@
       ctx.moveTo(ax + aw * 0.3, ay - ah * 0.05); ctx.lineTo(ax + aw * 0.36, ay + ah * 0.08); ctx.lineTo(ax + aw * 0.47, ay - ah * 0.2); ctx.stroke();
     } });
 
+  N.add("mclinpsy-therapy", { layout: "top", bg: ["#2b2a4c", "#0e0d1f"], ink: "#f1efff", acc: "#7fd1b9",
+    kicker: "M.Clin.Psy  ·  Therapy kit", title: "Therapy Kit", sub: "Session plans and your 5 records",
+    foot: "CBT, behaviour, child and family work", art: function (ctx, R, b, o) {
+      // two chairs facing each other across a low table with the session plan on a clipboard
+      var cy = b.y + b.h * 0.62, s = Math.min(b.h * 0.2, 120);
+      function chair(x, dir) {
+        ctx.fillStyle = hex(o.acc, 0.9); rr(ctx, x - s * 0.7, cy - s * 0.15, s * 1.4, s * 0.55, 22); ctx.fill();
+        rr(ctx, x + dir * s * 0.45, cy - s * 1.25, s * 0.38, s * 1.35, 20); ctx.fill();
+        ctx.strokeStyle = hex(o.acc, 0.9); ctx.lineWidth = 12; ctx.lineCap = "round";
+        line(ctx, x - s * 0.55, cy + s * 0.4, x - s * 0.55, cy + s * 0.95); line(ctx, x + s * 0.55, cy + s * 0.4, x + s * 0.55, cy + s * 0.95);
+      }
+      chair(W * 0.22, -1); chair(W * 0.78, 1);
+      ctx.fillStyle = hex("#f1efff", 0.18); rr(ctx, W * 0.38, cy + s * 0.25, W * 0.24, s * 0.16, 8); ctx.fill();
+      var cx = W / 2, bw = s * 1.5, bh = s * 1.9, by = cy - bh - s * 0.05;
+      ctx.fillStyle = hex("#f1efff", 0.95); rr(ctx, cx - bw / 2, by, bw, bh, 18); ctx.fill();
+      ctx.fillStyle = "#2b2a4c"; rr(ctx, cx - bw * 0.2, by - s * 0.12, bw * 0.4, s * 0.24, 10); ctx.fill();
+      ctx.strokeStyle = hex("#2b2a4c", 0.55); ctx.lineWidth = 8; ctx.lineCap = "round";
+      for (var i = 0; i < 4; i++) {
+        var ly = by + bh * (0.28 + i * 0.17);
+        ctx.strokeStyle = hex("#2b2a4c", 0.55); line(ctx, cx - bw * 0.18, ly, cx + bw * 0.34, ly);
+        ctx.strokeStyle = i < 3 ? "#30d158" : hex("#2b2a4c", 0.3); ctx.lineWidth = 9; ctx.beginPath();
+        ctx.moveTo(cx - bw * 0.38, ly); ctx.lineTo(cx - bw * 0.32, ly + s * 0.07); ctx.lineTo(cx - bw * 0.24, ly - s * 0.08); ctx.stroke(); ctx.lineWidth = 8;
+      }
+      L.glowDot(ctx, cx, by + bh * 0.45, 170, o.acc, 0.25);
+    } });
+
   N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
     kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
       // speech bubbles with Kannada letters
