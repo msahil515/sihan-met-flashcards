@@ -43,7 +43,7 @@
     { key: "course", name: "M.Clin.Psy Course", short: "Course",
       acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
       sub: "Your DIMHANS course: RCI's syllabus paper by paper, essay answers for the Year 1 papers and all three Year 2 papers, old M.Phil papers with model answers, the case workup kit, the 21 test cards, viva practice, the Kannada phrasebook, and the books for each paper",
-      books: ["mclinpsy-syllabus", "mclinpsy-y1p1", "mclinpsy-y1p2", "mclinpsy-y1p3", "mclinpsy-y2p1", "mclinpsy-y2p2", "mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-workup", "mclinpsy-tests", "mclinpsy-viva", "mclinpsy-therapy", "mclinpsy-kannada", "mclinpsy-books"] },
+      books: ["mclinpsy-syllabus", "mclinpsy-y1p1", "mclinpsy-y1p2", "mclinpsy-y1p3", "mclinpsy-y2p1", "mclinpsy-y2p2", "mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-workup", "mclinpsy-tests", "mclinpsy-viva", "mclinpsy-therapy", "mclinpsy-thesis", "mclinpsy-kannada", "mclinpsy-books"] },
     { key: "biopsych", name: "Biopsych", short: "Biopsych",
       acc: "#C0462D", ink: "#A3361F", night: "#EC8E76",
       sub: "Neurons, the brain, neurotransmitters, sensation",

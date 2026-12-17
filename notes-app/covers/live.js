@@ -301,6 +301,32 @@
       L.glowDot(ctx, cx, by + bh * 0.45, 170, o.acc, 0.25);
     } });
 
+  N.add("mclinpsy-thesis", { layout: "top", bg: ["#123a46", "#061419"], ink: "#eef8f8", acc: "#f5c451",
+    kicker: "M.Clin.Psy  ·  Thesis kit", title: "Thesis Kit", sub: "Topic, papers, SPSS and the RCI layout",
+    foot: "From topic to bound copy", art: function (ctx, R, b, o) {
+      // three hardbound copies (RCI asks for three) with a bar chart standing on top
+      var base = b.y + b.h - 30, bw = W * 0.58, bx = (W - bw) / 2, bh = Math.min(b.h * 0.12, 70);
+      var cols = ["#f5c451", "#7fd1c7", "#eef8f8"];
+      for (var i = 0; i < 3; i++) {
+        var y = base - (i + 1) * (bh + 6), x = bx + (i === 1 ? 18 : i === 2 ? -10 : 0);
+        ctx.fillStyle = cols[i]; rr(ctx, x, y, bw, bh, 10); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x + bw * 0.08, y + bh * 0.3, bw * 0.05, bh * 0.4); ctx.fillRect(x + bw * 0.87, y + bh * 0.3, bw * 0.05, bh * 0.4);
+        ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(x + bw * 0.25, y + bh * 0.42, bw * 0.5, bh * 0.16);
+      }
+      var top = base - 3 * (bh + 6) - 14, cw = bw * 0.8, cx = (W - cw) / 2, ch = Math.min(top - b.y - 30, b.h * 0.5);
+      var hs = [0.42, 0.68, 0.55, 0.92], n = hs.length, gap = cw / n;
+      ctx.strokeStyle = hex("#eef8f8", 0.55); ctx.lineWidth = 7; ctx.lineCap = "round";
+      line(ctx, cx - 10, top, cx + cw + 10, top); line(ctx, cx - 10, top, cx - 10, top - ch);
+      hs.forEach(function (h, k) {
+        ctx.fillStyle = k === n - 1 ? o.acc : hex("#7fd1c7", 0.9);
+        rr(ctx, cx + k * gap + gap * 0.18, top - ch * h, gap * 0.64, ch * h - 6, 10); ctx.fill();
+      });
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 9; ctx.beginPath();
+      hs.forEach(function (h, k) { var px = cx + k * gap + gap * 0.5, py = top - ch * h - 26; if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+      ctx.stroke();
+      L.glowDot(ctx, cx + (n - 0.5) * gap, top - ch * hs[n - 1] - 26, 120, o.acc, 0.3);
+    } });
+
   N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
     kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
       // speech bubbles with Kannada letters

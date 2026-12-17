@@ -302,6 +302,7 @@
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
     { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" },
+    { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
     { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
@@ -349,6 +350,18 @@
         part.plans.map(function (x) { return row(notesLink("mclinpsy-therapy", x.id), TABC.tools, x.t, "", true); }).join("") + "</div></section>";
     });
     return h + '<div class="rows">' + row(notesLink("mclinpsy-therapy"), TABC.tools, "The whole kit as one book in Notes", "Therapy Kit", true) + "</div></div></div>";
+  }
+  /* item 9: the Thesis kit (the Notes book mclinpsy-thesis is the source; build.py lists its parts and sections in data.js) */
+  var TH = C.thesis || [];
+  function thList() {
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Thesis kit.</h1><p class="lead2"><b>From topic to bound copy.</b> Each section opens in Notes: RCI\'s rules and your timeline, ' +
+      "a topic that works at DIMHANS, papers, methods and ethics, SPSS on a practice dataset, and writing it up.</p></div></header><div class=\"in-w body\">";
+    TH.forEach(function (part) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(part.t) + '.</b> ' + esc(part.d) + '</span></p><div class="rows">' +
+        part.secs.map(function (x) { return row(notesLink("mclinpsy-thesis", x.id), TABC.tools, x.t, "", true); }).join("") + "</div></section>";
+    });
+    return h + '<div class="rows">' + row(notesLink("mclinpsy-thesis"), TABC.tools, "The whole kit as one book in Notes", "Thesis Kit", true) + "</div></div></div>";
   }
   /* item 4: the Kannada phrasebook (same lines as the Notes book mclinpsy-kannada, built into data.js from kannada.json) */
   var KN = C.kannada || { groups: [], secs: [] }, KNI = {};
@@ -589,6 +602,9 @@
     (C.therapy || []).forEach(function (part) {
       part.plans.forEach(function (x) { NOTEIDX.push({ k: "tk", p: "y2prac", a: x.id, t: x.t, x: part.t }); });
     });
+    (C.thesis || []).forEach(function (part) {
+      part.secs.forEach(function (x) { NOTEIDX.push({ k: "th", p: "thesis", a: x.id, t: x.t, x: part.t }); });
+    });
     var seen = {};
     C.pages.forEach(function (p) {
       p.notes.forEach(function (n) {
@@ -623,13 +639,14 @@
   function searchList(s) {
     if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
     var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit" };
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit", th: "Thesis kit" };
     h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
     if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
     rs.forEach(function (e) {
       var href, ext = false, P = PAGE[e.p];
       if (e.k === "note") { href = notesLink(e.slug); ext = true; }
       else if (e.k === "tk") { href = notesLink("mclinpsy-therapy", e.a); ext = true; }
+      else if (e.k === "th") { href = notesLink("mclinpsy-thesis", e.a); ext = true; }
       else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
       else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
       else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
@@ -637,7 +654,7 @@
       else if (e.k === "viva") href = "#/tools/viva/" + e.v + "?f=" + e.f;
       else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
       h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
-        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
+        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" || e.k === "th" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
     });
     h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
     return h;
@@ -854,6 +871,7 @@
     else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
+      a[1] === "th" ? thList() :
       a[1] === "viva" ? (a[3] === "go" ? vivaDrill(a[2], r.opts) : a[2] ? vivaSet(a[2], r.opts) : vivaList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
