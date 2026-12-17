@@ -318,8 +318,8 @@ therapy = []
 for m in re.finditer(r'<h2 id="([a-z]+)">(.*?)</h2>\s*<p class="tk-d">(.*?)</p>(.*?)(?=<h2 id=|\Z)', TK_SRC, re.S):
     plans = [dict(id=h.group(1), t=text(h.group(2))) for h in re.finditer(r'<h3 id="([a-z]+-\d+)">(.*?)</h3>', m.group(4), re.S)]
     therapy.append(dict(id=m.group(1), t=text(m.group(2)), d=text(m.group(3)), plans=plans))
-if len(therapy) < 8 or not all(t["plans"] for t in therapy):
-    raise SystemExit("therapy kit: expected at least 8 parts, each with plans")
+if len(therapy) < 16 or not all(t["plans"] for t in therapy):
+    raise SystemExit("therapy kit: expected at least 16 parts, each with plans")
 
 data = dict(built=__import__("time").strftime("%Y-%m-%d %H:%M"), pages=pages, books=BOOKS, search=search,
             tests=tests, testgroups=testgroups, kannada=kannada, viva=viva, therapy=therapy)
