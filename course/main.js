@@ -303,6 +303,7 @@
     { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
     { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" },
     { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" },
+    { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
     { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
@@ -362,6 +363,65 @@
         part.secs.map(function (x) { return row(notesLink("mclinpsy-thesis", x.id), TABC.tools, x.t, "", true); }).join("") + "</div></section>";
     });
     return h + '<div class="rows">' + row(notesLink("mclinpsy-thesis"), TABC.tools, "The whole kit as one book in Notes", "Thesis Kit", true) + "</div></div></div>";
+  }
+  /* item 10: Course rules, what RCI leaves out (the Notes book mclinpsy-rules is the source; build.py lists its parts in data.js),
+     plus two calculators: days you can still miss at 80% attendance, and the final marks you need for 50% of a head */
+  var RU = C.rules || [], RUKEY = "mclinpsy-rules-calc";
+  var HEADS = { paper: [70, 30, "a theory paper"], p1: [70, 30, "the Year 1 practical"], p2: [140, 60, "the Year 2 practical"], th: [70, 30, "the thesis"] };
+  function ruList() {
+    var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Course rules.</h1><p class="lead2"><b>What RCI leaves out.</b> Two calculators first, then each section opens in Notes. Where RCI is silent, ' +
+      "the rule is RGUHS's old M.Phil one until RGUHS posts the M.Clin.Psy ordinance.</p></div></header><div class=\"in-w body\">";
+    h += '<section class="calc"><h2>1. Attendance</h2>' +
+      '<label>Working days in this year (the department sets this)<input type="number" id="ru-tot" min="1" max="366" inputmode="numeric"></label>' +
+      '<label>Days missed so far this year<input type="number" id="ru-abs" min="0" max="366" inputmode="numeric"></label>' +
+      '<div class="out" id="ru-aout">Enter the working days in the year.</div>' +
+      "<p class=\"small\">RCI: at least 80% in each year, counting all academic activities, to sit that year's exam. Casual leave: at most 15 days a year, 30 over the two years. " +
+      "Count casual leave as missed unless DIMHANS tells you it does not count. Both numbers stay on this phone.</p></section>";
+    h += '<section class="calc"><h2>2. Pass mark</h2>' +
+      '<label>Which head<select id="ru-head"><option value="paper">A theory paper (70 final + 30 internal)</option>' +
+      '<option value="p1">Year 1 practical (70 + 30)</option><option value="p2">Year 2 practical (140 + 60)</option>' +
+      '<option value="th">Research thesis (70 + 30)</option></select></label>' +
+      '<label>Your internal marks<input type="number" id="ru-int" min="0" max="60" inputmode="numeric"></label>' +
+      '<div class="out" id="ru-pout">Enter your internal marks.</div>' +
+      "<p class=\"small\">RGUHS's M.Phil rule: at least 50% of each head's total (internal plus final) in every paper, practical, record set and the thesis. " +
+      "RCI's M.Clin.Psy document sets no pass mark, so ask whether RGUHS also wants a minimum in the final alone. The records are all internal: 50 of 100 to pass.</p></section>";
+    RU.forEach(function (part) {
+      h += '<section class="grp tgrp"><p class="eyebrow"><i></i><span><b>' + esc(part.t) + '.</b> ' + esc(part.d) + '</span></p><div class="rows">' +
+        part.secs.map(function (x) { return row(notesLink("mclinpsy-rules", x.id), TABC.tools, x.t, "", true); }).join("") + "</div></section>";
+    });
+    setTimeout(wireRules, 0);
+    return h + '<div class="rows">' + row(notesLink("mclinpsy-rules"), TABC.tools, "The whole book in Notes", "Course Rules: What RCI Leaves Out", true) + "</div></div></div>";
+  }
+  function wireRules() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(RUKEY)) || {}; } catch (e) {}
+    if (saved.tot) $("ru-tot").value = saved.tot;
+    if (saved.abs !== undefined && saved.abs !== "") $("ru-abs").value = saved.abs;
+    function whole(id) { var v = $(id).value; return v === "" ? null : Math.floor(+v); }
+    function att() {
+      var t = whole("ru-tot"), a = whole("ru-abs") || 0, o = $("ru-aout");
+      try { localStorage.setItem(RUKEY, JSON.stringify({ tot: $("ru-tot").value, abs: $("ru-abs").value })); } catch (e) { /* private mode */ }
+      if (!t || t < 1) { o.textContent = "Enter the working days in the year."; return; }
+      if (a > t) { o.textContent = "Days missed can't be more than the working days."; return; }
+      var max = Math.floor(t / 5), left = max - a;
+      o.innerHTML = left >= 0 ?
+        "<b>You can miss " + left + " more day" + (left === 1 ? "" : "s") + " this year</b><span>80% of " + t + " = at least " + (t - max) +
+          " days present, so at most " + max + " missed. You have missed " + a + ".</span>" :
+        "<b>Short by " + (-left) + " day" + (left === -1 ? "" : "s") + "</b><span>At most " + max + " of " + t + " can be missed and you have missed " + a +
+          ". Below 80% you can't sit this year's exam: talk to the HoD now.</span>";
+    }
+    function pass() {
+      var hd = HEADS[$("ru-head").value], i = whole("ru-int"), o = $("ru-pout");
+      if (i === null) { o.textContent = "Enter your internal marks."; return; }
+      if (i < 0 || i > hd[1]) { o.textContent = "Internal marks for " + hd[2] + " go from 0 to " + hd[1] + "."; return; }
+      var half = (hd[0] + hd[1]) / 2, need = Math.max(0, half - i);
+      o.innerHTML = "<b>You need " + need + " of " + hd[0] + " in the final</b><span>" + i + " internal + " + need + " final = " + half + " of " + (hd[0] + hd[1]) +
+        " (50%). That is " + Math.round(need / hd[0] * 100) + "% of the final alone; the safe plan is " + hd[0] / 2 + " of " + hd[0] + " in the final by itself.</span>";
+    }
+    ["ru-tot", "ru-abs"].forEach(function (id) { $(id).addEventListener("input", att); });
+    ["ru-head", "ru-int"].forEach(function (id) { $(id).addEventListener("input", pass); });
+    att(); pass();
   }
   /* item 4: the Kannada phrasebook (same lines as the Notes book mclinpsy-kannada, built into data.js from kannada.json) */
   var KN = C.kannada || { groups: [], secs: [] }, KNI = {};
@@ -605,6 +665,9 @@
     (C.thesis || []).forEach(function (part) {
       part.secs.forEach(function (x) { NOTEIDX.push({ k: "th", p: "thesis", a: x.id, t: x.t, x: part.t }); });
     });
+    (C.rules || []).forEach(function (part) {
+      part.secs.forEach(function (x) { NOTEIDX.push({ k: "ru", p: "rules", a: x.id, t: x.t, x: part.t }); });
+    });
     var seen = {};
     C.pages.forEach(function (p) {
       p.notes.forEach(function (n) {
@@ -639,7 +702,7 @@
   function searchList(s) {
     if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
     var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit", th: "Thesis kit" };
+    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit", th: "Thesis kit", ru: "Course rules" };
     h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
     if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
     rs.forEach(function (e) {
@@ -647,6 +710,7 @@
       if (e.k === "note") { href = notesLink(e.slug); ext = true; }
       else if (e.k === "tk") { href = notesLink("mclinpsy-therapy", e.a); ext = true; }
       else if (e.k === "th") { href = notesLink("mclinpsy-thesis", e.a); ext = true; }
+      else if (e.k === "ru") { href = notesLink("mclinpsy-rules", e.a); ext = true; }
       else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
       else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
       else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
@@ -654,7 +718,7 @@
       else if (e.k === "viva") href = "#/tools/viva/" + e.v + "?f=" + e.f;
       else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
       h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
-        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" || e.k === "th" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
+        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" || e.k === "th" || e.k === "ru" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
     });
     h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
     return h;
@@ -872,6 +936,7 @@
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :
+      a[1] === "ru" ? ruList() :
       a[1] === "viva" ? (a[3] === "go" ? vivaDrill(a[2], r.opts) : a[2] ? vivaSet(a[2], r.opts) : vivaList()) : toolsTab(); }
     else { h = home(); isHome = true; }
     main.innerHTML = h;

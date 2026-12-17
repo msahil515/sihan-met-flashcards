@@ -327,6 +327,33 @@
       L.glowDot(ctx, cx + (n - 0.5) * gap, top - ch * hs[n - 1] - 26, 120, o.acc, 0.3);
     } });
 
+  N.add("mclinpsy-rules", { layout: "top", bg: ["#2c2f36", "#0c0d10"], ink: "#f3f1ec", acc: "#ff9f43",
+    kicker: "M.Clin.Psy  ·  Course rules", title: "Course Rules", sub: "What RCI leaves out",
+    foot: "Attendance, cases, pass marks, resits", art: function (ctx, R, b, o) {
+      // the rule sheet (ticked lines) with the 80% attendance ring beside it
+      var s = Math.min(b.h * 0.34, 200), px = W * 0.3, py = b.y + b.h * 0.5, pw = s * 1.5, ph = s * 2;
+      ctx.fillStyle = hex("#f3f1ec", 0.94); rr(ctx, px - pw / 2, py - ph / 2, pw, ph, 22); ctx.fill();
+      ctx.fillStyle = hex("#2c2f36", 0.85); rr(ctx, px - pw * 0.2, py - ph / 2 - 16, pw * 0.4, 40, 12); ctx.fill();
+      ctx.lineCap = "round";
+      for (var i = 0; i < 5; i++) {
+        var ly = py - ph * 0.3 + i * ph * 0.15, ok = i !== 3;
+        ctx.strokeStyle = ok ? "#30d158" : o.acc; ctx.lineWidth = 9; ctx.beginPath();
+        if (ok) { ctx.moveTo(px - pw * 0.36, ly); ctx.lineTo(px - pw * 0.3, ly + 9); ctx.lineTo(px - pw * 0.2, ly - 10); }
+        else { ctx.moveTo(px - pw * 0.35, ly - 9); ctx.lineTo(px - pw * 0.22, ly + 9); ctx.moveTo(px - pw * 0.22, ly - 9); ctx.lineTo(px - pw * 0.35, ly + 9); }
+        ctx.stroke();
+        ctx.strokeStyle = hex("#2c2f36", 0.6); ctx.lineWidth = 8;
+        line(ctx, px - pw * 0.1, ly, px + pw * (0.36 - (i % 2) * 0.12), ly);
+      }
+      var rx = W * 0.7, ry = b.y + b.h * 0.42, rr0 = s * 0.62;
+      ctx.lineWidth = s * 0.16; ctx.strokeStyle = hex("#f3f1ec", 0.16); circle(ctx, rx, ry, rr0); ctx.stroke();
+      ctx.strokeStyle = o.acc; ctx.beginPath(); ctx.arc(rx, ry, rr0, -Math.PI / 2, -Math.PI / 2 + TAU * 0.8); ctx.stroke();
+      ctx.fillStyle = "#f3f1ec"; L.setFont(ctx, 800, s * 0.36, SANS); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("80%", rx, ry + 2); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      L.glowDot(ctx, rx, ry - rr0, 90, o.acc, 0.3);
+      ctx.fillStyle = hex("#f3f1ec", 0.85); L.setFont(ctx, 700, s * 0.17, SANS); ctx.textAlign = "center";
+      ctx.fillText("50% to pass", rx, ry + rr0 + s * 0.42); ctx.textAlign = "left";
+    } });
+
   N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
     kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
       // speech bubbles with Kannada letters
