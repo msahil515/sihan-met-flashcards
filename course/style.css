@@ -346,6 +346,24 @@ p.lb-warn { color: var(--warn); }
 .lb-form .lb-chk input { display: inline-block; width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--c); }
 .lb-err { margin: 4px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 69, 58, .18); color: #ff6961; font-weight: 600; }
 .lb-del { margin-left: auto; }
+/* course calendar (calendar.js): rows reuse the logbook's; working dates sit back in grey until the real one is set */
+.cal-item.cal-w b { color: var(--grey); font-weight: 500; }
+.cal-item.cal-w .lb-k { background: rgba(152, 152, 157, .14); color: var(--idle); }
+div.cal-item { cursor: default; }
+.cal-more summary { cursor: pointer; font-size: 18px; font-weight: 600; color: var(--c); }
+.cal-more[open] summary { margin-bottom: 12px; }
+.cal-ics { max-width: 640px; }
+.cal-ics .lb-chk { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 16px; }
+.cal-ics .lb-chk input { width: 24px; height: 24px; margin: 0; accent-color: var(--c); }
+.cal-what { margin: 0 0 14px; color: var(--grey); font-size: 15px; }
+.cal-what b { display: block; color: var(--text); font-size: 19px; margin-bottom: 4px; }
+.lb .small a { color: var(--c); }
+@media (max-width: 700px) {
+  /* phone: kind, date and how far off on one line, then the title and note full width */
+  .cal-item { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k d s" "t t t" "x x x"; gap: 6px 10px; }
+  .cal-item .lb-k { min-width: 0; }
+  .cal-item .lb-d { text-align: left; }
+}
 @media (max-width: 700px) {
   .lb-stats { grid-template-columns: 1fr 1fr; }
   .lb-stats b { font-size: 32px; }

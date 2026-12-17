@@ -29,14 +29,18 @@
   var TABC = { home: "255,123,71", notes: "255,214,10", books: "90,200,250", tools: "185,140,255" };
   function col(rgb) { return "--c:rgb(" + rgb + ");--cr:" + rgb; }
 
-  /* What Home counts down to, in order; each one drops off when its day is over. The course calendar (item 11) adds
-     internals, record deadlines and exams once DIMHANS gives the timetable; until then only dates actually known go here.
-     No reporting time is known, so it counts down to the start of the day (IST). */
-  var DUE = [
-    { from: "2026-12-14T00:00:00+05:30", to: "2026-12-15T00:00:00+05:30", to_: "reporting", on: "Mon 14 Dec",
-      eb: "Next up: report to DIMHANS", tomorrow: "Reporting is tomorrow.", today: "Reporting day.",
-      d: "Take your original marks cards and certificates, plus a set of photocopies. The course starts the same day." }
-  ];
+  /* What Home counts down to: the next real date in the course calendar (item 11, calendar.js), to the start of that
+     day in India. With no real date ahead it shows the day of the course and the next working date on the plan. */
+  var DUE = [], PLAN = null;
+  function dues() {
+    var up = window.CAL ? window.CAL.upcoming() : [];
+    DUE = up.filter(function (e) { return !e.w; }).map(function (e) {
+      var from = e.d + "T00:00:00+05:30";
+      return { from: from, to: new Date(Date.parse(from) + DAY).toISOString(), to_: "go", on: e.on, eb: "Next up: " + e.t,
+        tomorrow: "Tomorrow.", today: "Today.", d: e.n || "From your course calendar." };
+    });
+    PLAN = up.filter(function (e) { return e.w; })[0] || null;
+  }
   var START = Date.parse("2026-12-14T00:00:00+05:30");
 
   function esc(s) {
@@ -150,7 +154,8 @@
     } else {
       eb = "DIMHANS Dharwad, M.Clin.Psy 2026-27";
       line = "Day " + (Math.floor((now - START) / DAY) + 1) + ".";
-      when = "<b>No dates yet.</b> Internals, record deadlines and exams count down here once DIMHANS gives you the timetable.";
+      when = PLAN ? "<b>Next on the plan:</b> " + esc(PLAN.t) + ", " + esc(PLAN.on) + ' (working date). <a href="#/tools/cal">Course calendar</a>' :
+        "<b>No dates ahead.</b> Add internals, record deadlines and exams in Tools, Course calendar.";
     }
     $("clock").hidden = !ms;
     if (h1.textContent !== line) h1.textContent = line;
@@ -304,6 +309,7 @@
     { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" },
     { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" },
     { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
+    { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
     { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
@@ -583,6 +589,13 @@
     var v = window.LOGBOOK.view(parts), list = v.title === "Logbook";
     return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w">' +
       (list ? '<a class="back" href="#/tools">&#8249; Tools</a>' : '<a class="back" href="#/tools/log">&#8249; Logbook</a>') +
+      '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
+      '</div></header><div class="in-w body lb">' + v.html + "</div></div>";
+  }
+  function calendar(parts) {
+    var v = window.CAL.view(parts), list = v.title === "Course calendar";
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w">' +
+      (list ? '<a class="back" href="#/tools">&#8249; Tools</a>' : '<a class="back" href="#/tools/cal">&#8249; Calendar</a>') +
       '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
       '</div></header><div class="in-w body lb">' + v.html + "</div></div>";
   }
@@ -932,7 +945,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :
@@ -943,7 +956,7 @@
     document.querySelectorAll(".tabbar a").forEach(function (t) {
       if (t.getAttribute("data-t") === tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
-    if (isHome) { mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
+    if (isHome) { dues(); mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
     else unmountBrain();
     reveal();
     // back on Home from a paper: land on that paper's section, not the top
