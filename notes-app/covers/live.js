@@ -235,6 +235,26 @@
       });
     } });
 
+  N.add("mclinpsy-icd11", { layout: "top", bg: ["#0d3b4f", "#041219"], ink: "#eef8fb", acc: "#5ad1e6",
+    kicker: "M.Clin.Psy  ·  ICD-11", title: "Easy ICD-11 Notes", sub: "Simple words, key terms, codes, traps",
+    foot: "Follows WHO's CDDR (2024)", art: function (ctx, R, b, o) {
+      // a hand of revision cards: colour tab, code, ruled lines, the trap line in red
+      var ch = Math.min(b.h * 0.72, 430), cw = ch * 0.68, px = W / 2, py = b.y + b.h * 0.98;
+      [["6B40", "#c792ea"], ["6B20", "#7ee0a1"], ["6A20", "#5ad1e6"], ["6A70", "#ffb340"]].forEach(function (c, i) {
+        ctx.save(); ctx.translate(px, py); ctx.rotate((i - 1.5) * 0.27); ctx.translate(-cw / 2, -ch - 40);
+        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 26; ctx.shadowOffsetX = -8;
+        ctx.fillStyle = "#f7f3ea"; rr(ctx, 0, 0, cw, ch, 20); ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+        ctx.fillStyle = c[1]; rr(ctx, 16, 16, cw - 32, ch * 0.2, 12); ctx.fill();
+        ctx.fillStyle = "#0b2430"; L.setFont(ctx, 800, ch * 0.13, SANS); ctx.fillText(c[0], 30, 16 + ch * 0.15);
+        for (var k = 0; k < 6; k++) {
+          ctx.fillStyle = k === 5 ? "#d9483b" : "rgba(11,36,48,.32)";
+          rr(ctx, 26, ch * (0.33 + k * 0.1), (cw - 52) * (k === 5 ? 0.6 : 0.68 + 0.3 * R()), ch * 0.032, 6); ctx.fill();
+        }
+        ctx.restore();
+      });
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
