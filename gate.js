@@ -13,7 +13,7 @@
 
   // sha-256 hex of the passphrase. Change the passphrase by replacing this
   // hash: python3 -c "import hashlib;print(hashlib.sha256(b'NEWPASS').hexdigest())"
-  var HASH = "38f0dbceac526551ec5ae49819440cfea5b350f60f1c363719b9a3107b0cb2f9";
+  var HASH = "97a62ad21d79c01cceb7767952acec4fec86bfe909b06e5f3f6963365cf91ab8";
   var KEY = "met-gate-v1";
   var root = document.documentElement;
 
@@ -89,7 +89,7 @@
     var btn = ov.querySelector("#met-gate-go");
 
     function attempt() {
-      var val = input.value || "";
+      var val = (input.value || "").trim().toLowerCase();
       sha256(val).then(function (h) {
         if (h === HASH) { remember(); reveal(); }
         else {

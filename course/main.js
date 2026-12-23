@@ -765,7 +765,7 @@
      Every file he sent on WhatsApp, kept in msahil515/sihan-files by ~/bin/sihan-files-sync (runs every 15 min) and read
      from raw.githubusercontent.com. index.json: free files (papers, notices) are plain links; locked ones (books, coaching
      material, his documents, photos) are AES-GCM pieces under b/<id>/, and their list is the encrypted index.lock.
-     The passphrase goes through PBKDF2 here, on the phone; "Remember" keeps the derived key in localStorage. */
+     The passphrase goes through PBKDF2 here, on the phone, and opens the files' key (index.lock.key); "Remember" keeps that key in localStorage. */
   var FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/", FKEY = "yf-key";
   var yf = { idx: null, key: null, locked: null };
   function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
@@ -806,6 +806,8 @@
     msg.textContent = "Checking...";
     crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveBits"]).then(function (k) {
       return crypto.subtle.deriveBits({ name: "PBKDF2", salt: b64(L.salt), iterations: L.iter, hash: "SHA-256" }, k, 256);
+    }).then(aesKey).then(function (k) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(L.kiv) }, k, b64(L.key));
     }).then(function (bits) {
       return aesKey(bits).then(openIndex).then(function () {
         if ($("yf-rem") && $("yf-rem").checked) localStorage.setItem(FKEY, btoa(String.fromCharCode.apply(null, new Uint8Array(bits))));
