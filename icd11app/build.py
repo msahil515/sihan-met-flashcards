@@ -3,20 +3,20 @@
 whole ICD-11 code table, offline, no permissions. One APK for phone and tab. Same recipe and keystore
 as testsapp/build.py. Data: export.py then pages.py (www/*.json, www/*.html) before this.
 Usage: python3 icd11app/build.py"""
-import os, shutil, subprocess
+import os, shutil, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from build_apk import KEYSTORE, KS_ALIAS, KS_PASS  # shared signing settings, kept in one place
 
 HERE = Path(__file__).resolve().parent
 SDK = Path(os.environ.get("ANDROID_HOME", "/opt/homebrew/share/android-commandlinetools"))
 BT = SDK / "build-tools" / "34.0.0"; JAR = SDK / "platforms" / "android-34" / "android.jar"
-KEYSTORE = Path(os.environ.get("SIHAN_MET_KEYSTORE", Path.home() / ".sihan-met-keystore" / "sihan-met.jks"))
-KS_PASS = os.environ.get("SIHAN_MET_KS_PASS", "sihanmet2026")
-KS_ALIAS = os.environ.get("SIHAN_MET_KS_ALIAS", "sihanmet")
 OUT = HERE.parent / "downloads" / "ICD-11.apk"
 W = Path("/tmp/icd11-apk-build")
 
-def run(*c): subprocess.run([str(x) for x in c], check=True)
+def run(*c): subprocess.run([str(x) for x in c], check=True, env={**os.environ, "KSP": KS_PASS})
 
 def legacy_icon(px):
     """PNG icon for Android 7 (no adaptive icons)."""
@@ -39,7 +39,7 @@ run("javac", "-source", "8", "-target", "8", "-nowarn", "-Xlint:-options", "-boo
 run(BT / "d8", "--min-api", "24", "--lib", JAR, "--output", W, *(W / "classes").rglob("*.class"))
 run("zip", "-qj", W / "base.apk", W / "classes.dex")
 run(BT / "zipalign", "-p", "-f", "4", W / "base.apk", W / "aligned.apk")
-run(BT / "apksigner", "sign", "--ks", KEYSTORE, "--ks-pass", f"pass:{KS_PASS}", "--key-pass", f"pass:{KS_PASS}",
+run(BT / "apksigner", "sign", "--ks", KEYSTORE, "--ks-pass", "env:KSP", "--key-pass", "env:KSP",
     "--ks-key-alias", KS_ALIAS, "--out", OUT, W / "aligned.apk")
 OUT.with_suffix(".apk.idsig").unlink(missing_ok=True)
 run(BT / "apksigner", "verify", OUT)
