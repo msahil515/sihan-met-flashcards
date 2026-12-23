@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ICD-11</title>
+<script>(function(){try{var t=localStorage.getItem('icd-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.style.setProperty('--fs',(localStorage.getItem('icd-size')||18)+'px')}catch(e){}})()</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <button id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="ttl">ICD-11</div>
+  <button id="mark" aria-label="Save" hidden><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></button>
+  <button id="view" aria-label="Text size and theme">Aa</button>
+</header>
+<main id="main"><p class="load">Opening ICD-11</p></main>
+<nav id="tabs">
+  <a href="#/" data-t="home"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Mental health</a>
+  <a href="#/all" data-t="all"><svg viewBox="0 0 24 24"><path d="M4 6h16M8 12h12M12 18h8M4 6v12h4M4 12h4"/></svg>All ICD-11</a>
+  <a href="#/find" data-t="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Search</a>
+  <a href="#/saved" data-t="saved"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>Saved</a>
+</nav>
+<div id="sheet" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
