@@ -51,6 +51,24 @@ for b in B:
     if b["k"] == "p" and b["t"].startswith(JOIN) and blocks[-1]["k"] == "p":
         blocks[-1]["t"] += " " + b["t"]; continue
     blocks.append(dict(b))
+# ---- headings and labels that WHO's layout breaks over several lines: join the lines, same words, same order
+SPLIT = [(651, "Secondary mental or behavioural syndromes associated with", 2), (747, "Contact with health services for reasons", 3)]
+for p, t, n in SPLIT:
+    i = next(i for i, b in enumerate(blocks) if b["p"] == p and b["t"] == t and b["k"] in ("h3", "hd") and not b.get("code"))
+    x = blocks[i + 1:i + n]
+    blocks[i]["t"] += " " + x[-1]["t"] + ("<sup>8</sup>" if p == 747 else "")  # 8 = its footnote mark
+    del blocks[i + 1:i + n]
+i = next(i for i, b in enumerate(blocks) if b["p"] == 211 and b["t"].startswith("depressive episode manic"))
+assert st(blocks[i]["t"]) == "depressive episode manic episode mixed episode hypomanic episode."
+blocks[i:i + 1] = [{**blocks[i], "k": "li", "l": 1, "t": t} for t in ("depressive episode", "manic episode", "mixed episode", "hypomanic episode.")]
+LABEL = ("Lead for protocol design", "Data platform development", "Participants at the planning")
+i = 0
+while i < len(blocks):   # credits tables (pp. 821 to 834): "Lead for protocol design" / "and data analysis:" sit beside the names
+    b = blocks[i]
+    if b["p"] >= 821 and b["k"] == "h5" and b["t"].startswith(LABEL) and not st(b["t"]).endswith(":"):
+        j = next((j for j in range(i + 1, min(i + 16, len(blocks))) if blocks[j]["k"] != "p"), None)
+        if j and blocks[j]["k"] == "h5": b["t"] += " " + blocks.pop(j)["t"]; continue
+    i += 1
 secs, docs = [], []
 for b in blocks:
     k = b["k"]
