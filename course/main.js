@@ -318,6 +318,8 @@
     return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
       '<div class="in-w body"><div class="rows" style="margin-top:0">' +
       TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") +
+      row(notesLink("final-assessment-11", "a11-hmse"), TABC.tools, "HMSE: Hindi Mental State Examination",
+        "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes", true) +
       row("/sihan-met-flashcards/downloads/", TABC.tools, "Downloads",
         "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet", true) + "</div></div>";
   }
