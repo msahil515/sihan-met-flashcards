@@ -320,6 +320,8 @@
       TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") +
       row(notesLink("final-assessment-11", "a11-hmse"), TABC.tools, "HMSE: Hindi Mental State Examination",
         "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes", true) +
+      row(notesLink("mclinpsy-workup", "wk-geno"), TABC.tools, "Genogram",
+        "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes", true) +
       row("/sihan-met-flashcards/downloads/", TABC.tools, "Downloads",
         "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet", true) + "</div></div>";
   }
