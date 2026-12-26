@@ -1,7 +1,7 @@
 /* Library — service worker. Own cache, scoped to /notes-app/.
    Precaches the shell + every chapter page + every drawn cover so the whole library works offline.
    CACHE name is stamped by build_notes_app.py on each build so updates self-apply. */
-var CACHE = "library-c3e8cca328";
+var CACHE = "library-c3e8cca329";
 var BASE = "/sihan-met-flashcards/notes-app/";
 var SHELL = [
   BASE,
@@ -35,7 +35,9 @@ var SHELL = [
 function addMissing(cache, urls) {
   return cache.keys().then(function (ks) {
     var have = ks.map(function (r) { return new URL(r.url).pathname; });
-    return cache.addAll(urls.filter(function (u) { return have.indexOf(u) < 0; }));
+    // no-cache: ask the server, or an update can save the browser's 10-minute-old copy and keep it for good
+    return cache.addAll(urls.filter(function (u) { return have.indexOf(u) < 0; })
+      .map(function (u) { return new Request(u, { cache: "no-cache" }); }));
   });
 }
 
