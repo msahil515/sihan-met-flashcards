@@ -106,6 +106,20 @@ html.sd-open { overflow: hidden; }
 .offl i { width: 9px; height: 9px; border-radius: 50%; background: var(--idle); flex: none; }
 .offl.ok { color: var(--go); }
 .offl.ok i { background: var(--go); box-shadow: 0 0 8px var(--go); }
+.offl-all { margin-top: 10px; font-size: 14px; font-weight: 600; }
+.offl-all a { display: inline-block; padding: 6px 10px; color: var(--acc); text-decoration: none; }
+/* Save everything offline: the button, then one line per app with its progress */
+#offl-go:disabled { opacity: .55; cursor: default; }
+.offl-msg { min-height: 1.5em; margin: 14px 0 18px; font-size: 16px; font-weight: 600; }
+.offl-rows { display: grid; gap: 10px; margin: 0 0 24px; max-width: 640px; }
+.offl-row { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 3px 14px; align-items: center; padding: 15px 18px; border-radius: 18px; background: var(--card); }
+.offl-row i { width: 9px; height: 9px; border-radius: 50%; background: var(--idle); }
+.offl-row b { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.offl-row span { grid-column: 2; font-size: 15px; color: var(--grey); font-variant-numeric: tabular-nums; }
+.offl-row em { grid-column: 2; height: 4px; margin-top: 6px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.offl-row u { display: block; height: 100%; width: 0; background: var(--c); }
+.offl-row.ok i, .offl-row.ok u { background: var(--go); }
+.offl-row.ok span { color: var(--go); }
 
 /* ---------- home: one full-width section per paper ---------- */
 .psec, .sec { position: relative; padding: 110px 0; border-top: 1px solid #1c1c1e; overflow: hidden; scroll-margin-top: var(--nav); }

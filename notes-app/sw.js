@@ -1,7 +1,7 @@
 /* Library — service worker. Own cache, scoped to /notes-app/.
    Precaches the shell + every chapter page + every drawn cover so the whole library works offline.
    CACHE name is stamped by build_notes_app.py on each build so updates self-apply. */
-var CACHE = "library-0a85dd7d02";
+var CACHE = "library-0df6a5a6d9";
 var BASE = "/sihan-met-flashcards/notes-app/";
 var SHELL = [
   BASE,
@@ -31,11 +31,19 @@ var SHELL = [
   "/sihan-met-flashcards/force-sync.js"
 ];
 
+// "Save everything offline" in the M.Clin.Psy app fills this cache before the worker installs, so only add what isn't there
+function addMissing(cache, urls) {
+  return cache.keys().then(function (ks) {
+    var have = ks.map(function (r) { return new URL(r.url).pathname; });
+    return cache.addAll(urls.filter(function (u) { return have.indexOf(u) < 0; }));
+  });
+}
+
 self.addEventListener("install", function (e) {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(SHELL).catch(function () {}).then(function () {
+      return addMissing(cache, SHELL).catch(function () {}).then(function () {
         // pull the chapter list and cache every reader page
         return fetch(BASE + "manifest.json", { cache: "no-cache" })
           .then(function (r) { return r.json(); })
@@ -48,8 +56,8 @@ self.addEventListener("install", function (e) {
               });
             });
             // the drawn covers one by one, so a missing one can't stop the rest (or the pages) being saved
-            return Promise.all([cache.addAll(urls).catch(function () {})].concat(
-              covers.map(function (u) { return cache.add(u).catch(function () {}); })));
+            return Promise.all([addMissing(cache, urls).catch(function () {})].concat(
+              covers.map(function (u) { return addMissing(cache, [u]).catch(function () {}); })));
           })
           .catch(function () {});
       });
@@ -76,6 +84,9 @@ self.addEventListener("fetch", function (e) {
   // caches.match() returned the prep site's older copy of the icon (old icon after reinstall).
   e.respondWith(
     caches.open(CACHE).then(function (c) { return c.match(req); }).then(function (hit) {
+      // the diagrams "Save everything offline" saved: their own cache, so a new version of Notes doesn't drop them
+      return hit || caches.open("offline-extra").then(function (c) { return c.match(req); });
+    }).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
         if (res && res.ok && res.type === "basic") {

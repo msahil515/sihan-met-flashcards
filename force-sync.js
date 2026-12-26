@@ -180,7 +180,8 @@
     if (window.caches && caches.keys) {
       cacheDone = caches.keys()
         .then(function (keys) {
-          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          // not what "Save everything offline" in the M.Clin.Psy app saved (over 1 GB)
+          return Promise.all(keys.filter(function (k) { return !/^offline-|^psych-notes-img$/.test(k); }).map(function (k) { return caches.delete(k); }));
         })
         .catch(function () {});
     }

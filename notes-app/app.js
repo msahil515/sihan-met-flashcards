@@ -1752,7 +1752,7 @@
     }
     if (window.caches && caches.keys) {
       jobs.push(caches.keys()
-        .then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+        .then(function (ks) { return Promise.all(ks.filter(function (k) { return !/^offline-|^psych-notes-img$/.test(k); }).map(function (k) { return caches.delete(k); })); })
         .catch(function () {}));
     }
     try { sessionStorage.setItem("nfe:synced", "1"); } catch (e) {}

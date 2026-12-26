@@ -87,7 +87,7 @@
       '<div class="box in-w"><p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w">&nbsp;</p>' +
       '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
       '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div>' +
-      '<p class="offl" id="offl" hidden><i></i><span></span></p>' +
+      '<p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p>' +
       '<nav class="jumps" aria-label="Jump to a paper">' +
       PAPERS.map(function (id) { return '<button type="button" data-go="sec-' + id + '" style="' + col(LOOK[id][0]) + '">' + esc(LOOK[id][2]) + "</button>"; }).join("") +
       '<button type="button" data-go="sec-rest" style="--c:#fff">The rest</button></nav></div></section>';
@@ -303,6 +303,7 @@
     return h;
   }
   var TOOLS = [
+    { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device" },
     { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
     { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
     { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
@@ -312,7 +313,7 @@
     { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
     { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
     { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
-    { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet" }
+    { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" }
   ];
   function toolsTab() {
     return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
@@ -779,21 +780,25 @@
     setTimeout(loadFiles, 0);
     return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
       '<h1 class="big">Your files.</h1><p class="lead2"><b>Every file you\'ve sent me on WhatsApp,</b> sorted by type, newest first. ' +
-      "New ones land here by themselves. Needs internet.</p></div></header>" +
+      "New ones land here by themselves. Needs internet, unless you\'ve <a href=\"#/tools/offline\">saved everything offline</a>.</p></div></header>" +
       '<div class="in-w body" id="yf"><p class="small">Loading your files...</p></div></div>';
   }
   function loadFiles() {
-    fetch(FILES + "index.json", { cache: "no-cache" }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
+    fetch(FILES + "index.json", { cache: "no-cache" }).catch(function () {
+      return caches.open(OFFL.FCACHE).then(function (c) { return c.match(FILES + "index.json"); });   // no internet: the saved list
+    }).then(function (r) {
+      if (!r || !r.ok) throw new Error(r && r.status);
       return r.json();
-    }).then(function (idx) {
-      yf.idx = idx;
-      var saved = localStorage.getItem(FKEY);
-      if (yf.key) return openIndex(yf.key);
-      if (saved) return aesKey(b64(saved)).then(openIndex).catch(function () { localStorage.removeItem(FKEY); });
-    }).then(renderFiles, function () {
+    }).then(openSaved).then(OFFL.saved).then(function (s) { yf.saved = s; renderFiles(); }).catch(function () {
       if ($("yf")) $("yf").innerHTML = '<p class="small">Couldn\'t load your files. They need internet: try again on wifi or data.</p>';
     });
+  }
+  /* opens the locked list with the key this device remembers; resolves to it, or null when it needs the passphrase */
+  function openSaved(idx) {
+    yf.idx = idx;
+    var saved = localStorage.getItem(FKEY);
+    return (yf.key ? openIndex(yf.key) : saved ? aesKey(b64(saved)).then(openIndex).catch(function () { localStorage.removeItem(FKEY); }) : Promise.resolve())
+      .then(function () { return yf.locked; });
   }
   function aesKey(raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); }
   function openIndex(key) {
@@ -815,7 +820,7 @@
     }).then(function (bits) {
       return aesKey(bits).then(openIndex).then(function () {
         if ($("yf-rem") && $("yf-rem").checked) localStorage.setItem(FKEY, btoa(String.fromCharCode.apply(null, new Uint8Array(bits))));
-        renderFiles();
+        if ($("offl-lock")) OFFL.check(); else renderFiles();
       });
     }).catch(function () {
       if ($("yf-msg")) $("yf-msg").textContent = "That passphrase doesn't match. Check the one I sent you on WhatsApp.";
@@ -832,10 +837,10 @@
   function fileRow(f) {
     var n = f.dates.length, sub = "Sent " + fdate(f.dates[0]) + (n > 1 ? ", and " + (n - 1) + " more time" + (n > 2 ? "s" : "") : "") +
       " · " + f.ext.toUpperCase() + ", " + fsize(f.size);
-    var href = f.free ? FILES + f.path.split("/").map(encodeURIComponent).join("/") : "#";
-    return '<a class="row" href="' + href + '"' + (f.free ? ' target="_blank" rel="noopener"' : ' data-yf="' + f.id + '"') + "><i></i>" +
+    var href = f.free ? OFFL.freeURL(f) : "#", link = f.free && !(yf.saved && yf.saved.has(href));   // a saved free file opens from this device
+    return '<a class="row" href="' + href + '"' + (link ? ' target="_blank" rel="noopener"' : ' data-yf="' + f.id + '"') + "><i></i>" +
       '<span class="t">' + esc(f.title) + '</span><span class="s" id="yfs-' + f.id + '">' + esc(sub) + "</span>" +
-      '<span class="go" aria-hidden="true">' + (f.free ? "&#8599;" : "&#8250;") + "</span></a>";
+      '<span class="go" aria-hidden="true">' + (link ? "&#8599;" : "&#8250;") + "</span></a>";
   }
   function renderFiles() {
     var box = $("yf"), idx = yf.idx;
@@ -855,18 +860,23 @@
     box.innerHTML = h;
   }
   function openLocked(id) {
-    var f = (yf.locked || []).filter(function (x) { return x.id === id; })[0], s = $("yfs-" + id), parts = [], n = 0;
-    if (!f || !yf.key || f.busy) return;
+    var f = yf.idx.free.concat(yf.locked || []).filter(function (x) { return x.id === id; })[0], s = $("yfs-" + id), parts = [], n = 0;
+    if (!f || !(f.free || yf.key) || f.busy) return;
     f.busy = true;
+    function piece(u, saved) {   // the saved copy first; if it doesn't open (the file has changed since), the live one
+      return (saved ? caches.open(OFFL.FCACHE).then(function (c) { return c.match(u); }) : fetch(u)).then(function (r) {
+        if (!r && saved) return piece(u, false);
+        if (!r.ok) throw new Error(r.status);
+        return r.arrayBuffer().then(function (buf) {
+          return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, yf.key, new Uint8Array(buf, 12));
+        }).catch(function (e) { if (saved) return piece(u, false); throw e; });
+      });
+    }
     function next() {
+      if (f.free) return caches.open(OFFL.FCACHE).then(function (c) { return c.match(OFFL.freeURL(f)); }).then(function (r) { return r.arrayBuffer(); }).then(function (b) { parts.push(b); });
       if (n === f.chunks) return Promise.resolve();
       if (s) s.textContent = "Opening..." + (f.chunks > 1 ? " part " + (n + 1) + " of " + f.chunks : "");
-      return fetch(FILES + "b/" + id + "/" + n).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.arrayBuffer();
-      }).then(function (buf) {
-        return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, yf.key, new Uint8Array(buf, 12));
-      }).then(function (pt) { parts.push(pt); n++; return next(); });
+      return piece(FILES + "b/" + id + "/" + n, true).then(function (pt) { parts.push(pt); n++; return next(); });
     }
     next().then(function () {
       var url = URL.createObjectURL(new Blob(parts, { type: f.mime }));
@@ -905,6 +915,23 @@
     else { yf.key = yf.locked = null; localStorage.removeItem(FKEY); renderFiles(); }
   });
   main.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "yf-pass") unlock(); });
+
+  /* ---------- Save everything offline (offline.js does the saving) ---------- */
+  OFFL.locked = openSaved;
+  function offlineView() {
+    setTimeout(OFFL.check, 0);
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Save everything offline.</h1><p class="lead2"><b>Tap once on wifi.</b> It takes about 1.4 GB of space, most of it your files. ' +
+      "If it stops, tap again and it carries on.</p></div></header>" +
+      '<div class="in-w body">' + OFFL.view() + '<div id="offl-lock"></div>' +
+      '<p class="small">Do this on each device you use. New files, books and changes after you save need another tap. Links to other websites and the Downloads page still need internet.</p></div></div>';
+  }
+  /* the locked files need the passphrase once before they can be saved */
+  OFFL.onpaint = function () {
+    var box = $("offl-lock"), need = OFFL.state.needKey && !yf.locked && yf.idx && !OFFL.state.busy;
+    if (box && need !== !!box.innerHTML) box.innerHTML = need ? lockBox(yf.idx.lock) : "";
+  };
+  main.addEventListener("click", function (e) { if (e.target.closest("[data-offl]")) OFFL.save(); });
 
   /* ---------- reveal and count up as things scroll in ---------- */
   var rio = null;
@@ -951,7 +978,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :
