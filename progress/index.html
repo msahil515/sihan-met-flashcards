@@ -48,6 +48,9 @@
 /* The progress list. The bots edit it in place; cr.js and the Tests widget read it out of this file, so keep its format. */
 var TASKS = [
   { group: "Live now, go open these", items: [
+    { t: "Paper II (Psychiatry) in coloured boxes, like the ICD-11 notes", pct: 100, tag: "live",
+      n: "<b>Live 26 Dec</b>, in Notes under M.Clin.Psy Course. All 121 topics. Disorders have the same six boxes as the ICD-11 notes, plus teal for causes and numbers, pink for treatment, and gold for your role and India. Theories, drugs, services and laws have boxes that suit them. Each topic still shows its exam question; long essays also have the order to write it in. Lines from general clinical knowledge are marked. It's about as long as before, because the old version was mostly facts already; what's gone is the paragraphs. <b>Next:</b> the other five papers, once you've checked this one.",
+      link: "../notes-app/#/read/mclinpsy-y1p2", linkText: "Open Paper II" },
     { t: "Save everything offline: one button for all of it", pct: 100, tag: "live",
       n: "<b>Live 26 Dec</b>, in the M.Clin.Psy app, on Home and first under Tools. Tap it once on wifi and it saves the app and Tools, every Notes book with its diagrams, Textbooks with the locked books and their pictures, and Your files. About 1.4 GB in all. It shows what's saved as it goes; if it stops, tap again and it carries on. Do it on each device. Your locked files need the passphrase once first. Update buttons no longer wipe the saved pictures and files. Links to other websites and the Downloads page still need internet. Tested in a computer browser and in Chrome on an Android emulator in airplane mode, not on a real phone.",
       link: "https://msahil515.github.io/sihan-met-flashcards/course/#/tools/offline", linkText: "Open Save everything offline" },
@@ -436,11 +439,17 @@ var TASKS = [
       link: "../downloads/#archive", linkText: "MET-Prep.apk, now in the Downloads archive" },
   ]},
   { group: "Still owed, in the order they get done", items: [
+    { t: "All your notes in coloured boxes, like the ICD-11 notes", pct: 10, tag: "queued",
+      n: "<b>Asked 26 Dec.</b> Paper II is live. <b>Order after it:</b> Paper I, Paper III, the three Year 2 papers, the case workup kit, test cards, therapy kit and the rest of the course notes, then our own notes in Textbooks. One book at a time. Waiting for your check of Paper II first." },
     { t: "11. Course calendar", pct: 60, tag: "queued",
       n: "<b>Calendar live 17 Dec</b>, in the M.Clin.Psy app under Tools. Every date in order: the thesis steps, records due and both years' exams as working dates from the Thesis kit and Course rules, plus anything you add yourself (internals, postings, deadlines). Tap a working date to put in the real one. Your next real date counts down on Home, and Put on phone calendar adds them all to your phone's calendar with reminders that ring with no internet. <b>Still to do:</b> DIMHANS's real dates, once you send the timetable.",
       link: "../course/#/tools/cal", linkText: "Open the Course calendar" },
   ]},
   { group: "Waiting on you (tap an answer, then Send)", items: [
+    { k: "boxes-y1p2", t: "Paper II in boxes: good enough to do the rest the same way?", pct: 0, tag: "blocked",
+      n: "<b>Ready 26 Dec.</b> Open two or three topics you know well. The rest gets done the same way after your answer: the other five papers, then the case workup kit, test cards and therapy kit, then our notes in Textbooks (Fish, Sims, Kaplan and Sadock, DSM-5-TR and the others). The old entrance books are skipped unless you ask for them. The real locked textbooks stay word for word.",
+      link: "../notes-app/#/read/mclinpsy-y1p2", linkText: "Open Paper II",
+      opts: ["yes, do the rest like this", "change something (write what below)"] },
     { k: "course-books", t: "Send the rest of the course book PDFs", pct: 0, tag: "blocked",
       n: "<b>Got Sims and Fish on 12 Dec</b> (both the latest editions), and you picked full-depth notes. Still missing from Year 1: Hooley, the Kaplan and Sadock Synopsis (the Pocket Handbook you sent in April is done), Vyas, Field. Send them in chat whenever you have them; for big ones, a Drive link set to anyone with the link. The full list with editions is in the app's Books tab." },
     { k: "dimhans-papers", t: "Send what DIMHANS gives you: timetable and rules", pct: 0, tag: "blocked",
