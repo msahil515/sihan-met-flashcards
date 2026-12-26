@@ -917,7 +917,7 @@
       doc.documentElement.classList.remove("nfe-paged");
       doc.body.classList.remove("nfe-paged");
       var a = doc.querySelector(".nfe-article");
-      if (a) { a.classList.remove("nfe-paged-article"); a.style.transition = ""; a.style.removeProperty("--pg-x"); }
+      if (a) { a.classList.remove("nfe-paged-article"); a.style.transition = ""; a.style.width = ""; a.style.removeProperty("--pg-x"); }
     } catch (e) {}
   }
   function pagedArt() { var d = frameDoc(); return d && d.querySelector(".nfe-paged-article"); }
@@ -968,6 +968,9 @@
 
     art.style.transition = "none";
     art.style.setProperty("--pg-x", "0px");
+    // A tab's real width can be a fraction (870.12px). clientWidth rounds it, so
+    // each page slid a little further off its place: 54px by the end of a long book.
+    art.style.width = W + "px";
     void art.offsetWidth;
 
     SPREAD_W = W;
