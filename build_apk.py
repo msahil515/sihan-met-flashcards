@@ -93,6 +93,26 @@ def _copy(src: Path, dst: Path):
 LIVE_ONLY = ("notes/psycho-didi-figs", "downloads/final-textbook")  # final-textbook: ~50 MB of A4 print PDFs per book
 
 
+# Files no page in the app opens: build sources (notes-app/merged is a second copy
+# of every book in notes-app/content), old design previews, the ICD-11 app's source
+# (it has its own APK). They pushed the APK to 110 MB from 17 Dec.
+UNUSED_IN_APP = ("notes-app/merged", "notes-app/pyq-structured", "revamp-preview",
+                 "redesign-preview", "icd11app")
+
+
+def drop_unused(assets: Path):
+    # downloads/ shows the ICD-11 app's icon
+    icon = (assets / "icd11app/icon.png").read_bytes()
+    for rel in UNUSED_IN_APP:
+        shutil.rmtree(assets / rel)
+    (assets / "icd11app").mkdir()
+    (assets / "icd11app/icon.png").write_bytes(icon)
+    # app.js only falls back to this capped index when search-full.json is missing
+    (assets / "notes-app/search-index.json").unlink()
+    for cache in list(assets.rglob("__pycache__")):
+        shutil.rmtree(cache)
+
+
 def drop_live_only(assets: Path):
     for rel in LIVE_ONLY:
         shutil.rmtree(assets / rel, ignore_errors=True)
@@ -123,7 +143,17 @@ def build_assets_full(assets: Path):
         p = assets / page
         p.write_text(p.read_text(encoding="utf-8").replace(rel, f'src="{live_take}'),
                      encoding="utf-8")
+    # The app opens on the home page, which lost force-sync.js in the 3 Dec revamp,
+    # so the app stopped crossing to the live site when online. Its Update pill
+    # would sit on the home tab bar, so hide that here.
+    home = assets / "index.html"
+    html = home.read_text(encoding="utf-8")
+    assert "force-sync.js" not in html and html.count("</head>") == 1
+    home.write_text(html.replace("</head>",
+        '<style>#met-force-sync-btn{display:none!important}</style>\n'
+        '<script src="/sihan-met-flashcards/force-sync.js"></script>\n</head>'), encoding="utf-8")
     drop_live_only(assets)
+    drop_unused(assets)
 
 
 def build_assets_notes(assets: Path):
