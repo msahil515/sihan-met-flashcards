@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Write source.js: the ICD-11 text the app shows behind each rule, from the checked ICD-11 Clinical Notes text
+(~/sihan-fx/icd11easy/v2/1.txt to 7.txt). Only the disorders rules.js names. Then stamp sw.js. Run: python3 dx/build.py"""
+import hashlib, html, json, pathlib, re
+H = pathlib.Path(__file__).resolve().parent; KIT = pathlib.Path.home() / "sihan-fx/icd11easy/v2"
+want = set(re.findall(r'src: "([^"]+)"', (H / "rules.js").read_text())) | set(re.findall(r'^    induced\("\w+", "[^"]+", "([^"]+)"', (H / "rules.js").read_text(), re.M)) | {"Depressive episode", "Manic episode", "Mixed episode", "Hypomanic episode"}
+out, cur = {}, None
+fmt = lambda t: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(t.strip(), quote=False))
+for n in range(1, 8):
+    for ln in (KIT / f"{n}.txt").read_text().splitlines():
+        if ln.startswith("# "): cur = None
+        elif ln.startswith("@ "):
+            t, c = [x.strip() for x in ln[2:].split("|")[:2]]
+            cur = out.setdefault(t, {"c": c, "b": []}) if t in want else None
+        elif cur is not None and ln.strip():
+            m = re.match(r"(C#|- |D:|S~|S\||H-|H\+|X\||M:)(.*)", ln); assert m, ln
+            k, v = m.group(1).strip(), m.group(2)
+            cur["b"].append([k] + ([fmt(x) for x in v.split("|", 1)] if k in ("S|", "X|") else [fmt(v)]))
+assert want == set(out), want - set(out)
+(H / "source.js").write_text("var DXSRC = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+files = re.findall(r'"([\w./-]+)"', re.search(r"var FILES = \[(.*?)\]", (H / "sw.js").read_text(), re.S).group(1))
+h = hashlib.sha1(b"".join((H / f).read_bytes() for f in files)).hexdigest()[:8]
+(H / "sw.js").write_text(re.sub(r'"icddx-[^"]*"', f'"icddx-{h}"', (H / "sw.js").read_text()))
+print(len(out), "disorders of source text,", (H / "source.js").stat().st_size, "bytes, cache", h)
