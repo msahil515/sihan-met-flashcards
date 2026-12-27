@@ -116,6 +116,7 @@ for (const l of ["low", "dan", "loss", "rec", "no", undefined]) for (const t of 
 for (const s of ["mild", "mod", "sev", undefined]) sweep("pd", [{ pd_sev: s, pd_tr: ["0", "1", "2", "3", "4"], pd_bp: ["ab", "re", "id", "im", "sh"] }]);
 sweep("dneu", [{ dn_ty: [..."0123456789"] }, {}]); sweep("pfac", [{ pf_ty: [..."01234"] }, {}]); sweep("damn", [{ da_fu: "0" }, { da_fu: "1" }, {}]); for (const m of ["on", "off", undefined]) { sweep("gamb", [{ gb_md: m }]); sweep("game", [{ gm_md: m }]); }
 if (DX.run({ ea: ["none"], an_low: "dan" }).alerts.length) say("alert", "a hidden answer must not alert");
+{ const src = new Function(fs.readFileSync(path.join(__dirname, "source.js"), "utf8") + "; return DXSRC;")(); for (const d of DX.list) if (d.src && !src[d.src]) say("no ICD-11 text", d.id); }
 // the symptom list: valid ids, no diagnosis from symptoms alone, nothing said counted as a "no", and the search
 const SX = DXSX.list, sx = ks => ({ sx: ks.map((k, i) => ({ id: "" + i, k })) });
 { const seen = {}; for (const x of SX) { for (const q of [...Object.keys(x.f), ...x.g, ...x.s]) if (!DXQ.Q[q]) say(x.k, "no question " + q); for (const q in x.f) if (Array.isArray(x.f[q])) for (const o of x.f[q]) if (!DXQ.Q[q].o.some(z => z[0] === o)) say(x.k, "no option " + o); for (const w of x.p) { if (seen[w] && seen[w] !== x.k) say(x.k, "same words as " + seen[w] + ": " + w); seen[w] = x.k; } } }
