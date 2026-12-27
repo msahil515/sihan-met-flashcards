@@ -39,6 +39,26 @@
   function store(d) {
     try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
   }
+  /* a backup file, and whether one is due: entries changed since the last one, and a week gone (or, with no backup yet,
+     3 entries or 2 days). Drive or WhatsApp keeps it off this phone, which is the point; Chrome shares .txt but not .json */
+  function backupText() {
+    return JSON.stringify({ app: "mclinpsy-logbook", v: 1, saved: ymd(new Date()), e: load().e }, null, 1);
+  }
+  function backedUp() { var d = load(); d.b = ymd(new Date()); d.bt = Date.now(); store(d); }
+  function shareFile() { return new File([backupText()], "mclinpsy-logbook-" + ymd(new Date()) + ".txt", { type: "text/plain" }); }
+  function canShare() { try { return !!navigator.canShare && navigator.canShare({ files: [shareFile()] }); } catch (e) { return false; } }
+  function backup(how) {
+    if (how === "share") return navigator.share({ files: [shareFile()], title: "Logbook backup" }).then(backedUp);
+    download("mclinpsy-logbook-" + ymd(new Date()) + ".json", backupText(), "application/json");
+    backedUp();
+    return Promise.resolve();
+  }
+  function due() {
+    var d = load(), at = d.bt || (d.b ? Date.parse(d.b + "T23:59:59") : 0);
+    var left = d.e.filter(function (e) { return (e.u || 0) > at; }), first = Math.min.apply(null, left.map(function (e) { return e.u; }));
+    var is = left.length && (at ? Date.now() - at > 7 * 864e5 : left.length >= 3 || Date.now() - first > 2 * 864e5);
+    return is ? { n: left.length, last: d.b ? nice(d.b) : "" } : null;
+  }
   function byDate(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (b.u || 0) - (a.u || 0); }
   function hours(min) { return String(Math.round(min / 6) / 10); }
 
@@ -90,10 +110,11 @@
     var old = d.b ? Math.floor((Date.now() - Date.parse(d.b + "T00:00:00")) / 864e5) : -1;
     h += '<section class="lb-box"><h2>Backup</h2><p class="small' + (d.e.length && (old < 0 || old > 7) ? " lb-warn" : "") + '">' +
       (d.b ? "Last backup file: " + esc(nice(d.b, { day: "numeric", month: "short", year: "numeric" })) + "." : "No backup file yet.") +
-      " If this phone is lost or the browser data is cleared, the backup file is the only copy. Keep it somewhere safe, like your Drive.</p>" +
-      '<div class="lb-acts"><button type="button" class="btn ghost" id="lb-json">Save a backup file</button>' +
+      " If this phone is lost or the browser data is cleared, the backup file is the only copy. Keep it somewhere other than this phone, like your Drive.</p>" +
+      '<div class="lb-acts">' + (canShare() ? '<button type="button" class="btn" id="lb-share">Send to Drive or WhatsApp</button>' : "") +
+      '<button type="button" class="btn ghost" id="lb-json">Save to Downloads</button>' +
       '<button type="button" class="btn ghost" id="lb-csv">Spreadsheet (CSV)</button>' +
-      '<label class="btn ghost">Load a backup file<input type="file" accept=".json,application/json" id="lb-load" hidden></label></div>' +
+      '<label class="btn ghost">Load a backup file<input type="file" accept=".json,.txt,application/json,text/plain" id="lb-load" hidden></label></div>' +
       '<p class="small" id="lb-msg" role="status"></p></section>';
     setTimeout(wireList, 0);
     return { title: "Logbook", lead: "Cases, tests and therapy hours, with your supervisor's sign-off.", html: h };
@@ -151,11 +172,12 @@
     var msg = $("lb-msg");
     if (!msg) return;
     $("lb-json").addEventListener("click", function () {
-      var d = load(), today = ymd(new Date());
-      download("mclinpsy-logbook-" + today + ".json", JSON.stringify({ app: "mclinpsy-logbook", v: 1, saved: today, e: d.e }, null, 1), "application/json");
-      d.b = today; store(d);
+      backup("save");
       rerender();
-      $("lb-msg").textContent = "Saved mclinpsy-logbook-" + today + ".json to your Downloads.";
+      $("lb-msg").textContent = "Saved mclinpsy-logbook-" + ymd(new Date()) + ".json to your Downloads. Copy it off this phone too.";
+    });
+    if ($("lb-share")) $("lb-share").addEventListener("click", function () {
+      backup("share").then(function () { rerender(); $("lb-msg").textContent = "Backup sent."; }, function () {});   // closed the share sheet: nothing sent, still due
     });
     $("lb-csv").addEventListener("click", function () {
       var d = load(), cols = ["Date", "Type", "Initials", "Reg no", "Age", "Sex", "Setting", "Group", "Diagnosis", "Full-length record",
@@ -289,6 +311,7 @@
 
   /* parts after #/tools/log: [] = the list, ["add", kind], ["edit", id] */
   window.LOGBOOK = {
+    due: due, backup: backup, canShare: canShare,
     view: function (parts) {
       if (parts[0] === "add" && KINDS[parts[1]]) return formView(parts[1], null);
       if (parts[0] === "edit") {

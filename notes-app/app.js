@@ -240,8 +240,10 @@
     var pct = pctOf(e, P);
     if (pct >= 1) return pct + "% read";
     if (P[e.slug] != null) return "Started";
-    return O && O[e.slug] ? "Opened" : "New";
+    return O && O[e.slug] ? "Opened" : isNew(e) ? "New" : "Not started";
   }
+  /* New: only what was added in the last 10 days (27 Dec 2026: every unopened book said New) */
+  function isNew(e) { return !!e.added && Date.now() - Date.parse(e.added) < 10 * 864e5; }
 
   /* ---------- load ---------- */
   fetch("manifest.json", { cache: "no-cache" })
@@ -252,7 +254,7 @@
         sh.chapters.forEach(function (c) {
           BYSLUG[c.slug] = {
             slug: c.slug, title: c.title, short: c.short || c.title,
-            blurb: c.blurb || "", minutes: +c.minutes || 0, words: +c.words || 0,
+            blurb: c.blurb || "", minutes: +c.minutes || 0, words: +c.words || 0, added: c.added || "",
             shelfName: sh.name, shelfKey: sh.key
           };
         });
@@ -437,7 +439,7 @@
   }
   function bookState(e, P) {
     var f = P[e.slug];
-    if (f == null) return { pct: 0, label: "New", done: false };
+    if (f == null) return { pct: 0, label: isNew(e) ? "New" : "Not started", done: false };
     if (f >= 0.98) return { pct: 100, label: "Finished", done: true };
     var pct = pctOf(e, P);
     return { pct: pct, label: pct ? pct + "%" : "Started", done: false };
@@ -647,6 +649,7 @@
       loadSearch(function () { var i = $("svInput"); runSearch(i ? i.value : q); });
       return;
     }
+    var ALL = '<a class="sv-all" href="/sihan-met-flashcards/course/#/search/' + encodeURIComponent(q) + '">Search Textbooks and the app too' + icon("fwd") + '</a>';
     var ql = q.toLowerCase(), terms = ql.split(/\s+/).filter(Boolean);
     var need = Math.max(1, Math.ceil(terms.length / 2)), full = [], part = [];
     SEARCH.forEach(function (it) {
@@ -671,11 +674,11 @@
     });
     var list = full.length ? full : part;
     if (!list.length) {
-      out.innerHTML = '<div class="sv-empty"><p>Nothing in the library mentions &ldquo;' + esc(q) + '&rdquo;. Check the spelling, or try a shorter word.</p></div>';
+      out.innerHTML = ALL + '<div class="sv-empty"><p>Nothing in the library mentions &ldquo;' + esc(q) + '&rdquo;. Check the spelling, or try a shorter word.</p></div>';
       return;
     }
     list.sort(function (a, b) { return b.score - a.score; });
-    var html = '<p class="sv-sum">' + list.length + (list.length === 1 ? " book" : " books") +
+    var html = ALL + '<p class="sv-sum">' + list.length + (list.length === 1 ? " book" : " books") +
       (full.length ? " mention" + (list.length === 1 ? "s" : "") : " match some of") + ' &ldquo;' + esc(q) + '&rdquo;</p>';
     list.slice(0, 30).forEach(function (r) {
       var e = r.e, g = GROUPS[e.group], snips = "", pos = -1;
@@ -1528,7 +1531,10 @@
     } catch (e) {}
     if (!done) { try { var s = win.getSelection(); s.removeAllRanges(); s.addRange(r); FIND.sel = true; } catch (e) {} }
     if (PAGED) goToSpread(h.spread);
-    else win.scrollTo({ top: Math.max(0, h.y - win.innerHeight * 0.3) });
+    else {
+      for (var e = h.node.parentElement; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;   // a match inside a closed section
+      win.scrollTo({ top: Math.max(0, r.getBoundingClientRect().top + win.scrollY - win.innerHeight * 0.3) });
+    }
     Array.prototype.forEach.call(document.querySelectorAll(".fh"), function (b) { b.classList.toggle("on", +b.getAttribute("data-k") === k); });
   }
   function clearSelectionHighlight() {

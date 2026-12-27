@@ -7,7 +7,7 @@
   "use strict";
   var C = window.COURSE, main = document.getElementById("main");
   var NOTES = "/sihan-met-flashcards/notes-app/", TEXTBOOKS = "/sihan-psych-notes/";
-  var DAY = 864e5, HOUR = 36e5, MIN = 6e4;
+  var DAY = 864e5, HOUR = 36e5, MIN = 6e4, FKEY = "yf-key";
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PAGE = {};
   C.pages.forEach(function (p) { PAGE[p.id] = p; });
@@ -87,12 +87,13 @@
       '<div class="box in-w"><p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w">&nbsp;</p>' +
       '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
       '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div>' +
-      '<p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p>' +
+      contHTML() + '<p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p>' +
       '<nav class="jumps" aria-label="Jump to a paper">' +
       PAPERS.map(function (id) { return '<button type="button" data-go="sec-' + id + '" style="' + col(LOOK[id][0]) + '">' + esc(LOOK[id][2]) + "</button>"; }).join("") +
       '<button type="button" data-go="sec-rest" style="--c:#fff">The rest</button></nav></div></section>';
-    PAPERS.forEach(function (id) { h += paperSec(id); });
-    h += rest();
+    h += backupCard('<section class="sec bk-sec"><div class="in-w">', "</div></section>");
+    h += '<section class="sec papers"><div class="in-w"><h2>The six papers.</h2><p class="lead2">Tap one to open it.</p><div class="folds">' +
+      PAPERS.map(paperSec).join("") + "</div></div></section>" + rest();
     h += '<footer class="foot"><div class="in-w"><a href="' + notesLink("mclinpsy-syllabus") + '" target="_blank" rel="noopener">RCI syllabus</a>' +
       '<a href="' + NOTES + '" target="_blank" rel="noopener">Notes app</a><a href="' + TEXTBOOKS + '">Textbooks</a></div></footer>';
     return h;
@@ -100,21 +101,80 @@
   function paperSec(id) {
     var p = PAGE[id], L = LOOK[id], M = meta(p), us = unitsOf(p);
     var n = us.filter(function (u) { return u.u; }).length;
-    var h = '<section class="psec" id="sec-' + id + '" style="' + col(L[0]) + '"><div class="in-w pgrid"><div class="rv">' +
-      '<p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + ".</b></span></p>" +
-      "<h2>" + esc(L[1]) + ".</h2>" + (L[1] !== p.title ? '<p class="full">' + esc(p.title) + "</p>" : "") +
+    var h = '<div class="pgrid"><div>' + (L[1] !== p.title ? '<p class="full">' + esc(p.title) + "</p>" : "") +
       '<div class="specs">' + spec(n, n === 1 ? "unit" : "units");
     if (M.hrs) h += spec(M.hrs, "hour paper");
     if (M.mk) h += spec(M.mk[3], "marks: " + M.mk[1] + " final, " + M.mk[2] + " internal");
     h += "</div>" + (M.exam ? '<p class="exam">' + esc(M.exam) + ".</p>" : "") +
       '<div class="acts"><a class="btn" href="#/p/' + id + '">Open ' + esc(p.tag) + '</a><a class="btn ghost" href="#/p/' + id + '?s=n">Notes</a>' +
       (C.books.papers[id] ? '<a class="btn ghost" href="#/p/' + id + '?s=b">Books</a>' : "") + "</div></div>";
-    h += '<ol class="units rv" style="--dl:.12s" aria-label="Units">' + us.map(function (u) {
+    h += '<ol class="units" aria-label="Units">' + us.map(function (u) {
       if (u.part) return '<li class="part">' + esc(u.part) + "</li>";
       return '<li><a href="#/p/' + id + "?u=" + encodeURIComponent(u.u) + '"><span>' + esc(u.n) + "</span>" + esc(u.name) + "</a></li>";
-    }).join("") + "</ol>";
-    return h + "</div></section>";
+    }).join("") + "</ol></div>";
+    return fold("home", "sec-" + id, L[0], L[1], pageName(p), n, h);
   }
+  /* one fold: a row that opens in place, one at a time per page. The open one is remembered until the app is closed */
+  function fold(tab, id, rgb, title, sub, n, body) {
+    return '<details class="fold" name="f-' + tab + '" id="' + id + '" style="' + col(rgb) + '"><summary><i></i><span class="t">' + esc(title) +
+      '</span><span class="s">' + esc(sub) + "</span>" + (n ? '<b class="fn">' + n + "</b>" : "") + '</summary><div class="fb">' + body + "</div></details>";
+  }
+  function openFold(id, go) {
+    var d = $(id);
+    if (!d || d.tagName !== "DETAILS") return;
+    d.open = true;
+    if (go) d.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  main.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (!d.classList || !d.classList.contains("fold")) return;
+    var k = "fold:" + d.getAttribute("name");
+    try {
+      if (d.open) sessionStorage.setItem(k, d.id);
+      else if (sessionStorage.getItem(k) === d.id) sessionStorage.removeItem(k);
+    } catch (x) { /* private mode */ }
+    // the one above closed and pulled this one up out of sight
+    if (d.open && d.getBoundingClientRect().top < 60) d.scrollIntoView({ block: "start", behavior: "instant" });
+  }, true);
+
+  /* Continue reading: the last page in Notes and in Textbooks, the later one first (both apps keep their place in this
+     browser's storage: Notes nfe:last + nfe:place, Textbooks pn-last) */
+  function stored(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function contHTML() {
+    var out = [], slug = localStorage.getItem("nfe:last"), pl = (stored("nfe:place") || {})[slug] || {}, tb = stored("pn-last"), B = {};
+    if (slug && C.names[slug]) out.push({ at: pl.t || 0, href: notesLink(slug), ext: true, k: "Notes", t: C.names[slug],
+      s: [pl.s, pl.p && pl.n ? "page " + pl.p + " of " + pl.n : ""].filter(Boolean).join(", ") });
+    C.topics.forEach(function (t) { (t.books || []).forEach(function (b) { if (b.n) B[b.n] = b.t; if (b.r) B[b.r] = b.t; }); });
+    if (tb && tb.book) out.push({ at: tb.at || 0, href: TEXTBOOKS + "#book=" + tb.book + "&resume", k: "Textbooks", t: B[tb.book] || tb.b || "Your last book",
+      s: tb.t || "Chapter " + tb.num });
+    if (!out.length) return "";
+    out.sort(function (a, b) { return b.at - a.at; });
+    return '<div class="conts">' + out.map(function (x, i) {
+      return '<a class="cont' + (i ? " cont2" : "") + '" href="' + esc(x.href) + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + "><small>" +
+        (i ? "" : "Continue reading, ") + x.k + "</small><b>" + esc(x.t) + "</b>" + (x.s ? "<span>" + esc(x.s) + "</span>" : "") + "</a>";
+    }).join("") + "</div>";
+  }
+
+  /* the logbook backup reminder, on Home and on Tools (logbook.js says when it's due) */
+  function backupCard(a, z) {
+    var due = LOGBOOK.due();
+    if (!due) return "";
+    return a + '<div class="bk-card" id="bk-card"><h3>Back up your logbook</h3><p>' + due.n + (due.n === 1 ? " entry is" : " entries are") +
+      " only on this phone" + (due.last ? ". Last backup: " + esc(due.last) : " and there's no backup yet") + ". Lose the phone and they're gone.</p>" +
+      '<div class="acts">' + (LOGBOOK.canShare() ? '<button type="button" class="btn" data-bk="share">Send to Drive or WhatsApp</button>' : "") +
+      '<button type="button" class="btn ghost" data-bk="save">Save to Downloads</button></div></div>' + z;
+  }
+  function backupDot() { var t = document.querySelector('.tabbar a[data-t="tools"]'); if (t) t.classList.toggle("dot", !!LOGBOOK.due()); }
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-bk]");
+    if (!b) return;
+    var how = b.getAttribute("data-bk");
+    LOGBOOK.backup(how).then(function () {
+      $("bk-card").innerHTML = "<h3>Backed up</h3><p>" + (how === "share" ? "Sent. I'll remind you again in a week if you add more." :
+        "It's in this phone's Downloads. Copy it to your Drive too, so it's safe if you lose the phone.") + "</p>";
+      backupDot();
+    }, function () {});   // closed the share sheet: the reminder stays
+  });
   function spec(n, u) {
     return '<div class="spec"><div class="n" data-count="' + n + '">' + n + '</div><div class="u">' + esc(u) + "</div></div>";
   }
@@ -266,6 +326,7 @@
       if (k.toLowerCase().replace(/:$/, "").trim() === want) hit = el;
     });
     if (hit) {
+      if (hit.closest("details.fold")) hit.closest("details.fold").open = true;
       hit.scrollIntoView({ block: "center" });
       hit.classList.add("flash");
       setTimeout(function () { hit.classList.remove("flash"); }, 2200);
@@ -276,55 +337,73 @@
   function tabHead(rgb, title, lead) {
     return '<header class="ph" style="' + col(rgb) + '"><div class="in-w"><h1 class="big">' + title + '</h1><p class="lead2">' + lead + "</p></div></header>";
   }
-  function notesTab() {
-    var h = tabHead(TABC.notes, "Notes.", "<b>What to read for each paper.</b> Everything opens in the Notes app.");
-    h += '<div class="in-w body"><section class="grp" style="' + col(TABC.notes) + '"><div class="nl">' +
-      row(notesLink("mclinpsy-syllabus"), TABC.notes, "RCI Syllabus: M.Clin.Psy, Paper by Paper",
-        "All six papers, the 21 core tests, placements, records, thesis, marks and rules", true) + "</div></section>";
-    C.pages.forEach(function (p) {
-      if (!p.notes.length) return;
-      h += '<section class="grp rv" style="' + col(LOOK[p.id][0]) + '"><p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + '.</b></span></p>' +
-        '<h2><a href="#/p/' + p.id + '">' + esc(LOOK[p.id][1]) + ".</a></h2>" + notesFor(p) + "</section>";
+  /* folded by what he's studying (topics.json); paper numbers only under Exams. Same names and order in both tabs */
+  function notesTab(opts) {
+    var h = tabHead(TABC.notes, "Notes.", "<b>Pick what you're studying.</b>") + '<div class="in-w body"><div class="folds">';
+    C.topics.forEach(function (t) {
+      var ours = (t.books || []).filter(function (b) { return b.n; }), n = t.notes.length + ours.length;
+      if (!n) return;
+      h += fold("notes", "n-" + t.id, t.c, t.t, t.d, n, '<div class="nl">' + t.notes.map(function (x) { return row(notesLink(x.slug), t.c, x.t, x.d, true); }).join("") +
+        ours.map(function (b) { return row(TEXTBOOKS + "#book=" + b.n, t.c, b.t, "Our notes" + (b.by ? " on " + b.by : "") + ", chapter by chapter. Opens in Textbooks"); }).join("") + "</div>" +
+        (t.id === "exams" ? '<h3 class="bh">Syllabus, notes and books for each paper</h3>' + paperRows(t.c) : other("books", t)));
     });
-    h += '<p class="small">These are your Notes books from before the course, matched to each paper. Notes written for the course papers show up here first as they go in.</p>' +
-      '<div class="acts th-acts" style="' + col(TABC.notes) + '"><a class="btn" href="' + NOTES + '" target="_blank" rel="noopener">Open the Notes app</a></div></div>';
-    return h;
+    return h + '</div><div class="acts th-acts" style="' + col(TABC.notes) + '"><a class="btn" href="' + NOTES + '" target="_blank" rel="noopener">Open the Notes app</a></div></div>';
+  }
+  function paperRows(rgb) {
+    return '<div class="nl">' + C.pages.map(function (p) { return row("#/p/" + p.id, rgb, LOOK[p.id][1], pageName(p)); }).join("") + "</div>";
+  }
+  /* the same topic in the other tab */
+  function other(tab, t) {
+    var n = tab === "books" ? t.books.length + t.get.length + t.free.length : t.notes.length;
+    return n ? '<a class="oth" href="#/' + tab + "?g=" + t.id + '">' + esc(t.t) + " in " + (tab === "books" ? "Books" : "Notes") + " &#8250;</a>" : "";
+  }
+  /* one card per book: our notes and the real book side by side */
+  function pairItem(b) {
+    return '<li class="bk" data-t="' + esc(b.t) + '"><b>' + esc(b.t) + "</b>" + (b.by ? ' <span class="by">' + esc(b.by) + "</span>" : "") +
+      (b.note ? '<span class="note">' + esc(b.note) + "</span>" : "") + '<span class="pair">' +
+      (b.n ? '<a href="' + TEXTBOOKS + "#book=" + b.n + '">Our notes</a>' : "") + (b.r ? '<a href="' + TEXTBOOKS + "#book=" + b.r + '">Real book</a>' : "") + "</span></li>";
   }
   function booksTab(opts) {
-    var h = tabHead(TABC.books, "Books.", "<b>What to get for each paper,</b> in the latest editions.");
-    h += '<div class="in-w body"><p class="small" style="margin:0 0 48px">' + esc(C.books.intro) + "</p>";
-    C.pages.forEach(function (p) {
-      if (!C.books.papers[p.id]) return;
-      h += '<section class="grp" style="' + col(LOOK[p.id][0]) + '"><p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + '.</b></span></p>' +
-        '<h2><a href="#/p/' + p.id + '">' + esc(LOOK[p.id][1]) + ".</a></h2>" + booksFor(p.id, true) + "</section>";
+    var h = tabHead(TABC.books, "Books.", "<b>Pick what you're studying.</b>") + '<div class="in-w body"><div class="folds">';
+    C.topics.forEach(function (t) {
+      var n = t.books.length + t.get.length + t.free.length, b = "";
+      if (t.id === "exams") { h += fold("books", "b-exams", t.c, t.t, "The book list for each paper, with RCI's own", 0, paperRows(t.c)); return; }
+      if (!n) return;
+      if (t.books.length) b += '<h3 class="bh">In Textbooks</h3><ul class="bl">' + t.books.map(pairItem).join("") + "</ul>";
+      if (t.free.length) b += '<h3 class="bh">Free online</h3><ul class="bl">' + t.free.map(function (e) { return bookItem(e, "free"); }).join("") + "</ul>";
+      if (t.get.length) b += '<h3 class="bh">To get</h3><ul class="bl">' + t.get.map(function (e) { return bookItem(e, "get"); }).join("") + "</ul>";
+      h += fold("books", "b-" + t.id, t.c, t.t, t.db || t.d, n, b + other("notes", t));
     });
-    h += '<div class="acts" style="' + col(TABC.books) + '"><a class="btn" href="' + TEXTBOOKS + '">Open the Textbooks app</a></div></div>';
+    h += '</div><p class="small">' + esc(C.books.intro) + '</p><div class="acts th-acts" style="' + col(TABC.books) + '"><a class="btn" href="' + TEXTBOOKS + '">Open the Textbooks app</a></div></div>';
     if (opts.b) setTimeout(function () { spot(opts.b); }, 0);
     return h;
   }
   var TOOLS = [
-    { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device" },
-    { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
-    { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
-    { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
-    { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" },
-    { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" },
-    { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
-    { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
-    { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
-    { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
-    { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" }
+    { g: "With a patient", l: [
+      { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
+      { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
+      { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
+      { n: ["final-assessment-11", "a11-hmse"], t: "HMSE: Hindi Mental State Examination", d: "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes" },
+      { n: ["mclinpsy-workup", "wk-geno"], t: "Genogram", d: "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes" },
+      { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" }] },
+    { g: "Exams and thesis", l: [
+      { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
+      { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" }] },
+    { g: "Course admin", l: [
+      { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
+      { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
+      { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
+      { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" },
+      { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device" },
+      { u: "/sihan-met-flashcards/downloads/", t: "Downloads", d: "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet" }] }
   ];
   function toolsTab() {
-    return tabHead(TABC.tools, "Tools.", "<b>For the ward and the test room.</b> More land here as the course items get built.") +
-      '<div class="in-w body"><div class="rows" style="margin-top:0">' +
-      TOOLS.map(function (t) { return row("#/tools/" + t.id, TABC.tools, t.t, t.d); }).join("") +
-      row(notesLink("final-assessment-11", "a11-hmse"), TABC.tools, "HMSE: Hindi Mental State Examination",
-        "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes", true) +
-      row(notesLink("mclinpsy-workup", "wk-geno"), TABC.tools, "Genogram",
-        "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes", true) +
-      row("/sihan-met-flashcards/downloads/", TABC.tools, "Downloads",
-        "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet", true) + "</div></div>";
+    return tabHead(TABC.tools, "Tools.", "<b>For the ward, the exams and the paperwork.</b>") + '<div class="in-w body">' + backupCard("", "") +
+      TOOLS.map(function (g) {
+        return '<section class="grp tgrp"><h2 class="tg-h">' + esc(g.g) + '</h2><div class="rows">' + g.l.map(function (t) {
+          return row(t.id ? "#/tools/" + t.id : t.n ? notesLink(t.n[0], t.n[1]) : t.u, TABC.tools, t.t, t.d, !t.id);
+        }).join("") + "</div></section>";
+      }).join("") + "</div>";
   }
   /* item 2: one card per core test (same cards as the Notes book mclinpsy-tests, built into data.js) */
   var TESTS = C.tests || [], TGROUPS = C.testgroups || [], TEST = {};
@@ -563,7 +642,7 @@
     if (b.hasAttribute("data-vclear")) {
       var s = VV.sets[VS[b.getAttribute("data-vclear")]], m = vmarks();
       vitems(s).forEach(function (it) { delete m[it.id]; });
-      vsave(m); route();
+      vsave(m); draw(parse());
       return;
     }
     var a = b.getAttribute("data-vd");
@@ -709,60 +788,130 @@
     var low = x.toLowerCase(), i = -1;
     words.some(function (w) { i = low.indexOf(w); return i >= 0; });
     var a = Math.max(0, i - 50), s = (a ? "..." : "") + x.slice(a, a + 140) + (a + 140 < x.length ? "..." : "");
-    var h = esc(s);
-    words.forEach(function (w) {
-      if (w.length < 2) return;
-      h = h.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>");
+    return mark(s, words);
+  }
+  function mark(s, words) {
+    var re = words.filter(function (w) { return w.length > 1; }).map(function (w) { return esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    return re.length ? esc(s).replace(new RegExp("(" + re.join("|") + ")", "ig"), "<mark>$1</mark>") : esc(s);
+  }
+  /* The app's own things answer at once; Notes and Textbooks, every word, come from allsearch.js as they load. */
+  var sd = $("sd"), q = $("q"), sdres = $("sdres");
+  var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit", th: "Thesis kit", ru: "Course rules" };
+  var AS = { w: null, id: 0, res: null, only: "", all: {}, key: null };
+  function hitRow(href, ext, rgb, title, sub, lines) {
+    return '<a class="hit" style="' + col(rgb) + '" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i><b>" + esc(title) + "</b><span>" + sub + "</span></a>" + (lines || "");
+  }
+  function appHit(e, words) {
+    var href, ext = false, P = PAGE[e.p];
+    if (e.k === "note") { href = notesLink(e.slug); ext = true; }
+    else if (e.k === "tk") { href = notesLink("mclinpsy-therapy", e.a); ext = true; }
+    else if (e.k === "th") { href = notesLink("mclinpsy-thesis", e.a); ext = true; }
+    else if (e.k === "ru") { href = notesLink("mclinpsy-rules", e.a); ext = true; }
+    else if (e.k === "book") href = e.tb ? TEXTBOOKS + "#book=" + e.tb : "#/books?b=" + encodeURIComponent(e.t);
+    else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
+    else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
+    else if (e.k === "vivaset") href = "#/tools/viva/" + e.v;
+    else if (e.k === "viva") href = "#/tools/viva/" + e.v + "?f=" + e.f;
+    else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
+    return hitRow(href, ext, LOOK[e.p] ? LOOK[e.p][0] : "161,161,166", e.t, KIND[e.k] + " &middot; " +
+      esc(e.tb ? "Textbooks" : e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" || e.k === "th" || e.k === "ru" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) +
+      (e.x ? " &middot; " + snippet(e.x, words) : ""));
+  }
+  function lines(r, words, href, ext) {
+    return r.l.map(function (x) {
+      return '<a class="hl" href="' + esc(href(x.n)) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + mark(x.s, words) + "</a>";
+    }).join("");
+  }
+  function times(r) { return r.c ? r.c + (r.c === 1 ? " match" : " matches") : "In the title"; }
+  function searchList(s) {
+    if (s.length < 2) return '<p class="sd-none">Type anything: a symptom, a test, a book. It looks through this app, every Notes book and every textbook.</p>';
+    var words = s.toLowerCase().split(/\s+/).filter(Boolean), app = results(s), R = AS.res && AS.res.q === words.join(" ") ? AS.res : null, st = R ? R.st : {};
+    var enc = encodeURIComponent, h = "";
+    var parts = [
+      { k: "app", t: "This app", n: app.length, l: app.map(function (e) { return appHit(e, words); }) },
+      { k: "notes", t: "Notes", n: R ? R.notes.n : 0, wait: st.notes, l: (R ? R.notes.l : []).map(function (r) {
+        var to = function (n) { return NOTES + "#/read/" + r.k + "?f=" + enc(r.f) + "&n=" + n; };
+        return hitRow(r.l.length ? to(r.l[0].n) : notesLink(r.k), true, TABC.notes, r.t, times(r), lines(r, words, to, true));
+      }) },
+      { k: "books", t: "Textbooks", n: R ? R.books.n + R.books.named.length : 0, wait: st.books, l: (R ? R.books.named : []).map(function (b) {
+        return hitRow(TEXTBOOKS + "#book=" + b.k, false, TABC.books, b.t, "The whole book");
+      }).concat((R ? R.books.l : []).map(function (r) {
+        var to = function (n) { return TEXTBOOKS + "#book=" + r.k + "&ch=" + enc(r.ch) + (r.f ? "&f=" + enc(r.f) + "&n=" + n : ""); };
+        return hitRow(to(r.l.length ? r.l[0].n : 0), false, TABC.books, r.t, esc(r.b) + " &middot; " + times(r), lines(r, words, to));
+      })) }];
+    h += '<div class="sd-chips" role="group" aria-label="Where to look">' + [{ k: "", t: "All" }].concat(parts).map(function (p) {
+      return '<button type="button" data-only="' + p.k + '" aria-pressed="' + (AS.only === p.k) + '">' + p.t + (p.k ? " <span>" + (p.k !== "app" && p.wait !== "ready" ? "..." : p.n) + "</span>" : "") + "</button>";
+    }).join("") + "</div>";
+    parts.forEach(function (p) {
+      if (AS.only && AS.only !== p.k) return;
+      var max = AS.only || AS.all[p.k] ? 1e3 : p.k === "app" ? 4 : 5, wait = p.k !== "app" && p.wait !== "ready";
+      if (!p.l.length && !wait && !AS.only && p.k === "app") return;
+      h += "<h4>" + p.t + "</h4>" + p.l.slice(0, max).join("");
+      if (p.l.length > max) h += '<button type="button" class="sd-more" data-all="' + p.k + '">Show ' + (p.l.length < p.n ? "the first " : "all ") + p.l.length + "</button>";
+      if (wait) h += '<p class="sd-none">' + (p.wait === "failed" ? "Couldn't load " + p.t + ". Try again on wifi; once it has loaded it works offline."
+        : "Getting " + p.t + " ready. The first time can take a minute on slow internet.") + "</p>";
+      else if (!p.l.length) h += '<p class="sd-none">Nothing for that.</p>';
+      if (p.k === "books" && !wait && st.real !== "ready") h += '<p class="sd-none">' + (st.real === "locked" ?
+        'The real books are locked, so only our notes were searched. <a href="#/tools/files">Type your passphrase once in Your files</a>.' :
+        st.real === "failed" ? "Couldn't load " + R.left + " of the real books. Try again on wifi." : "Still opening " + R.left + " of the real books.") + "</p>";
     });
     return h;
   }
-  var sd = $("sd"), q = $("q"), sdres = $("sdres");
-  function searchList(s) {
-    if (s.length < 2) return '<p class="sd-none">Type a topic, a core test or a book.</p>';
-    var words = s.toLowerCase().split(/\s+/).filter(Boolean), rs = results(s), h = "";
-    var KIND = { page: "Paper", unit: "Syllabus", test: "Core test", book: "Book", note: "Notes", phrase: "Kannada", vivaset: "Viva", viva: "Viva question", tk: "Therapy kit", th: "Thesis kit", ru: "Course rules" };
-    h += "<h4>" + rs.length + (rs.length === 40 ? "+" : "") + " found</h4>";
-    if (!rs.length) h += '<p class="sd-none">Nothing in the app for that.</p>';
-    rs.forEach(function (e) {
-      var href, ext = false, P = PAGE[e.p];
-      if (e.k === "note") { href = notesLink(e.slug); ext = true; }
-      else if (e.k === "tk") { href = notesLink("mclinpsy-therapy", e.a); ext = true; }
-      else if (e.k === "th") { href = notesLink("mclinpsy-thesis", e.a); ext = true; }
-      else if (e.k === "ru") { href = notesLink("mclinpsy-rules", e.a); ext = true; }
-      else if (e.k === "book") href = "#/books?b=" + encodeURIComponent(e.t);
-      else if (e.k === "test" && e.c in TEST) href = "#/tools/tests/" + e.c;
-      else if (e.k === "phrase") href = "#/tools/kn/" + e.p + "?f=" + e.f;
-      else if (e.k === "vivaset") href = "#/tools/viva/" + e.v;
-      else if (e.k === "viva") href = "#/tools/viva/" + e.v + "?f=" + e.f;
-      else href = "#/p/" + e.p + (e.k === "page" ? "" : "?u=" + encodeURIComponent(e.t));
-      h += '<a class="hit" style="' + col(LOOK[e.p] ? LOOK[e.p][0] : "161,161,166") + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><i></i>" +
-        "<b>" + esc(e.t) + "</b><span>" + KIND[e.k] + " &middot; " + esc(e.k === "note" ? "Notes app" : e.k === "phrase" ? "Kannada phrasebook" : e.k === "tk" || e.k === "th" || e.k === "ru" ? "Notes app" : e.v ? VV.sets[VS[e.v]].t : pageName(P)) + (e.x ? " &middot; " + snippet(e.x, words) : "") + "</span></a>";
-    });
-    h += '<a class="sd-all" href="' + NOTES + "#/search/" + encodeURIComponent(s) + '" target="_blank" rel="noopener">Search all of Notes for “' + esc(s) + "” &#8599;</a>";
-    return h;
+  function look() {
+    var s = q.value.trim(), t = s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+    AS.all = {};
+    sdres.innerHTML = searchList(s); sdres.scrollTop = 0;
+    if (t.length > 1) AS.w.postMessage({ q: t, id: ++AS.id });
+  }
+  function startWorker() {
+    var key = localStorage.getItem(FKEY);
+    if (AS.w && AS.key === key) return;
+    if (AS.w) AS.w.terminate();   // unlocked or locked since: start over
+    AS.key = key; AS.res = null;
+    AS.w = new Worker("allsearch.js");
+    AS.w.onmessage = function (e) {
+      if (e.data.id !== AS.id || sd.hidden) return;
+      var y = sdres.scrollTop;
+      AS.res = e.data; sdres.innerHTML = searchList(q.value.trim()); sdres.scrollTop = y;
+    };
+    AS.w.postMessage({ key: key });
+  }
+  /* Search is a place in the history (#/search/words), so Back from a result comes back to the results */
+  function showSearch(s) {
+    startWorker();
+    sd.hidden = false; document.documentElement.classList.add("sd-open");
+    q.value = s; look();
+    if (!s) setTimeout(function () { q.focus(); }, 30);
   }
   function openSearch() {
-    sd.hidden = false; document.documentElement.classList.add("sd-open");
-    q.value = ""; sdres.innerHTML = searchList("");
-    history.pushState({ sd: 1 }, "");
-    setTimeout(function () { q.focus(); }, 30);
+    history.pushState({ sd: 1 }, "", "#/search/");
+    AS.only = ""; showSearch("");
   }
-  function closeSearch(viaBack) {
+  function hideSearch() { sd.hidden = true; document.documentElement.classList.remove("sd-open"); }
+  function closeSearch() {
     if (sd.hidden) return;
-    sd.hidden = true; document.documentElement.classList.remove("sd-open");
-    if (!viaBack && history.state && history.state.sd) history.back();
+    hideSearch();
+    if (history.state && history.state.sd) history.back(); else location.replace("#/");
   }
   var qt = null;
-  q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { sdres.innerHTML = searchList(q.value.trim()); }, 120); });
-  $("srch").addEventListener("click", openSearch);
-  $("sdx").addEventListener("click", function () { closeSearch(false); });
-  sd.addEventListener("click", function (e) {
-    if (e.target === sd) closeSearch(false);
-    else if (e.target.closest("a")) { sd.hidden = true; document.documentElement.classList.remove("sd-open"); }
+  q.addEventListener("input", function () {
+    clearTimeout(qt);
+    qt = setTimeout(function () { history.replaceState(history.state, "", "#/search/" + encodeURIComponent(q.value.trim())); look(); }, 160);
   });
-  addEventListener("popstate", function () { closeSearch(true); });
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") q.blur(); });   // puts the keyboard away
+  $("srch").addEventListener("click", openSearch);
+  $("sdx").addEventListener("click", closeSearch);
+  sd.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-only],[data-all]"), a = e.target.closest("a");
+    if (e.target === sd) closeSearch();
+    else if (b) {
+      if (b.hasAttribute("data-only")) { AS.only = b.getAttribute("data-only"); sdres.scrollTop = 0; } else AS.all[b.getAttribute("data-all")] = 1;
+      sdres.innerHTML = searchList(q.value.trim());
+    } else if (a && a.getAttribute("href").charAt(0) === "#") hideSearch();
+  });
+  addEventListener("popstate", function () { if (!/^#\/search/.test(location.hash)) hideSearch(); });
   addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeSearch(false);
+    if (e.key === "Escape") closeSearch();
     else if (e.key === "/" && sd.hidden && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
   });
 
@@ -771,7 +920,7 @@
      from raw.githubusercontent.com. index.json: free files (papers, notices) are plain links; locked ones (books, coaching
      material, his documents, photos) are AES-GCM pieces under b/<id>/, and their list is the encrypted index.lock.
      The passphrase goes through PBKDF2 here, on the phone, and opens the files' key (index.lock.key); "Remember" keeps that key in localStorage. */
-  var FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/", FKEY = "yf-key";
+  var FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/";
   var yf = { idx: null, key: null, locked: null };
   function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
   function fdate(iso) { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
@@ -972,11 +1121,22 @@
   }
   var lastHash = null, fromPaper = null;
   function route() {
+    var r = parse(), a = r.parts;
+    if (a[0] === "search") {   // over whatever page is open; Home if the app was opened on it
+      if (lastHash === null) { draw({ parts: [], opts: {} }); lastHash = "#/"; }
+      showSearch(decodeURIComponent(location.hash.replace(/^#\/search\/?/, "")));
+      return;
+    }
+    if (location.hash === lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f && !r.opts.g) return;   // closed the search: the page under it is still there
+    draw(r);
+    lastHash = location.hash;
+  }
+  function draw(r) {
     clearInterval(ticker);
-    var r = parse(), a = r.parts, tab = "home", h, back = fromPaper, isHome = false;
+    var a = r.parts, tab = "home", h, back = fromPaper, isHome = false;
     fromPaper = null;
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
-    else if (a[0] === "notes") { tab = "notes"; h = notesTab(); }
+    else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
     else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
@@ -991,16 +1151,22 @@
     });
     if (isHome) { dues(); mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
     else unmountBrain();
-    reveal();
+    reveal(); backupDot();
     // back on Home from a paper: land on that paper's section, not the top
-    if (isHome && back && $("sec-" + back)) $("sec-" + back).scrollIntoView({ block: "start", behavior: "instant" });
+    if (isHome && back && $("sec-" + back)) openFold("sec-" + back, true);
+    else if ((tab === "notes" || tab === "books") && !r.opts.b) {
+      var was = null;
+      try { was = sessionStorage.getItem("fold:f-" + tab); } catch (e) { /* private mode */ }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (r.opts.g) openFold(tab.charAt(0) + "-" + r.opts.g, true); else if (was) openFold(was, true);
+    }
     else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
-    lastHash = location.hash;
   }
   main.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");
     if (!b) return;
     var t = $(b.getAttribute("data-go"));
+    if (t) openFold(t.id);
     if (t) t.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
   });
   window.addEventListener("hashchange", route);

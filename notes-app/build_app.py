@@ -18,7 +18,7 @@ Outputs: content/<slug>.html (reader pages), manifest.json, search-index.json,
 search-full.json (via build_search.py),
 and stamps sw.js with a content hash.
 """
-import os, re, json, html, hashlib
+import os, re, json, html, hashlib, time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))     # .../notes-app
 SITE = os.path.dirname(ROOT)                           # repo root
@@ -616,6 +616,15 @@ def main():
             text=plain[:cap],
         ))
 
+    # the day each book was added, for its New label (kept from the last build; a new book gets today)
+    try:
+        with open(os.path.join(ROOT, "manifest.json"), encoding="utf-8") as f:
+            added = {c["slug"]: c.get("added") for s in json.load(f)["shelves"] for c in s["chapters"]}
+    except FileNotFoundError:
+        added = {}
+    for c in built:
+        c["added"] = added.get(c["slug"]) or time.strftime("%Y-%m-%d")
+
     # assemble shelves
     shelves = []
     for key, name, subtitle, ga, gb in SECTIONS:
@@ -624,7 +633,7 @@ def main():
             continue
         shelves.append(dict(
             key=key, name=name, subtitle=subtitle, accent=ga, grad=[ga, gb],
-            chapters=[{k: c[k] for k in ("slug", "title", "short", "blurb", "words", "minutes")}
+            chapters=[{k: c[k] for k in ("slug", "title", "short", "blurb", "words", "minutes", "added")}
                       for c in items],
         ))
 

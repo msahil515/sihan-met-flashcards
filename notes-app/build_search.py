@@ -35,6 +35,14 @@ def main():
                 out.append({"slug": c["slug"], "title": c["title"], "text": page_text(f.read())})
     with open(os.path.join(ROOT, "search-full.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # the same without the Archive (its shelves are listed in app.js): the one search in the M.Clin.Psy app reads this
+    with open(os.path.join(ROOT, "app.js"), encoding="utf-8") as f:
+        arch = re.findall(r'"([a-z]+)"', re.search(r'key: "archive".*?shelves: \[(.*?)\]', f.read(), re.S).group(1))
+    old = {c["slug"] for s in manifest["shelves"] if s["key"] in arch for c in s["chapters"]}
+    short = {c["slug"]: c.get("short") or c["title"] for s in manifest["shelves"] for c in s["chapters"]}
+    with open(os.path.join(ROOT, "search-live.json"), "w", encoding="utf-8") as f:
+        json.dump([{"slug": b["slug"], "title": short[b["slug"]], "text": b["text"]} for b in out if b["slug"] not in old],
+                  f, ensure_ascii=False, separators=(",", ":"))
     print(f"search-full.json: {len(out)} books, {sum(len(b['text']) for b in out):,} characters")
 
 

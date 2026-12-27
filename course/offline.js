@@ -104,7 +104,7 @@ window.OFFL = (function () {
     const c = await caches.open(cache), m = await (await c.match(NOTES + "manifest.json")).json();
     const slugs = m.shelves.flatMap(s => s.chapters || []).map(x => x.slug);
     return { html: [NOTES, NOTES + "index.html"].concat(slugs.map(s => NOTES + "content/" + s + ".html")),
-      rest: ["search-index.json", "search-full.json"].concat(slugs.map(s => "covers/" + s + ".webp")).map(p => NOTES + p) };
+      rest: ["search-index.json", "search-full.json", "search-live.json"].concat(slugs.map(s => "covers/" + s + ".webp")).map(p => NOTES + p) };
   }
   // the styles, scripts and pictures the saved pages use, then the fonts those styles use
   async function linked(cache, from, re) {
