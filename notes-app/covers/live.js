@@ -277,6 +277,25 @@
       });
     } });
 
+  N.add("mclinpsy-pathways", { layout: "top", bg: ["#10233f", "#050b16"], ink: "#eef5ff", acc: "#ff8787",
+    kicker: "M.Clin.Psy  ·  Brain", title: "Dopamine & Other Brain Pathways", sub: "Eight systems, drawn, with their drugs and disorders",
+    foot: "Every pathway, in coloured boxes", art: function (ctx, R, b, o) {
+      // the side view from the notes, with the four dopamine pathways lit up
+      var s = Math.min(b.w * 0.94 / 460, b.h * 0.96 / 410);
+      ctx.save(); ctx.translate(b.x + b.w / 2 - 260 * s, b.y + b.h / 2 - 231 * s); ctx.scale(s, s);
+      ctx.fillStyle = "rgba(160,200,255,.08)"; ctx.strokeStyle = "rgba(190,215,255,.6)"; ctx.lineWidth = 2.6;
+      ["M36 205C28 110 120 28 255 26C395 24 486 110 484 200C484 244 446 262 404 256C376 252 352 240 340 226L286 230C262 236 250 246 222 244C190 242 160 252 124 252C74 252 40 240 36 205Z",
+        "M286 230C280 255 268 285 280 314C288 336 310 346 314 368L322 436L358 436L354 352C366 325 358 290 344 226",
+        "M356 288C384 262 452 262 472 296C480 330 440 356 404 354C380 352 362 336 356 326"].forEach(function (d) { var p = new Path2D(d); ctx.fill(p); ctx.stroke(p); });
+      ctx.lineCap = "round"; ctx.lineWidth = 7;
+      [["#ff8787", "M298 262C270 284 210 262 178 226", 298, 262, 178, 226], ["#74b8ff", "M298 262C330 80 190 70 100 116", 298, 262, 100, 116],
+        ["#69db7c", "M322 246C318 205 290 176 214 176", 322, 246, 214, 176], ["#e599f7", "M246 222C240 236 234 246 226 260", 246, 222, 226, 260]].forEach(function (q) {
+        ctx.strokeStyle = q[0]; ctx.shadowColor = q[0]; ctx.shadowBlur = 22; ctx.stroke(new Path2D(q[1])); ctx.shadowBlur = 0;
+        L.glowDot(ctx, q[4], q[5], 34, q[0], 0.8); ctx.fillStyle = q[0]; circle(ctx, q[2], q[3], 9); ctx.fill(); ctx.fillStyle = "#fff"; circle(ctx, q[4], q[5], 6); ctx.fill();
+      });
+      ctx.restore();
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record

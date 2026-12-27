@@ -32,7 +32,7 @@
     symptoms: ["fish-psychopathology", "sims-symptoms", "mclinpsy-perception"], diagnosis: ["icd11-cddr", "dsm5tr-exam-cut", "mclinpsy-icd11"],
     psychiatry: ["kaplan-sadock-pocket", "ahuja-text", "tripathi-text"], cases: ["mclinpsy-workup", "mclinpsy-proforma", "mclinpsy-kannada"],
     testing: ["mclinpsy-tests", "assessment", "psych-tests"], therapy: ["counselling-sharf", "mclinpsy-therapy", "therapy"],
-    brain: ["pinel-biopsychology", "pinel-figures", "biopsychology"], research: ["singh-research-methods", "mclinpsy-thesis", "statistics"],
+    brain: ["pinel-biopsychology", "mclinpsy-pathways", "pinel-figures"], research: ["singh-research-methods", "mclinpsy-thesis", "statistics"],
     exams: ["mclinpsy-oldpapers", "mclinpsy-viva", "mclinpsy-y1p2"], law: ["key-acts-law", "who-prevention", "india-mental-health"],
     general: ["schultz-personality", "baron-social-psychology", "cognitive-eysenck-keane"]
   };
