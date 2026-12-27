@@ -11,14 +11,17 @@
   function State(a) {
     var fill = {}, memo = {};
     (a.obs || []).forEach(function (k) { var o = DXQ.OBS.filter(function (x) { return x.k === k; })[0]; if (o) for (var q in o.f) if (fill[q] !== "y") fill[q] = o.f[q]; });
-    if (a.si === "y" || a.si === "n") fill.d_death = a.si;
+    /* the symptom list fills answers the same way. A list value ticks only what was said, so the rest stays "not asked" */
+    (a.sx || []).forEach(function (e) { var s = root.DXSX.by[e.k]; if (s) for (var q in s.f) { if (Array.isArray(s.f[q])) fill[q] = (fill[q] || []).concat(s.f[q].filter(function (k) { return (fill[q] || []).indexOf(k) < 0; })); else if (fill[q] !== "y") fill[q] = s.f[q]; } });
+    var si = a.si !== undefined ? a.si : fill.si; if (si === "y" || si === "n") fill.d_death = si;
     var S = {
       a: a, fill: fill,
       v: function (id) { return a[id] !== undefined ? a[id] : fill[id]; },
       y: function (id) { var v = S.v(id); return v === "y" ? true : v === "n" ? false : null; },
       is: function (id) { var v = S.v(id); if (v === undefined || v === "u") return null; return [].slice.call(arguments, 1).indexOf(v) >= 0; },
-      has: function (id, k) { var v = S.v(id); return v === undefined || !v.length ? null : v.indexOf(k) >= 0; },
-      n: function (id) { var v = S.v(id); return v === undefined || !v.length ? null : v.filter(function (k) { return k !== "none"; }).length; },
+      part: function (id) { return a[id] === undefined && Array.isArray(fill[id]); },
+      has: function (id, k) { var v = S.v(id); return v === undefined || !v.length ? null : v.indexOf(k) >= 0 ? true : S.part(id) ? null : false; },
+      n: function (id) { var v = S.v(id); return v === undefined || !v.length || S.part(id) ? null : v.filter(function (k) { return k !== "none"; }).length; },
       any: function (ids) { return ids.some(function (i) { return S.v(i) === "y" || S.v(i) === "u"; }); },
       subs: function () { return (S.v("s_use") || []).filter(function (k) { return k !== "none"; }); },
       sub: function () { var l = S.subs(); return l.length > 1 ? (S.v("s_main") ? SUBS[S.v("s_main")] : null) : l.length ? SUBS[l[0]] : null; },
@@ -37,7 +40,7 @@
   function noMed(S, ar) { return S.is("mc", "y") === true ? not(S.has("mc_for", ar)) : S.is("mc", "n"); }
   function noSub(S, ar) {
     var u = S.v("s_use"); if (!u || !u.length) return null;
-    if (!S.subs().some(function (k) { return k !== "nic"; })) return true;
+    if (!S.subs().some(function (k) { return k !== "nic"; })) return S.part("s_use") ? null : true;
     var t = S.y("s_time"), f = S.has("s_for", ar); return t === null ? null : t === false ? true : f === null ? null : f === false ? true : S.is("s_ind", "own");
   }
   function mMood(S) { return or(S.y("m_mood"), S.y("m_prb")); }
@@ -343,7 +346,34 @@
     if (met.some(function (r) { return r.d.dem; })) met = met.filter(function (r) { return r.d.id !== "dem"; });
     // the induced and dependence rows need to know which substance
     var open = by("open").sort(function (x, y) { return x.unknown - y.unknown || y.good - x.good; }), miss = by("out").filter(function (r) { return r.fails === 1 && r.good >= 2; }), out = by("out").filter(function (r) { return miss.indexOf(r) < 0; });
-    return { S: S, met: met, open: open, miss: miss, out: out, normal: normal(S, ids), alerts: alerts(S), med: medFlags(S), hold: delir(S) === true };
+    return { S: S, res: res, met: met, open: open, miss: miss, out: out, normal: normal(S, ids), alerts: alerts(S), med: medFlags(S), hold: delir(S) === true };
   }
-  root.DX = { run: run, State: State, list: DX, byId: byId };
+  /* ---------- what the symptoms so far could mean: a loose list from the areas they point to, never a diagnosis ---------- */
+  var GDX = { d_mood: ["dep1", "dep2"], d_int: ["dep1", "dep2"], ch_2y: ["dys", "cyc"], m_mood: ["bp1", "bp2"], p_del: ["sz", "dd", "atpd"], p_hal: ["sz", "atpd"], p_pas: ["sz"], p_dis: ["sz", "atpd"], p_mot: ["cat"], z_gate: ["stp"], w_gate: ["gad"], pa_gate: ["panic"], ag_gate: ["agora"], so_gate: ["social"], sp_gate: ["phobia"], se_gate: ["separ"],
+    oc_obs: ["ocd"], oc_comp: ["ocd"], bd_gate: ["bdd"], or_gate: ["ord"], hy_gate: ["hyp"], ho_gate: ["hoa"], ha_gate: ["tri"], sk_gate: ["exc"], "t_ev:threat": ["ptsd", "adj"], "t_ev:loss": ["pgd"], "t_ev:stress": ["adj"], t_ev: ["adj"], t_re: ["ptsd"], t_av: ["ptsd"], t_thr: ["ptsd"], b_gate: ["bdy"], dl_att: ["delirium"], n_gate: ["dem", "mci"], s_use: ["sdep", "sharm"], s_prob: ["sdep", "sharm"], wd: ["swd"] };
+  var PSY = ["p_del", "p_hal", "p_pas", "p_dis"], MOOD = ["d_mood", "d_int", "m_mood"], ANX = ["w_gate", "pa_gate"];
+  /* the areas one entry points to: 2 = it was said, less = worth checking */
+  function points(e, S) {
+    var s = root.DXSX.by[e.k] || { f: {}, g: e.g || [] }, w = {};
+    s.g.forEach(function (q, i) { if (S.v(q) !== "n") w[q] = 1 / (1 + i / 2); });
+    for (var q in s.f) { if (Array.isArray(s.f[q])) { s.f[q].forEach(function (k) { if (S.has(q, k) !== false) w[q === "t_ev" ? q + ":" + k : q] = 2; }); } else if (S.v(q) !== "n") w[q] = 2; }
+    return w;
+  }
+  function possible(r) {
+    var S = r.S, sc = {}, by = {}, add = function (d, n, i) { sc[d] = (sc[d] || 0) + n; (by[d] = by[d] || []); if (by[d].indexOf(i) < 0) by[d].push(i); };
+    (S.a.sx || []).forEach(function (e, i) {
+      var w = points(e, S), top = {}; for (var g in w) (GDX[g] || []).forEach(function (d) { top[d] = Math.max(top[d] || 0, w[g]); });
+      for (var d in top) add(d, top[d], i);
+      var said = function (l) { return l.some(function (g) { return w[g] === 2; }); }, use = S.subs().some(function (k) { return k !== "nic"; });
+      if (said(PSY) && S.any(MOOD)) add("sza", 1, i);
+      if (S.any(["d_mood", "d_int"]) && S.any(ANX) && (said(["d_mood", "d_int"]) || said(ANX))) add("mda", 1, i);
+      if (use) { if (said(PSY)) add("ipsy", 1, i); if (said(MOOD)) add("imood", 1, i); if (said(ANX)) add("ianx", 1, i); }
+    });
+    return r.res.filter(function (x) {
+      if (x.status === "met") return r.met.indexOf(x) >= 0;
+      if (x.d.id === "dep2" && S.is("d_past", "1") !== true) return false;
+      return x.status === "open" || (x.core === null && !x.fails && sc[x.d.id] > 0);
+    }).map(function (x) { return { r: x, by: by[x.d.id] || [], s: (sc[x.d.id] || 0) + (x.status === "met" ? 100 : x.status === "open" ? 1 : 0) + x.good / (x.req.length + 1) }; }).sort(function (a, b) { return b.s - a.s; });
+  }
+  root.DX = { possible: possible, points: points, run: run, State: State, list: DX, byId: byId };
 })(typeof window === "undefined" ? globalThis : window);

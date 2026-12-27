@@ -5,42 +5,49 @@
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
   var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Personality disorders", "Eating disorders", "Dissociative disorders, including trance and possession trance", "Sleep disorders", "Sexual problems, including dhat presentations", "Gambling, gaming and impulse control disorders", "Factitious disorder and malingering", "Medicines and how psychiatrists choose them"];
   var cases = [], cur = null, at = "home", focusQ = null;
+  /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
+  var openSx = null, swap = null, byStart = false, last = null, pin = null, openDx = null, allDx = false;
   try { cases = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cases = []; }
+  /* version 1 kept the complaints as chips in a.cc: same words, same order, now entries in the list */
+  cases.forEach(function (c) { if (c.a.cc && !c.a.sx) { c.a.sx = c.a.cc.map(function (k, i) { var o = DXQ.CC.filter(function (x) { return x.k === k; })[0]; return o ? { id: "v1" + i, t: o.t, g: o.g } : null; }).filter(Boolean); if (!c.a.sx.length) delete c.a.sx; delete c.a.cc; } });
   function save() { if (cur) cur.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(cases)); } catch (e) { toast("Couldn't save. The device storage is full."); } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function toast(t) { var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 2600); }
   function opts(q, S) { return typeof q.o === "function" ? q.o(S) : q.o; }
   function shown(q, S) { return !q.when || q.when(S); }
-  function pages(S) { return [{ id: "about", title: "Who is it?", sub: "Use a code you'll recognise. Never a name, phone number or hospital number." }].concat(DXQ.PAGES.filter(function (p) { return !p.when || p.when(S); }), [{ id: "result", title: "Where it points" }]); }
+  function pages(S) { return [{ id: "say", title: "Symptoms" }, { id: "check", title: "Checklist", sub: "Optional. Every fixed question, for anything you missed. What you've added is already filled in." }].concat(DXQ.PAGES.filter(function (p) { return !p.when || p.when(S); }), [{ id: "result", title: "Where it points" }]); }
+  /* still worth asking: never answered, and not already said in so many words */
+  function unset(id, S) { return cur.a[id] === undefined && (S.fill[id] === undefined || S.fill[id] === "u" || S.part(id)); }
+  function owed(id, S) { return unset(id, S) || cur.a[id] === "u"; }
   function answered(id) { var v = cur.a[id]; return v !== undefined && v !== "" && (!Array.isArray(v) || v.length > 0); }
   function valText(id, S) {
     var q = Q[id], v = S.v(id); if (v === undefined || (Array.isArray(v) && !v.length)) return "Not asked";
     if (q.t === "yn") return { y: "Yes", n: "No", u: "Unclear" }[v];
     var o = opts(q, S), f = function (k) { var x = o.filter(function (y) { return y[0] === k; })[0]; return x ? x[1] : ""; };
-    return Array.isArray(v) ? v.map(f).filter(Boolean).join("; ") : f(v);
+    return Array.isArray(v) ? v.map(f).filter(Boolean).join("; ") + (S.part(id) ? " (others not asked)" : "") : f(v);
   }
   function ago(t) { var d = new Date(t); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }); }
 
   /* ---------- questions ---------- */
-  function linked() { var g = {}; (cur.a.cc || []).forEach(function (k) { var c = DXQ.CC.filter(function (x) { return x.k === k; })[0]; if (c) c.g.forEach(function (i) { g[i] = 1; }); }); return g; }
+  function linked(S) { var g = {}; sx().forEach(function (e) { for (var q in DX.points(e, S)) g[q.split(":")[0]] = 1; }); return g; }
   function qHtml(q, S, mark) {
     var v = cur.a[q.id], f = v === undefined ? S.fill[q.id] : undefined, h = '<section class="q' + (q.id === focusQ ? " focus" : "") + '" id="q-' + q.id + '" data-q="' + q.id + '">';
-    h += "<h3>" + esc(q.q) + (mark ? ' <i class="lk">linked to the complaint</i>' : "") + "</h3>";
+    h += "<h3>" + esc(q.q) + (mark ? ' <i class="lk">linked to a symptom</i>' : "") + "</h3>";
     if (q.ask) h += '<p class="ask">&ldquo;' + esc(q.ask) + '&rdquo;</p>';
     if (q.hint) h += '<p class="hint">' + esc(q.hint) + "</p>";
     if (q.t === "yn") h += '<div class="yn">' + [["y", "Yes"], ["n", "No"], ["u", "Unclear"]].map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + o[0] + (v === o[0] ? " on" : f === o[0] ? " pre" : "") + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
-    else h += '<div class="' + (q.t === "one" ? "one" : q.free ? "chips" : "many") + '">' + opts(q, S).map(function (o) { var on = q.t === "one" ? v === o[0] : (v || []).indexOf(o[0]) >= 0; return '<button type="button" data-v="' + o[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>";
-    if (f) h += '<p class="pre-n">' + (q.id === "d_death" ? "Filled in from Safety." : f === "u" ? "You saw a sign of this. Now ask about it." : "Filled in from what you observed.") + " Tap to change.</p>";
+    else h += '<div class="' + (q.t === "one" ? "one" : q.free ? "chips" : "many") + '">' + opts(q, S).map(function (o) { var on = q.t === "one" ? v === o[0] : (v || []).indexOf(o[0]) >= 0; return '<button type="button" data-v="' + o[0] + '" class="' + (on ? "on" : S.part(q.id) && f.indexOf(o[0]) >= 0 ? "pre" : "") + '" aria-pressed="' + on + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>";
+    var said = from(q.id, S);
+    if (said.length) h += '<p class="from">From the list: ' + said.map(function (e) { return esc(name(e)) + (e.on ? ", " + when(e) : ""); }).join("; ") + "</p>";
+    if (f) h += '<p class="pre-n">' + (S.part(q.id) ? "Ticked from the symptom list. Tap to confirm, then add any others." : q.id === "d_death" ? "Filled in from the suicide question. Tap to change." : f === "u" ? "There's a sign of this. Now ask about it." : "Filled in from what you added. Tap to change.") + "</p>";
     return h + "</section>";
   }
   function pageHtml(p, S) {
     var h = "<h1>" + esc(p.title) + '</h1><p class="lead">' + esc(p.sub) + "</p>";
-    if (p.id === "about") return h + '<label class="fld">Case code<input id="f-code" maxlength="24" autocomplete="off" placeholder="e.g. OPD-14" value="' + esc(cur.code) + '"></label><label class="fld">Age<input id="f-age" type="number" inputmode="numeric" min="1" max="110" value="' + esc(cur.a.age) + '"></label><div id="agew"></div>' +
-      '<div class="q" data-meta="inf"><h3>Who is giving the history?</h3><div class="one">' + ["Patient only", "Patient and family", "Family only"].map(function (t) { return '<button type="button" data-inf="' + t + '" class="' + (cur.a.inf === t ? "on" : "") + '">' + t + "</button>"; }).join("") + '</div><p class="hint">If the patient and family disagree, mark Unclear and note both versions in your workup.</p></div>' +
-      '<div class="how"><b>How answers work</b><p><i class="d y"></i>Yes and <i class="d n"></i>No count as facts. <i class="d u"></i>Unclear and blank never count for or against anything. Tap an answer again to clear it.</p></div>';
+    if (p.id === "check") return h + checkHtml(S);
     if (p.id !== "safety" && S.v("tx") === "y") h += '<p class="tip">Already on medicines: answer for how it was at its worst, before treatment.</p>';
-    var g = p.id === "screen" ? linked() : {}, any = Object.keys(g).length > 0;
-    if (p.id === "screen" && any) h += '<p class="tip">Start with the ones marked as linked to the complaint. Then go through the rest quickly.</p>';
+    var g = p.id === "screen" ? linked(S) : {}, any = Object.keys(g).length > 0;
+    if (p.id === "screen" && any) h += '<p class="tip">Start with the ones marked as linked to a symptom. Then go through the rest quickly.</p>';
     var pend = "";
     p.items.forEach(function (q) { if (q.head) { pend = "<h2>" + esc(q.head) + "</h2>"; return; } if (!shown(q, S)) return; h += pend + qHtml(q, S, g[q.id]); pend = ""; });
     return h;
@@ -48,13 +55,13 @@
 
   /* ---------- results ---------- */
   function reqHtml(r, S) {
-    var ic = r.v === true ? "y" : r.v === false ? "n" : "u", need = r.v === null ? r.q.filter(function (i) { return shown(Q[i], S) && (S.v(i) === undefined || S.v(i) === "u" || (Array.isArray(S.v(i)) && !S.v(i).length)); }) : [];
-    var un = need.length > 0 && need.every(function (i) { return S.v(i) === "u"; }), lab = r.v === true ? "Met" : r.v === false ? "Not met" : un ? "Unclear" : "Not asked yet", j = need[0] || r.q[0];
+    var ic = r.v === true ? "y" : r.v === false ? "n" : "u", need = r.v === null ? r.q.filter(function (i) { return shown(Q[i], S) && (owed(i, S) || (Array.isArray(S.v(i)) && !S.v(i).length)); }) : [];
+    var un = need.length > 0 && need.every(function (i) { return cur.a[i] === "u"; }), lab = r.v === true ? "Met" : r.v === false ? "Not met" : un ? "Unclear" : "Not asked yet", j = need[0] || r.q[0];
     return '<li class="' + ic + '"><i class="d ' + ic + '"></i><span>' + esc(r.t) + (r.x ? " <em>" + esc(r.x) + "</em>" : "") + "</span>" + (j ? '<button type="button" data-go="' + j + '">' + lab + (r.v === null ? " &rsaquo;" : "") + "</button>" : "<b>" + lab + "</b>") + "</li>";
   }
   function card(r, S, kind, open) {
     var d = r.d, extra = d.extra ? d.extra(S) : [], sub = d.sub ? S.sub() : null;
-    var h = '<details class="card ' + kind + '"' + (open ? " open" : "") + "><summary><span class=\"cd\">" + esc(/x/.test(r.code) ? "6C4" : r.code) + "</span><b>" + esc(d.name) + (sub ? ": " + esc(sub.n.toLowerCase()) : "") + '</b><small>' + (kind === "met" ? "All " + r.req.length + " requirements met" : kind === "open" ? r.good + " of " + r.req.length + " met, " + r.unknown + " still to settle" : "Not met: " + esc(r.req.filter(function (x) { return x.v === false; })[0].t)) + "</small></summary>";
+    var h = '<details class="card ' + kind + '"' + (open ? " open" : "") + "><summary><span class=\"cd\">" + esc(/x/.test(r.code) ? "6C4" : r.status === "off" ? r.code.split(".")[0] : r.code) + "</span><b>" + esc(d.name) + (sub ? ": " + esc(sub.n.toLowerCase()) : "") + '</b><small>' + (kind === "met" ? "All " + r.req.length + " requirements met" : kind === "open" ? r.good + " of " + r.req.length + " met, " + r.unknown + " still to settle" : "Not met: " + esc(r.req.filter(function (x) { return x.v === false; })[0].t)) + "</small></summary>";
     if (extra.length && kind === "met") h += '<p class="ex"><b>Add:</b> ' + extra.map(function (c) { return esc(c + " " + (XN[c] || "")); }).join("; ") + "</p>";
     h += '<ul class="req">' + r.req.map(function (x) { return reqHtml(x, S); }).join("") + "</ul>";
     if (d.judge) h += '<div class="judge"><b>You decide</b>' + d.judge.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>";
@@ -65,21 +72,22 @@
   }
   var XN = { "6A80.0": "prominent anxiety", "6A80.1": "panic attacks", "6A80.2": "persistent", "6A80.3": "melancholia", "6A80.4": "seasonal pattern", "6A80.5": "rapid cycling", "6E20": "pregnancy or after childbirth, no psychosis", "6E21": "pregnancy or after childbirth, with psychosis", "6D86.0": "psychotic symptoms", "6D86.1": "mood symptoms", "6D86.2": "anxiety symptoms", "6D86.3": "apathy", "6D86.4": "agitation or aggression", "6D86.5": "disinhibition", "6D86.6": "wandering" };
   function alertHtml(l) { return l.map(function (a) { return '<div class="al' + (a.hi ? "" : " lo") + '"><b>' + esc(a.t) + "</b><p>" + esc(a.x) + "</p></div>"; }).join(""); }
-  function unasked(S) { var n = []; ["safety", "causes", "screen"].forEach(function (pid) { DXQ.PAGES.filter(function (p) { return p.id === pid; })[0].items.forEach(function (q) { if (q.id && shown(q, S) && S.v(q.id) === undefined) n.push(q); }); }); return n; }
+  function unasked(S) { var n = []; ["safety", "causes", "screen"].forEach(function (pid) { DXQ.PAGES.filter(function (p) { return p.id === pid; })[0].items.forEach(function (q) { if (q.id && shown(q, S) && unset(q.id, S)) n.push(q); }); }); return n; }
   function nextQ(r, S) {   // the questions that settle the most open diagnoses
-    var c = {}; r.open.forEach(function (o, i) { o.req.forEach(function (x) { if (x.v === null) x.q.forEach(function (q) { if (S.v(q) === undefined && shown(Q[q], S)) c[q] = (c[q] || 0) + 1 / (1 + i); }); }); });
+    var c = {}; r.open.forEach(function (o, i) { o.req.forEach(function (x) { if (x.v === null) x.q.forEach(function (q) { if (unset(q, S) && shown(Q[q], S)) c[q] = (c[q] || 0) + 1 / (1 + i); }); }); });
     return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 4);
   }
   function resultHtml(S) {
     var r = DX.run(cur.a), h = "<h1>Where it points</h1>", ua = unasked(r.S), young = cur.a.age && +cur.a.age < 18;
-    h += alertHtml(r.alerts);
+    h += alertHtml(r.alerts) + body() + remind(S);
     if (young) h += '<div class="al lo"><b>Under 18</b><p>These rules are written for adults. Several disorders look different in children, and childhood disorders aren\'t covered yet.</p></div>';
     if (r.hold) h += '<p class="tip">Everything below except delirium is on hold until the confusion clears.</p>';
     if (r.met.length) h += '<h2>Provisional diagnosis</h2><p class="hint">All requirements that can be checked here are met. Go through the "You decide" points before you write it down.</p>' + r.met.map(function (x, i) { return card(x, S, "met", i === 0); }).join("");
-    else h += '<div class="none"><b>' + (r.open.length ? "Not enough information yet" : ua.length > 8 ? "Too little asked to say anything" : "No disorder in this version fits") + "</b><p>" + (r.open.length ? "Something may fit, but requirements are still open. The questions below settle the most." : ua.length > 8 ? "Go through Safety, Causes and the Quick screen first." : "That can be a real answer. Also check the list of what isn't covered, at the bottom.") + "</p></div>";
+    else h += '<div class="none"><b>' + (r.open.length ? "Not enough information yet" : ua.length > 8 ? "Too little asked to say anything" : "No disorder in this version fits") + "</b><p>" + (r.open.length ? "Something may fit, but requirements are still open. The questions below settle the most." : ua.length > 8 ? "Add more symptoms, or go through Safety, Causes and the Quick screen in the checklist." : "That can be a real answer. Also check the list of what isn't covered, at the bottom.") + "</p></div>";
     var nq = nextQ(r, r.S); if (nq.length) h += '<h2>Ask this next</h2><div class="next">' + nq.map(function (q) { return '<button type="button" data-go="' + q + '">' + esc(Q[q].q) + "<span>&rsaquo;</span></button>"; }).join("") + "</div>";
     if (r.normal.length) h += "<h2>Normal, or not a disorder</h2>" + r.normal.map(function (n) { return '<div class="norm"><b>' + (n.code ? '<span class="cd">' + n.code + "</span>" : "") + esc(n.name) + "</b><p>" + esc(n.why) + "</p>" + (n.src ? '<button type="button" class="src" data-src="' + esc(n.src) + '">Read the ICD-11 text</button>' : "") + "</div>"; }).join("");
-    if (r.open.length) h += "<h2>Still possible</h2>" + r.open.map(function (x) { return card(x, S, "open"); }).join("");
+    var ps = DX.possible(r).filter(function (x) { return x.r.status !== "met"; });
+    if (ps.length) h += "<h2>Still possible</h2>" + ps.map(function (x) { return card(x.r, S, "open"); }).join("");
     if (r.miss.length) h += '<h2>One requirement not met</h2><p class="hint">Useful for your differentials. Check that answer once more.</p>' + r.miss.map(function (x) { return card(x, S, "miss"); }).join("");
     if (r.med.length) h += "<h2>Medical points to follow up</h2><ul class=\"plain\">" + r.med.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
     if (r.out.length) h += '<details class="more"><summary>Considered and not met (' + r.out.length + ")</summary>" + r.out.map(function (x) { return "<p><b>" + esc(x.d.name) + "</b> " + esc(x.req.filter(function (y) { return y.v === false; }).map(function (y) { return y.t; }).join("; ")) + "</p>"; }).join("") + "</details>";
@@ -91,25 +99,159 @@
   function summary(r) {
     var S = r.S, L = [], low = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); };
     var ln = function (h, t) { if (t) L.push(h + ": " + t); };
-    ln("Case", cur.code); ln("Age", cur.a.age); ln("History from", cur.a.inf); if (cur.a.cc && cur.a.cc.length) ln("Presenting complaints", valText("cc", S)); if (cur.a.obs && cur.a.obs.length) ln("Observed", valText("obs", S));
+    ln("Case", cur.code); ln("Age", cur.a.age); ln("History from", cur.a.inf); if (cur.a.obs && cur.a.obs.length) ln("Observed", valText("obs", S));
+    if (sx().length) L.push("", "CHIEF COMPLAINTS (in the order mentioned)", sx().map(function (e, i) { return i + 1 + ". " + complaint(e); }).join("\n"), "", "HISTORY (in the order it started)", course(low));
     L.push(""); ln("Risk and safety", r.alerts.map(function (a) { return a.t; }).join("; ") || (["si", "hv", "dl_att"].every(function (q) { return S.v(q) === "n"; }) ? "No suicidal ideas, risk to others or confusion reported" : "Not fully asked"));
     ln("Medical cause", valText("mc", S)); ln("Substances", valText("s_use", S)); L.push("");
     DXQ.PAGES.forEach(function (p) {
       if (["safety", "causes", "complaint"].indexOf(p.id) >= 0 || (p.when && !p.when(S))) return;
-      var y = [], n = [], u = [], c = [];
-      p.items.forEach(function (q) { if (!q.id || !shown(q, S)) return; var v = S.v(q.id); if (v === undefined) return; if (q.t !== "yn") { if (v.length && v !== "u") c.push(q.q.replace(/[.?:]$/, "") + ": " + low(valText(q.id, S))); } else (v === "y" ? y : v === "n" ? n : u).push(low(q.q)); });
+      var y = [], n = [], u = [], c = [], t = [];
+      p.items.forEach(function (q) { if (!q.id || !shown(q, S)) return; var v = S.v(q.id); if (v === undefined) return; if (q.t !== "yn") { if (v.length && v !== "u") c.push(q.q.replace(/[.?:]$/, "") + ": " + low(valText(q.id, S))); } else (v === "y" ? y : v === "n" ? n : cur.a[q.id] === undefined ? t : u).push(low(q.q)); });
       if (p.id === "screen") n = n.length ? [n.length + " other areas screened negative"] : [];
-      if (y.length + n.length + u.length + c.length === 0) return;
-      L.push(p.title.toUpperCase()); if (y.length) L.push("Present: " + y.join("; ")); if (c.length) L.push(c.join("\n")); if (n.length) L.push((p.id === "screen" ? "" : "Absent: ") + n.join("; ")); if (u.length) L.push("Unclear: " + u.join("; ")); L.push("");
+      if (y.length + n.length + u.length + c.length + t.length === 0) return;
+      L.push(p.title.toUpperCase()); if (y.length) L.push("Present: " + y.join("; ")); if (c.length) L.push(c.join("\n")); if (n.length) L.push((p.id === "screen" ? "" : "Absent: ") + n.join("; ")); if (u.length) L.push("Unclear: " + u.join("; ")); if (t.length) L.push("Suggested, still to ask: " + t.join("; ")); L.push("");
     });
     var nm = function (x) { var s = x.d.sub ? S.sub() : null; return x.d.name + (s ? ", " + s.n.toLowerCase() : "") + (/x/.test(x.code) ? "" : " (" + [x.code].concat(x.d.extra ? x.d.extra(S) : []).join(", ") + ")"); };
     L.push("PROVISIONAL DIAGNOSIS (ICD-11)" + (r.hold ? ", others on hold until delirium clears" : "")); L.push(r.met.length ? r.met.map(function (x) { return "- " + nm(x); }).join("\n") : "- Not enough to say yet");
     if (r.normal.length) L.push(r.normal.map(function (x) { return "- " + x.name + (x.code ? " (" + x.code + ")" : ""); }).join("\n"));
-    if (r.open.length || r.miss.length) { L.push("", "DIFFERENTIALS"); r.open.slice(0, 6).forEach(function (x) { L.push("- " + x.d.name + ": still to settle: " + x.req.filter(function (y) { return y.v === null; }).map(function (y) { return low(y.t); }).join("; ")); }); r.miss.slice(0, 6).forEach(function (x) { L.push("- " + x.d.name + ": not met: " + low(x.req.filter(function (y) { return y.v === false; })[0].t)); }); }
+    var maybe = DX.possible(r).filter(function (x) { return x.r.status === "off"; }).slice(0, 5);
+    if (r.open.length || r.miss.length || maybe.length) { L.push("", "DIFFERENTIALS"); r.open.slice(0, 6).forEach(function (x) { L.push("- " + x.d.name + ": still to settle: " + x.req.filter(function (y) { return y.v === null; }).map(function (y) { return low(y.t); }).join("; ")); }); r.miss.slice(0, 6).forEach(function (x) { L.push("- " + x.d.name + ": not met: " + low(x.req.filter(function (y) { return y.v === false; })[0].t)); }); if (maybe.length) L.push("- Suggested by the symptoms, not worked through yet: " + maybe.map(function (x) { return x.r.d.name; }).join(", ")); }
     var j = []; r.met.forEach(function (x) { (x.d.judge || []).forEach(function (t) { if (j.indexOf(t) < 0) j.push(t); }); }); if (j.length) L.push("", "FOR CLINICAL JUDGEMENT", j.map(function (t) { return "- " + t; }).join("\n"));
     if (r.med.length) L.push("", "MEDICAL FOLLOW-UP", r.med.map(function (t) { return "- " + t; }).join("\n"));
     L.push("", "Provisional. To be confirmed with the supervisor.");
     return L.join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  /* ---------- the symptom list ---------- */
+  var UNIT = [["d", "days", 1], ["w", "weeks", 7], ["m", "months", 30.4], ["y", "years", 365]], SEV = { mild: "Mild", mod: "Moderate", sev: "Severe" }, WHO = { p: "Patient", f: "Family", b: "Both", s: "You saw it" }, SAID = { p: "patient", f: "family", b: "patient and family", s: "observed" };
+  function sx() { return cur.a.sx || []; }
+  function name(e) { return e.k ? DXSX.by[e.k].t : e.t; }
+  function span(n, u) { var w = UNIT.filter(function (x) { return x[0] === u; })[0][1]; return n + " " + (+n === 1 ? w.slice(0, -1) : w); }
+  function asOf(e) { var d = new Date(e.at || Date.now()); return d.toDateString() === new Date().toDateString() ? "" : " (as of " + d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ")"; }
+  function known(e) { return e.on === "c" || (e.on && +e.n > 0); }
+  function when(e) { return e.on === "c" ? "since childhood" : known(e) ? "started " + span(e.n, e.on) + " ago" + asOf(e) : ""; }
+  function lasted(e) { return e.go === "on" ? "still there" : e.go === "cg" ? "comes and goes" : e.go === "st" ? "stopped" + (+e.ln > 0 && e.lu ? " after " + span(e.ln, e.lu) : "") : ""; }
+  function line(e) { return [when(e), lasted(e), SEV[e.sv] ? SEV[e.sv].toLowerCase() : "", e.by ? (e.by === "s" ? "you saw it" : "from " + SAID[e.by]) : ""].filter(Boolean).join(", "); }
+  function days(n, u) { return n * UNIT.filter(function (x) { return x[0] === u; })[0][2]; }
+  function start(e) { return e.on === "c" ? -Infinity : (e.at || 0) - days(e.n, e.on) * 864e5; }
+  /* earliest first. Entries whose length differs by under a tenth, such as 4 weeks and 1 month, count as the same time */
+  function timeline() {
+    var g = [], now = Date.now(); sx().filter(known).map(function (e, i) { return { e: e, i: i, s: start(e) }; }).sort(function (a, b) { return a.s === b.s ? a.i - b.i : a.s - b.s; }).forEach(function (x) {
+      var l = g[g.length - 1]; if (l && (l.s === x.s || Math.abs(x.s - l.s) < (now - l.s) * .1)) l.es.push(x.e); else g.push({ s: x.s, es: [x.e] }); });
+    g.forEach(function (x) { x.es.sort(function (a, b) { return sx().indexOf(a) - sx().indexOf(b); }); });
+    return { g: g, un: sx().filter(function (e) { return !known(e); }) };
+  }
+  function complaint(e) {
+    var t = name(e) + (e.w ? " (\"" + e.w + "\")" : ""), d = e.on === "c" ? "since childhood" : known(e) ? (e.go === "st" ? "began " + span(e.n, e.on) + " ago" : "for " + span(e.n, e.on)) + asOf(e) : "", x = [d, e.go === "st" || e.go === "cg" ? lasted(e) : "", e.by ? (e.by === "s" ? "observed" : "told by " + SAID[e.by]) : ""].filter(Boolean).join(", ");
+    return t + (x ? ", " + x : "");
+  }
+  function course(low) {
+    var T = timeline(), one = function (e) { var x = [SEV[e.sv] ? SEV[e.sv].toLowerCase() : "", lasted(e)].filter(Boolean).join(", "); return low(name(e)) + (x ? " (" + x + ")" : ""); };
+    var L = T.g.map(function (g) { var e = g.es[0]; return "- " + (e.on === "c" ? "Since childhood" : span(e.n, e.on).replace(/^./, function (c) { return c.toUpperCase(); }) + " ago" + asOf(e)) + ": " + g.es.map(one).join("; "); });
+    if (T.un.length) L.push("- Start not known: " + T.un.map(one).join("; "));
+    return L.join("\n");
+  }
+  /* which entries bear on a question: the ones that fill it in, and for "how long" questions the ones the area is about */
+  var LONG = { d_dur: ["d_mood", "d_int"], d_past: ["d_mood", "d_int"], ch_2y: ["d_mood"], m_dur: ["m_mood"], p_dur: ["p_del", "p_hal", "p_pas", "p_dis"], p_on: ["p_del", "p_hal", "p_pas", "p_dis"], w_dur: ["w_gate"], ag_dur: ["ag_gate"], so_dur: ["so_gate"], sp_dur: ["sp_gate"], se_dur: ["se_gate"], b_dur: ["b_gate"], t_dur: ["t_re", "t_av", "t_thr"], g_dur: ["g_long"], dl_fast: ["dl_att"], n_on: ["n_gate"] };
+  function from(id) { var l = [id].concat(LONG[id] || []); return sx().filter(function (e) { var s = DXSX.by[e.k]; return s && l.some(function (q) { return s.f[q]; }); }); }
+  function asks(e) { return (e.k ? DXSX.by[e.k].s : []).concat(DXSX.danger((e.k ? "" : e.t) + " " + (e.w || ""))); }
+  function body() { return sx().filter(function (e) { return e.k && DXSX.by[e.k].now && e.go !== "st"; }).map(function (e) { return '<div class="al"><b>' + esc(name(e)) + ": check the body first</b><p>" + esc(DXSX.by[e.k].now) + "</p></div>"; }).join(""); }
+  var URG = ["si_plan", "si", "dl_att", "dl_fast", "ns", "ne", "hv", "si_att", "wd", "ab"];
+  function urgent(S) { var o = []; sx().slice().reverse().forEach(function (e) { asks(e).forEach(function (q) { if (o.indexOf(q) < 0) o.push(q); }); }); if (S.y("si") === true && o.indexOf("si_plan") < 0) o.push("si_plan"); return URG.filter(function (q) { return o.indexOf(q) >= 0 && unset(q, S) && shown(Q[q], S); }); }
+  function useful(S, ps) {
+    var c = {}, L = sx(), pg = {}; DXQ.PAGES.forEach(function (p) { pg[p.id] = !p.when || p.when(S); });
+    L.forEach(function (e, i) { var w = DX.points(e, S), rec = 1 / (1 + (L.length - 1 - i) / 2); for (var g in w) { var q = g.split(":")[0]; if (Q[q]) c[q] = (c[q] || 0) + w[g] * rec; } });
+    ps.slice(0, 6).forEach(function (p, i) { p.r.req.forEach(function (x) { if (x.v === null) x.q.forEach(function (q) { c[q] = (c[q] || 0) + 1 / (1 + i); }); }); });
+    return Object.keys(c).filter(function (q) { return Q[q].page !== "safety" && pg[Q[q].page] && unset(q, S) && shown(Q[q], S) && (cur.skip || []).indexOf(q) < 0; }).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 2);
+  }
+  /* the safety questions that must not be left out, whatever the complaint */
+  function remind(S) {
+    var l = ["si", "si_att", "hv", "dl_att"].concat(urgent(S)).concat(DXQ.PAGES[0].items.map(function (q) { return q.id; }).filter(function (q) { return cur.a[q] === "u"; }));
+    l = l.filter(function (q, i) { return l.indexOf(q) === i && owed(q, S) && shown(Q[q], S); });
+    return l.length ? '<div class="al lo"><b>Before you finish: safety</b><p>Not asked yet, or still unclear.</p><div class="next">' + l.map(function (q) { return '<button type="button" data-go="' + q + '">' + esc(Q[q].q) + "<span>&rsaquo;</span></button>"; }).join("") + "</div></div>" : "";
+  }
+  function add(k, text) {
+    var a = cur.a, s = DXSX.by[k], e = { id: "s" + Date.now() + Math.floor(Math.random() * 1000) }, L = sx();
+    if (!k && !text.trim()) return;
+    var same = L.filter(function (x) { return k ? x.k === k : !x.k && x.t.toLowerCase() === text.trim().toLowerCase(); })[0];
+    if (same) { if (same.id !== swap) toast("Already in the list"); openSx = same.id; swap = null; return; }
+    if (swap) { e = L.filter(function (x) { return x.id === swap; })[0]; undo(e); if (!e.k && !e.w && k) e.w = e.t; delete e.k; delete e.t; delete e.g; } else a.sx = L.concat(e);
+    if (k) e.k = k; else e.t = text.trim();
+    /* the words typed are kept when they point to danger, so the safety question still comes up */
+    if (k && text && DXSX.danger(text).length && !e.w) e.w = text.trim();
+    var back = [], redo = null;
+    if (s) {
+      for (var q in s.f) { var f = s.f[q], v = a[q]; if (v === undefined) continue;
+        /* something already answered: a list gets the new item, and a "no" that this contradicts is opened again */
+        if (Array.isArray(f)) f.forEach(function (o) { if (v.indexOf(o) < 0) { (e.u = e.u || []).push([q, o]); a[q] = a[q].filter(function (z) { return z !== "none"; }).concat(o); } });
+        else if (v === "n" || (v === "u" && f === "y" && Q[q].page === "safety")) { (e.r = e.r || {})[q] = v; if (Q[q].page === "safety") delete a[q]; else { a[q] = "u"; redo = redo || q; } if (v === "n") back.push(Q[q].q); } }
+      if (back.length) toast("You had marked No for: " + back[0] + ". Check it again."); }
+    if (!back.length) toast((swap ? "Changed to: " : "Added: ") + name(e));
+    swap = null; last = null; pin = redo || null;
+  }
+  /* taking an entry out also takes back what it changed */
+  function undo(e) {
+    var a = cur.a; (e.u || []).forEach(function (x) { if (!a[x[0]] || sx().some(function (o) { var s = o !== e && DXSX.by[o.k]; return s && s.f[x[0]] && s.f[x[0]].indexOf(x[1]) >= 0; })) return; a[x[0]] = a[x[0]].filter(function (o) { return o !== x[1]; }); if (!a[x[0]].length) delete a[x[0]]; });
+    for (var q in e.r || {}) if ((a[q] === undefined || a[q] === "u") && from(q).filter(function (o) { return o !== e; }).length === 0) a[q] = e.r[q];
+    delete e.u; delete e.r;
+  }
+  function seg(k, v, l) { return '<div class="seg">' + l.map(function (o) { return '<button type="button" data-set="' + k + '" data-to="' + o[0] + '" class="' + (v === o[0] ? "on" : "") + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
+  function num(k, v, l) { return '<input class="num" data-f="' + k + '" type="number" inputmode="numeric" min="1" max="999" aria-label="' + l + '" placeholder="0" value="' + esc(v) + '">'; }
+  function entry(e) {
+    var i = sx().indexOf(e), o = openSx === e.id, s = DXSX.by[e.k], h = '<li class="sx' + (o ? " open" : "") + '" data-sx="' + e.id + '"><button type="button" class="sxh" data-tog="' + e.id + '" aria-expanded="' + o + '"><i>' + (i + 1) + "</i><span><b>" + esc(name(e)) + '</b><small id="l-' + e.id + '">' + esc(line(e) || "Tap to add when it started and how bad it is") + "</small></span></button>";
+    if (s && s.nc) h += '<p class="nc">Not covered in this version: ' + esc(s.nc) + ". It isn't ruled out.</p>";
+    if (!e.k) h += '<p class="nc">Kept in your words. It doesn\'t change the possible diagnoses' + (e.g ? " until you pick a match" : "") + ".</p>";
+    if (!o) return h + "</li>";
+    h += '<div class="sxd"><h4>When did it start?</h4><div class="row">' + (e.on === "c" ? "" : num("n", e.n, "How long ago")) + seg("on", e.on, UNIT.map(function (u) { return [u[0], u[1]]; }).concat([["c", "childhood"]])) + '</div><p class="hint">' + (e.on === "c" ? "Since childhood." : "How long ago, counting back from today.") + "</p>";
+    h += "<h4>How long has it lasted?</h4>" + seg("go", e.go, [["on", "Still there"], ["cg", "Comes and goes"], ["st", "Stopped"]]);
+    if (e.go === "st") h += '<div class="row">' + num("ln", e.ln, "It lasted") + seg("lu", e.lu, UNIT.map(function (u) { return [u[0], u[1]]; })) + '</div><p class="hint">' + (known(e) && e.on !== "c" && +e.ln > 0 && e.lu && days(e.ln, e.lu) > days(e.n, e.on) * 1.1 ? "That\'s longer than the time since it started. Check the two." : "How long it lasted before it stopped.") + "</p>";
+    h += "<h4>How bad is it?</h4>" + seg("sv", e.sv, Object.keys(SEV).map(function (k) { return [k, SEV[k]]; })) + "<h4>Who told you?</h4>" + seg("by", e.by, Object.keys(WHO).map(function (k) { return [k, WHO[k]]; }));
+    h += '<label class="fld">In their words<input data-f="w" maxlength="160" autocomplete="off" placeholder="Optional" value="' + esc(e.w) + '"></label>';
+    return h + '<div class="acts">' + (byStart ? "" : '<button type="button" data-mv="-1"' + (i ? "" : " disabled") + '>Move up</button><button type="button" data-mv="1"' + (i < sx().length - 1 ? "" : " disabled") + ">Move down</button>") + '<button type="button" data-swap="' + e.id + '">' + (e.k ? "Change" : "Pick a match") + '</button><button type="button" class="red" data-rm="' + e.id + '">Delete</button></div></div></li>';
+  }
+  function listHtml() {
+    var L = sx(); if (!L.length) return '<div class="none"><b>Nothing added yet</b><p>Type the first thing they tell you, then the next. They stay in that order.</p></div><h2>Common ones</h2><div class="chips">' + ["nosleep", "low", "worry", "voices", "suspicious", "irritable", "pain", "alcohol", "forget"].map(function (k) { return '<button type="button" data-add="' + k + '">' + esc(DXSX.by[k].t) + "</button>"; }).join("") + "</div>";
+    var h = '<div class="seg two" role="group" aria-label="Order">' + [["", "As they told you"], ["1", "As it started"]].map(function (o) { return '<button type="button" data-order="' + o[0] + '" class="' + (!!o[0] === byStart ? "on" : "") + '" aria-pressed="' + (!!o[0] === byStart) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    if (!byStart) return h + '<ol class="sxl">' + L.map(entry).join("") + "</ol>";
+    var T = timeline(); T.g.forEach(function (g) { var e = g.es[0]; h += '<h3 class="tl">' + esc(e.on === "c" ? "Since childhood" : span(e.n, e.on) + " ago" + asOf(e)) + '</h3><ol class="sxl">' + g.es.map(entry).join("") + "</ol>"; });
+    return h + (T.un.length ? '<h3 class="tl">Start not known yet</h3><ol class="sxl">' + T.un.map(entry).join("") + "</ol>" : "");
+  }
+  /* alerts and the next safety question go above the list, the optional questions and the diagnoses below or beside it */
+  function side(S) {
+    var r = DX.run(cur.a), ps = DX.possible(r), u = urgent(S), h = alertHtml(r.alerts) + body(), nx = useful(S, ps), done = Object.keys(cur.a).filter(function (k) { return Q[k] && answered(k); }).reverse();
+    if (cur.a.age && +cur.a.age < 18) h += '<div class="al lo"><b>Under 18</b><p>These rules are written for adults. Use them only to organise your thinking, and check with your supervisor.</p></div>';
+    if (pin && !shown(Q[pin], S)) pin = null;
+    var ask = function (q, x) { return qHtml(Q[q], S).replace(/<\/section>$/, x + "</section>"); }, dn = '<button type="button" class="skip" data-done="1">Done</button>', safe = function (q) { return q && Q[q].page === "safety"; };
+    var was = last && answered(last) && pin !== last ? '<p class="lastq"><span>' + esc(Q[last].q) + ": <b>" + esc(valText(last, S)) + '</b></span><button type="button" data-pin="' + last + '">Change</button></p>' : "";
+    if (safe(last)) h += was;
+    if (safe(pin)) u = [pin].concat(u.filter(function (q) { return q !== pin; }));
+    if (u.length) h += '<div class="urg"><h2>Ask now, for safety</h2>' + ask(u[0], u[0] === pin ? dn : "") + (u.length > 1 ? '<p class="hint">Then: ' + u.slice(1).map(function (q) { return esc(Q[q].q.charAt(0).toLowerCase() + Q[q].q.slice(1)); }).join("; ") + "</p>" : "") + "</div>";
+    $("sxu").innerHTML = h; h = last && !safe(last) ? was : "";
+    if (pin && !safe(pin)) nx = [pin].concat(nx.filter(function (q) { return q !== pin; })).slice(0, 2);
+    if (nx.length && (sx().length || pin)) h += '<h2>Useful to ask next</h2><p class="hint gap">Optional. You can keep adding symptoms instead.</p>' + nx.map(function (q) { return ask(q, q === pin ? dn : '<button type="button" class="skip" data-skip="' + q + '">Skip for now</button>'); }).join("");
+    if (ps.length) {
+      h += '<h2>Possible so far</h2><p class="hint gap">' + (r.hold ? "On hold except delirium, until the confusion clears." : "Changes as you add. None of these is a diagnosis until every requirement is met.") + "</p>" + (allDx ? ps : ps.slice(0, 5)).map(function (p) { var c = card(p.r, S, p.r.status === "met" ? "met" : "open", openDx === p.r.d.id).replace("<details ", '<details data-dx="' + p.r.d.id + '" '); return p.by.length ? c.replace("</small></summary>", "<br>From: " + p.by.map(function (i) { return esc(name(sx()[i]).toLowerCase()); }).join("; ") + "</small></summary>") : c; }).join("");
+      if (ps.length > 5) h += '<button type="button" class="skip" data-all="1">' + (allDx ? "Show fewer" : "Show " + (ps.length - 5) + " more") + "</button>";
+    } else if (sx().length) h += '<h2>Possible so far</h2><div class="none"><p>Nothing in this version fits what you\'ve added yet. That doesn\'t rule anything out.</p></div>';
+    if (done.length) h += '<details class="more"><summary>What you\'ve answered (' + done.length + ')</summary><div class="next">' + done.map(function (q) { return '<button type="button" data-go="' + q + '"><em>' + esc(Q[q].q) + "<b>" + esc(valText(q, S)) + "</b></em><span>&rsaquo;</span></button>"; }).join("") + "</div></details>";
+    $("sxi").innerHTML = h;
+  }
+  function whoHtml() {
+    var d = [cur.code, cur.a.age ? "age " + cur.a.age : "", cur.a.inf].filter(Boolean).join(", ");
+    return "<summary>" + (d ? esc(d) : "Add a case code, age and who's with you") + '</summary><label class="fld">Case code<input id="f-code" maxlength="24" autocomplete="off" placeholder="e.g. OPD-14" value="' + esc(cur.code) + '"></label><p class="hint">Use a code you\'ll recognise. Never a name, phone number or hospital number.</p><label class="fld">Age<input id="f-age" type="number" inputmode="numeric" min="1" max="110" value="' + esc(cur.a.age) + '"></label><h4>Who is giving the history?</h4><div class="seg">' + ["Patient only", "Patient and family", "Family only"].map(function (t) { return '<button type="button" data-inf="' + t + '" class="' + (cur.a.inf === t ? "on" : "") + '">' + t + "</button>"; }).join("") + "</div>";
+  }
+  function findHtml() {
+    var t = $("sxq").value, l = DXSX.find(t); if (!t.trim()) return "";
+    return l.map(function (x) { return '<button type="button" data-add="' + x.k + '">' + esc(x.t) + "</button>"; }).join("") + '<button type="button" class="own" data-own="1">' + (l.length ? "None of these. " : "") + "Add &ldquo;" + esc(t.trim()) + "&rdquo; as typed</button>";
+  }
+  /* the box stays put while everything under it is redrawn, so the keyboard never closes between symptoms */
+  function sayHtml(S) {
+    if (!$("sxq")) main.innerHTML = '<div class="box"><input id="sxq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="120" aria-label="Add a symptom"><div id="sxr"></div></div><details class="who" id="who"></details><div id="sxu"></div><div class="say"><div id="sxs"></div><div id="sxi"></div></div>';
+    $("sxq").placeholder = swap ? "Type what it should be" : sx().length ? "What else do they say?" : "What do they say? e.g. not sleeping";
+    $("who").innerHTML = whoHtml(); $("sxs").innerHTML = listHtml(); side(S); $("sxr").innerHTML = findHtml();
+  }
+  function checkHtml(S) {
+    return '<div class="next">' + DXQ.PAGES.filter(function (p) { return !p.when || p.when(S); }).map(function (p) { var q = p.items.filter(function (x) { return x.id && shown(x, S); }), n = q.filter(function (x) { return !unset(x.id, S); }).length; return '<button type="button" data-page="' + p.id + '"><em>' + esc(p.title) + "<b>" + (n ? n + " of " + q.length + " answered" : "Not started") + "</b></em><span>&rsaquo;</span></button>"; }).join("") + '</div><div class="how"><b>How answers work</b><p><i class="d y"></i>Yes and <i class="d n"></i>No count as facts. <i class="d u"></i>Unclear and blank never count for or against anything. Tap an answer again to clear it.</p></div>';
   }
 
   /* ---------- WHO's text ---------- */
@@ -126,33 +268,37 @@
 
   /* ---------- screens ---------- */
   function home() {
-    var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Answer what you know. It asks what\'s needed next and shows which ICD-11 requirements are met, not met or still open.</p><button type="button" class="big" id="new">New case</button>';
-    if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : "Not settled yet") + "</span><small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
+    var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button>';
+    if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
     h += '<h2>What it covers</h2><div class="cov">' + [["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
     return h + '<p class="fine">Works with no internet. Cases stay on this device only, so clearing the app\'s data deletes them. Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
   }
-  function ageWarn() { var e = $("agew"); if (e) e.innerHTML = cur.a.age && +cur.a.age < 18 ? '<div class="al lo"><b>Under 18</b><p>This version is built for adults. Use it only to organise your thinking, and check with your supervisor.</p></div>' : ""; }
   function render(keep) {
-    var y = window.scrollY, S = cur ? DX.State(cur.a) : null, ps = cur ? pages(S) : [], i = ps.map(function (p) { return p.id; }).indexOf(at);
-    if (cur && i < 0) { at = "result"; i = ps.length - 1; }
-    $("back").hidden = !cur; $("ttl").textContent = cur ? cur.code || "New case" : "ICD-11 Diagnosis"; $("where").textContent = cur ? i + 1 + " of " + ps.length : "";
-    $("bar").innerHTML = cur ? ps.map(function (p, n) { return '<button type="button" data-page="' + p.id + '" aria-label="' + esc(p.title) + '" class="' + (n === i ? "on" : n < i ? "done" : "") + '"></button>'; }).join("") : "";
-    var top = !cur ? home() : at === "result" ? resultHtml(S) : (at !== "about" ? alertHtml(DX.run(cur.a).alerts.filter(function (a) { return at === "safety" || (at === "dep" && S.v("d_death") === "y" && /suicid/i.test(a.t)); })) : "") + pageHtml(ps[i], S);
-    main.innerHTML = top; $("foot").hidden = !cur;
-    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "result" ? '<button type="button" class="ghost" data-page="' + ps[i - 1].id + '">Back to questions</button><button type="button" id="done">Save and close</button>' : (i > 0 ? '<button type="button" class="ghost" data-page="' + ps[i - 1].id + '">Back</button>' : "") + (i < ps.length - 2 && i > 1 ? '<button type="button" class="ghost" data-page="result">Results</button>' : "") + '<button type="button" data-page="' + ps[i + 1].id + '">Next</button>') + "</div>";
-    if (at === "about") ageWarn();
+    var y = window.scrollY, S = cur ? DX.State(cur.a) : null, ps = cur ? pages(S) : [], i = ps.map(function (p) { return p.id; }).indexOf(at), list = i > 1 && at !== "result";
+    if (cur && i < 0) { at = "say"; i = 0; }
+    $("back").hidden = !cur; $("ttl").textContent = cur ? cur.code || "New case" : "ICD-11 Diagnosis"; $("where").textContent = list ? i - 1 + " of " + (ps.length - 3) : "";
+    $("bar").innerHTML = list ? ps.slice(2, -1).map(function (p, n) { return '<button type="button" data-page="' + p.id + '" aria-label="' + esc(p.title) + '" class="' + (n === i - 2 ? "on" : n < i - 2 ? "done" : "") + '"></button>'; }).join("") : "";
+    document.documentElement.classList.toggle("wide", at === "say" && !!cur);
+    if (!cur) main.innerHTML = home();
+    else if (at === "say") sayHtml(S);
+    else main.innerHTML = at === "result" ? resultHtml(S) : alertHtml(DX.run(cur.a).alerts.filter(function (a) { return at === "safety" || (at === "dep" && S.v("d_death") === "y" && /suicid/i.test(a.t)); })) + pageHtml(ps[i], S);
+    $("foot").hidden = !cur;
+    var b = function (p, t, g) { return '<button type="button"' + (g ? ' class="ghost"' : "") + ' data-page="' + p + '">' + t + "</button>"; };
+    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "say" ? b("check", "Checklist", 1) + b("result", "Summary") : at === "check" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "result" ? b("say", "Symptoms", 1) + '<button type="button" id="done">Save and close</button>' : b("say", "Symptoms", 1) + b("result", "Summary", 1) + (i < ps.length - 2 ? b(ps[i + 1].id, "Next") : b("check", "Done"))) + "</div>";
     if (focusQ && $("q-" + focusQ)) { $("q-" + focusQ).scrollIntoView({ block: "center" }); focusQ = null; } else window.scrollTo(0, keep ? y : 0);
   }
-  function go(p) { at = p; if (cur) save(); render(); push(); }
+  function go(p) { at = p; last = pin = null; if (cur) save(); render(); push(); }
   function push() { history.pushState({ c: cur && cur.id, p: at }, ""); }
-  function goQ(id) { focusQ = id; at = Q[id].page; var S = DX.State(cur.a), p = DXQ.PAGES.filter(function (x) { return x.id === at; })[0]; if ((p.when && !p.when(S)) || !shown(Q[id], S)) { focusQ = null; for (var k in PG) if (k === at) { at = "screen"; focusQ = PG[k]; } if (!focusQ) { at = "causes"; } } save(); render(); push(); }
+  function goQ(id) { focusQ = id; pin = null; at = Q[id].page; var S = DX.State(cur.a), p = DXQ.PAGES.filter(function (x) { return x.id === at; })[0]; if ((p.when && !p.when(S)) || !shown(Q[id], S)) { focusQ = null; for (var k in PG) if (k === at) { at = "screen"; focusQ = PG[k]; } if (!focusQ) { at = "causes"; } } save(); render(); push(); }
   /* a question on a closed page: go to the screen line that opens it */
   var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate" };
   function setA(id, v) {
-    var q = Q[id], a = cur.a;
-    if (q.t === "multi") { var l = (a[id] || []).slice(), i = l.indexOf(v), none = v === "none" || (id === "obs" && Q.obs.o[Q.obs.o.length - 1][0] === v); if (i >= 0) l.splice(i, 1); else l = none ? [v] : l.filter(function (k) { return k !== "none" && !(id === "obs" && k === Q.obs.o[Q.obs.o.length - 1][0]); }).concat(v); if (l.length) a[id] = l; else delete a[id]; if (id === "s_use" && l.indexOf(a.s_main) < 0 && a.s_main !== "multi") delete a.s_main; }
+    var q = Q[id], a = cur.a, S = DX.State(a);
+    /* ticks that came from the symptom list become real answers with the first tap */
+    if (q.t === "multi" && S.part(id) && S.fill[id].indexOf(v) >= 0) a[id] = S.fill[id].slice();
+    else if (q.t === "multi") { var l = (a[id] || (S.part(id) ? S.fill[id] : [])).slice(), i = l.indexOf(v), none = v === "none" || (id === "obs" && Q.obs.o[Q.obs.o.length - 1][0] === v); if (i >= 0) l.splice(i, 1); else l = none ? [v] : l.filter(function (k) { return k !== "none" && !(id === "obs" && k === Q.obs.o[Q.obs.o.length - 1][0]); }).concat(v); if (l.length) a[id] = l; else delete a[id]; if (id === "s_use" && l.indexOf(a.s_main) < 0 && a.s_main !== "multi") delete a.s_main; }
     else if (a[id] === v) delete a[id]; else a[id] = v;
     save();
   }
@@ -162,20 +308,49 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) { if (e.target.id === "sheet") closeSrc(); return; } var d = b.dataset;
-    if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), a: {} }; cases.push(cur); go("about"); }
-    else if (d.open) { cur = cases.filter(function (c) { return c.id === d.open; })[0]; go("result"); }
+    if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), a: {} }; cases.push(cur); fresh(); go("say"); $("sxq").focus(); }
+    else if (d.open) { cur = cases.filter(function (c) { return c.id === d.open; })[0]; fresh(); go("say"); }
     else if (d.del) { if (d.sure) { cases = cases.filter(function (c) { return c.id !== d.del; }); save(); render(true); } else { d.sure = 1; b.textContent = "Tap again"; b.classList.add("sure"); setTimeout(function () { if (b.isConnected) { delete d.sure; b.textContent = "Delete"; b.classList.remove("sure"); } }, 3000); } }
     else if (d.inf) { cur.a.inf = cur.a.inf === d.inf ? undefined : d.inf; save(); render(true); }
+    else if (d.add || d.own) { add(d.add, $("sxq").value); $("sxq").value = ""; save(); render(true); if (d.own || b.closest("#sxr")) $("sxq").focus(); }
+    else if (d.tog) { openSx = openSx === d.tog ? null : d.tog; render(true); }
+    else if (d.order !== undefined) { byStart = !!d.order; render(true); }
+    else if (d.set) { var en = mine(b); if (en[d.set] === d.to) delete en[d.set]; else en[d.set] = d.to; if (d.set === "on") en.at = Date.now(); save(); render(true); }
+    else if (d.mv) { var L = sx(), me = mine(b), n = L.indexOf(me); L.splice(n, 1); L.splice(n + +d.mv, 0, me); save(); render(true); }
+    else if (d.swap) { swap = d.swap; render(true); $("sxq").focus(); }
+    else if (d.rm) { if (d.sure) { var x = mine(b); undo(x); cur.a.sx = sx().filter(function (o) { return o !== x; }); if (!cur.a.sx.length) delete cur.a.sx; openSx = null; swap = null; save(); render(true); } else { d.sure = 1; b.textContent = "Tap again"; setTimeout(function () { if (b.isConnected) { delete d.sure; b.textContent = "Delete"; } }, 3000); } }
+    else if (d.skip) { cur.skip = (cur.skip || []).concat(d.skip); if (pin === d.skip) pin = null; save(); render(true); }
+    else if (d.pin) { pin = d.pin; render(true); } else if (d.done) { last = pin; pin = null; render(true); }
+    else if (d.all) { allDx = !allDx; render(true); }
     else if (d.page) go(d.page); else if (d.go) goQ(d.go); else if (d.src) openSrc(d.src);
-    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back" || b.id === "done") { leave(); }
-    else if (d.v) { var s = b.closest(".q"); setA(s.dataset.q, d.v); render(true); }
+    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back") { if (at === "say") leave(); else go(at === "result" || at === "check" ? "say" : "check"); } else if (b.id === "done") leave();
+    else if (d.v) { var s = b.closest(".q"); var id = s.dataset.q; setA(id, d.v); if (at === "say") { if (Q[id].t === "multi") pin = id; else { pin = null; last = id; } } render(true); }
   });
+  function mine(b) { var i = b.closest("[data-sx]").dataset.sx; return sx().filter(function (e) { return e.id === i; })[0]; }
+  function fresh() { openSx = swap = last = pin = openDx = null; byStart = allDx = false; main.innerHTML = ""; }
   function leave() { if (cur && !cur.code && Object.keys(cur.a).length === 0) cases = cases.filter(function (c) { return c !== cur; }); save(); cur = null; at = "home"; render(); push(); }
-  document.addEventListener("input", function (e) { if (e.target.id === "f-code") { cur.code = e.target.value.trim(); $("ttl").textContent = cur.code || "New case"; save(); } if (e.target.id === "f-age") { if (e.target.value) cur.a.age = e.target.value; else delete cur.a.age; ageWarn(); save(); } });
+  document.addEventListener("input", function (e) {
+    var t = e.target, S;
+    if (t.id === "sxq") { $("sxr").innerHTML = findHtml(); return; }
+    if (t.id === "f-code") { cur.code = t.value.trim(); $("ttl").textContent = cur.code || "New case"; }
+    else if (t.id === "f-age") { if (t.value) cur.a.age = t.value; else delete cur.a.age; }
+    else if (t.dataset.f) { var en = mine(t), k = t.dataset.f; if (t.value) en[k] = t.value; else delete en[k]; if (k === "n") en.at = Date.now(); $("l-" + en.id).textContent = line(en) || "Tap to add when it started and how bad it is"; }
+    else return;
+    save(); S = DX.State(cur.a); if (at === "say") side(S);
+  });
+  /* keep the keyboard open when a match is tapped */
+  document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
+  document.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
+  document.addEventListener("toggle", function (e) { var d = e.target.dataset && e.target.dataset.dx; if (d) { if (e.target.open) openDx = d; else if (openDx === d) openDx = null; } }, true);
+  document.addEventListener("keydown", function (e) { if (e.target.id !== "sxq") return; if (e.key === "Escape") { e.target.value = ""; swap = null; render(true); } if (e.key === "Enter") { var x = DXSX.exact(e.target.value); if (x) { add(x.k, ""); e.target.value = ""; save(); render(true); } else if (e.target.value.trim()) toast("Pick a match, or add it as typed"); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSrc(); });
-  window.addEventListener("popstate", function (e) { if (!$("sheet").hidden) { closeSrc(); push(); return; } var s = e.state || {}; cur = cases.filter(function (c) { return c.id === s.c; })[0] || null; at = cur ? s.p : "home"; render(); });
+  window.addEventListener("popstate", function (e) { if (!$("sheet").hidden) { closeSrc(); push(); return; } var s = e.state || {}; cur = cases.filter(function (c) { return c.id === s.c; })[0] || null; at = cur ? s.p : "home"; fresh(); render(); });
   /* the Android back button */
-  window.nlBack = function () { if (!$("sheet").hidden) { closeSrc(); return true; } if (!cur) return false; var ps = pages(DX.State(cur.a)), i = ps.map(function (p) { return p.id; }).indexOf(at); if (i > 0 && at !== "result") { at = ps[i - 1].id; render(); } else leave(); return true; };
+  window.nlBack = function () {
+    if (!$("sheet").hidden) { closeSrc(); return true; } if (!cur) return false;
+    if (at === "say") { if ($("sxq").value || swap) { $("sxq").value = ""; swap = null; render(true); } else if (openSx) { openSx = null; render(true); } else leave(); return true; }
+    var ps = pages(DX.State(cur.a)), i = ps.map(function (p) { return p.id; }).indexOf(at); at = at === "result" || at === "check" ? "say" : ps[i - 1].id; render(); return true;
+  };
   history.replaceState({ c: null, p: "home" }, ""); render();
   if ("serviceWorker" in navigator && !window.Native) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 })();

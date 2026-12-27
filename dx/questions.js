@@ -43,9 +43,8 @@
   yn("s_prob", "The use is risky, causes harm, or is hard to control", "Has it caused any trouble with health, work, money or family? Have you tried to cut down?", { when: function (S) { return S.subs().length > 0; } });
 
   /* ---------- 3 complaint and MSE ---------- */
-  page("complaint", "What brings them in", "Pick what the patient or family actually say. The app works out what to check.");
-  multi("cc", "In their words", [], { free: true });
-  multi("obs", "What you see in the room", [], { free: true, hint: "Only what you observed. It fills in the matching answers, and you can change them." });
+  page("complaint", "What you see in the room", "The complaints themselves go in the symptom list. This is only what you observe.");
+  multi("obs", "Tick what you saw", [], { free: true, hint: "It fills in the matching answers, and you can change them." });
 
   /* ---------- 4 quick screen: one gate per area ---------- */
   page("screen", "Quick screen", "One line for each area, so nothing gets missed. Ones linked to the complaint are marked.");
@@ -281,7 +280,7 @@
   one("n_sev", "How much help do they need?", [["mild", "Mostly independent, some supervision"], ["mod", "Needs help outside home, and with dressing or hygiene"], ["sev", "Fully dependent for bathing, toilet and feeding"], UN], { when: function (S) { return S.v("n_fun") === "y"; } });
   multi("n_bp", "Behaviour problems that need treatment", [["0", "Delusions or hallucinations"], ["1", "Mood symptoms"], ["2", "Anxiety"], ["3", "Apathy"], ["4", "Agitation or aggression"], ["5", "Disinhibition"], ["6", "Wandering"], ["none", "None"]], { when: function (S) { return S.v("n_fun") === "y"; } });
 
-  /* complaint -> the screen lines it points to */
+  /* the complaint chips of version 1 -> the screen lines they point to. Only for cases saved then */
   var CC = [
     ["Low, crying, no interest", ["d_mood", "d_int", "m_mood"]], ["Body pain, tiredness, weakness", ["b_gate", "d_mood", "d_int", "w_gate"]], ["Not sleeping", ["d_mood", "m_mood", "w_gate", "t_ev", "p_del"]],
     ["Too much energy, talking too much, overspending", ["m_mood", "p_del"]], ["Angry, irritable, fighting", ["m_mood", "d_mood", "p_del", "t_ev"]], ["Talking or laughing to self", ["p_hal", "p_dis", "p_pas"]],
@@ -298,7 +297,6 @@
     ["Flat or blunted affect, says very little", { p_neg: "u" }], ["Unkempt, poor hygiene", {}], ["Mute, stuck in postures, odd movements", { p_mot: "y" }], ["Tense, sweating, trembling", { w_gate: "u" }], ["Avoids eye contact, embarrassed", { so_gate: "u" }], ["Startles easily", { t_thr: "u" }],
     ["Raw, chapped hands", { oc_comp: "u" }], ["Bald patches or picked skin", { ha_gate: "u", sk_gate: "u" }], ["Disoriented or drowsy", { dl_att: "y" }], ["Repeats questions, turns to family for answers", { n_gate: "u" }], ["Smells of alcohol, unsteady", {}], ["Nothing unusual", {}]
   ].map(function (o, i) { return { k: "o" + i, t: o[0], f: o[1] }; });
-  Q.cc.o = CC.map(function (c) { return [c.k, c.t]; });
   Q.obs.o = OBS.map(function (o) { return [o.k, o.t]; });
 
   root.DXSUB = {

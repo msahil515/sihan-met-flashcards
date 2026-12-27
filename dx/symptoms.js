@@ -1,0 +1,204 @@
+/* ICD-11 Diagnosis: what a patient or family may say, for the box where symptoms are added as they come up.
+   s(key, name, "other ways to say it", fills, "what to check next", "safety questions to ask now", not covered yet)
+   fills: "y" only when the words said are the checklist answer itself, "u" when it only hints at it, so it still gets asked.
+   A list, e.g. t_ev: ["loss"], ticks that one option and leaves the others as not asked. Keys are saved in cases: never rename. */
+(function (root) {
+  var SX = [], by = {};
+  function s(k, t, w, f, g, u, nc) { var o = { k: k, t: t, w: w.split("|"), f: f || {}, g: g ? g.split(" ") : [], s: u ? u.split(" ") : [], nc: nc, now: NOW[k] }; SX.push(o); by[k] = o; }
+
+  /* the body first: shown in red with the entry */
+  var NOW = { breath: "Chest pain or breathlessness that is new, severe or happening now needs a doctor before anything else.", numb: "Sudden weakness, numbness, or loss of speech or sight can be a stroke. If it's new, get a doctor now.", attempt: "If they took or did something in the last few days, get a doctor now, even if they look fine.", drowsy: "Drowsy and hard to wake needs a doctor now.", fits: "A fit in the last few days, or more than one, needs a doctor today." };
+
+  /* sleep and appetite */
+  s("nosleep", "Not sleeping", "poor sleep|cant sleep|no sleep|sleepless|insomnia|disturbed sleep|sleep problem|less sleep|awake at night|neend nahi aati|neend nahi|nidde baralla|nidde illa", { d_sleep: "u" }, "d_mood m_mood w_gate t_ev p_del s_use");
+  s("fallsleep", "Takes long to fall asleep", "difficulty falling asleep|lies awake|trouble getting to sleep", { d_sleep: "y" }, "w_gate d_mood m_mood t_ev");
+  s("early", "Wakes too early and can't go back to sleep", "early morning awakening|wakes at 3 am|broken sleep|wakes in the night", { d_sleep: "y" }, "d_mood d_int w_gate");
+  s("oversleep", "Sleeping too much", "sleeps all day|oversleeping|hypersomnia|always sleepy|excess sleep", { d_sleep: "y" }, "d_mood d_int");
+  s("lesssleep", "Sleeps very little but isn't tired", "needs less sleep|decreased need for sleep|sleeps 2 hours full of energy|not tired without sleep", { m_sleep: "y", m_mood: "u" }, "m_mood p_del s_use tx");
+  s("nightmare", "Nightmares", "bad dreams|scary dreams|wakes up screaming", {}, "t_re t_ev d_mood w_gate");
+  s("noappetite", "Not eating well, poor appetite", "no appetite|loss of appetite|not hungry|eating less|not eating|bhook nahi", { d_app: "u" }, "d_mood d_int p_del", "ne");
+  s("overeat", "Eating much more than before", "increased appetite|overeating|always hungry", { d_app: "y" }, "d_mood d_int");
+  s("weight", "Lost or gained weight", "weight loss|weight gain|clothes are loose|become thin", { d_app: "u" }, "d_mood d_int mf");
+  s("stopfood", "Stopped eating or drinking", "refuses food|refusing to eat|refuses water|not drinking water|hasnt eaten for days|not eating at all|not eating anything", { d_app: "u", ne: "u" }, "d_mood p_del p_mot", "ne si");
+
+  /* mood */
+  s("low", "Low or sad mood", "sad|low mood|feels low|depressed|depression|unhappy|feeling down|dull|upset|empty|no mood|udaas|bejaru|besara", { d_mood: "u" }, "d_mood d_int m_mood", "si");
+  s("cry", "Crying a lot", "cries|crying|tearful|weeping|weeps", { d_mood: "u" }, "d_mood d_int t_ev", "si");
+  s("noint", "Lost interest, doesn't enjoy anything", "no interest|loss of interest|no pleasure|anhedonia|nothing feels good|bored of everything|stopped hobbies", { d_int: "u" }, "d_int d_mood m_mood", "si");
+  s("tired", "Tired, no energy", "tiredness|fatigue|exhausted|low energy|weakness all day|lethargic|always tired", { d_energy: "y" }, "d_mood d_int b_gate mf");
+  s("hopeless", "Hopeless about the future", "no hope|no future|nothing will get better|hopelessness|given up", { d_hope: "y" }, "d_mood d_int", "si");
+  s("guilt", "Feels worthless or guilty", "useless|worthless|guilt|guilty|blames self|burden on family|low self esteem|low confidence", { d_worth: "u" }, "d_mood d_int p_del", "si");
+  s("conc", "Can't concentrate or decide", "poor concentration|cant focus|mind goes blank|indecisive|attention problem", { d_conc: "y" }, "d_mood w_gate n_gate");
+  s("slow", "Slowed down, moves and talks slowly", "slow|slowness|moves slowly|speaks slowly", { d_psym: "u" }, "d_mood p_mot n_gate", "ne");
+  s("restless", "Restless, can't sit still", "pacing|fidgety|agitated|restlessness|moving around all the time", { d_psym: "u" }, "d_mood w_gate m_mood tx");
+  s("irritable", "Irritable or angry", "anger|gets angry|short tempered|irritability|shouting|snapping|bad temper|abusive|verbally abusive|abusing people|bad words|gussa|kopa", {}, "m_mood d_mood w_gate t_ev p_del s_use", "hv");
+  s("violent", "Hitting people or breaking things", "violence|aggressive|aggression|beats family|assaults|throws things|fighting", { hv: "u" }, "p_del p_hal m_mood n_gate s_use", "hv dl_att si");
+  s("swings", "Mood goes up and down", "mood swings|ups and downs|changing mood|mood changes", {}, "m_mood d_mood ch_2y", "si");
+  s("yearslow", "Low mood for years", "always sad|sad for years|long standing sadness|never happy", { ch_2y: "u", d_mood: "u" }, "ch_2y d_mood d_int m_mood", "si");
+  s("high", "Very happy, excited or irritable, not their usual self", "elated|elation|overjoyed|too happy|high mood|euphoric|over excited|mania", { m_mood: "y" }, "p_del d_mood s_use tx");
+  s("energy", "Too much energy, very active", "overactive|increased activity", { m_energy: "u", m_mood: "u" }, "m_mood p_del s_use tx");
+  s("talky", "Talking too much", "talks too much|cant be interrupted|talks fast|pressured speech|over talkative|talks nonstop", { m_talk: "u", m_mood: "u" }, "m_mood p_dis p_del s_use tx");
+  s("racing", "Thoughts racing", "racing thoughts|mind wont stop|too many thoughts|fast thoughts|overthinking", { m_ideas: "u" }, "w_gate m_mood oc_obs d_mood");
+  s("grand", "Big claims: special powers, wealth or status", "grandiose|grandiosity|says he is god|says she is god|great powers|very important person|big talk", { m_grand: "y", m_mood: "u", p_del: "u" }, "m_mood p_del");
+  s("spend", "Overspending or reckless behaviour", "spending too much|giving away money|reckless|risky behaviour|rash driving|taking loans and spending", { m_reck: "u", m_mood: "u" }, "m_mood p_del n_gate");
+  s("disinhib", "More sexual drive or overfamiliar with people", "hypersexual|increased sexual desire|too friendly|disinhibited", { m_drive: "u", m_mood: "u" }, "m_mood n_gate");
+  s("distract", "Easily distracted", "distractible|cant stay on one thing|jumps between tasks", { m_distr: "u" }, "m_mood w_gate d_mood");
+
+  /* suicide and safety */
+  s("die", "Wants to die, or feels life isn't worth living", "suicidal|suicidal thoughts|suicidal ideation|suicide|death wish|wants to end life|thinks of death|better off dead|kill myself|kill himself|kill herself|tired of life|feels like dying|ending my life|want to end it all|no reason to live|doesnt want to live|not want to live|never wake up|marna chahta|sayabeku|wish i was dead", { si: "y" }, "d_mood d_int p_hal t_ev", "si_plan si_att");
+  s("plan", "Has a suicide plan or the means ready", "suicide plan|bought poison|kept a rope|collected tablets|suicide note", { si: "y", si_plan: "y" }, "d_mood d_int p_hal", "si_att");
+  s("attempt", "Tried to end their life", "suicide attempt|attempted suicide|took poison|overdose|tried to hang|jumped|consumed tablets|drank pesticide|took many pills|ate too many tablets|took too many tablets|drank phenyl|swallowed bleach|poured kerosene|set herself on fire|set himself on fire|consumed poison", { si_att: "y", si: "u" }, "d_mood d_int p_hal t_ev s_use", "si si_plan dl_att");
+  s("selfharm", "Hurts themselves, such as cutting or burning", "self harm|self injury|cuts wrist|cutting|burns self|hits own head|nssi|wants to hurt himself|hurt herself|hurt himself|burnt himself|burnt herself|cut her hand|cut his hand|slashed wrist|cuts hand|scratches self", { si_att: "y", si: "u" }, "d_mood t_ev p_hal", "si si_plan");
+  s("harmother", "Wants to hurt someone", "homicidal|wants to kill someone|threatens family|threatening|revenge|carries a knife|wants to harm baby|wants to harm others|wants to hit someone", { hv: "y" }, "p_del p_hal m_mood s_use", "si");
+  s("abuse", "Being hit, hurt or threatened by someone", "domestic violence|abuse|beaten by husband|husband beats|in laws harass|dowry harassment|neglected|is being abused|abused by husband|husband threatens|beaten at home|threatened at home", { ab: "y" }, "t_ev d_mood", "si");
+
+  /* psychosis */
+  s("voices", "Hears voices", "hearing voices|voices|auditory hallucination|someone talking in the ear|hears things|commenting voices|commanding voices", { p_hal: "y" }, "p_del p_pas p_dis d_mood m_mood s_use", "hv si dl_att");
+  s("visions", "Sees things others don't", "visual hallucination|seeing things|sees people|sees ghosts|sees animals|sees dead people|sees shadows", { p_hal: "y" }, "n_gate p_del s_use mf", "dl_att wd");
+  s("feelsmell", "Feels or smells things others don't", "tactile hallucination|insects on skin|insects crawling|bad smell others cant smell|olfactory hallucination", { p_hal: "y" }, "p_del mf s_use", "dl_att wd");
+  s("mutter", "Talking or laughing to self", "talks to self|talks to himself|talks to herself|laughs alone|muttering|self talk|smiling to self|gesturing in the air", { p_hal: "u" }, "p_hal p_dis p_del", "si hv dl_att");
+  s("suspicious", "Suspicious, thinks people are against them", "paranoid|paranoia|suspicion|people want to harm|someone is following|poison in food|neighbours plotting|persecution|doubts everyone|doubts|shak|bhoot|thinks people are plotting", { p_del: "u" }, "p_del p_hal p_pas z_gate n_gate s_use", "hv");
+  s("reference", "TV, phone or strangers are sending messages about them", "delusion of reference|people talk about them|everyone is talking about me|special meaning|messages on tv|phone is hacked|camera watching", { p_del: "u" }, "p_del p_hal p_pas so_gate", "hv si");
+  s("jealous", "Sure the husband or wife is having an affair", "jealousy|infidelity|suspects wife|suspects husband|unfaithful|affair|othello|doubts wife|doubts husband|doubts his wife|doubts her husband|cheating|thinks wife is cheating|thinks husband is cheating", { p_del: "u" }, "p_del s_use n_gate oc_obs", "hv ab");
+  s("control", "Body controlled, or thoughts put in, taken out or broadcast", "thought insertion|thought withdrawal|thought broadcast|being controlled|passivity|people can read thoughts|made to do things|others know my thoughts", { p_pas: "y" }, "p_hal p_del p_dis", "hv si");
+  s("irrelevant", "Talks irrelevantly, hard to follow", "irrelevant talk|incoherent|disorganised speech|nonsense talk|loosening|word salad|rambling|not making sense", { p_dis: "u" }, "p_dis p_hal p_del m_mood n_gate", "dl_att");
+  s("strange", "Strange or purposeless behaviour", "odd behaviour|abnormal behaviour|bizarre|weird behaviour|collects garbage|undresses in public|inappropriate laughing|inappropriate behaviour", {}, "p_dis p_hal p_del m_mood n_gate mf", "dl_att");
+  s("mute", "Not talking or not moving", "mute|mutism|doesnt talk|not speaking|wont speak|stopped talking|silent|stupor|lies still|doesnt respond|staring", { p_mot: "u" }, "p_mot d_mood p_hal p_del mf tx", "ne ns dl_att si");
+  s("posture", "Odd postures or repeated odd movements", "posturing|catatonia|catatonic|stands in one position|strange movements|grimacing|repeats what others say|holds hands up", { p_mot: "u" }, "p_mot p_hal p_del mf tx", "ns ne dl_att");
+  s("withdrawn", "Stays alone, avoids everyone", "socially withdrawn|isolated|stays in the room|doesnt meet anyone|withdrawal from people|keeps to self|not mixing|lonely|loneliness", {}, "d_int d_mood p_del so_gate p_hal ag_gate", "si");
+  s("selfcare", "Not bathing or looking after themselves", "poor hygiene|poor self care|not bathing|dirty clothes|unkempt|doesnt change clothes|not brushing|smells bad|body odour", {}, "d_int p_del p_hal n_gate d_mood", "ne");
+  s("stopwork", "Stopped work or studies", "not going to work|not going to college|left job|dropped out|failing exams|cant work|sitting idle|not doing housework|cant study", {}, "d_mood d_int p_del p_hal so_gate s_use n_gate");
+  s("flat", "Shows little emotion, says very little", "flat affect|blunted|no emotion|emotionless|negative symptoms|no drive|no motivation", { p_neg: "u" }, "d_int p_del p_hal n_gate");
+  s("possessed", "Possessed, or a spirit comes on them", "possession|god comes on body|spirit|ghost entered|trance|devi|speaks in another voice", {}, "p_hal p_pas p_del t_ev m_mood mf", "hv dl_att", "Trance and possession trance disorder");
+  s("magic", "Says it's black magic or evil eye", "black magic|evil eye|witchcraft|someone did magic|taken to faith healer|curse|bhoot pret|kala jadu", { p_del: "u" }, "p_del p_hal d_mood b_gate", "hv");
+  s("oddalways", "Always been odd, aloof or eccentric", "eccentric|odd since childhood|aloof|loner|always strange|schizotypal", { z_gate: "u" }, "z_gate p_del so_gate", "", "Personality disorders and autism");
+  s("wander", "Wanders off or runs away from home", "wandering|leaves home|missing from home|roams|found on the road|running away", {}, "p_del p_hal n_gate m_mood", "dl_att si");
+
+  /* confusion and medical */
+  s("confused", "Confused, doesn't know the day or place", "confusion|disoriented|disorientation|delirium|doesnt recognise people|not in senses|not oriented|not recognising family|confused at night|altered behaviour since yesterday", { dl_att: "u" }, "mf s_use n_gate tx", "dl_att dl_fast wd ns");
+  s("drowsy", "Drowsy, hard to wake", "drowsiness|semi conscious|unconscious|very sleepy suddenly|not alert|altered sensorium", { dl_att: "u" }, "mf s_use tx", "dl_att dl_fast ns si_att wd");
+  s("fever", "Fever", "temperature|infection|high fever|chills", { mf: ["fever"] }, "mf mc", "dl_att ns");
+  s("stiff", "Stiff muscles or body", "stiffness|rigid|rigidity|body is tight|jaw tight|neck stiff", {}, "tx p_mot w_gate mf", "ns dl_att");
+  s("fits", "Fits or blackouts", "seizure|seizures|epilepsy|convulsion|fainting|loss of consciousness|falls unconscious|jerks|jerking|mirgi", { mf: ["epi"] }, "mf mc s_use", "dl_att wd", "Dissociative seizures (doctors rule out epilepsy first)");
+  s("headinjury", "Head injury", "hit on the head|fell on head|accident head injury|concussion|brain injury", { mf: ["head"] }, "mf mc n_gate", "dl_att");
+  s("pregnant", "Pregnant, or delivered in the last 6 weeks", "pregnancy|postpartum|after delivery|new baby|within 6 weeks of delivery", { mf: ["preg"] }, "d_mood p_del p_hal m_mood oc_obs", "si hv");
+  s("medchange", "Started, stopped or changed a medicine", "new tablet|stopped medicines|stopped tablets|steroid|side effects|non compliance|not taking medicines", { mf: ["drug"] }, "tx s_time p_del m_mood", "wd ns");
+
+  s("longill", "Thyroid, diabetes, BP or another long illness", "thyroid|diabetes|sugar|high bp|low bp|blood pressure|cancer|tb|hiv|heart disease|kidney problem|stroke", {}, "mf mc tx");
+
+  /* anxiety */
+  s("worry", "Worries a lot", "worry|worrying|tension|thinks too much|overthinks|always worried|anxious|anxiety|chinta|bhaya", { w_gate: "u" }, "w_gate d_mood pa_gate oc_obs s_use");
+  s("tense", "Tense, nervous or on edge", "nervous|nervousness|tense|on edge|cant relax|uneasy|jittery", { w_gate: "u" }, "w_gate pa_gate d_mood s_use");
+  s("panic", "Sudden attacks of fear with a racing heart", "panic attack|panic|sudden fear|heart attack feeling|ghabrahat attack|feels heart will stop", { pa_gate: "y" }, "ag_gate hy_gate t_ev mf s_use", "si");
+  s("palp", "Palpitations, sweating or trembling", "heart racing|heart beating fast|palpitation|sweating|trembling|shaking hands|tremor|shivering|ghabrahat", {}, "pa_gate w_gate mf s_use", "wd");
+  s("breath", "Breathless or chest pain", "breathlessness|cant breathe|chest pain|suffocation|chest tightness", { mf: ["card"] }, "pa_gate b_gate w_gate mf");
+  s("goingout", "Afraid of buses, crowds or going out alone", "fear of going out|afraid of crowds|fear of travelling|afraid to leave home|agoraphobia|wont go out alone|cant be alone", { ag_gate: "u" }, "ag_gate pa_gate p_del so_gate");
+  s("social", "Afraid of meeting people or speaking in front of others", "shy|stage fear|fear of speaking|social anxiety|afraid people will judge|afraid of functions", { so_gate: "y" }, "p_del d_mood bd_gate");
+  s("specific", "Strong fear of one thing, such as heights, dogs or blood", "phobia|fear of heights|fear of animals|fear of injections|fear of blood|claustrophobia|fear of closed spaces|fear of dark", { sp_gate: "y" }, "pa_gate ag_gate oc_obs");
+  s("apart", "Afraid when away from someone close", "separation anxiety|cant stay without mother|cant stay without husband", { se_gate: "y" }, "ag_gate pa_gate");
+
+  /* obsessive-compulsive and related */
+  s("obsess", "Unwanted thoughts that keep coming back", "bad thoughts|intrusive thoughts|obsession|obsessions|repeated thoughts|dirty thoughts|blasphemous thoughts|unwanted images|unwanted doubts", { oc_obs: "y" }, "oc_comp d_mood t_ev", "si");
+  s("wash", "Washing or cleaning again and again", "washes hands|hand washing|cleaning|contamination|dirt|long baths|ocd", { oc_comp: "u" }, "oc_comp oc_obs");
+  s("check", "Checking, counting, arranging or repeating things", "checks locks|checking|counting|arranging|symmetry|repeats actions|rituals|compulsion|compulsions|asks again and again", { oc_comp: "u" }, "oc_comp oc_obs");
+  s("looks", "Very troubled about how they look", "ugly|appearance|nose is crooked|face is ugly|body image|mirror checking|dysmorphia|hair loss worry", { bd_gate: "y" }, "so_gate d_mood p_del", "si");
+  s("smell", "Sure they give off a bad smell", "body smell|thinks they smell|thinks breath smells", { or_gate: "y" }, "so_gate p_del");
+  s("illness", "Afraid of having a serious disease", "health anxiety|hypochondriac|fear of cancer|fear of hiv|fear of heart attack|thinks they have cancer", { hy_gate: "y" }, "b_gate pa_gate p_del w_gate");
+  s("hoard", "Can't throw things away, the house is full", "hoarding|collects things|clutter|keeps old things", { ho_gate: "u" }, "ho_gate oc_obs n_gate p_del");
+  s("hairpull", "Pulls out own hair", "hair pulling|trichotillomania|plucks hair", { ha_gate: "y" }, "sk_gate oc_obs");
+  s("skinpick", "Picks own skin", "skin picking|picks scabs|picks pimples|excoriation", { sk_gate: "y" }, "ha_gate oc_obs p_hal");
+
+  /* stress, trauma, loss */
+  s("trauma", "After an accident, assault or other terrifying event", "trauma|rape|sexual assault|accident|disaster|witnessed death|war|ptsd|sexual abuse|childhood sexual abuse|molested|sexually abused|robbery", { t_ev: ["threat"] }, "t_re t_av t_thr d_mood pa_gate", "si ab");
+  s("loss", "Someone close died", "death in family|father died|mother died|husband died|wife died|child died|bereavement|grief|loss of loved one|cant accept the death", { t_ev: ["loss"] }, "g_long d_mood d_int g_pain", "si");
+  s("stress", "Stress at home, work or studies", "family problems|marriage problems|fights at home|job stress|exam stress|debt|money problems|breakup|love failure|divorce|harassment at work|loan|loans", { t_ev: ["stress"] }, "a_pre d_mood w_gate", "si ab");
+  s("flashback", "Relives a bad event, flashbacks", "flashback|flashbacks|keeps seeing the accident|memories of the event|reliving", { t_re: "u" }, "t_ev t_re t_av t_thr", "si");
+  s("jumpy", "Jumpy, always on guard", "startles|startle|hypervigilant|on guard|scared of sounds", { t_thr: "u" }, "t_ev t_thr w_gate p_del");
+  s("avoidrem", "Avoids places or people that bring back a bad event", "avoids reminders|wont go near the place|avoids talking about it", { t_av: "u" }, "t_ev t_av");
+  s("longing", "Can't stop longing for the person who died", "yearning|misses dead husband|misses dead mother|thinks of the dead person", { t_ev: ["loss"], g_long: "y" }, "g_pain d_mood", "si");
+
+  /* body */
+  s("pain", "Body pain", "aches|back pain|joint pain|pain all over|leg pain|body ache|muscle pain", { b_gate: "y" }, "d_mood d_int w_gate mf");
+  s("headache", "Headache or heaviness in the head", "head pain|migraine|heavy head|head burning|sar dard|tale novu", { b_gate: "y" }, "d_mood w_gate mf");
+  s("gas", "Gas, burning or stomach trouble", "gastric|acidity|stomach pain|burning sensation|bloating|loose motion|nausea|vomiting|ibs|constipation", { b_gate: "y" }, "w_gate d_mood hy_gate mf");
+  s("weak", "Body weakness or dizziness", "weakness|giddiness|dizzy|dizziness|feels weak|vertigo|kamzori|chakkar|sustu", { b_gate: "y" }, "d_mood d_int w_gate mf");
+  s("doctors", "Many doctors, tests are normal", "normal reports|doctor shopping|all tests normal|repeated scans|no cause found", { b_gate: "u" }, "b_gate hy_gate d_mood p_del");
+  s("numb", "Numbness, paralysis, or loss of voice or sight", "cant move the arm|cant move the leg|lost voice|conversion|paralysed|tingling|vision loss|cant walk", { mf: ["neuro"] }, "mf mc t_ev b_gate", "", "Dissociative neurological symptom disorder (doctors rule out a medical cause first)");
+
+  /* substances */
+  s("alcohol", "Drinking alcohol", "drinks|drinking|alcoholic|alcohol|daily drinking|drunk|liquor|beer|whisky|alcohol abuse|sharab|daru", { s_use: ["alc"] }, "s_prob s_time d_mood p_hal", "wd si");
+  s("tobacco", "Smoking or chewing tobacco", "cigarette|cigarettes|smoking|bidi|gutkha|vape|nicotine|pan masala|tobacco", { s_use: ["nic"] }, "s_prob s_use");
+  s("cannabis", "Using cannabis", "ganja|weed|bhang|charas|marijuana|cannabis|smokes up", { s_use: ["can"] }, "s_time s_prob p_del p_hal m_mood");
+  s("tablets", "Taking sleeping or anxiety tablets", "alprazolam|clonazepam|sleeping pills|sleeping tablets|benzodiazepine|sedatives|nitrazepam", { s_use: ["sed"] }, "s_prob s_time w_gate", "wd si");
+  s("opioid", "Using heroin, tramadol or codeine syrup", "brown sugar|heroin|opioid|tramadol|cough syrup|injecting drugs|tapentadol|smack", { s_use: ["opi"] }, "s_prob s_time d_mood", "si dl_att");
+  s("glue", "Sniffing glue, petrol or whitener", "inhalant|inhalants|whitener|petrol sniffing", { s_use: ["inh"] }, "s_prob s_time p_hal", "dl_att");
+  s("otherdrug", "Using other drugs", "mdma|cocaine|lsd|drugs|drug use|party drugs|crystal meth|amphetamine|ketamine|addiction|drug abuse", {}, "s_use s_prob s_time", "si dl_att");
+  s("shakes", "Shaking, sweating or fits after stopping drink or tablets", "withdrawal|withdrawal symptoms|shaky without drink|hands shake in the morning|stopped drinking|delirium tremens|stopped alcohol|quit alcohol|fits after stopping alcohol", { wd: "u" }, "s_use s_prob s_wd mf", "wd dl_att");
+
+  /* memory and thinking */
+  s("forget", "Forgetful, repeats questions", "memory loss|forgets|forgetfulness|poor memory|memory problem|dementia|repeats the same thing", { n_gate: "u" }, "n_fun d_mood mf n_gate s_use tx", "dl_att");
+  s("lost", "Gets lost in familiar places", "loses the way|cant find the way home|lost on the way", { n_gate: "u" }, "n_fun n_vas d_mood n_gate", "dl_att");
+  s("tasks", "Can't manage money, cooking or medicines as before", "mistakes with money|cant cook|cant handle money|needs help daily|cant dress", { n_gate: "u", n_fun: "u" }, "n_gate n_fun d_mood p_del", "dl_att");
+  s("wordfind", "Can't find the right words", "word finding|forgets names|cant name things|language problem|aphasia", { n_gate: "u" }, "n_gate mf n_fir", "dl_att");
+  s("personality", "Personality has changed: rude, careless or doesn't care", "personality change|became rude|apathy|careless|not the same person|childish behaviour", { n_gate: "u" }, "n_gate m_mood p_del d_int mf s_use", "dl_att");
+  s("shuffle", "Slow, stiff or shuffling walk, or falls", "falls|parkinson|parkinsons|walking difficulty|unsteady|loses balance|shuffling|falling down", { mf: ["neuro"] }, "n_gate tx mf", "dl_att ns");
+
+  /* real complaints this version has no rules for: it says so instead of staying silent */
+  s("purge", "Strict dieting, or makes themselves vomit", "anorexia|bulimia|vomits after eating|fear of getting fat|starving self|laxatives|binge eating|binges|eating disorder", {}, "d_mood bd_gate oc_obs", "ne si", "Eating disorders");
+  s("blank", "Blank spells or gaps in memory", "blank spells|amnesia|cant remember what happened|dissociation|loses time|identity change|multiple personality", {}, "mf t_ev n_gate s_use", "dl_att", "Dissociative disorders");
+  s("unreal", "Feels unreal or cut off from everything", "depersonalisation|derealisation|depersonalization|derealization|like a dream|detached|numb inside", {}, "pa_gate t_ev d_mood p_hal", "", "Depersonalisation-derealisation disorder");
+  s("unstable", "Stormy relationships, sudden anger, feels empty", "borderline|unstable relationships|fear of being left|impulsive|emptiness|personality disorder", {}, "t_ev m_mood d_mood", "si si_att", "Personality disorders");
+  s("dhat", "Weakness blamed on passing semen", "dhat|semen loss|nightfall|white discharge|passing semen|masturbation guilt", { b_gate: "y" }, "d_mood w_gate hy_gate", "", "Dhat presentations");
+  s("sexual", "Sexual problems", "erection problem|erectile dysfunction|premature ejaculation|low sexual desire|pain during sex|impotence", {}, "d_int d_mood w_gate mf tx", "", "Sexual dysfunctions");
+  s("gambling", "Can't stop gambling, betting or gaming", "gambling|rummy|online betting|cricket betting|gaming|mobile addiction|video games|phone addiction", {}, "m_mood d_mood s_use", "si", "Gambling and gaming disorders");
+  s("impulse", "Can't resist stealing, setting fires or sudden rages", "stealing|kleptomania|fire setting|explosive anger|rage attacks|impulse control", {}, "m_mood s_use d_mood", "hv", "Impulse control disorders");
+  s("adhd", "Inattentive or hyperactive since childhood", "adhd|always distracted|never sits still since childhood|careless mistakes", {}, "m_mood w_gate d_mood", "", "ADHD");
+  s("autism", "Social or learning difficulties since childhood", "autism|autistic|learning disability|slow learner|intellectual disability|low iq|delayed speech|tics", {}, "so_gate p_del", "", "Autism, intellectual disability, learning disorders and tics");
+  s("sleepodd", "Snoring, sleepwalking or falling asleep in the day", "snoring|sleep apnoea|sleepwalking|sleep talking|restless legs|acts out dreams|daytime sleepiness", {}, "d_mood n_gate mf", "", "Sleep disorders");
+
+  /* ---------- search: every main word typed must match, small words and small typing mistakes don't matter ---------- */
+  var WEAK = {}; "a an the is are was has have had to of in on at and or for with my his her their he she they i it that be been being very not no cant doesnt dont wont isnt patient says said feels feel feeling having getting keeps lot too so much really always since yesterday today family himself herself himsef from this these".split(" ").forEach(function (w) { WEAK[w] = 1; });
+  function norm(t) { return String(t || "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function near(a, b) {   // one letter wrong, missing or extra
+    if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+    for (var i = 0; i < a.length && a[i] === b[i];) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+  function hit(q, w) {
+    if (q === w) return 3; if (w.indexOf(q) === 0) return 2;
+    for (var n = 0; n < q.length && q[n] === w[n];) n++;
+    if (n >= 4 && n >= q.length - 3 && n >= w.length - 4) return 1.5;
+    return q.length > 3 && near(q, w) ? 1 : 0;
+  }
+  SX.forEach(function (x) { x.p = [x.t].concat(x.w).map(norm); });
+  var NONEG = ["die", "plan", "attempt", "selfharm", "harmother", "voices", "visions", "feelsmell", "control"];
+  function find(text) {
+    var q = norm(text), toks = q.split(" ").filter(Boolean), strong = toks.filter(function (w) { return !WEAK[w]; }); if (!q) return [];
+    if (!strong.length) strong = toks;
+    /* "not suicidal" or "denies voices" must not offer the opposite, unless those very words are listed */
+    var neg = /^(no|not|nil|denies|denied|never|without) /.test(q) && !/ (live|living|worth|wake|reason|future|hope) ?/.test(q);
+    var all = SX.filter(function (x) { return !(neg && NONEG.indexOf(x.k) >= 0 && x.p.indexOf(q) < 0); }).map(function (x, i) {
+      var top = 0, got = {};
+      x.p.forEach(function (p) {
+        var ws = p.split(" "), s = 0, m = 0, main = ws.filter(function (w) { return !WEAK[w]; }).length || 1; toks.forEach(function (t) { var b = Math.max.apply(null, ws.map(function (w) { return hit(t, w); })); if (b && !WEAK[t]) { got[t] = 1; m++; } s += WEAK[t] ? b / 6 : b; });
+        if (p === q) s += 8; else if (p.indexOf(q) === 0) s += 4; else if (m === strong.length) s += 2;
+        s += Math.min(1, m / main);
+        if (s > top) top = s;
+      });
+      return { x: x, s: top, i: i, n: strong.filter(function (t) { return got[t] || (WEAK[t] && top); }).length };
+    }), full = all.filter(function (r) { return r.n === strong.length; });
+    return (full.length ? full : all.filter(function (r) { return r.n > 0 && r.n >= strong.length / 3; })).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).slice(0, 6).map(function (r) { return r.x; });
+  }
+  function exact(text) { var q = norm(text); return q ? SX.filter(function (x) { return x.p[0] === q; })[0] || null : null; }
+  /* words typed freely that point to danger, so an unmatched entry still brings up the safety question */
+  function danger(text) {
+    var t = " " + norm(text) + " ", o = [];
+    if (/ (suicid\w*|die|dying|dead|death wish|kill\w*|hang(ing|ed|s)?|poison\w*|phenyl|bleach|kerosene|overdose\w*|jump(s|ed|ing)?|rope|pesticide|slash\w*|self ?harm\w*|not worth living|better off|end(ing)? it( all)?|(no reason|want|wants|wanting|wish|wishes) to live|never wake up|on fire) /.test(t) || / end(ing|s)? (my|his|her|their|the) (own )?life /.test(t) || / (cut|cuts|cutting|hurt|hurts|burn|burns|burnt|harm|harms) (my|him|her|them)sel(f|ves) | (cut|cuts|cutting|slit) (my|his|her|their|the) (hand|hands|wrist|wrists|arm|arms) /.test(t) || / (many|too many|all|full|bottle of|strip of) (the |of |sleeping )?(tablets|pills|medicines) /.test(t)) o.push("si");
+    if (/ (kill\w*|knife|weapon|attack\w*|beat\w*|hit(s|ting)?|threat\w*|murder\w*|violen\w*|harm\w*) /.test(t)) o.push("hv");
+    if (/ (confus\w*|drows\w*|disorient\w*|not oriented|sensorium|unconscious\w*|deliri\w*|fever\w*) /.test(t)) o.push("dl_att");
+    if (/ (abused|rape\w*|molest\w*|harass\w*|beaten|(beats|hits|threatens|hurts|slaps) (me|her|him|them)) /.test(t)) o.push("ab");
+    if (/ (stop\w*|quit\w*|left|without|withdraw\w*) .*(alcohol|drink\w*|liquor|tablets|alprazolam|sleeping pills) /.test(t) || / withdrawal /.test(t)) o.push("wd");
+    return o;
+  }
+  root.DXSX = { list: SX, by: by, find: find, exact: exact, danger: danger };
+})(typeof window === "undefined" ? globalThis : window);
