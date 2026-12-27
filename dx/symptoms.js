@@ -1,10 +1,11 @@
 /* ICD-11 Diagnosis: what a patient or family may say, for the box where symptoms are added as they come up.
    s(key, name, "other ways to say it", fills, "what to check next", "safety questions to ask now", not covered yet)
    fills: "y" only when the words said are the checklist answer itself, "u" when it only hints at it, so it still gets asked.
+   In "what to check next", ea:thin asks the ea question and hints at that one option.
    A list, e.g. t_ev: ["loss"], ticks that one option and leaves the others as not asked. Keys are saved in cases: never rename. */
 (function (root) {
   var SX = [], by = {};
-  function s(k, t, w, f, g, u, nc) { var o = { k: k, t: t, w: w.split("|"), f: f || {}, g: g ? g.split(" ") : [], s: u ? u.split(" ") : [], nc: nc, now: NOW[k] }; SX.push(o); by[k] = o; }
+  function s(k, t, w, f, g, u, nc) { var o = { k: k, t: t, w: w.split("|"), f: f || {}, g: g ? g.split(" ").map(function (q) { return q.split(":")[0]; }).filter(function (q, i, l) { return l.indexOf(q) === i; }) : [], h: g ? g.split(" ") : [], s: u ? u.split(" ") : [], nc: nc, now: NOW[k] }; SX.push(o); by[k] = o; }
 
   /* the body first: shown in red with the entry */
   var NOW = { breath: "Chest pain or breathlessness that is new, severe or happening now needs a doctor before anything else.", numb: "Sudden weakness, numbness, or loss of speech or sight can be a stroke. If it's new, get a doctor now.", attempt: "If they took or did something in the last few days, get a doctor now, even if they look fine.", drowsy: "Drowsy and hard to wake needs a doctor now.", fits: "A fit in the last few days, or more than one, needs a doctor today." };
@@ -18,7 +19,7 @@
   s("nightmare", "Nightmares", "bad dreams|scary dreams|wakes up screaming", {}, "t_re t_ev d_mood w_gate");
   s("noappetite", "Not eating well, poor appetite", "no appetite|loss of appetite|not hungry|eating less|not eating|bhook nahi", { d_app: "u" }, "d_mood d_int p_del", "ne");
   s("overeat", "Eating much more than before", "increased appetite|overeating|always hungry", { d_app: "y" }, "d_mood d_int");
-  s("weight", "Lost or gained weight", "weight loss|weight gain|clothes are loose|become thin", { d_app: "u" }, "d_mood d_int mf");
+  s("weight", "Lost or gained weight", "weight loss|weight gain|clothes are loose|become thin", { d_app: "u" }, "d_mood d_int ea:thin ea:few mf");
   s("stopfood", "Stopped eating or drinking", "refuses food|refusing to eat|refuses water|not drinking water|hasnt eaten for days|not eating at all|not eating anything", { d_app: "u", ne: "u" }, "d_mood p_del p_mot", "ne si");
 
   /* mood */
@@ -32,7 +33,7 @@
   s("slow", "Slowed down, moves and talks slowly", "slow|slowness|moves slowly|speaks slowly", { d_psym: "u" }, "d_mood p_mot n_gate", "ne");
   s("restless", "Restless, can't sit still", "pacing|fidgety|agitated|restlessness|moving around all the time", { d_psym: "u" }, "d_mood w_gate m_mood tx");
   s("irritable", "Irritable or angry", "anger|gets angry|short tempered|irritability|shouting|snapping|bad temper|abusive|verbally abusive|abusing people|bad words|gussa|kopa", {}, "m_mood d_mood w_gate t_ev p_del s_use", "hv");
-  s("violent", "Hitting people or breaking things", "violence|aggressive|aggression|beats family|assaults|throws things|fighting", { hv: "u" }, "p_del p_hal m_mood n_gate s_use", "hv dl_att si");
+  s("violent", "Hitting people or breaking things", "violence|aggressive|aggression|beats family|assaults|throws things|fighting", { hv: "u" }, "p_del p_hal m_mood n_gate s_use im:rag pd_gate", "hv dl_att si");
   s("swings", "Mood goes up and down", "mood swings|ups and downs|changing mood|mood changes", {}, "m_mood d_mood ch_2y", "si");
   s("yearslow", "Low mood for years", "always sad|sad for years|long standing sadness|never happy", { ch_2y: "u", d_mood: "u" }, "ch_2y d_mood d_int m_mood", "si");
   s("high", "Very happy, excited or irritable, not their usual self", "elated|elation|overjoyed|too happy|high mood|euphoric|over excited|mania", { m_mood: "y" }, "p_del d_mood s_use tx");
@@ -69,9 +70,10 @@
   s("selfcare", "Not bathing or looking after themselves", "poor hygiene|poor self care|not bathing|dirty clothes|unkempt|doesnt change clothes|not brushing|smells bad|body odour", {}, "d_int p_del p_hal n_gate d_mood", "ne");
   s("stopwork", "Stopped work or studies", "not going to work|not going to college|left job|dropped out|failing exams|cant work|sitting idle|not doing housework|cant study", {}, "d_mood d_int p_del p_hal so_gate s_use n_gate");
   s("flat", "Shows little emotion, says very little", "flat affect|blunted|no emotion|emotionless|negative symptoms|no drive|no motivation", { p_neg: "u" }, "d_int p_del p_hal n_gate");
-  s("possessed", "Possessed, or a spirit comes on them", "possession|god comes on body|spirit|ghost entered|trance|devi|speaks in another voice", {}, "p_hal p_pas p_del t_ev m_mood mf", "hv dl_att", "Trance and possession trance disorder");
+  s("possessed", "Possessed, or a spirit comes on them", "possession|god comes on body|spirit|ghost entered|devi|speaks in another voice|goddess comes", { di: ["pos"] }, "di p_hal p_pas p_del t_ev m_mood mf", "hv dl_att");
+  s("trance", "Goes into a trance, swaying or blank", "trance|in a trance|sways and doesnt respond", { di: ["tra"] }, "di mf t_ev p_mot", "dl_att");
   s("magic", "Says it's black magic or evil eye", "black magic|evil eye|witchcraft|someone did magic|taken to faith healer|curse|bhoot pret|kala jadu", { p_del: "u" }, "p_del p_hal d_mood b_gate", "hv");
-  s("oddalways", "Always been odd, aloof or eccentric", "eccentric|odd since childhood|aloof|loner|always strange|schizotypal", { z_gate: "u" }, "z_gate p_del so_gate", "", "Personality disorders and autism");
+  s("oddalways", "Always been odd, aloof or eccentric", "eccentric|odd since childhood|aloof|loner|always strange|schizotypal", { z_gate: "u", pd_gate: "u" }, "z_gate pd_gate p_del so_gate");
   s("wander", "Wanders off or runs away from home", "wandering|leaves home|missing from home|roams|found on the road|running away", {}, "p_del p_hal n_gate m_mood", "dl_att si");
 
   /* confusion and medical */
@@ -79,7 +81,8 @@
   s("drowsy", "Drowsy, hard to wake", "drowsiness|semi conscious|unconscious|very sleepy suddenly|not alert|altered sensorium", { dl_att: "u" }, "mf s_use tx", "dl_att dl_fast ns si_att wd");
   s("fever", "Fever", "temperature|infection|high fever|chills", { mf: ["fever"] }, "mf mc", "dl_att ns");
   s("stiff", "Stiff muscles or body", "stiffness|rigid|rigidity|body is tight|jaw tight|neck stiff", {}, "tx p_mot w_gate mf", "ns dl_att");
-  s("fits", "Fits or blackouts", "seizure|seizures|epilepsy|convulsion|fainting|loss of consciousness|falls unconscious|jerks|jerking|mirgi", { mf: ["epi"] }, "mf mc s_use", "dl_att wd", "Dissociative seizures (doctors rule out epilepsy first)");
+  s("fits", "Fits or blackouts", "seizure|seizures|epilepsy|convulsion|fainting|loss of consciousness|falls unconscious|jerks|jerking|mirgi", { mf: ["epi"] }, "mf mc s_use di:neu", "dl_att wd");
+  s("pnes", "Fits, but the tests are normal", "pseudoseizure|pseudoseizures|dissociative seizure|non epileptic seizure|psychogenic seizure|normal eeg|fits when upset", { di: ["neu"] }, "di t_ev mf pa_gate", "ab si");
   s("headinjury", "Head injury", "hit on the head|fell on head|accident head injury|concussion|brain injury", { mf: ["head"] }, "mf mc n_gate", "dl_att");
   s("pregnant", "Pregnant, or delivered in the last 6 weeks", "pregnancy|postpartum|after delivery|new baby|within 6 weeks of delivery", { mf: ["preg"] }, "d_mood p_del p_hal m_mood oc_obs", "si hv");
   s("medchange", "Started, stopped or changed a medicine", "new tablet|stopped medicines|stopped tablets|steroid|side effects|non compliance|not taking medicines", { mf: ["drug"] }, "tx s_time p_del m_mood", "wd ns");
@@ -90,7 +93,7 @@
   s("worry", "Worries a lot", "worry|worrying|tension|thinks too much|overthinks|always worried|anxious|anxiety|chinta|bhaya", { w_gate: "u" }, "w_gate d_mood pa_gate oc_obs s_use");
   s("tense", "Tense, nervous or on edge", "nervous|nervousness|tense|on edge|cant relax|uneasy|jittery", { w_gate: "u" }, "w_gate pa_gate d_mood s_use");
   s("panic", "Sudden attacks of fear with a racing heart", "panic attack|panic|sudden fear|heart attack feeling|ghabrahat attack|feels heart will stop", { pa_gate: "y" }, "ag_gate hy_gate t_ev mf s_use", "si");
-  s("palp", "Palpitations, sweating or trembling", "heart racing|heart beating fast|palpitation|sweating|trembling|shaking hands|tremor|shivering|ghabrahat", {}, "pa_gate w_gate mf s_use", "wd");
+  s("palp", "Palpitations, sweating or trembling", "heart racing|heart beating fast|palpitation|sweating|trembling|shaking hands|tremor|shivering|ghabrahat", {}, "pa_gate w_gate mf s_use di:neu", "wd");
   s("breath", "Breathless or chest pain", "breathlessness|cant breathe|chest pain|suffocation|chest tightness", { mf: ["card"] }, "pa_gate b_gate w_gate mf");
   s("goingout", "Afraid of buses, crowds or going out alone", "fear of going out|afraid of crowds|fear of travelling|afraid to leave home|agoraphobia|wont go out alone|cant be alone", { ag_gate: "u" }, "ag_gate pa_gate p_del so_gate");
   s("social", "Afraid of meeting people or speaking in front of others", "shy|stage fear|fear of speaking|social anxiety|afraid people will judge|afraid of functions", { so_gate: "y" }, "p_del d_mood bd_gate");
@@ -121,9 +124,9 @@
   s("pain", "Body pain", "aches|back pain|joint pain|pain all over|leg pain|body ache|muscle pain", { b_gate: "y" }, "d_mood d_int w_gate mf");
   s("headache", "Headache or heaviness in the head", "head pain|migraine|heavy head|head burning|sar dard|tale novu", { b_gate: "y" }, "d_mood w_gate mf");
   s("gas", "Gas, burning or stomach trouble", "gastric|acidity|stomach pain|burning sensation|bloating|loose motion|nausea|vomiting|ibs|constipation", { b_gate: "y" }, "w_gate d_mood hy_gate mf");
-  s("weak", "Body weakness or dizziness", "weakness|giddiness|dizzy|dizziness|feels weak|vertigo|kamzori|chakkar|sustu", { b_gate: "y" }, "d_mood d_int w_gate mf");
+  s("weak", "Body weakness or dizziness", "weakness|giddiness|dizzy|dizziness|feels weak|vertigo|kamzori|chakkar|sustu", { b_gate: "y" }, "d_mood d_int w_gate mf di:neu");
   s("doctors", "Many doctors, tests are normal", "normal reports|doctor shopping|all tests normal|repeated scans|no cause found", { b_gate: "u" }, "b_gate hy_gate d_mood p_del");
-  s("numb", "Numbness, paralysis, or loss of voice or sight", "cant move the arm|cant move the leg|lost voice|conversion|paralysed|tingling|vision loss|cant walk", { mf: ["neuro"] }, "mf mc t_ev b_gate", "", "Dissociative neurological symptom disorder (doctors rule out a medical cause first)");
+  s("numb", "Numbness, paralysis, or loss of voice or sight", "cant move the arm|cant move the leg|lost voice|conversion|paralysed|tingling|vision loss|cant walk", { mf: ["neuro"] }, "mf mc di:neu t_ev b_gate");
 
   /* substances */
   s("alcohol", "Drinking alcohol", "drinks|drinking|alcoholic|alcohol|daily drinking|drunk|liquor|beer|whisky|alcohol abuse|sharab|daru", { s_use: ["alc"] }, "s_prob s_time d_mood p_hal", "wd si");
@@ -143,15 +146,35 @@
   s("personality", "Personality has changed: rude, careless or doesn't care", "personality change|became rude|apathy|careless|not the same person|childish behaviour", { n_gate: "u" }, "n_gate m_mood p_del d_int mf s_use", "dl_att");
   s("shuffle", "Slow, stiff or shuffling walk, or falls", "falls|parkinson|parkinsons|walking difficulty|unsteady|loses balance|shuffling|falling down", { mf: ["neuro"] }, "n_gate tx mf", "dl_att ns");
 
-  /* real complaints this version has no rules for: it says so instead of staying silent */
-  s("purge", "Strict dieting, or makes themselves vomit", "anorexia|bulimia|vomits after eating|fear of getting fat|starving self|laxatives|binge eating|binges|eating disorder", {}, "d_mood bd_gate oc_obs", "ne si", "Eating disorders");
-  s("blank", "Blank spells or gaps in memory", "blank spells|amnesia|cant remember what happened|dissociation|loses time|identity change|multiple personality", {}, "mf t_ev n_gate s_use", "dl_att", "Dissociative disorders");
-  s("unreal", "Feels unreal or cut off from everything", "depersonalisation|derealisation|depersonalization|derealization|like a dream|detached|numb inside", {}, "pa_gate t_ev d_mood p_hal", "", "Depersonalisation-derealisation disorder");
-  s("unstable", "Stormy relationships, sudden anger, feels empty", "borderline|unstable relationships|fear of being left|impulsive|emptiness|personality disorder", {}, "t_ev m_mood d_mood", "si si_att", "Personality disorders");
+  /* eating, spells, personality, urges. A last value names what this version has no rules for, so it says so instead of staying silent */
+  s("purge", "Strict dieting, or makes themselves vomit", "anorexia|bulimia|vomits after eating|starving self|laxatives|eating disorder|dieting", {}, "ea:thin ea:binge an_low d_mood bd_gate", "ne si");
+  s("fearfat", "Afraid of getting fat, wants to be thinner", "fear of getting fat|thinks they are fat|wants to lose weight|fear of weight gain", { ea_pre: "u" }, "ea:thin ea:binge bd_gate d_mood", "ne si");
+  s("binge", "Eats a lot at once and can't stop", "binge eating|binges|binge|cant stop eating|eats in secret", { ea: ["binge"] }, "ea d_mood", "si");
+  s("fewfoods", "Eats only a few foods, or very little, but not to lose weight", "picky eater|fussy eater|afraid of choking|only eats a few things|refuses most foods", { ea: ["few"] }, "ea d_mood w_gate mf", "ne");
+  s("pica", "Eats mud, chalk or other things that aren't food", "eats mud|eats chalk|eats clay|eats paper|eats hair|eats raw rice|non food", { ea: ["pica"] }, "ea mf mc");
+  s("regurg", "Brings food back up and chews it again", "regurgitation|rumination syndrome|rechews food|spits out swallowed food", { ea: ["reg"] }, "ea mf mc");
+  s("blank", "Blank spells or gaps in memory", "blank spells|cant remember what happened|dissociation|loses time", {}, "di:amn di:tra mf t_ev n_gate s_use", "dl_att");
+  s("amnesia", "Can't remember part of their own life", "amnesia|forgot who they are|doesnt remember own name|lost memory after stress|fugue", { di: ["amn"] }, "di mf n_gate t_ev", "dl_att si");
+  s("identity", "Becomes a different person at times", "multiple personality|identity change|split personality|alters|two personalities", {}, "di:idn di:pos s_use t_ev p_hal m_mood mf", "si si_att");
+  s("unreal", "Feels unreal or cut off from everything", "depersonalisation|derealisation|depersonalization|derealization|like a dream|detached|numb inside|watching myself from outside", { di: ["unr"] }, "di pa_gate t_ev d_mood p_hal s_use");
+  s("unstable", "Stormy relationships, sudden anger, feels empty", "borderline|unstable relationships|fear of being left|impulsive|emptiness|personality disorder", { pd_gate: "u" }, "pd_gate t_ev m_mood d_mood", "si si_att");
+  s("alwaysso", "Always been difficult with people", "never gets along with anyone|difficult person since teens|manipulative|no remorse|breaks rules all the time|too perfectionist", { pd_gate: "y" }, "pd_gate m_mood s_use d_mood", "hv si");
   s("dhat", "Weakness blamed on passing semen", "dhat|semen loss|nightfall|white discharge|passing semen|masturbation guilt", { b_gate: "y" }, "d_mood w_gate hy_gate", "", "Dhat presentations");
   s("sexual", "Sexual problems", "erection problem|erectile dysfunction|premature ejaculation|low sexual desire|pain during sex|impotence", {}, "d_int d_mood w_gate mf tx", "", "Sexual dysfunctions");
-  s("gambling", "Can't stop gambling, betting or gaming", "gambling|rummy|online betting|cricket betting|gaming|mobile addiction|video games|phone addiction", {}, "m_mood d_mood s_use", "si", "Gambling and gaming disorders");
-  s("impulse", "Can't resist stealing, setting fires or sudden rages", "stealing|kleptomania|fire setting|explosive anger|rage attacks|impulse control", {}, "m_mood s_use d_mood", "hv", "Impulse control disorders");
+  s("gambling", "Can't stop gambling or betting", "gambling|rummy|online betting|cricket betting|betting apps|satta", { im: ["gam"] }, "im m_mood d_mood s_use", "si");
+  s("gaming", "Can't stop gaming", "gaming|video games|pubg|bgmi|mobile games|always playing games", { im: ["vid"] }, "im m_mood d_mood so_gate", "si");
+  s("phone", "On the phone all the time", "phone addiction|mobile addiction|internet addiction|social media all day|reels", {}, "im:vid im:gam d_mood so_gate", "si");
+  s("impulse", "Can't resist urges that harm them or others", "impulse control|poor impulse control|cant control urges", {}, "im m_mood s_use d_mood pd_gate", "hv");
+  s("steals", "Can't resist stealing", "stealing|kleptomania|shoplifting|steals things they dont need", { im: ["ste"] }, "im m_mood s_use");
+  s("fires", "Sets fires", "fire setting|pyromania|burns things", { im: ["fir"] }, "im p_del m_mood s_use", "hv");
+  s("rage", "Sudden rages, out of proportion", "explosive anger|rage attacks|rage|anger outbursts|loses temper over small things", { im: ["rag"] }, "im m_mood pd_gate s_use mf", "hv ab");
+  s("sexurge", "Can't control sexual behaviour or pornography", "porn addiction|sex addiction|compulsive sexual behaviour|pornography", { im: ["sex"] }, "im m_mood s_use oc_obs", "si");
+  s("sexoffend", "Sexual behaviour towards someone who didn't consent", "exposes himself|flashing|peeping|touches strangers|attracted to children|paraphilia", {}, "px im:sex m_mood n_gate", "hv");
+  s("fakes", "Staff suspect the illness is faked or self-caused", "faking illness|factitious|munchausen|malingering|making it up|pretending to be ill", {}, "il:self di:neu b_gate", "si");
+  s("carerfakes", "Staff suspect a carer is causing the illness", "munchausen by proxy|mother making child ill|carer giving wrong medicine", { il: ["other"] }, "il", "ab hv");
+  s("illworse", "Habits or feelings are making a medical illness worse", "poor diabetes control|not following treatment|skips diabetes medicines", {}, "il:med d_mood p_del mf mc");
+  s("wantsamp", "Wants to be disabled, or to lose a limb", "wants amputation|wants to be paralysed", { il: ["bid"] }, "il p_del bd_gate", "si si_att");
+  s("premens", "Low, irritable or tense before periods", "pms|premenstrual|pmdd|mood changes before periods|angry before periods", { pm_gate: "y" }, "pm_gate d_mood w_gate", "si");
   s("adhd", "Inattentive or hyperactive since childhood", "adhd|always distracted|never sits still since childhood|careless mistakes", {}, "m_mood w_gate d_mood", "", "ADHD");
   s("autism", "Social or learning difficulties since childhood", "autism|autistic|learning disability|slow learner|intellectual disability|low iq|delayed speech|tics", {}, "so_gate p_del", "", "Autism, intellectual disability, learning disorders and tics");
   s("sleepodd", "Snoring, sleepwalking or falling asleep in the day", "snoring|sleep apnoea|sleepwalking|sleep talking|restless legs|acts out dreams|daytime sleepiness", {}, "d_mood n_gate mf", "", "Sleep disorders");

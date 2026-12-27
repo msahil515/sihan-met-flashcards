@@ -31,6 +31,7 @@
   multi("mf", "Any of these in the history", [["epi", "Seizures or blackouts"], ["head", "Head injury"], ["neuro", "New headache, weakness, numbness, vision or gait change"], ["fever", "Recent fever or infection"], ["thy", "Weight, heat or cold, tremor or neck swelling (thyroid)"], ["nut", "Poor diet, strict vegan diet, tingling feet, anaemia (B12, folate)"], ["card", "Chest pain, breathlessness or irregular heartbeat"], ["preg", "Pregnant, or delivered within about 6 weeks"], ["drug", "Started or stopped a medicine recently, e.g. steroids"], ["hiv", "HIV, syphilis or another long-term illness"], ["none", "None of these"]]);
   one("mc", "Is a medical condition directly causing the symptoms?", [["n", "No, checked and nothing explains it"], ["y", "Yes, or strongly suspected"], ["u", "Not checked yet"]], { hint: "Needs the history, an examination and the doctor's tests, not only the interview." });
   var AR = [["psy", "Psychosis"], ["mood", "Low or high mood"], ["anx", "Anxiety or panic"], ["ocd", "Obsessions, rituals, hair pulling or skin picking"]];
+  AR.push(["per", "Long-standing personality problems"], ["eat", "Eating or weight"], ["dis", "Spells, memory gaps, separate selves or feeling unreal"], ["imp", "Urges they can't control, or rage"]);
   multi("mc_for", "Which symptoms does the medical condition explain?", AR.concat([["sub", "What looks like intoxication or withdrawal"], ["oth", "Something else"]]), { when: function (S) { return S.v("mc") === "y"; }, hint: "Only these are ruled out as a primary disorder. Anything that began before the illness still counts." });
   yn("mc_ev", "There is evidence from the history, examination or tests, and the timing fits", "", { when: function (S) { return S.v("mc") === "y"; }, hint: "The condition is known to cause this, and the symptoms follow its course." });
   multi("s_use", "Substances used in the past year", [["alc", "Alcohol"], ["nic", "Tobacco, bidi, gutkha, vape"], ["can", "Cannabis: ganja, bhang, charas"], ["opi", "Opioids: heroin, tramadol, codeine syrup"], ["sed", "Sleeping or anxiety tablets"], ["sti", "Amphetamines or similar"], ["coc", "Cocaine"], ["inh", "Glue, petrol, whitener"], ["hal", "LSD, mushrooms"], ["mdm", "MDMA (ecstasy)"], ["ket", "Ketamine or PCP"], ["syn", "Synthetic cannabinoids"], ["caf", "Very high caffeine"], ["med", "A medicine that can affect the mind, e.g. steroids"], ["none", "None"]], { ask: "Many people drink, smoke or take something to cope. What about you? Ask the family separately." });
@@ -81,6 +82,15 @@
   yn("b_gate", "Distressing body symptoms: pain, tiredness, gas, burning, weakness", "What body problems trouble you the most?");
   yn("n_gate", "Decline in memory or thinking", "Do they repeat questions, get lost, or make mistakes with money?", { hint: "Ask the family. The patient may not notice it." });
 
+  head("Personality, eating, spells and urges");
+  yn("pd_gate", "Years of trouble with how they see themselves, or with getting on with people", "What have they been like since their teens, when they were well?", { hint: "Also Yes if a medical illness, such as a head injury, has changed their personality. Their usual way of being, not only during an illness. Ask someone who has known them for years." });
+  multi("ea", "Trouble with eating or weight", [["thin", "Very low weight, or losing a lot, and wants to stay thin, or had anorexia before"], ["binge", "Eating binges they can't stop"], ["few", "Eats too little or too few foods, not because of weight"], ["pica", "Eats things that aren't food"], ["reg", "Brings swallowed food back up on purpose, to chew, swallow or spit out"], ["none", "None"]], { ask: "How do you feel about your weight? Do you ever feel you can't stop eating?" });
+  multi("di", "Spells or changes that doctors can't explain", [["neu", "Fits, weakness, numbness, tremor, dizziness, odd walking, or loss of voice, sight or hearing"], ["amn", "Can't recall important parts of their own life"], ["tra", "Goes into a trance: blank, swaying, repeating a few movements"], ["pos", "A spirit, deity or other being takes over"], ["idn", "Two or more separate selves"], ["unr", "Feels unreal or cut off, or the world does"], ["none", "None"]], { hint: "Fits and loss of function need a doctor's examination first." });
+  multi("im", "Something they can't control, again and again", [["gam", "Gambling or betting"], ["vid", "Gaming"], ["ste", "Stealing"], ["fir", "Setting fires"], ["sex", "Sexual behaviour, including pornography"], ["rag", "Outbursts of rage"], ["none", "None"]], { ask: "Is there anything you keep doing even though it's harming you?" });
+  multi("il", "Illness and the body", [["self", "May be faking or causing their own illness"], ["other", "May be faking or causing illness in someone else, such as their child"], ["med", "Feelings, habits or coping are making a medical illness worse"], ["bid", "Strong, lasting wish to be disabled, such as to lose a limb"], ["none", "None"]], { hint: "Usually from the notes or the ward, not from asking directly." });
+  yn("pm_gate", "Mood or body changes in the days before most periods", "Do you feel very different in the week before your periods?", { hint: "Only if they have periods. Ask in private." });
+  multi("px", "Unusual sexual arousal that involves others without consent, or troubles them", [["exh", "Exposing themselves to unsuspecting people"], ["voy", "Watching unsuspecting people undress or have sex"], ["ped", "Children before puberty"], ["sad", "Making a person suffer who hasn't consented"], ["fro", "Touching or rubbing against someone who hasn't consented"], ["oth", "Another pattern where the other can't or doesn't consent"], ["sol", "Alone or with a consenting adult, but distressing or dangerous"], ["none", "None"]], { hint: "Ask only if there's a reason to. Explain the limits of confidentiality first." });
+
   /* ---------- 5 details, only the areas that came up ---------- */
   var dep = function (S) { return S.any(["d_mood", "d_int"]); }, man = function (S) { return S.any(["m_mood", "m_prb"]); }, psy = function (S) { return S.any(["p_del", "p_hal", "p_pas", "p_dis"]); };
   page("dep", "Low mood in detail", "Think of the worst two weeks. ICD-11 needs at least 5 of 10 symptoms, one of them low mood or loss of interest.", function (S) { return dep(S) || S.any(["ch_2y"]); });
@@ -130,7 +140,7 @@
   yn("ch_imp", "It causes significant distress or affects daily life");
 
   page("psy", "Psychosis in detail", "ICD-11 needs at least 2 of 7 symptoms for schizophrenia, one of them a delusion, persistent hallucination, disorganised thinking or passivity.", psy);
-  multi("p_real", "Does something other than psychosis explain all of it?", [["cult", "Their family or community shares the belief or experience"], ["trau", "Happens only while reliving a trauma"], ["sleep", "Only while falling asleep or waking up"], ["own", "They know it's their own thought or imagination"], ["true", "It may be true: real threat or real persecution"], ["none", "No, or it explains only part of it"]], { hint: "If only some of it is explained, pick the last one and count the rest. Check with the family. Possession, evil eye or a faith healer's explanation isn't a delusion if the community shares it." });
+  multi("p_real", "Does something other than psychosis explain all of it?", [["cult", "Their family or community shares the belief or experience"], ["trau", "Happens only while reliving a trauma"], ["sleep", "Only while falling asleep or waking up"], ["tran", "Only during a trance, possession or a change of self"], ["eat", "Only about their weight, shape or food, in an eating disorder"], ["own", "They know it's their own thought or imagination"], ["true", "It may be true: real threat or real persecution"], ["none", "No, or it explains only part of it"]], { hint: "If only some of it is explained, pick the last one and count the rest. Check with the family. Possession, evil eye or a faith healer's explanation isn't a delusion if the community shares it." });
   one("p_halk", "What are the hallucinations like?", [["pers", "Persistent"], ["rel", "Only linked to the delusion's theme, e.g. feels insects in a belief of infestation"], ["brief", "Brief or now and then"], UN], { when: function (S) { return S.v("p_hal") === "y"; } });
   yn("p_neg", "Negative symptoms: flat affect, little speech, no drive, withdrawn, no pleasure", "", { hint: "Not if it's entirely due to depression, medicines or having nothing to do." });
   yn("p_beh", "Behaviour so disorganised that they can't get things done");
@@ -194,7 +204,7 @@
   yn("oc_int", "The thoughts feel intrusive and unwanted, or the acts feel forced by a thought, a rule or a need for it to be \"complete\"", "Do you try to stop it? What happens if you don't do it?", { when: oc });
   yn("oc_real", "The acts aren't realistically linked to what they fear, or are clearly excessive", "", { when: function (S) { return S.v("oc_comp") === "y"; } });
   yn("oc_bur", "Takes a lot of time (e.g. more than an hour a day), or causes significant distress or impairment", "", { when: oc });
-  one("oc_foc", "Is the content limited to one theme?", [["wide", "No, or it's a usual OCD theme: contamination, harm, order, sex, religion"], ["app", "Only appearance"], ["sme", "Only body smell"], ["ill", "Only having an illness"], ["pos", "Only possessions"], ["hs", "Only hair or skin"], UN], { when: oc });
+  one("oc_foc", "Is the content limited to one theme?", [["wide", "No, or it's a usual OCD theme: contamination, harm, order, sex, religion"], ["app", "Only appearance"], ["sme", "Only body smell"], ["ill", "Only having an illness"], ["eat", "Only weight, shape or food"], ["pos", "Only possessions"], ["hs", "Only hair or skin"], UN], { when: oc });
   yn("bd_sli", "Others can't see the flaw, or barely notice it", "", { when: g("bd_gate") });
   yn("bd_slf", "Very self-conscious about it, may feel people stare or talk", "", { when: g("bd_gate") });
   yn("bd_beh", "Checks, compares, hides or tries to fix it, or avoids people or mirrors", "", { when: g("bd_gate") });
@@ -279,6 +289,147 @@
   yn("n_rev", "Treatable causes checked: thyroid, vitamin B12, medicines, scan as the doctor advises");
   one("n_sev", "How much help do they need?", [["mild", "Mostly independent, some supervision"], ["mod", "Needs help outside home, and with dressing or hygiene"], ["sev", "Fully dependent for bathing, toilet and feeding"], UN], { when: function (S) { return S.v("n_fun") === "y"; } });
   multi("n_bp", "Behaviour problems that need treatment", [["0", "Delusions or hallucinations"], ["1", "Mood symptoms"], ["2", "Anxiety"], ["3", "Apathy"], ["4", "Agitation or aggression"], ["5", "Disinhibition"], ["6", "Wandering"], ["none", "None"]], { when: function (S) { return S.v("n_fun") === "y"; } });
+
+  function hs(q, k) { return function (S) { return [].concat(k).some(function (x) { return S.has(q, x) === true; }); }; }
+  function some(q) { return function (S) { return S.subs && (S.v(q) || []).some(function (k) { return k !== "none"; }); }; }
+
+  page("per", "Personality in detail", "Rate how they usually are, not how they are in a crisis or a mood episode. Ask an informant.", function (S) { return S.any(["pd_gate"]); });
+  multi("pd_core", "What has the lasting trouble been with?", [["self", "The self: identity, self-worth, accurate view of themselves, direction in life"], ["rel", "Relationships: closeness, seeing others' side, handling conflict"], ["none", "Neither"]]);
+  yn("pd_pat", "It shows in how they think, feel, show emotion or behave: rigid, or poorly controlled");
+  yn("pd_wide", "It shows across many situations and people, not only one relationship or role", "Is it the same at home, at work and with friends?");
+  yn("pd_2y", "It has gone on for years, such as 2 or more");
+  yn("pd_imp", "It causes substantial distress, or significant impairment");
+  yn("pd_else", "Another mental disorder explains it better", "", { hint: "Such as mood episodes, autism, ADHD, complex PTSD or a psychosis. Look at how they are when that is settled." });
+  yn("pd_norm", "It's normal for their age, or mainly explained by culture or social conditions", "", { hint: "Such as teenage identity doubts, or mistrust after real discrimination." });
+  one("pd_sev", "Severity", [["mild", "Mild: many relationships affected but some kept, some roles managed, usually no substantial harm to self or others"], ["mod", "Moderate: most relationships affected, marked impairment, sometimes harm to self or others"], ["sev", "Severe: nearly all relationships and areas of life affected, often harm to self or others"], UN], { hint: "WHO's levels, shortened. Ask about jobs lost, the longest friendship, self-harm and violence." });
+  multi("pd_tr", "Traits that stand out, as many as apply", [["0", "Negative affectivity: anxious, angry, ashamed or low out of proportion, easily upset, mistrustful"], ["1", "Detachment: keeps a distance, few friends, shows little emotion"], ["2", "Dissociality: self-centred, little empathy, uses or hurts others"], ["3", "Disinhibition: rash, easily distracted, irresponsible, reckless"], ["4", "Anankastia: perfectionist, rigid, controlling"], ["none", "None stands out"]]);
+  multi("pd_bp", "Borderline pattern: 5 or more of these 9", [["ab", "Frantic efforts to avoid being abandoned"], ["re", "Unstable, intense relationships: idealises, then devalues"], ["id", "Markedly unstable self-image"], ["im", "Acts rashly when very upset, in ways that could harm them"], ["sh", "Repeated self-harm or suicide attempts"], ["mo", "Intense mood shifts, lasting hours to a few days"], ["em", "Long-standing emptiness"], ["an", "Intense anger that is out of place or hard to control"], ["di", "Brief dissociation or psychotic-like experiences when very upset"], ["none", "None"]]);
+
+  var bin = hs("ea", "binge");
+  page("eat", "Eating in detail", "Only the kinds you marked. Weigh and measure them. Don't rely on the reported weight.", some("ea"));
+  one("an_low", "Body weight now", [["no", "Not low"], ["low", "Low: BMI from 14 to under 18.5"], ["dan", "Dangerously low: BMI under 14"], ["loss", "Lost weight fast, such as over 20% of body weight in 6 months, but BMI not under 18.5"], ["rec", "Healthy again after anorexia, for under a year or so"], UN], { when: hs("ea", ["thin", "binge"]), hint: "Under 18, use BMI for age: low is under the 5th percentile, dangerously low is under the 0.3rd. In a child, not gaining weight as expected also counts as low. If they had anorexia, but weight has been healthy for a year or more and they still binge and purge, pick Not low." });
+  yn("an_med", "An illness, or not having enough food, explains the low weight", "", { when: function (S) { return S.is("an_low", "low", "dan", "loss") === true; } });
+  yn("an_beh", "They keep the weight low on purpose: eating little, fasting, vomiting, laxatives, skipping insulin or hard exercise", "What do you eat in a day? What do you do to keep your weight down?", { when: function (S) { return S.is("an_low", "low", "dan", "loss") === true; }, hint: "Usually with an extreme fear of gaining weight, but they may deny it." });
+  yn("an_rec", "It isn't yet a full, lasting recovery", "", { when: function (S) { return S.v("an_low") === "rec"; }, hint: "Lasting recovery is a healthy weight and no weight-losing behaviour for a sustained time, such as a year after treatment ended." });
+  yn("ea_pre", "Preoccupied with weight or shape: it decides how they judge themselves, or they see a low weight as normal or too much", "How much does your weight affect how you feel about yourself?", { when: hs("ea", ["thin", "binge"]), hint: "If they deny it, look for repeated weighing, mirror checking, counting calories, or refusing to be weighed." });
+  one("an_typ", "Pattern", [["0", "Only restricting: little food, fasting or exercise"], ["1", "Binge eating or purging as well: vomiting, laxatives, diuretics or enemas"], UN], { when: function (S) { return S.is("an_low", "low", "dan", "loss") === true; } });
+  yn("be_ctl", "In a binge they lose control: can't stop or limit it, and eat much more or differently than usual", "Once you start, can you stop?", { when: bin, hint: "The amount may be normal and still count, if control is lost." });
+  one("be_fr", "How often are the binges?", [["3m", "Once a week or more, for 3 months or longer"], ["1s", "Several a week with significant distress, for 1 to 3 months"], ["1m", "Once a week or more, for 1 to 3 months"], ["lt", "Less often, or for less than a month"], UN], { when: bin });
+  one("be_co", "Do they make up for it: vomiting, laxatives, diuretics, fasting, skipping insulin or hard exercise?", [["reg", "Yes, once a week or more, for a month or longer"], ["few", "Only now and then"], ["no", "No"], UN], { ask: "What do you do after a binge?", when: bin });
+  yn("be_imp", "The bingeing causes marked distress or significant impairment", "", { when: bin });
+  yn("be_else", "A depressive or other mental disorder explains the overeating better", "", { when: bin });
+  multi("ar_res", "What has the limited eating led to?", [["wt", "Significant weight loss, or a child not growing as expected"], ["nut", "A nutritional deficiency"], ["sup", "Depends on supplements or tube feeding"], ["hea", "Physical health harmed in another way"], ["imp", "Significant impairment, such as avoiding meals with others"], ["none", "None"]], { when: hs("ea", "few") });
+  yn("ar_shape", "They limit food because of their weight or shape", "What puts you off the food? The taste, choking, or your weight?", { when: hs("ea", "few") });
+  yn("ar_else", "Something else explains it: no food available, fasting or food rules, an illness, a medicine or another mental disorder", "", { when: hs("ea", "few") });
+  yn("pi_reg", "They eat non-food things regularly, such as mud, chalk, paper or raw starch in large amounts", "", { when: hs("ea", "pica") });
+  yn("pi_sev", "It has harmed or could harm their health, or affects daily life, enough to need clinical attention", "", { when: hs("ea", "pica"), hint: "Eating clay, or craving chalk in pregnancy, isn't a disorder unless it reaches this point." });
+  yn("pi_age", "They are old enough, in age and understanding, to tell food from non-food (about 2 years)", "", { when: hs("ea", "pica") });
+  yn("pi_med", "A medical condition, such as iron deficiency, explains it", "", { when: hs("ea", "pica"), hint: "Pica only if it carries on after the deficiency is corrected." });
+  yn("rg_int", "It is brought up on purpose, then chewed again, swallowed or spat out, not vomited", "", { when: hs("ea", "reg") });
+  yn("rg_fr", "Several times a week or more, for at least several weeks", "", { when: hs("ea", "reg") });
+  yn("rg_age", "Developmental age is 2 years or more", "", { when: hs("ea", "reg") });
+  yn("rg_med", "A medical condition explains it, such as a narrowed food pipe or anything causing nausea or vomiting", "", { when: hs("ea", "reg") });
+
+  var tp = hs("di", ["tra", "pos"]);
+  page("dis", "Spells and dissociation in detail", "Only the kinds you marked. A medical cause has to be looked for first.", some("di"));
+  multi("dn_ty", "Which symptoms?", [["0", "Sight"], ["1", "Hearing"], ["2", "Vertigo or dizziness"], ["3", "Other sensation: numbness, tingling, burning, pain"], ["4", "Fits (non-epileptic seizures)"], ["5", "Speech or voice"], ["6", "Weakness or paralysis"], ["7", "Walking"], ["8", "Movement: tremor, jerks, spasm, stiffness"], ["9", "Memory, language or thinking, not consistent"], ["Y", "Another symptom of this kind"], ["none", "None"]], { when: hs("di", "neu") });
+  yn("dn_inv", "It isn't done on purpose", "", { when: hs("di", "neu"), hint: "No evidence that it is faked or caused by them." });
+  yn("dn_ex", "A doctor has examined them, and the findings don't fit a disease of the nervous system or another illness", "", { when: hs("di", "neu"), hint: "For fits, an EEG during an episode is best. People with epilepsy can have both kinds." });
+  yn("dn_hr", "The symptoms have lasted at least several hours", "", { when: hs("di", "neu"), hint: "WHO's words are \"lasting at least several hours\". It doesn't say how to count repeated short fits, so that is your judgement." });
+  yn("dn_on", "These symptoms happen only in a trance or identity change, while falling asleep or waking, or as part of a sleep disorder, psychosis, PTSD or another mental disorder", "", { when: hs("di", "neu") });
+  yn("dn_imp", "These symptoms cause significant impairment", "", { when: hs("di", "neu") });
+  yn("da_ev", "They can't recall important personal memories, usually of something recent and stressful, far beyond ordinary forgetting", "Is there any part of your life you can't remember at all?", { when: hs("di", "amn") });
+  one("da_fu", "Did they lose their sense of who they are and travel away from home, for days or weeks?", [["0", "Yes (fugue)"], ["1", "No"], UN], { when: hs("di", "amn") });
+  yn("da_on", "It happens only in a trance or identity change, or PTSD, dementia or another mental disorder explains it", "", { when: hs("di", "amn") });
+  yn("da_imp", "The memory loss causes significant impairment", "", { when: hs("di", "amn") });
+  yn("tr_st", "In the spell, their state of consciousness is clearly altered", "Afterwards, how much do they remember?", { when: tp });
+  yn("tr_los", "In the spell, they lose their usual sense of who they are", "", { when: function (S) { return tp(S) && S.v("po_id") !== "y"; } });
+  yn("po_id", "A spirit, deity or other outside being takes the place of their usual self", "Who is speaking then? What does it ask for?", { when: tp });
+  yn("po_ctl", "What they do in it feels controlled by that being", "", { when: function (S) { return tp(S) && S.v("po_id") === "y"; } });
+  yn("tr_nar", "They notice little around them, or fix on one thing", "", { when: function (S) { return tp(S) && S.v("po_id") !== "y"; } });
+  yn("tr_rep", "Movement, posture and speech shrink to a few repeated ones, which feel out of their control", "", { when: function (S) { return tp(S) && S.v("po_id") !== "y"; } });
+  yn("tr_rec", "The spells keep happening, or one lasted at least several days", "", { when: tp });
+  yn("tr_unw", "They are unwanted, and not accepted as part of a religious or cultural practice", "Does it happen outside worship too? Do they want it to happen?", { when: tp });
+  yn("tr_ex", "They come only with exhaustion, falling asleep or waking, a sleep disorder, delirium, or while reliving a trauma", "", { when: tp });
+  yn("tr_imp", "The spells cause significant distress or impairment", "", { when: tp });
+  yn("id_st", "Two or more distinct personality states, each with its own way of feeling, thinking and relating", "Do you ever find you've done things you don't remember, as if you were someone else?", { when: hs("di", "idn"), hint: "If the other self is only a spirit, deity or outside being, answer No. That is possession trance." });
+  yn("id_ag", "Clear breaks in the sense of self and of being in control of what they do", "", { when: hs("di", "idn") });
+  one("id_ctl", "Who is in charge?", [["did", "At least two of them repeatedly take over daily life or behaviour"], ["par", "One runs daily life. The others push in, and take over only rarely and briefly"], UN], { when: hs("di", "idn") });
+  yn("id_int", "The others push in as thoughts, feelings, voices, sensations or movements, and this interferes and is usually unwanted", "", { when: function (S) { return S.v("id_ctl") === "par"; } });
+  yn("id_else", "Psychosis or another mental disorder explains it better", "", { when: hs("di", "idn") });
+  yn("id_imp", "The separate selves cause significant impairment", "", { when: hs("di", "idn") });
+  yn("dp_rec", "Feeling unreal or detached is persistent or keeps coming back", "Is it as if you're watching yourself, or the world is behind glass?", { when: hs("di", "unr") });
+  yn("dp_rt", "They know it only feels that way", "", { when: hs("di", "unr"), hint: "The words \"as if\" are a good sign. There is no delusion about it." });
+  yn("dp_on", "It happens only during panic, low mood, reliving a trauma, psychosis or another mental disorder", "", { when: hs("di", "unr") });
+  yn("dp_imp", "The unreal feeling causes significant distress or impairment", "", { when: hs("di", "unr") });
+
+  page("imp", "Urges and control in detail", "Only the kinds you marked.", some("im"));
+  [["gb", "gam", "gambling", "Gambling"], ["gm", "vid", "gaming", "Gaming"]].forEach(function (x) {
+    var w = hs("im", x[1]);
+    yn(x[0] + "_ctl", "Can't control the " + x[2] + ": when, how often, how long, how much, or stopping", "", { when: w });
+    yn(x[0] + "_pri", x[3] + " comes before other interests and daily activities", "", { when: w });
+    yn(x[0] + "_neg", x[3] + " goes on or grows despite harm: " + (x[0] === "gb" ? "money lost, conflict at home, poor health" : "conflict at home, poor marks or work, poor health"), "", { when: w });
+    one(x[0] + "_dur", "How long has the " + x[2] + " been like this?", [["12", "About 12 months or more"], ["6", "About 6 to 12 months, and it is severe"], ["lt", "Shorter, or 6 to 12 months and not severe"], UN], { when: w, hint: "It can be continuous, or come in spells." });
+    yn(x[0] + "_imp", "The " + x[2] + " causes significant distress or impairment", "", { when: w });
+    yn(x[0] + "_on", "The " + x[2] + " happens only during a high mood, or a substance, a medicine or another mental disorder explains it", "", { when: w, hint: "Some Parkinson's medicines, such as pramipexole, can start it." });
+    one(x[0] + "_md", "Mostly online or offline?", [["on", "Online"], ["off", "Offline"], UN], { when: w });
+  });
+  yn("kl_rec", "Again and again, can't resist a strong urge to steal", "", { when: hs("im", "ste") });
+  yn("kl_mot", "There's no clear motive: not for use, money, need, anger or revenge", "What do you do with the things you take?", { when: hs("im", "ste") });
+  yn("kl_ten", "Tension or excitement builds up just before stealing", "", { when: hs("im", "ste") });
+  yn("kl_rel", "Pleasure, excitement or relief during and just after stealing", "", { when: hs("im", "ste") });
+  yn("kl_on", "Intellectual disability, a high mood, intoxication, a medicine or another mental disorder explains the stealing", "", { when: hs("im", "ste") });
+  yn("py_rec", "Has set, or tried to set, several fires because they couldn't resist the urge", "", { when: hs("im", "fir") });
+  yn("py_mot", "There's no clear motive: not money, revenge, politics, sabotage or attention", "", { when: hs("im", "fir") });
+  yn("py_fas", "Lasting fascination with fire and things to do with it", "", { when: hs("im", "fir") });
+  yn("py_ten", "Tension or excitement builds up just before setting a fire", "", { when: hs("im", "fir") });
+  yn("py_rel", "Pleasure, excitement or relief during and just after, and while watching the results", "", { when: hs("im", "fir") });
+  yn("py_on", "Intellectual disability, a high mood, intoxication, a medicine or another mental disorder explains the fires", "", { when: hs("im", "fir") });
+  yn("cs_ctl", "A lasting pattern of not being able to control strong sexual urges, so the behaviour keeps repeating", "", { when: hs("im", "sex") });
+  multi("cs_sx", "Which of these?", [["foc", "It is the centre of their life, and they neglect health, care or other activities"], ["try", "Many failed attempts to control or cut down"], ["neg", "Goes on despite harm to marriage, money, health or the law"], ["sat", "Goes on even with little or no satisfaction"], ["none", "None"]], { when: hs("im", "sex") });
+  yn("cs_6m", "Over an extended time, such as 6 months or more", "", { when: hs("im", "sex") });
+  one("cs_imp", "Does the sexual behaviour cause marked distress or significant impairment?", [["y", "Yes"], ["mor", "Only guilt or disapproval about sex, by them or others"], ["n", "No"], UN], { when: hs("im", "sex") });
+  yn("cs_on", "A high mood, another mental disorder, an illness, a substance or a medicine explains the sexual behaviour", "", { when: hs("im", "sex") });
+  yn("ie_rec", "Repeated, short, explosive outbursts: shouting and verbal attacks, or physical aggression", "", { when: hs("im", "rag"), hint: "One or two are never enough, however severe." });
+  yn("ie_out", "Far out of proportion to what set them off, and beyond what's normal for their age", "", { when: hs("im", "rag") });
+  yn("ie_pla", "They are impulsive, not planned or used to get something", "", { when: hs("im", "rag") });
+  yn("ie_dur", "They happen regularly over an extended time, such as 3 months or more", "", { when: hs("im", "rag"), hint: "WHO's examples: two or more a week if only verbal or minor, or several over a year if someone is assaulted." });
+  yn("ie_imp", "The outbursts cause them significant distress, or significant impairment", "", { when: hs("im", "rag") });
+  yn("ie_on", "Another mental or childhood disorder, or a brain disease, explains the outbursts", "", { when: hs("im", "rag"), hint: "Such as a mood episode, psychosis, autism, ADHD, conduct problems, dementia or delirium." });
+
+  page("ill", "Illness and the body in detail", "Keep any suspicion out of the open notes until a senior has looked at it.", some("il"));
+  [["fa", "self", "their own illness", "Presents themselves as ill, injured or impaired, or seeks treatment for it"], ["fo", "other", "the other person's illness", "Presents the other person as ill, injured or impaired, or seeks treatment for them"]].forEach(function (x) {
+    var w = hs("il", x[1]);
+    yn(x[0] + "_dec", "There is evidence that they faked, falsified or caused " + x[2] + ", with deception", "", { when: w, hint: "Evidence, such as altered samples or records, not only odd or changing symptoms. It can be added on top of a real illness." });
+    yn(x[0] + "_pre", x[3], "", { when: w });
+    one(x[0] + "_rew", "Is there an obvious outside gain?", [["no", "No, or it doesn't explain all of it"], ["only", "Yes, and that is the only reason: money, leave, drugs, avoiding court or duty"], UN], { when: w });
+    yn(x[0] + "_on", "Psychosis or another mental disorder explains it better", "", { when: w });
+  });
+  multi("pf_ty", "What is making the medical illness worse?", [["0", "A mental disorder, such as depression with skipped insulin"], ["1", "Psychological symptoms, short of a disorder"], ["2", "Personality traits or way of coping, such as denial"], ["3", "Health habits, such as overeating or no exercise"], ["4", "The body's stress response, such as BP rising with stress"], ["none", "None"]], { when: hs("il", "med") });
+  yn("pf_ef", "It interferes with treatment, adds a health risk, or sets off or worsens the illness", "", { when: hs("il", "med") });
+  yn("pf_rk", "It raises the risk of suffering, disability or death, and needs clinical attention itself", "", { when: hs("il", "med") });
+  yn("bi_wis", "Intense, lasting wish to be significantly disabled, with discomfort about the body as it is", "", { when: hs("il", "bid") });
+  yn("bi_ons", "The wish began by early adolescence", "", { when: hs("il", "bid") });
+  multi("bi_har", "What has it led to?", [["inj", "Tried to become disabled by self-injury, risking health or life"], ["imp", "Preoccupied with it, with significant impairment"], ["none", "Neither"]], { when: hs("il", "bid") });
+  yn("bi_on", "Psychosis, faking, a brain disease, gender incongruence, a wish felt only with sexual arousal, or another condition explains it better", "", { when: hs("il", "bid") });
+
+  page("pms", "Before periods in detail", "Best confirmed with a daily diary over at least two cycles with symptoms.", function (S) { return S.any(["pm_gate"]); });
+  yn("pm_maj", "In most cycles over the past year");
+  yn("pm_time", "Starts several days before the period, eases within a few days after it starts, and is almost gone within about a week", "Are there two good weeks in the month?");
+  multi("pm_aff", "Mood symptoms", [["lab", "Quick mood changes"], ["irr", "Irritable"], ["low", "Low mood"], ["anx", "Anxious"], ["none", "None"]]);
+  multi("pm_som", "Body and thinking symptoms", [["let", "No energy"], ["joi", "Joint pain"], ["ove", "Overeating"], ["hyp", "Sleeping too much"], ["bre", "Breast tenderness"], ["swe", "Swollen hands or feet"], ["con", "Poor concentration"], ["for", "Forgetful"], ["none", "None"]]);
+  yn("pm_imp", "It causes significant distress or impairment in those days");
+  yn("pm_on", "A mood, anxiety or other disorder explains it, and only gets worse before periods", "", { hint: "If symptoms are still there a week after the period starts, think of this." });
+
+  page("par", "Sexual arousal pattern in detail", "Ask calmly. An offence and a disorder aren't the same thing.", some("px"));
+  [["exh", "exposing themselves"], ["voy", "watching others in secret"], ["ped", "children before puberty"], ["sad", "making a non-consenting person suffer"], ["fro", "touching or rubbing against others"], ["oth", "the other pattern"], ["sol", "the solitary or consenting pattern"]].forEach(function (x) {
+    yn("px_p" + x[0], "Arousal by " + x[1] + " is sustained, focused and intense: lasting thoughts, urges or behaviour", "", { when: hs("px", x[0]), hint: "One or very few incidents are generally not enough. Judge each pattern on its own." });
+    if (x[0] !== "sol") yn("px_a" + x[0], "They have acted on it, or are markedly distressed by it (" + x[1] + ")", "", { when: hs("px", x[0]) });
+  });
+  yn("px_age", "They are themselves a child or teenager close in age to the other", "", { when: hs("px", "ped") });
+  yn("ps_dis", "Markedly distressed by the arousal itself, not only by others' rejection or the fear of it", "Would this trouble you if nobody else minded?", { when: hs("px", "sol") });
+  yn("ps_rk", "The behaviour itself carries a significant risk of injury or death, to them or the partner", "", { when: hs("px", "sol"), hint: "Such as choking. The chance of a sexual infection isn't enough." });
+  yn("px_on", "It appears only in a high mood, dementia or intoxication");
 
   /* the complaint chips of version 1 -> the screen lines they point to. Only for cases saved then */
   var CC = [

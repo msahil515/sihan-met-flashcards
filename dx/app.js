@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
-  var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Personality disorders", "Eating disorders", "Dissociative disorders, including trance and possession trance", "Sleep disorders", "Sexual problems, including dhat presentations", "Gambling, gaming and impulse control disorders", "Factitious disorder and malingering"];
+  var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Sleep disorders", "Sexual problems, including dhat presentations"];
   var cases = [], cur = null, at = "home", focusQ = null;
   /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
   /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
@@ -73,7 +73,7 @@
     if (kind !== "miss" && DXM.guides(d.id, S).length) h += '<button type="button" class="src mxo" data-med="' + d.id + '">How the medicine is chosen</button>';
     return h + "</details>";
   }
-  var XN = { "6A80.0": "prominent anxiety", "6A80.1": "panic attacks", "6A80.2": "persistent", "6A80.3": "melancholia", "6A80.4": "seasonal pattern", "6A80.5": "rapid cycling", "6E20": "pregnancy or after childbirth, no psychosis", "6E21": "pregnancy or after childbirth, with psychosis", "6D86.0": "psychotic symptoms", "6D86.1": "mood symptoms", "6D86.2": "anxiety symptoms", "6D86.3": "apathy", "6D86.4": "agitation or aggression", "6D86.5": "disinhibition", "6D86.6": "wandering" };
+  var XN = { "6A80.0": "prominent anxiety", "6A80.1": "panic attacks", "6A80.2": "persistent", "6A80.3": "melancholia", "6A80.4": "seasonal pattern", "6A80.5": "rapid cycling", "6E20": "pregnancy or after childbirth, no psychosis", "6E21": "pregnancy or after childbirth, with psychosis", "6D86.0": "psychotic symptoms", "6D86.1": "mood symptoms", "6D86.2": "anxiety symptoms", "6D86.3": "apathy", "6D86.4": "agitation or aggression", "6D86.5": "disinhibition", "6D86.6": "wandering", "6D11.0": "negative affectivity", "6D11.1": "detachment", "6D11.2": "dissociality", "6D11.3": "disinhibition", "6D11.4": "anankastia", "6D11.5": "borderline pattern" };
   function alertHtml(l) { return l.map(function (a) { return '<div class="al' + (a.hi ? "" : " lo") + '"><b>' + esc(a.t) + "</b><p>" + esc(a.x) + "</p></div>"; }).join(""); }
   function unasked(S) { var n = []; ["safety", "causes", "screen"].forEach(function (pid) { DXQ.PAGES.filter(function (p) { return p.id === pid; })[0].items.forEach(function (q) { if (q.id && shown(q, S) && unset(q.id, S)) n.push(q); }); }); return n; }
   function nextQ(r, S) {   // the questions that settle the most open diagnoses
@@ -310,7 +310,7 @@
   function home() {
     var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
     if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
-    h += '<h2>What it covers</h2><div class="cov">' + [["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Medical cause", "Medical causes"]].map(function (a) {
+    h += '<h2>What it covers</h2><div class="cov">' + [["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
     return h + '<p class="fine">Works with no internet. Cases stay on this device only, so clearing the app\'s data deletes them. Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
@@ -334,8 +334,9 @@
   function push() { history.pushState({ c: cur && cur.id, p: at }, ""); }
   function goQ(id) { focusQ = id; pin = null; at = Q[id].page; var S = DX.State(cur.a), p = DXQ.PAGES.filter(function (x) { return x.id === at; })[0]; if ((p.when && !p.when(S)) || !shown(Q[id], S)) { focusQ = null; for (var k in PG) if (k === at) { at = "screen"; focusQ = PG[k]; } if (!focusQ) { at = "causes"; } } save(); render(); push(); }
   /* a question on a closed page: go to the screen line that opens it */
-  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate" };
+  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate", per: "pd_gate", eat: "ea", dis: "di", imp: "im", ill: "il", pms: "pm_gate", par: "px" };
   function setA(id, v) {
+    if (id === "mc_for" || id === "s_for") cur.a.arx = 1;
     var q = Q[id], a = cur.a, S = DX.State(a);
     /* ticks that came from the symptom list become real answers with the first tap */
     if (q.t === "multi" && S.part(id) && S.fill[id].indexOf(v) >= 0) a[id] = S.fill[id].slice();
