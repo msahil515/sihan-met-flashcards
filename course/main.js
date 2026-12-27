@@ -286,12 +286,14 @@
     var el = $("offl");
     if (!el || !("serviceWorker" in navigator)) return;
     function show(ok, text) { el.hidden = false; el.classList.toggle("ok", ok); el.lastChild.textContent = text; }
+    var all = OFFL.line();
+    if (all) { show(all[0], all[1]); return; }
     show(false, "Saving for offline");
     navigator.serviceWorker.ready.then(function (reg) {
       if (!reg.active) return;
       var ch = new MessageChannel();
       ch.port1.onmessage = function (e) {
-        if (!$("offl")) return;
+        if (!$("offl") || OFFL.line()) return;
         if (e.data && e.data.ready) show(true, "Offline ready: saved on this phone");
         else show(false, "Not saved for offline yet. Open once on wifi");
       };
@@ -432,7 +434,7 @@
       { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
       { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
       { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" },
-      { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device" },
+      { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device. After that it updates itself once a day" },
       { u: "/sihan-met-flashcards/downloads/", t: "Downloads", d: "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet" }] }
   ];
   function toolsTab() {
@@ -1109,12 +1111,14 @@
     setTimeout(OFFL.check, 0);
     return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
       '<h1 class="big">Save everything offline.</h1><p class="lead2"><b>Tap once on wifi.</b> It takes about 1.4 GB of space, most of it your files. ' +
-      "If it stops, tap again and it carries on.</p></div></header>" +
+      "If it stops, tap again and it carries on. After that it updates by itself.</p></div></header>" +
       '<div class="in-w body">' + OFFL.view() + '<div id="offl-lock"></div>' +
-      '<p class="small">Do this on each device you use. New files, books and changes after you save need another tap. Links to other websites and the Downloads page still need internet.</p></div></div>';
+      '<p class="small">Do this on each device you use. After the first save, the first time you open this app each day on wifi it gets whatever is new or changed, for all the apps, and the search with them. ' +
+      'Leave the app open for a few minutes while it runs. It waits if you\'re on mobile data. Links to other websites and the Downloads page still need internet.</p></div></div>';
   }
   /* the locked files need the passphrase once before they can be saved */
   OFFL.onpaint = function () {
+    if ($("offl") && OFFL.line()) offline();
     var box = $("offl-lock"), need = OFFL.state.needKey && !yf.locked && yf.idx && !OFFL.state.busy;
     if (box && need !== !!box.innerHTML) box.innerHTML = need ? lockBox(yf.idx.lock) : "";
   };
