@@ -27,6 +27,21 @@
   };
   var PAPERS = ["y1p1", "y1p2", "y1p3", "y2p1", "y2p2", "y2p3"], REST = ["y1prac", "y2prac", "thesis", "rules"];
   var TABC = { home: "255,123,71", notes: "255,214,10", books: "90,200,250", tools: "185,140,255" };
+  /* Home: the covers fanned on each topic's tile (front one first), and the four shortcuts */
+  var TILE = {
+    symptoms: ["fish-psychopathology", "sims-symptoms", "mclinpsy-perception"], diagnosis: ["icd11-cddr", "dsm5tr-exam-cut", "mclinpsy-icd11"],
+    psychiatry: ["kaplan-sadock-pocket", "ahuja-text", "tripathi-text"], cases: ["mclinpsy-workup", "mclinpsy-kannada"],
+    testing: ["mclinpsy-tests", "assessment", "psych-tests"], therapy: ["counselling-sharf", "mclinpsy-therapy", "therapy"],
+    brain: ["pinel-biopsychology", "pinel-figures", "biopsychology"], research: ["singh-research-methods", "mclinpsy-thesis", "statistics"],
+    exams: ["mclinpsy-oldpapers", "mclinpsy-viva", "mclinpsy-y1p2"], law: ["key-acts-law", "who-prevention", "india-mental-health"],
+    general: ["schultz-personality", "baron-social-psychology", "cognitive-eysenck-keane"]
+  };
+  var QUICK = [
+    { t: "Case workup", c: "255,179,64", u: NOTES + "#/read/mclinpsy-workup", ext: true, i: '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>' },
+    { t: "Test cards", c: "48,209,88", u: "#/tools/tests", i: '<rect x="3.5" y="7" width="12" height="13.5" rx="2"/><path d="M8 4h10.5a2 2 0 0 1 2 2v11M6.8 13.8l2 2 3.6-4"/>' },
+    { t: "Kannada", c: "255,96,84", u: "#/tools/kn", i: '<path d="M4 5h16v11h-8.5L7 20v-4H4z"/><path d="M8 9h8M8 12h5"/>' },
+    { t: "Logbook", c: "90,200,250", u: "#/tools/log", i: '<path d="M6.5 3.5H19v17H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5zM8.5 3.5v17M12 8h4M12 11.5h4"/>' }
+  ];
   function col(rgb) { return "--c:rgb(" + rgb + ");--cr:" + rgb; }
 
   /* What Home counts down to: the next real date in the course calendar (item 11, calendar.js), to the start of that
@@ -86,24 +101,33 @@
       '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
       '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div></div></section>';
     h += '<div class="in-w front">' + contHTML() + backupCard("", "") +
-      '<h2 class="fh">With a patient</h2><nav class="quick" style="' + col(TABC.tools) + '" aria-label="With a patient">' +
-      '<a href="' + notesLink("mclinpsy-workup") + '" target="_blank" rel="noopener">Case workup</a><a href="#/tools/tests">Test cards</a>' +
-      '<a href="#/tools/kn">Kannada phrasebook</a><a href="#/tools/log">Logbook</a></nav>' +
-      '<h2 class="fh">Topics</h2><div class="folds">' + C.topics.map(topicSec).join("") + "</div>" +
+      '<h2 class="fh">With a patient</h2><nav class="quick" aria-label="With a patient">' + QUICK.map(function (x) {
+        return '<a style="' + col(x.c) + '" href="' + x.u + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + '><svg viewBox="0 0 24 24" aria-hidden="true">' + x.i + "</svg><span>" + x.t + "</span></a>";
+      }).join("") + '</nav><h2 class="fh">What are you studying?</h2><nav class="tiles" aria-label="Topics">' + C.topics.map(tile).join("") + "</nav>" +
       '<div class="offl-end"><p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p></div></div>';
     return h;
   }
-  /* one topic on Home: its notes, then its books. Exams is a page of its own */
-  function topicSec(t) {
-    if (t.id === "exams") {
-      return '<a class="fold fold-a" style="' + col(t.c) + '" href="#/exams"><i></i><span class="t">' + esc(t.t) + '</span><span class="s">Papers, marks, practicals, thesis and rules</span></a>';
-    }
-    var h = "";
-    if (t.notes.length) h += '<h3 class="bh">Notes</h3><div class="nl">' + t.notes.map(function (x) { return row(notesLink(x.slug), t.c, x.t, x.d, true); }).join("") + "</div>";
-    if (t.books.length) h += '<h3 class="bh">Books</h3><ul class="bl">' + t.books.map(pairItem).join("") + "</ul>";
-    if (t.free.length) h += '<h3 class="bh">Free online</h3><ul class="bl">' + t.free.map(function (e) { return bookItem(e, "free"); }).join("") + "</ul>";
+  /* one topic on Home: its colour, its name and the covers he knows it by. Exams is a page of its own */
+  function tile(t) {
+    return '<a class="tile" style="' + col(t.c) + '" href="#/' + (t.id === "exams" ? "exams" : "t/" + t.id) + '"><b>' + esc(t.t) + '</b><span class="fan" aria-hidden="true">' +
+      (TILE[t.id] || []).map(cover).join("") + "</span></a>";
+  }
+  function cover(k) { return COVERS.indexOf(k) < 0 ? "" : '<img src="covers/' + k + '.webp" alt="" width="240" height="360" decoding="async">'; }
+
+  /* ---------- one topic: its notes, then its books, as covers ---------- */
+  function topicPage(t) {
+    var h = '<div style="' + col(t.c) + '"><header class="ph"><div class="in-w"><a class="back" href="#/">&#8249; Home</a><h1 class="big">' + esc(t.t) + '.</h1></div></header><div class="in-w body">';
+    if (t.books.length) h += '<h2 class="fh">Books</h2><ul class="cvs cvs-b">' + t.books.map(function (b) {
+      var u = TEXTBOOKS + "#book=";
+      return '<li><a class="cv" href="' + u + (b.n || b.r) + '">' + cover(b.n || b.r) + "<b>" + esc(b.t) + "</b>" + (b.by ? "<span>" + esc(b.by) + "</span>" : "") + '</a><span class="pair">' +
+        (b.n ? '<a href="' + u + b.n + '">Our notes</a>' : "") + (b.r ? '<a href="' + u + b.r + '">Real book</a>' : "") + "</span></li>";
+    }).join("") + "</ul>";
+    if (t.notes.length) h += '<h2 class="fh">Notes</h2><ul class="cvs">' + t.notes.map(function (x) {
+      return '<li><a class="cv" href="' + notesLink(x.slug) + '" target="_blank" rel="noopener">' + cover(x.slug) + "<b>" + esc(x.t) + "</b></a></li>";
+    }).join("") + "</ul>";
+    if (t.free.length) h += '<h2 class="fh">Free online</h2><ul class="bl">' + t.free.map(function (e) { return bookItem(e, "free"); }).join("") + "</ul>";
     if (t.get.length) h += '<a class="oth" href="#/books?g=' + t.id + '">Books to get &#8250;</a>';
-    return fold("home", "h-" + t.id, t.c, t.t, t.d, t.notes.length + t.books.length + t.free.length, h);
+    return h + "</div></div>";
   }
 
   /* ---------- Exams: everything about the course itself ---------- */
@@ -158,16 +182,16 @@
   function stored(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function contHTML() {
     var out = [], slug = localStorage.getItem("nfe:last"), pl = (stored("nfe:place") || {})[slug] || {}, tb = stored("pn-last"), B = {};
-    if (slug && C.names[slug]) out.push({ at: pl.t || 0, href: notesLink(slug), ext: true, k: "Notes", t: C.names[slug],
+    if (slug && C.names[slug]) out.push({ at: pl.t || 0, href: notesLink(slug), ext: true, cv: slug, k: "Notes", t: C.names[slug],
       s: [pl.s, pl.p && pl.n ? "page " + pl.p + " of " + pl.n : ""].filter(Boolean).join(", ") });
     C.topics.forEach(function (t) { (t.books || []).forEach(function (b) { if (b.n) B[b.n] = b.t; if (b.r) B[b.r] = b.t; }); });
-    if (tb && tb.book) out.push({ at: tb.at || 0, href: TEXTBOOKS + "#book=" + tb.book + "&resume", k: "Textbooks", t: B[tb.book] || tb.b || "Your last book",
+    if (tb && tb.book) out.push({ at: tb.at || 0, href: TEXTBOOKS + "#book=" + tb.book + "&resume", cv: tb.book, k: "Textbooks", t: B[tb.book] || tb.b || "Your last book",
       s: tb.t || "Chapter " + tb.num });
     if (!out.length) return "";
     out.sort(function (a, b) { return b.at - a.at; });
     return '<div class="conts">' + out.map(function (x, i) {
-      return '<a class="cont' + (i ? " cont2" : "") + '" href="' + esc(x.href) + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + "><small>" +
-        (i ? "" : "Continue reading, ") + x.k + "</small><b>" + esc(x.t) + "</b>" + (x.s ? "<span>" + esc(x.s) + "</span>" : "") + "</a>";
+      return '<a class="cont' + (i ? " cont2" : "") + '" href="' + esc(x.href) + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + ">" + cover(x.cv) + "<div><small>" +
+        (i ? "" : "Continue reading, ") + x.k + "</small><b>" + esc(x.t) + "</b>" + (x.s ? "<span>" + esc(x.s) + "</span>" : "") + "</div></a>";
     }).join("") + "</div>";
   }
 
@@ -1131,7 +1155,7 @@
     }
     return { parts: h.split("/").filter(Boolean), opts: opts };
   }
-  var lastHash = null, fromPaper = null;
+  var lastHash = null, fromPaper = null, homeY = 0;
   function route() {
     var r = parse(), a = r.parts;
     if (a[0] === "search") {   // over whatever page is open; Home if the app was opened on it
@@ -1145,6 +1169,7 @@
   }
   function draw(r) {
     clearInterval(ticker);
+    if ($("hb")) homeY = scrollY;
     var a = r.parts, tab = "home", h, back = fromPaper, isHome = false, isExams = false;
     fromPaper = null;
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
@@ -1156,6 +1181,7 @@
       a[1] === "th" ? thList() :
       a[1] === "ru" ? ruList() :
       a[1] === "viva" ? (a[3] === "go" ? vivaDrill(a[2], r.opts) : a[2] ? vivaSet(a[2], r.opts) : vivaList()) : toolsTab(); }
+    else if (a[0] === "t" && C.topics.some(function (t) { return t.id === a[1]; })) h = topicPage(C.topics.filter(function (t) { return t.id === a[1]; })[0]);
     else if (a[0] === "exams") { h = exams(); isExams = true; }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
@@ -1177,9 +1203,7 @@
       if (r.opts.g) openFold(tab.charAt(0) + "-" + r.opts.g, true); else if (was) openFold(was, true);
     }
     else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
-    if (isHome) {   // the topic he had open is still open, further down
-      try { openFold(sessionStorage.getItem("fold:f-home")); } catch (e) { /* private mode */ }
-    }
+    if (isHome && /^#\/(t\/|exams)/.test(lastHash)) window.scrollTo({ top: homeY, behavior: "instant" });   // back from a topic: the tile he tapped
   }
   main.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");

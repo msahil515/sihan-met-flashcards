@@ -387,6 +387,9 @@ for t in TOPICS:
         books.append({k: v for k, v in dict(n=b.get("n"), r=b.get("r"), t=b.get("t") or e["t"].split(", the real book")[0], by=b.get("by") or e.get("by"), note=note).items() if v})
     topics.append(dict(id=t["id"], t=t["t"], d=t["d"], db=t.get("db"), c=t["c"], notes=notes, books=books,
                        get=[plain["get", x] for x in t.get("get", [])], free=[plain["free", x] for x in t.get("free", [])]))
+nocover = [k for t in topics for k in [n["slug"] for n in t["notes"]] + [b.get("n") or b["r"] for b in t["books"]] if not (ROOT / "course/covers" / (k + ".webp")).exists()]
+if nocover:
+    raise SystemExit("no small cover for %s: run python3 course/covers.py" % nocover)
 # every Notes book's name, for Continue reading on Home
 names = {slug: c["short"].replace(" \u2014 ", ": ") for slug, c in notes_by.items()}
 
