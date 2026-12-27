@@ -144,6 +144,7 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
     books: '<path d="M4 20V5h4v15M8 20V7.5h4.5V20"/><path d="M13.6 8.2l3.7-1 3.4 12.4-3.7 1z"/><path d="M2.5 20.5h19"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+    pen: '<path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4"/>',
     zoom: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8v6M8 11h6"/>'
   };
   function icon(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; }
@@ -786,6 +787,7 @@
         '<button class="rb" type="button" id="tocBtn" aria-label="Contents">' + icon("list") + '<span>Contents</span></button>' +
         '<div class="rb-title"><b>' + esc(cp.t) + '</b><span id="secLab">' + esc(cp.by || g.name) + '</span></div>' +
         '<button class="rb" type="button" id="findBtn" aria-label="Find in this book">' + icon("search") + '</button>' +
+        '<button class="rb" type="button" id="mkBtn" aria-label="Mark with the S Pen">' + icon("pen") + '</button>' +
         '<button class="rb rb-aa" type="button" id="aaBtn" aria-label="Text and page settings">Aa</button>' +
         '<button class="rb" type="button" id="fsBtn" aria-label="Full screen">' + icon(document.body.classList.contains("fs") ? "shrink" : "expand") + '</button>' +
       '</header>' +
@@ -803,11 +805,12 @@
           '<span class="ph-s" id="pPos">Book ' + (RIDX + 1) + ' of ' + RLIST.length + ' in ' + esc(g.name) + '</span>' +
           '<span class="bar"><b id="pBar" style="width:' + pctOf(e, P) + '%"></b></span></div>' +
           '<button class="rb" type="button" id="pClose" aria-label="Close">' + icon("close") + '</button></div>' +
-        '<div class="p-tabs"><button type="button" id="tabToc" class="on">Contents</button><button type="button" id="tabFind">Find in book</button></div>' +
+        '<div class="p-tabs"><button type="button" id="tabToc" class="on">Contents</button><button type="button" id="tabFind">Find in book</button><button type="button" id="tabMarks">Marks</button></div>' +
         '<div class="p-body" id="pToc"><nav class="toc" id="tocList"><a style="opacity:.5">Loading</a></nav></div>' +
         '<div class="p-body" id="pFind" hidden><label class="find-bar">' + icon("search") +
           '<input id="findInput" type="search" placeholder="Find a word or phrase" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>' +
           '<div class="find-sum" id="findSum"></div><div id="findList"></div></div>' +
+        '<div class="p-body" id="pMarks" hidden></div>' +
       '</aside>' +
       '<div class="aa" id="aaPop" role="dialog" aria-label="Reading settings">' +
         '<div class="aa-row"><span>Text size</span><div class="seg"><button type="button" id="fsDown" aria-label="Smaller text">A&#8722;</button>' +
@@ -816,6 +819,7 @@
         '<div class="aa-row" id="layRow"><span>Layout</span><div class="seg" id="laySeg"></div></div>' +
         '<button type="button" class="aa-upd" id="updBtn">' + icon("refresh") + 'Check for updates</button>' +
       '</div>' +
+      '<div class="mkbar" id="mkBar" role="toolbar" aria-label="Marking"></div>' +
       '<div class="scrim" id="scrim"></div>' +
       '<div class="lightbox" id="lightbox" role="dialog" aria-label="Figure">' +
         '<div class="lb-bar"><p id="lbCap"></p><button class="rb" type="button" id="lbZoom" aria-label="Zoom">' + icon("zoom") + '</button>' +
@@ -836,6 +840,8 @@
     $("scrim").addEventListener("click", closeOverlays);
     $("tabToc").addEventListener("click", function () { showTab("toc"); });
     $("tabFind").addEventListener("click", function () { showTab("find"); });
+    $("tabMarks").addEventListener("click", function () { showTab("marks"); });
+    $("mkBtn").addEventListener("click", function () { if (window.Marks) window.Marks.toggle(); });
     if (PREV) $("prevBtn").addEventListener("click", function () { go(PREV.slug); });
     if (NEXT) $("nextBtn").addEventListener("click", function () { go(NEXT.slug); });
     $("fsUp").addEventListener("click", function () { bumpFont(1); });
@@ -884,12 +890,36 @@
     wireFrame(doc);
     whenFontsReady(doc, function () {
       layoutReader();
+      if (window.Marks) attachMarks(doc);
       applyOpenParams();
       maybeShowHint();
       pageReady();
     });
     try { if (doc.fonts) doc.fonts.addEventListener("loadingdone", scheduleRemeasure); } catch (e) {}
   }
+  /* S Pen marking (marks.js) */
+  function attachMarks(doc) {
+    var art = doc.querySelector(".nfe-article");
+    if (!art) return;
+    function pageOf(r) { return colOfX(r.left - art.getBoundingClientRect().left); }
+    window.Marks.attach({
+      slug: RSLUG, doc: doc, win: frameWin(), art: art, fs: fontSize,
+      toast: function (t) { toast(esc(t)); },
+      openList: function () { openPanel("marks"); },
+      go: function (r) {
+        closeOverlays();
+        if (!r) return;
+        if (PAGED) goToSpread(Math.floor(pageOf(r) / NCOLS));
+        else frameWin().scrollTo({ top: Math.max(0, r.top + frameWin().scrollY - frameWin().innerHeight * 0.3) });
+      },
+      where: function (node, r) {
+        var sec = null;
+        SECS.forEach(function (s) { if (s.el && s.el.compareDocumentPosition(node) & 20) sec = s; });   /* 20 = after it, or inside it */
+        return { sec: sec ? sec.label : "", page: PAGED && r ? "p. " + (pageOf(r) + 1) : "" };
+      }
+    });
+  }
+  function layoutMarks() { if (window.Marks) window.Marks.layout(); }
   var READY_T = null;
   function pageReady() { clearTimeout(READY_T); if (READING) document.body.classList.add("r-ready"); }
   function whenFontsReady(doc, fn) {
@@ -910,10 +940,13 @@
     else scrollSetup();
     paintLayoutSeg();
     if (FIND.q) runFind(FIND.q, true);
+    layoutMarks();
   }
 
   function clearPaged(doc) {
+    NEAR = null;
     try {
+      Array.prototype.forEach.call(doc.querySelectorAll(".nfe-far"), function (k) { k.classList.remove("nfe-far"); });
       doc.documentElement.classList.remove("nfe-paged");
       doc.body.classList.remove("nfe-paged");
       var a = doc.querySelector(".nfe-article");
@@ -1048,6 +1081,7 @@
     if (!FRAME) return;
     clearTimeout(FRAME._remTimer);
     FRAME._remTimer = setTimeout(function () {
+      layoutMarks();
       if (!PAGED || !FRAME) return;
       var beforeN = NSPREADS, beforeC = CUR, art = pagedArt();
       measureSpreads();
@@ -1062,7 +1096,7 @@
         if (art) art.style.transition = "none";
         applySpread();
         requestAnimationFrame(function () { if (art) art.style.transition = ""; });
-      } else paintChrome(activeSec(CUR));
+      } else { showNear(); paintChrome(activeSec(CUR)); }
       if (FIND.q) runFind(FIND.q, true);
     }, 420);
   }
@@ -1072,6 +1106,7 @@
     var step = SPREAD_PITCH || SPREAD_W;
     if (art) art.style.setProperty("--pg-x", (CUR * step) + "px");
     captureAnchor();
+    showNear();
     var sec = activeSec(CUR);
     paintChrome(sec);
     setProgress((CUR + 1) / NSPREADS);
@@ -1088,12 +1123,34 @@
     var art = pagedArt();
     if (!art || !COL_PITCH || !art.children.length) { ANCHOR = null; return; }
     var kids = art.children, n = kids.length, base = art.getBoundingClientRect().left, first = CUR * NCOLS;
+    if (n > 1 && kids[n - 1].id === "mk-ink") n--;   /* the pen marks (marks.js) are not a block of text */
     function colAt(i) { var r = kids[i].getBoundingClientRect(); return (r.width || r.height) ? colOfX(r.left - base) : -1; }
     var i = Math.min(n - 1, ANCHOR && ANCHOR.i < n ? ANCHOR.i : 0);
     while (i > 0 && colAt(i) > first) i--;
     while (i < n - 1) { var c = colAt(i + 1); if (c <= first) i++; else break; }
     var c0 = colAt(i);
     ANCHOR = { i: i, el: kids[i], dcol: c0 < 0 ? 0 : first - c0 };
+  }
+
+  /* Only the open pages and the ones next to them are painted; the rest keep their place but are hidden (.nfe-far).
+     Chrome sorted the paint of the whole book on a page turn or a pen mark: 24 seconds in the 661-page Year 2 Paper I. */
+  var NEAR = null;                       // {art, lo, hi}: the blocks that are showing
+  function showNear() {
+    var art = pagedArt();
+    if (!art || !ANCHOR) return;
+    var kids = art.children, n = kids.length, base = art.getBoundingClientRect().left;
+    if (n > 1 && kids[n - 1].id === "mk-ink") n--;
+    var from = (CUR - 1) * NCOLS, to = (CUR + 2) * NCOLS - 1, i;
+    function colAt(k) { var r = kids[k].getBoundingClientRect(); return (r.width || r.height) ? colOfX(r.left - base) : -1; }
+    var lo = Math.min(ANCHOR.i, n - 1), hi = lo, c;
+    while (lo > 0 && ((c = colAt(lo)) < 0 || c >= from)) lo--;
+    while (hi < n - 1 && colAt(hi + 1) <= to) hi++;
+    if (!NEAR || NEAR.art !== art) for (i = 0; i < n; i++) kids[i].classList.toggle("nfe-far", i < lo || i > hi);
+    else {
+      for (i = NEAR.lo; i <= NEAR.hi && i < n; i++) if (i < lo || i > hi) kids[i].classList.add("nfe-far");
+      for (i = lo; i <= hi; i++) kids[i].classList.remove("nfe-far");
+    }
+    NEAR = { art: art, lo: lo, hi: hi };
   }
 
   function activeSec(spread) {
@@ -1611,6 +1668,9 @@
     $("tabFind").classList.toggle("on", tab === "find");
     $("pToc").hidden = tab !== "toc";
     $("pFind").hidden = tab !== "find";
+    $("tabMarks").classList.toggle("on", tab === "marks");
+    $("pMarks").hidden = tab !== "marks";
+    if (tab === "marks" && window.Marks) window.Marks.list();
     if (tab === "find") setTimeout(function () { var f = $("findInput"); if (f && !FIND.q) f.focus(); }, 280);
     else {
       var a = $("tocList") && $("tocList").querySelector("a.active"), body = $("pToc");
