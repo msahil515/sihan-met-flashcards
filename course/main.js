@@ -418,7 +418,7 @@
   }
   var TOOLS = [
     { g: "With a patient", l: [
-      { u: "/sihan-met-flashcards/dx/", t: "ICD-11 Diagnosis", d: "Add symptoms as you hear them and it shows which ICD-11 requirements are met, not met or still to ask, what else it could be, and a summary to copy. Adults for now. Works offline once opened" },
+      { u: "/sihan-met-flashcards/dx/", t: "ICD-11 Diagnosis", d: "Add symptoms as you hear them and it shows which ICD-11 requirements are met, not met or still to ask, what else it could be, and a summary to copy. Also why one medicine is picked over another. Adults for now. Works offline once opened" },
       { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
       { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
       { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },

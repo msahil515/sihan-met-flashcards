@@ -3,9 +3,11 @@
 (function () {
   "use strict";
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
-  var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Personality disorders", "Eating disorders", "Dissociative disorders, including trance and possession trance", "Sleep disorders", "Sexual problems, including dhat presentations", "Gambling, gaming and impulse control disorders", "Factitious disorder and malingering", "Medicines and how psychiatrists choose them"];
+  var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Personality disorders", "Eating disorders", "Dissociative disorders, including trance and possession trance", "Sleep disorders", "Sexual problems, including dhat presentations", "Gambling, gaming and impulse control disorders", "Factitious disorder and malingering"];
   var cases = [], cur = null, at = "home", focusQ = null;
   /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
+  /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
+  var loose = {};
   var openSx = null, swap = null, byStart = false, last = null, pin = null, openDx = null, allDx = false;
   try { cases = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cases = []; }
   /* version 1 kept the complaints as chips in a.cc: same words, same order, now entries in the list */
@@ -68,6 +70,7 @@
     (d.note ? d.note(S) : []).filter(Boolean).forEach(function (t) { h += '<p class="note">' + esc(t) + "</p>"; });
     if (d.sep) h += '<div class="sep"><b>What else it could be</b>' + d.sep.map(function (s) { return '<button type="button" data-go="' + s[1] + '"><span>' + esc(s[0]) + "</span><em>" + esc(Q[s[1]].q.replace(/[.?]$/, "")) + "?</em><small>" + esc(valText(s[1], S)) + "</small></button>"; }).join("") + "</div>";
     if (d.src) h += '<button type="button" class="src" data-src="' + esc(d.src) + '">Read the ICD-11 text</button>';
+    if (kind !== "miss" && DXM.guides(d.id, S).length) h += '<button type="button" class="src mxo" data-med="' + d.id + '">How the medicine is chosen</button>';
     return h + "</details>";
   }
   var XN = { "6A80.0": "prominent anxiety", "6A80.1": "panic attacks", "6A80.2": "persistent", "6A80.3": "melancholia", "6A80.4": "seasonal pattern", "6A80.5": "rapid cycling", "6E20": "pregnancy or after childbirth, no psychosis", "6E21": "pregnancy or after childbirth, with psychosis", "6D86.0": "psychotic symptoms", "6D86.1": "mood symptoms", "6D86.2": "anxiety symptoms", "6D86.3": "apathy", "6D86.4": "agitation or aggression", "6D86.5": "disinhibition", "6D86.6": "wandering" };
@@ -254,6 +257,43 @@
     return '<div class="next">' + DXQ.PAGES.filter(function (p) { return !p.when || p.when(S); }).map(function (p) { var q = p.items.filter(function (x) { return x.id && shown(x, S); }), n = q.filter(function (x) { return !unset(x.id, S); }).length; return '<button type="button" data-page="' + p.id + '"><em>' + esc(p.title) + "<b>" + (n ? n + " of " + q.length + " answered" : "Not started") + "</b></em><span>&rsaquo;</span></button>"; }).join("") + '</div><div class="how"><b>How answers work</b><p><i class="d y"></i>Yes and <i class="d n"></i>No count as facts. <i class="d u"></i>Unclear and blank never count for or against anything. Tap an answer again to clear it.</p></div>';
   }
 
+  /* ---------- medicines ---------- */
+  function mx() { return cur ? (cur.mx = cur.mx || {}) : loose; }
+  function mxAuto(S) { return S ? DXM.facts(S, DX.run(cur.a).met.map(function (x) { return x.d.id; })) : []; }
+  function mxFacts(S) { var m = mx(), on = m.on || [], off = m.off || []; return DXM.F.map(function (f) { return f[0]; }).filter(function (k) { return on.indexOf(k) >= 0 || (mxAuto.c.indexOf(k) >= 0 && off.indexOf(k) < 0); }); }
+  function flagHtml(l) { return l.map(function (x) { return '<p class="fl ' + x.l + '"><b>' + { g: "Suits", c: "Take care", a: "Usually avoided" }[x.l] + "</b> " + esc(DXM.F.filter(function (f) { return f[0] === x.f; })[0][1]) + ": " + esc(x.t) + "</p>"; }).join(""); }
+  function drugBtn(k, t, f, g) { return '<div class="mdr"><button type="button" data-md="' + k + '"><b>' + esc(DXM.D[k].n) + "</b><span>" + esc(t) + "</span></button>" + flagHtml(DXM.flags(k, f, g)) + "</div>"; }
+  function row(h, t, c) { return '<div class="bx ' + c + '"><h4>' + h + "</h4><p>" + esc(t) + "</p></div>"; }
+  function drugHtml(d) {
+    return '<h2>While you observe</h2>' + row("What to notice", d.l, "bh") + row("Danger signs: tell the doctor at once", d.z, "bxx") + "<h2>About " + esc(/^[A-Z]{2}/.test(d.n) ? d.n : d.n.charAt(0).toLowerCase() + d.n.slice(1)) + "</h2>" +
+      row("How it works", d.h, "bc") + row("How long it takes", d.w, "bd") + row("Common side effects", d.s, "bm") + row("Tests and checks", d.t, "bs") + row("Why the dose or medicine gets changed", d.r, "bd") + row("Pregnancy and breastfeeding", d.p, "bm");
+  }
+  function mxHtml(S) {
+    mxAuto.c = mxAuto(S); var m = mx(), g = DXM.g[m.g], d = DXM.D[m.d], f = mxFacts(S), h = '<h1>Medicines</h1><p class="lead">See why a psychiatrist may have picked a medicine for this patient, and not another.</p>';
+    h += '<label class="fld">Diagnosis or situation<select id="mxg"><option value="">Pick one</option>' + DXM.G.map(function (x) { return '<option value="' + x.id + '"' + (x.id === m.g ? " selected" : "") + ">" + esc(x.t) + "</option>"; }).join("") + "</select></label>";
+    var rel = (m.rel || []).filter(function (k) { return k !== m.g; }); if (rel.length) h += '<div class="chips rel">' + rel.map(function (k) { return '<button type="button" data-mg="' + k + '">' + esc(DXM.g[k].t) + "</button>"; }).join("") + "</div>";
+    h += d ? '<div class="fld">Medicine<div class="pick"><span><b>' + esc(d.n) + "</b><small>" + esc(d.c) + ". Brands: " + esc(d.b) + '</small></span><button type="button" data-md="">Change</button></div></div>' : '<label class="fld">Medicine, if you know it<input id="mxq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Name or brand, e.g. Nexito"></label><div id="mxr" class="next"></div>';
+    h += '<details class="more mxf" id="mxf"' + (m.fo ? " open" : "") + "><summary>About the patient" + (f.length ? " (" + f.length + ")" : "") + "<small>" + (f.length ? esc(f.map(function (k) { return DXM.F.filter(function (x) { return x[0] === k; })[0][1]; }).join("; ")) : "Tick what's true. It changes the reasons.") + "</small></summary>" + (S && mxAuto.c.length ? '<p class="hint">Some are ticked from the case. Tap to change them.</p>' : "") + '<div class="chips">' + DXM.F.map(function (x) { var on = f.indexOf(x[0]) >= 0; return '<button type="button" data-mf="' + x[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + esc(x[1]) + "</button>"; }).join("") + "</div></details>";
+    if (g && d) {
+      var ro = DXM.role(g, m.d), fl = DXM.flags(m.d, f, g), bad = fl.filter(function (x) { return x.l === "a"; })[0];
+      h += "<h2>Likely reasons</h2>" + (ro && ro.h ? '<div class="why"><b>' + esc(ro.h) + "</b><p>" + esc(ro.w) + "</p></div>" : '<div class="why no"><b>' + (ro ? "Not a usual choice here" : "Not a listed choice for this") + "</b><p>" + esc(ro ? ro.w : "It may be for something else, like sleep, pain or a second diagnosis, or because it worked before. Worth asking.") + "</p></div>");
+      h += (fl.length ? "<h3 class=\"mh\">For this patient</h3>" + flagHtml(fl) : '<p class="hint">Nothing you ticked about the patient changes this one' + (f.length ? "" : ". Tick their details above to see more") + ".</p>") + '<p class="hint">Also ask if it worked before, for them or a close relative. That is often the real reason.</p>';
+      var ot = Object.keys(g.o[0][1]).filter(function (k) { return k !== m.d; });
+      if (ot.length) h += "<h2>Why not the others?</h2>" + '<p class="hint gap">' + (ot.some(function (k) { return DXM.flags(k, f, g).some(function (x) { return x.l !== "g"; }); }) ? "The marks show what may have put them off for this patient." : "Nothing you ticked rules these out, so they'd have been reasonable too.") + "</p>" + ot.map(function (k) { return drugBtn(k, g.o[0][1][k], f, g); }).join("");
+      h += '<h2>Ask the psychiatrist afterwards</h2><div class="askp">' + (bad ? "<p>&ldquo;I read that this is usually avoided in this situation: " + esc(DXM.F.filter(function (x) { return x[0] === bad.f; })[0][1].toLowerCase()) + ". What made it the better choice here?&rdquo;</p>" : ro && ro.h ? "" : "<p>&ldquo;What were you hoping this one would help with?&rdquo;</p>") + "<p>&ldquo;" + esc(g.k) + "&rdquo;</p></div>" + drugHtml(d);
+      h += "<h2>" + esc(g.t) + ": the plan</h2>";
+    } else if (g) {
+      g.o.forEach(function (o) { h += "<h2>" + esc(o[0]) + "</h2>" + Object.keys(o[1]).map(function (k) { return drugBtn(k, o[1][k], f, g); }).join(""); });
+      h += '<h2>Usually not</h2>' + Object.keys(g.no).map(function (k) { return drugBtn(k, g.no[k], [], g); }).join("") + "<h2>The plan</h2>";
+    } else if (d) {
+      var fl2 = DXM.flags(m.d, f); if (fl2.length) h += "<h2>For this patient</h2>" + flagHtml(fl2);
+      h += '<h2>What it may be for</h2><div class="next">' + DXM.G.filter(function (x) { var q = DXM.role(x, m.d); return q && q.h; }).map(function (x) { return '<button type="button" data-mg="' + x.id + '"><em>' + esc(x.t) + "<b>" + esc(DXM.role(x, m.d).h) + "</b></em><span>&rsaquo;</span></button>"; }).join("") + "</div>" + drugHtml(d);
+    } else h += '<div class="none"><b>Start with either one</b><p>Pick the diagnosis to see the usual options, or type the medicine you saw prescribed. Add both to see the likely reasons.</p></div>';
+    if (g) h += row("How long, and why it changes", g.r, "bd") + row("Your part: the talking treatment", g.y, "bh") + (d ? "" : row("Ask the psychiatrist", g.k, "bs")) + '<p class="fine">Based on: ' + g.s.map(function (k) { return esc(DXM.SRC[k]); }).join("; ") + ".</p>";
+    return h + '<p class="fine">For understanding a choice, not for starting, stopping or changing a medicine. There are no doses here on purpose. It can\'t know the psychiatrist\'s actual reason, so ask. Brands are common Indian ones, not the only ones.</p>';
+  }
+  function mxOpen(id) { var S = DX.State(cur.a), m = mx(), l = DXM.guides(id, S); if (l.indexOf(m.g) < 0) delete m.d; m.rel = l; m.g = l[0]; go("meds"); }
+
   /* ---------- WHO's text ---------- */
   function srcHtml(t) {
     var s = DXSRC[t], h = "", sec = "", B = { C: ["bc", "Criteria"], D: ["bd", "Duration"], S: ["bs", "Specifiers"], H: ["bh", "How it shows up"], X: ["bxx", "Differentials"], M: ["bm", "In simple words"] };
@@ -268,7 +308,7 @@
 
   /* ---------- screens ---------- */
   function home() {
-    var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button>';
+    var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
     if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
     h += '<h2>What it covers</h2><div class="cov">' + [["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
@@ -277,16 +317,17 @@
   }
   function render(keep) {
     var y = window.scrollY, S = cur ? DX.State(cur.a) : null, ps = cur ? pages(S) : [], i = ps.map(function (p) { return p.id; }).indexOf(at), list = i > 1 && at !== "result";
-    if (cur && i < 0) { at = "say"; i = 0; }
-    $("back").hidden = !cur; $("ttl").textContent = cur ? cur.code || "New case" : "ICD-11 Diagnosis"; $("where").textContent = list ? i - 1 + " of " + (ps.length - 3) : "";
+    if (cur && i < 0 && at !== "meds") { at = "say"; i = 0; }
+    $("back").hidden = !cur && at !== "meds"; $("ttl").textContent = !cur && at === "meds" ? "Medicines" : cur ? cur.code || "New case" : "ICD-11 Diagnosis"; $("where").textContent = list ? i - 1 + " of " + (ps.length - 3) : "";
     $("bar").innerHTML = list ? ps.slice(2, -1).map(function (p, n) { return '<button type="button" data-page="' + p.id + '" aria-label="' + esc(p.title) + '" class="' + (n === i - 2 ? "on" : n < i - 2 ? "done" : "") + '"></button>'; }).join("") : "";
     document.documentElement.classList.toggle("wide", at === "say" && !!cur);
-    if (!cur) main.innerHTML = home();
+    if (at === "meds") main.innerHTML = mxHtml(S);
+    else if (!cur) main.innerHTML = home();
     else if (at === "say") sayHtml(S);
     else main.innerHTML = at === "result" ? resultHtml(S) : alertHtml(DX.run(cur.a).alerts.filter(function (a) { return at === "safety" || (at === "dep" && S.v("d_death") === "y" && /suicid/i.test(a.t)); })) + pageHtml(ps[i], S);
     $("foot").hidden = !cur;
     var b = function (p, t, g) { return '<button type="button"' + (g ? ' class="ghost"' : "") + ' data-page="' + p + '">' + t + "</button>"; };
-    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "say" ? b("check", "Checklist", 1) + b("result", "Summary") : at === "check" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "result" ? b("say", "Symptoms", 1) + '<button type="button" id="done">Save and close</button>' : b("say", "Symptoms", 1) + b("result", "Summary", 1) + (i < ps.length - 2 ? b(ps[i + 1].id, "Next") : b("check", "Done"))) + "</div>";
+    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "say" ? b("check", "Checklist", 1) + b("result", "Summary") : at === "check" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "meds" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "result" ? b("say", "Symptoms", 1) + '<button type="button" id="done">Save and close</button>' : b("say", "Symptoms", 1) + b("result", "Summary", 1) + (i < ps.length - 2 ? b(ps[i + 1].id, "Next") : b("check", "Done"))) + "</div>";
     if (focusQ && $("q-" + focusQ)) { $("q-" + focusQ).scrollIntoView({ block: "center" }); focusQ = null; } else window.scrollTo(0, keep ? y : 0);
   }
   function go(p) { at = p; last = pin = null; if (cur) save(); render(); push(); }
@@ -322,8 +363,13 @@
     else if (d.skip) { cur.skip = (cur.skip || []).concat(d.skip); if (pin === d.skip) pin = null; save(); render(true); }
     else if (d.pin) { pin = d.pin; render(true); } else if (d.done) { last = pin; pin = null; render(true); }
     else if (d.all) { allDx = !allDx; render(true); }
+    else if (b.id === "meds") { loose = {}; go("meds"); }
+    else if (d.med) mxOpen(d.med);
+    else if (d.md !== undefined) { if (d.md) mx().d = d.md; else delete mx().d; if (cur) save(); render(!d.md); if (d.md) window.scrollTo(0, 0); else $("mxq").focus(); }
+    else if (d.mg) { mx().g = d.mg; if (cur) save(); render(); }
+    else if (d.mf) { var M = mx(), was = b.classList.contains("on"); M.on = (M.on || []).filter(function (k) { return k !== d.mf; }); M.off = (M.off || []).filter(function (k) { return k !== d.mf; }); M[was ? "off" : "on"].push(d.mf); M.fo = 1; if (cur) save(); render(true); }
     else if (d.page) go(d.page); else if (d.go) goQ(d.go); else if (d.src) openSrc(d.src);
-    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back") { if (at === "say") leave(); else go(at === "result" || at === "check" ? "say" : "check"); } else if (b.id === "done") leave();
+    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back") { if (at === "meds") { if (cur) go("result"); else { at = "home"; render(); push(); } } else if (at === "say") leave(); else go(at === "result" || at === "check" ? "say" : "check"); } else if (b.id === "done") leave();
     else if (d.v) { var s = b.closest(".q"); var id = s.dataset.q; setA(id, d.v); if (at === "say") { if (Q[id].t === "multi") pin = id; else { pin = null; last = id; } } render(true); }
   });
   function mine(b) { var i = b.closest("[data-sx]").dataset.sx; return sx().filter(function (e) { return e.id === i; })[0]; }
@@ -331,6 +377,7 @@
   function leave() { if (cur && !cur.code && Object.keys(cur.a).length === 0) cases = cases.filter(function (c) { return c !== cur; }); save(); cur = null; at = "home"; render(); push(); }
   document.addEventListener("input", function (e) {
     var t = e.target, S;
+    if (t.id === "mxq") { var ml = DXM.find(t.value); $("mxr").innerHTML = ml.map(function (x) { return '<button type="button" data-md="' + x.id + '"><em>' + esc(x.n) + "<b>" + esc(x.c) + ". " + esc(x.b) + "</b></em><span>&rsaquo;</span></button>"; }).join("") || (t.value.trim().length > 2 ? '<p class="hint">Not in the list. Check the generic name on the strip, since brands vary.</p>' : ""); return; }
     if (t.id === "sxq") { $("sxr").innerHTML = findHtml(); return; }
     if (t.id === "f-code") { cur.code = t.value.trim(); $("ttl").textContent = cur.code || "New case"; }
     else if (t.id === "f-age") { if (t.value) cur.a.age = t.value; else delete cur.a.age; }
@@ -338,16 +385,17 @@
     else return;
     save(); S = DX.State(cur.a); if (at === "say") side(S);
   });
+  document.addEventListener("change", function (e) { if (e.target.id !== "mxg") return; if (e.target.value) mx().g = e.target.value; else delete mx().g; if (cur) save(); render(true); });
   /* keep the keyboard open when a match is tapped */
   document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
   document.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
-  document.addEventListener("toggle", function (e) { var d = e.target.dataset && e.target.dataset.dx; if (d) { if (e.target.open) openDx = d; else if (openDx === d) openDx = null; } }, true);
+  document.addEventListener("toggle", function (e) { if (e.target.id === "mxf") { mx().fo = e.target.open ? 1 : 0; return; } var d = e.target.dataset && e.target.dataset.dx; if (d) { if (e.target.open) openDx = d; else if (openDx === d) openDx = null; } }, true);
   document.addEventListener("keydown", function (e) { if (e.target.id !== "sxq") return; if (e.key === "Escape") { e.target.value = ""; swap = null; render(true); } if (e.key === "Enter") { var x = DXSX.exact(e.target.value); if (x) { add(x.k, ""); e.target.value = ""; save(); render(true); } else if (e.target.value.trim()) toast("Pick a match, or add it as typed"); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSrc(); });
-  window.addEventListener("popstate", function (e) { if (!$("sheet").hidden) { closeSrc(); push(); return; } var s = e.state || {}; cur = cases.filter(function (c) { return c.id === s.c; })[0] || null; at = cur ? s.p : "home"; fresh(); render(); });
+  window.addEventListener("popstate", function (e) { if (!$("sheet").hidden) { closeSrc(); push(); return; } var s = e.state || {}; cur = cases.filter(function (c) { return c.id === s.c; })[0] || null; at = cur || s.p === "meds" ? s.p || "home" : "home"; fresh(); render(); });
   /* the Android back button */
   window.nlBack = function () {
-    if (!$("sheet").hidden) { closeSrc(); return true; } if (!cur) return false;
+    if (!$("sheet").hidden) { closeSrc(); return true; } if (at === "meds") { at = cur ? "result" : "home"; render(); return true; } if (!cur) return false;
     if (at === "say") { if ($("sxq").value || swap) { $("sxq").value = ""; swap = null; render(true); } else if (openSx) { openSx = null; render(true); } else leave(); return true; }
     var ps = pages(DX.State(cur.a)), i = ps.map(function (p) { return p.id; }).indexOf(at); at = at === "result" || at === "check" ? "say" : ps[i - 1].id; render(); return true;
   };

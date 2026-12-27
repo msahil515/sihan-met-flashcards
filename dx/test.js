@@ -1,6 +1,6 @@
 /* Made-up cases with the diagnosis each should give. For each area: a clear case, a near miss and a lookalike.
    Run: node dx/test.js */
-require("./questions.js"); require("./symptoms.js"); require("./rules.js");
+require("./questions.js"); require("./symptoms.js"); require("./rules.js"); require("./meds.js");
 const fs = require("fs"), path = require("path");
 const CODES = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../icd11app/www/mms.json"))).map(e => e[0]).filter(Boolean));
 const Y = s => Object.fromEntries(s.split(" ").filter(Boolean).map(k => k[0] === "-" ? [k.slice(1), "n"] : k[0] === "?" ? [k.slice(1), "u"] : [k, "y"]));
@@ -104,4 +104,15 @@ for (let i = 0; i < 40000; i++) {
   for (const [x, y] of EX) if (ids.includes(x) && ids.includes(y)) { say("random " + i, x + " and " + y + " together"); }
   if (bad > 12) break;
 }
-console.log(T.length + " cases and " + SX.length + " symptoms, " + (bad ? bad + " problems" : "all right")); process.exit(bad ? 1 : 0);
+/* medicines: every id exists, nothing is both usual and unusual, every diagnosis has a guide, and the reasons that matter most come up */
+const M = DXM, FK = M.F.map(f => f[0]);
+M.X.forEach(x => { x[1].split(" ").forEach(d => { if (!M.D[d]) say("medicine fact " + x[0], d); }); if (!FK.includes(x[0]) || !/^[gca]$/.test(x[2])) say("medicine fact", x[0]); });
+for (const f of FK) for (const d in M.D) if (M.flags(d, [f]).length > 1 && new Set(M.flags(d, [f]).map(x => x.l)).size < M.flags(d, [f]).length) say("said twice", f + " " + d);
+M.G.forEach(g => { const all = g.o.flatMap(o => Object.keys(o[1])).concat(Object.keys(g.no)); all.forEach(d => { if (!M.D[d]) say("guide " + g.id, d); }); if (new Set(all).size !== all.length) say("guide " + g.id, "a medicine twice"); g.s.forEach(s => { if (!M.SRC[s]) say("guide source", s); }); (g.skip || []).forEach(k => { if (!FK.includes(k)) say("guide skip", k); }); g.dx.forEach(i => { if (!DX.byId[i]) say("guide diagnosis", i); }); });
+DX.list.forEach(d => { if (d.id !== "shaz" && !M.G.some(g => g.dx.includes(d.id))) say("no medicine guide", d.id); });
+for (const [f, d, l] of [["preg", "valp", "a"], ["cbp", "valp", "a"], ["par", "halo", "a"], ["bip", "venla", "a"], ["epi", "bupro", "a"], ["opi", "nalt", "a"], ["kid", "lith", "a"], ["diu", "lith", "a"], ["asth", "prop", "a"], ["si", "ami", "a"], ["dm", "olan", "a"], ["bf", "cloz", "a"], ["dem", "risp", "c"], ["bip", "escit", "c"], ["adh", "lai", "g"]]) if (!M.flags(d, [f]).some(x => x.l === l)) say("medicine rule missing", f + " " + d);
+/* inside a guide, a safety warning may only be hidden for a medicine that guide lists, and never these */
+for (const [g, d, f] of [["lew", "ari", "par"], ["lew", "halo", "par"], ["opi", "clon", "opi"], ["opi", "nalt", "opi"], ["bpd", "dulox", "bip"], ["alr", "dulox", "alc"], ["alr", "bupro", "alc"], ["alz", "lora", "dem"], ["bps", "risp", "dem"], ["bps", "halo", "dem"], ["del", "halo", "dem"], ["nic", "cloz", "smk"]]) if (!M.flags(d, [f], M.g[g]).some(x => x.l !== "g")) say("warning hidden", g + " " + d);
+const MG = (a, id) => M.guides(id, DX.State(a))[0], MF = a => { const r = DX.run(a); return M.facts(r.S, r.met.map(m => m.d.id)); };
+for (const [n, a, b] of [["bipolar, manic now", MG({ ...base, ...man }, "bp1"), "man"], ["bipolar, low now", MG({ ...base, ...man, m_now: "full", d_now: "now" }, "bp1"), "bpd"], ["depression", MG({ ...base, ...dep }, "dep1"), "dep"], ["depression with psychosis", MG({ ...base, ...dep, p_del: "y" }, "dep1"), "depp"], ["alcohol dependence", MG({ ...base, ...alc }, "sdep"), "alr"], ["opioid dependence", MG({ ...base, ...alc, s_use: ["opi"] }, "sdep"), "opi"], ["mania counted", MF({ ...base, ...man }).includes("bip"), true], ["age counted", MF({ ...base, ...dem }).join(), "old,dem"], ["several substances", M.guides("swd", DX.State({ ...base, ...alc, s_use: ["alc", "opi"], s_main: "multi" })).join(), "alw,opi,subx"], ["just had a baby", MF({ ...base, mf: ["preg"] }).join(), "preg,bf"], ["nothing assumed", MF({ age: "30" }).length, 0], ["brand found", (M.find("Nexito")[0] || {}).id, "escit"], ["brand with a space", (M.find("Encorate")[0] || {}).id, "valp"], ["class found", M.find("ssri").length, 5]]) if (a !== b) say(n, a + " should be " + b);
+console.log(Object.keys(M.D).length + " medicines, " + M.G.length + " medicine guides"); console.log(T.length + " cases and " + SX.length + " symptoms, " + (bad ? bad + " problems" : "all right")); process.exit(bad ? 1 : 0);
