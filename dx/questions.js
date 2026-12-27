@@ -91,6 +91,10 @@
   yn("pm_gate", "Mood or body changes in the days before most periods", "Do you feel very different in the week before your periods?", { hint: "Only if they have periods. Ask in private." });
   multi("px", "Unusual sexual arousal that involves others without consent, or troubles them", [["exh", "Exposing themselves to unsuspecting people"], ["voy", "Watching unsuspecting people undress or have sex"], ["ped", "Children before puberty"], ["sad", "Making a person suffer who hasn't consented"], ["fro", "Touching or rubbing against someone who hasn't consented"], ["oth", "Another pattern where the other can't or doesn't consent"], ["sol", "Alone or with a consenting adult, but distressing or dangerous"], ["none", "None"]], { hint: "Ask only if there's a reason to. Explain the limits of confidentiality first." });
 
+  head("Since childhood, and in children");
+  multi("nd", "Trouble that began in childhood", [["id", "Slow overall: learning, understanding and daily skills"], ["asd", "Trouble connecting with people, with fixed routines or repeated behaviour"], ["adhd", "Inattentive, or overactive and impulsive"], ["learn", "Reading, writing or maths far below their age"], ["sound", "Speech unclear for their age"], ["stam", "Stammers"], ["lang", "Late or poor language"], ["motor", "Clumsy, slow to learn physical skills"], ["ster", "Rocks, flaps, bangs head: repeated movements with no purpose"], ["tic", "Tics: sudden, quick movements or sounds"], ["none", "None"]], { ask: "When did they walk and talk? How were they at school?", hint: "Ask adults too. These often go unnoticed until later." });
+  multi("kd", "Behaviour, wetting and bonding", [["defi", "Defiant and disobedient far more than others their age"], ["cond", "Repeatedly hurts others, destroys, steals, lies or breaks serious rules"], ["wet", "Wets the bed or clothes"], ["soil", "Passes stool in the wrong places"], ["mute", "Speaks normally in some places, never in others"], ["with", "Doesn't go to any adult for comfort"], ["over", "Too familiar with strangers"], ["none", "None"]], { hint: "Mostly for children and teenagers. Hear the child, the parents and the school separately." });
+
   /* ---------- 5 details, only the areas that came up ---------- */
   var dep = function (S) { return S.any(["d_mood", "d_int"]); }, man = function (S) { return S.any(["m_mood", "m_prb"]); }, psy = function (S) { return S.any(["p_del", "p_hal", "p_pas", "p_dis"]); };
   page("dep", "Low mood in detail", "Think of the worst two weeks. ICD-11 needs at least 5 of 10 symptoms, one of them low mood or loss of interest.", function (S) { return dep(S) || S.any(["ch_2y"]); });
@@ -295,12 +299,12 @@
 
   page("per", "Personality in detail", "Rate how they usually are, not how they are in a crisis or a mood episode. Ask an informant.", function (S) { return S.any(["pd_gate"]); });
   multi("pd_core", "What has the lasting trouble been with?", [["self", "The self: identity, self-worth, accurate view of themselves, direction in life"], ["rel", "Relationships: closeness, seeing others' side, handling conflict"], ["none", "Neither"]]);
-  yn("pd_pat", "It shows in how they think, feel, show emotion or behave: rigid, or poorly controlled");
-  yn("pd_wide", "It shows across many situations and people, not only one relationship or role", "Is it the same at home, at work and with friends?");
-  yn("pd_2y", "It has gone on for years, such as 2 or more");
-  yn("pd_imp", "It causes substantial distress, or significant impairment");
-  yn("pd_else", "Another mental disorder explains it better", "", { hint: "Such as mood episodes, autism, ADHD, complex PTSD or a psychosis. Look at how they are when that is settled." });
-  yn("pd_norm", "It's normal for their age, or mainly explained by culture or social conditions", "", { hint: "Such as teenage identity doubts, or mistrust after real discrimination." });
+  yn("pd_pat", "The personality trouble shows in how they think, feel, show emotion or behave: rigid, or poorly controlled");
+  yn("pd_wide", "The personality trouble shows across many situations and people, not only one relationship or role", "Is it the same at home, at work and with friends?");
+  yn("pd_2y", "The personality trouble has gone on for years, such as 2 or more");
+  yn("pd_imp", "The personality trouble causes substantial distress, or significant impairment");
+  yn("pd_else", "Another mental disorder explains the personality trouble better", "", { hint: "Such as mood episodes, autism, ADHD, complex PTSD or a psychosis. Look at how they are when that is settled." });
+  yn("pd_norm", "The personality trouble is normal for their age, or mainly explained by culture or social conditions", "", { hint: "Such as teenage identity doubts, or mistrust after real discrimination." });
   one("pd_sev", "Severity", [["mild", "Mild: many relationships affected but some kept, some roles managed, usually no substantial harm to self or others"], ["mod", "Moderate: most relationships affected, marked impairment, sometimes harm to self or others"], ["sev", "Severe: nearly all relationships and areas of life affected, often harm to self or others"], UN], { hint: "WHO's levels, shortened. Ask about jobs lost, the longest friendship, self-harm and violence." });
   multi("pd_tr", "Traits that stand out, as many as apply", [["0", "Negative affectivity: anxious, angry, ashamed or low out of proportion, easily upset, mistrustful"], ["1", "Detachment: keeps a distance, few friends, shows little emotion"], ["2", "Dissociality: self-centred, little empathy, uses or hurts others"], ["3", "Disinhibition: rash, easily distracted, irresponsible, reckless"], ["4", "Anankastia: perfectionist, rigid, controlling"], ["none", "None stands out"]]);
   multi("pd_bp", "Borderline pattern: 5 or more of these 9", [["ab", "Frantic efforts to avoid being abandoned"], ["re", "Unstable, intense relationships: idealises, then devalues"], ["id", "Markedly unstable self-image"], ["im", "Acts rashly when very upset, in ways that could harm them"], ["sh", "Repeated self-harm or suicide attempts"], ["mo", "Intense mood shifts, lasting hours to a few days"], ["em", "Long-standing emptiness"], ["an", "Intense anger that is out of place or hard to control"], ["di", "Brief dissociation or psychotic-like experiences when very upset"], ["none", "None"]]);
@@ -322,18 +326,18 @@
   yn("ar_shape", "They limit food because of their weight or shape", "What puts you off the food? The taste, choking, or your weight?", { when: hs("ea", "few") });
   yn("ar_else", "Something else explains it: no food available, fasting or food rules, an illness, a medicine or another mental disorder", "", { when: hs("ea", "few") });
   yn("pi_reg", "They eat non-food things regularly, such as mud, chalk, paper or raw starch in large amounts", "", { when: hs("ea", "pica") });
-  yn("pi_sev", "It has harmed or could harm their health, or affects daily life, enough to need clinical attention", "", { when: hs("ea", "pica"), hint: "Eating clay, or craving chalk in pregnancy, isn't a disorder unless it reaches this point." });
+  yn("pi_sev", "Eating non-food things has harmed or could harm their health, or affects daily life, enough to need clinical attention", "", { when: hs("ea", "pica"), hint: "Eating clay, or craving chalk in pregnancy, isn't a disorder unless it reaches this point." });
   yn("pi_age", "They are old enough, in age and understanding, to tell food from non-food (about 2 years)", "", { when: hs("ea", "pica") });
-  yn("pi_med", "A medical condition, such as iron deficiency, explains it", "", { when: hs("ea", "pica"), hint: "Pica only if it carries on after the deficiency is corrected." });
-  yn("rg_int", "It is brought up on purpose, then chewed again, swallowed or spat out, not vomited", "", { when: hs("ea", "reg") });
-  yn("rg_fr", "Several times a week or more, for at least several weeks", "", { when: hs("ea", "reg") });
+  yn("pi_med", "A medical condition, such as iron deficiency, explains eating non-food things", "", { when: hs("ea", "pica"), hint: "Pica only if it carries on after the deficiency is corrected." });
+  yn("rg_int", "The food is brought up on purpose, then chewed again, swallowed or spat out, not vomited", "", { when: hs("ea", "reg") });
+  yn("rg_fr", "Food comes back up several times a week or more, for at least several weeks", "", { when: hs("ea", "reg") });
   yn("rg_age", "Developmental age is 2 years or more", "", { when: hs("ea", "reg") });
   yn("rg_med", "A medical condition explains it, such as a narrowed food pipe or anything causing nausea or vomiting", "", { when: hs("ea", "reg") });
 
   var tp = hs("di", ["tra", "pos"]);
   page("dis", "Spells and dissociation in detail", "Only the kinds you marked. A medical cause has to be looked for first.", some("di"));
   multi("dn_ty", "Which symptoms?", [["0", "Sight"], ["1", "Hearing"], ["2", "Vertigo or dizziness"], ["3", "Other sensation: numbness, tingling, burning, pain"], ["4", "Fits (non-epileptic seizures)"], ["5", "Speech or voice"], ["6", "Weakness or paralysis"], ["7", "Walking"], ["8", "Movement: tremor, jerks, spasm, stiffness"], ["9", "Memory, language or thinking, not consistent"], ["Y", "Another symptom of this kind"], ["none", "None"]], { when: hs("di", "neu") });
-  yn("dn_inv", "It isn't done on purpose", "", { when: hs("di", "neu"), hint: "No evidence that it is faked or caused by them." });
+  yn("dn_inv", "The fits or loss of function aren't done on purpose", "", { when: hs("di", "neu"), hint: "No evidence that it is faked or caused by them." });
   yn("dn_ex", "A doctor has examined them, and the findings don't fit a disease of the nervous system or another illness", "", { when: hs("di", "neu"), hint: "For fits, an EEG during an episode is best. People with epilepsy can have both kinds." });
   yn("dn_hr", "The symptoms have lasted at least several hours", "", { when: hs("di", "neu"), hint: "WHO's words are \"lasting at least several hours\". It doesn't say how to count repeated short fits, so that is your judgement." });
   yn("dn_on", "These symptoms happen only in a trance or identity change, while falling asleep or waking, or as part of a sleep disorder, psychosis, PTSD or another mental disorder", "", { when: hs("di", "neu") });
@@ -349,8 +353,8 @@
   yn("tr_nar", "They notice little around them, or fix on one thing", "", { when: function (S) { return tp(S) && S.v("po_id") !== "y"; } });
   yn("tr_rep", "Movement, posture and speech shrink to a few repeated ones, which feel out of their control", "", { when: function (S) { return tp(S) && S.v("po_id") !== "y"; } });
   yn("tr_rec", "The spells keep happening, or one lasted at least several days", "", { when: tp });
-  yn("tr_unw", "They are unwanted, and not accepted as part of a religious or cultural practice", "Does it happen outside worship too? Do they want it to happen?", { when: tp });
-  yn("tr_ex", "They come only with exhaustion, falling asleep or waking, a sleep disorder, delirium, or while reliving a trauma", "", { when: tp });
+  yn("tr_unw", "The spells are unwanted, and not accepted as part of a religious or cultural practice", "Does it happen outside worship too? Do they want it to happen?", { when: tp });
+  yn("tr_ex", "The spells come only with exhaustion, falling asleep or waking, a sleep disorder, delirium, or while reliving a trauma", "", { when: tp });
   yn("tr_imp", "The spells cause significant distress or impairment", "", { when: tp });
   yn("id_st", "Two or more distinct personality states, each with its own way of feeling, thinking and relating", "Do you ever find you've done things you don't remember, as if you were someone else?", { when: hs("di", "idn"), hint: "If the other self is only a spirit, deity or outside being, answer No. That is possession trance." });
   yn("id_ag", "Clear breaks in the sense of self and of being in control of what they do", "", { when: hs("di", "idn") });
@@ -387,15 +391,15 @@
   yn("py_on", "Intellectual disability, a high mood, intoxication, a medicine or another mental disorder explains the fires", "", { when: hs("im", "fir") });
   yn("cs_ctl", "A lasting pattern of not being able to control strong sexual urges, so the behaviour keeps repeating", "", { when: hs("im", "sex") });
   multi("cs_sx", "Which of these?", [["foc", "It is the centre of their life, and they neglect health, care or other activities"], ["try", "Many failed attempts to control or cut down"], ["neg", "Goes on despite harm to marriage, money, health or the law"], ["sat", "Goes on even with little or no satisfaction"], ["none", "None"]], { when: hs("im", "sex") });
-  yn("cs_6m", "Over an extended time, such as 6 months or more", "", { when: hs("im", "sex") });
+  yn("cs_6m", "The sexual behaviour has gone on over an extended time, such as 6 months or more", "", { when: hs("im", "sex") });
   one("cs_imp", "Does the sexual behaviour cause marked distress or significant impairment?", [["y", "Yes"], ["mor", "Only guilt or disapproval about sex, by them or others"], ["n", "No"], UN], { when: hs("im", "sex") });
   yn("cs_on", "A high mood, another mental disorder, an illness, a substance or a medicine explains the sexual behaviour", "", { when: hs("im", "sex") });
   yn("ie_rec", "Repeated, short, explosive outbursts: shouting and verbal attacks, or physical aggression", "", { when: hs("im", "rag"), hint: "One or two are never enough, however severe." });
-  yn("ie_out", "Far out of proportion to what set them off, and beyond what's normal for their age", "", { when: hs("im", "rag") });
-  yn("ie_pla", "They are impulsive, not planned or used to get something", "", { when: hs("im", "rag") });
-  yn("ie_dur", "They happen regularly over an extended time, such as 3 months or more", "", { when: hs("im", "rag"), hint: "WHO's examples: two or more a week if only verbal or minor, or several over a year if someone is assaulted." });
+  yn("ie_out", "The outbursts are far out of proportion to what set them off, and beyond what's normal for their age", "", { when: hs("im", "rag") });
+  yn("ie_pla", "The outbursts are impulsive, not planned or used to get something", "", { when: hs("im", "rag") });
+  yn("ie_dur", "The outbursts happen regularly over an extended time, such as 3 months or more", "", { when: hs("im", "rag"), hint: "WHO's examples: two or more a week if only verbal or minor, or several over a year if someone is assaulted." });
   yn("ie_imp", "The outbursts cause them significant distress, or significant impairment", "", { when: hs("im", "rag") });
-  yn("ie_on", "Another mental or childhood disorder, or a brain disease, explains the outbursts", "", { when: hs("im", "rag"), hint: "Such as a mood episode, psychosis, autism, ADHD, conduct problems, dementia or delirium." });
+  yn("ie_on", "Another mental or childhood disorder, or a brain disease, explains the outbursts", "", { when: hs("im", "rag"), hint: "Such as a mood episode, psychosis, autism, ADHD, defiance with constant irritability, conduct problems, dementia or delirium." });
 
   page("ill", "Illness and the body in detail", "Keep any suspicion out of the open notes until a senior has looked at it.", some("il"));
   [["fa", "self", "their own illness", "Presents themselves as ill, injured or impaired, or seeks treatment for it"], ["fo", "other", "the other person's illness", "Presents the other person as ill, injured or impaired, or seeks treatment for them"]].forEach(function (x) {
@@ -414,11 +418,11 @@
   yn("bi_on", "Psychosis, faking, a brain disease, gender incongruence, a wish felt only with sexual arousal, or another condition explains it better", "", { when: hs("il", "bid") });
 
   page("pms", "Before periods in detail", "Best confirmed with a daily diary over at least two cycles with symptoms.", function (S) { return S.any(["pm_gate"]); });
-  yn("pm_maj", "In most cycles over the past year");
-  yn("pm_time", "Starts several days before the period, eases within a few days after it starts, and is almost gone within about a week", "Are there two good weeks in the month?");
+  yn("pm_maj", "The premenstrual symptoms come in most cycles over the past year");
+  yn("pm_time", "The premenstrual trouble starts several days before the period, eases within a few days after it starts, and is almost gone within about a week", "Are there two good weeks in the month?");
   multi("pm_aff", "Mood symptoms", [["lab", "Quick mood changes"], ["irr", "Irritable"], ["low", "Low mood"], ["anx", "Anxious"], ["none", "None"]]);
   multi("pm_som", "Body and thinking symptoms", [["let", "No energy"], ["joi", "Joint pain"], ["ove", "Overeating"], ["hyp", "Sleeping too much"], ["bre", "Breast tenderness"], ["swe", "Swollen hands or feet"], ["con", "Poor concentration"], ["for", "Forgetful"], ["none", "None"]]);
-  yn("pm_imp", "It causes significant distress or impairment in those days");
+  yn("pm_imp", "The premenstrual trouble causes significant distress or impairment in those days");
   yn("pm_on", "A mood, anxiety or other disorder explains it, and only gets worse before periods", "", { hint: "If symptoms are still there a week after the period starts, think of this." });
 
   page("par", "Sexual arousal pattern in detail", "Ask calmly. An offence and a disorder aren't the same thing.", some("px"));
@@ -429,7 +433,124 @@
   yn("px_age", "They are themselves a child or teenager close in age to the other", "", { when: hs("px", "ped") });
   yn("ps_dis", "Markedly distressed by the arousal itself, not only by others' rejection or the fear of it", "Would this trouble you if nobody else minded?", { when: hs("px", "sol") });
   yn("ps_rk", "The behaviour itself carries a significant risk of injury or death, to them or the partner", "", { when: hs("px", "sol"), hint: "Such as choking. The chance of a sexual infection isn't enough." });
-  yn("px_on", "It appears only in a high mood, dementia or intoxication");
+  yn("px_on", "The arousal pattern appears only in a high mood, dementia or intoxication");
+
+  function part(k, t) { head(t); cur.items[cur.items.length - 1].when = hs(k[0], k[1]); return { when: hs(k[0], k[1]) }; }
+  function w(o, hint) { return hint ? { when: o.when, hint: hint } : { when: o.when }; }
+  page("dev", "Since childhood in detail", "Only the kinds you marked. Compare with others of the same age, not with a brother or sister. Check hearing and vision first.", some("nd"));
+  var o = part(["nd", "id"], "Slow overall");
+  yn("iq_int", "Intellectual functioning is about 2 standard deviations or more below average (under the 2.3rd percentile)", "", w(o, "Use a normed, standardised test whenever you can. Without one, use clinical judgement and WHO's behaviour tables."));
+  yn("iq_ada", "Everyday skills are as far below average too: understanding, social and practical", "Can they dress, travel, shop and handle money like others their age?", w(o, "Test this as well where possible. A low IQ alone isn't enough. If it can't be tested but the evidence suggests it, mark Unclear on both and pick the last level below."));
+  yn("iq_on", "The slowness was there in childhood", "", w(o, "In an adult, take it from the history."));
+  yn("iq_oth", "Another mental disorder, or only a hearing or sight problem, explains the slowness better", "", w(o));
+  one("iq_sev", "Level, using both intellect and everyday skills", [["0", "Mild: about 2 to 3 SD below. Basic self-care, mostly independent with some support"], ["1", "Moderate: about 3 to 4 SD below. Basic language and school skills, needs considerable support"], ["2", "Severe: 4 SD or more below. Very limited language, needs daily support"], ["3", "Profound: 4 SD or more below. Only basic concrete skills, needs daily supervised support"], ["4", "Can't be tested validly yet"], UN], w(o, "Severe and profound differ only in everyday skills. Under 4 years the app uses the provisional code."));
+  o = part(["nd", "asd"], "Connecting with people");
+  yn("as_soc", "Persistent trouble starting and keeping up social communication and give-and-take, beyond what their age and intellectual level explain", "Do they share things they enjoy with you? Do they have friends?", w(o, "Eye contact, gestures, conversation, understanding feelings, friendships. WHO sets no number."));
+  yn("as_rep", "Persistent restricted, repetitive and inflexible behaviour, interests or activities, clearly excessive for their age", "What happens if the routine changes?", w(o, "Upset by small changes, fixed routines, lining things up, rocking or hand movements, one intense interest, over or under-sensitive to sound, light or touch."));
+  yn("as_on", "The social and repetitive difficulties began in childhood, even if it showed fully only later", "", w(o));
+  yn("as_imp", "The social and repetitive difficulties cause significant impairment, or they manage only with exceptional effort", "", w(o));
+  one("as_lan", "Language used for everyday needs, spoken or signed", [["ok", "Mild or no impairment"], ["some", "Impaired: not more than single words or simple phrases"], ["abs", "None, or almost none"], UN], w(o));
+  yn("as_los", "Lost skills they already had, such as words or social response", "Did they ever speak words and then stop?", w(o, "Usually in the second year of life. New loss needs a doctor's review."));
+  o = part(["nd", "adhd"], "Attention and activity");
+  yn("ah_in", "Several signs of inattention", "", w(o, "Can't keep attention on dull tasks, careless mistakes, unfinished work, easily distracted, seems not to listen, daydreams, loses things, forgetful, disorganised. WHO gives no number."));
+  yn("ah_hy", "Several signs of hyperactivity and impulsivity", "", w(o, "Leaves the seat, runs about, fidgets, restless, can't play quietly, talks too much, blurts out, can't wait, interrupts, acts without thinking. WHO gives no number."));
+  yn("ah_nor", "The attention or activity problem is clearly outside normal for their age and intellectual level", "", w(o));
+  yn("ah_6m", "The attention or activity problem is persistent, such as over 6 months or more", "", w(o));
+  yn("ah_12", "Significant signs of inattention or hyperactivity were there before age 12", "What did the teachers say in primary school?", w(o));
+  yn("ah_set", "The attention or activity problem shows in more than one setting, such as home and school", "", w(o, "Get the teacher's account."));
+  yn("ah_imp", "The attention or activity problem directly harms studies, work or social life", "", w(o));
+  yn("ah_oth", "Another mental disorder explains the attention or activity problem better", "", w(o, "Such as anxiety, mood episodes, or inattention only in the subject they find hard."));
+  yn("ah_med", "A substance, a medicine, withdrawal or a disease of the nervous system explains it", "", w(o, "Such as asthma inhalers or thyroid tablets."));
+  o = part(["nd", "learn"], "Reading, writing and maths");
+  multi("le_ty", "Which skills?", [["0", "Reading"], ["1", "Writing: spelling, grammar, putting ideas in order"], ["2", "Maths"], ["3", "Another specific school skill"], ["none", "None"]], w(o));
+  yn("le_low", "The school skill is markedly below what's expected for their age, despite proper teaching", "", w(o, "Ideally shown on a standardised test."));
+  yn("le_on", "The learning trouble goes back to the early school years, even if noticed later", "", w(o));
+  yn("le_ext", "Missed or poor schooling, poverty, or not knowing the teaching language explains the learning trouble", "", w(o));
+  yn("le_oth", "Intellectual disability, another developmental disorder, or a vision, hearing or movement problem explains the learning trouble better", "", w(o, "Answer No if learning is clearly worse than that would predict."));
+  yn("le_imp", "The learning trouble causes significant impairment, or they keep up only with significant extra effort", "", w(o));
+  o = part(["nd", "sound"], "Unclear speech");
+  yn("ss_err", "Persistent speech sound errors, well beyond the usual age or unusual for the language", "", w(o, "Many errors are normal up to 4 years. A dialect or accent isn't an error."));
+  yn("ss_on", "The unclear speech began in early childhood", "", w(o));
+  yn("ss_imp", "Speech is so unclear that it significantly limits communication", "", w(o));
+  yn("ss_med", "A nerve disease, hearing loss, cleft palate or another medical condition explains the speech errors", "", w(o));
+  o = part(["nd", "stam"], "Stammering");
+  yn("sf_err", "The flow of speech is often broken: sounds or words repeated, stretched or blocked, or words avoided", "", w(o, "Minor breaks are common in preschool children."));
+  yn("sf_per", "The stammering has persisted, and fluency is markedly below what's expected for their age", "", w(o));
+  yn("sf_on", "The stammering began in childhood", "", w(o, "Typically between 2 and a half and 4 years. New stammering in an adult needs a doctor."));
+  yn("sf_imp", "The stammering causes significant impairment, such as in talking to people", "", w(o));
+  yn("sf_oth", "Intellectual disability, a nerve disease, hearing loss or a structural problem explains the stammering better", "", w(o));
+  o = part(["nd", "lang"], "Language");
+  yn("la_def", "Persistent trouble learning, understanding, producing or using language, markedly below their age", "", w(o, "Spoken or signed, in every setting. A second language still being learned doesn't count."));
+  yn("la_on", "The language trouble began in childhood", "", w(o));
+  yn("la_imp", "The language trouble significantly limits communication", "", w(o));
+  yn("la_oth", "Intellectual disability, autism, another developmental disorder, hearing loss or a brain disease explains the language trouble better", "", w(o, "Answer No if language is clearly worse than that would predict."));
+  one("la_ty", "Main area now", [["0", "Both understanding and speaking"], ["1", "Mainly speaking, understanding is fairly good"], ["2", "Mainly social use of language"], ["3", "Another pattern"], UN], w(o));
+  o = part(["nd", "motor"], "Clumsiness");
+  yn("mo_del", "Significant delay in learning physical skills, such as running, buttons or writing", "", w(o));
+  yn("mo_exe", "Coordinated movements are clumsy, slow or inaccurate, markedly below their age", "", w(o));
+  yn("mo_on", "The clumsiness began in childhood", "", w(o));
+  yn("mo_imp", "The clumsiness significantly and persistently limits daily life, school, work or play", "", w(o));
+  yn("mo_oth", "A nerve, muscle or joint disease, poor vision or intellectual disability explains the clumsiness better", "", w(o, "Answer No if movement is clearly worse than their intellectual level predicts. Answer Yes if they only bump into things from inattention or impulsivity."));
+  o = part(["nd", "ster"], "Repeated movements");
+  yn("sm_mov", "Persistent, voluntary, repeated movements with no purpose, often rhythmic, for several months", "", w(o, "Such as rocking, flapping, head banging, eye poking or biting the hands."));
+  multi("sm_eff", "What do they lead to?", [["int", "Significant interference with daily activities"], ["inj", "Self-injury serious enough to need attention, or it would be without protection such as a helmet"], ["none", "Neither"]], w(o));
+  yn("sm_on", "The movements began in childhood", "", w(o));
+  yn("sm_med", "A substance or medicine, or stopping one, causes the movements", "", w(o));
+  o = part(["nd", "tic"], "Tics");
+  multi("tc_ty", "Which tics, at any time?", [["mot", "Movements, such as blinking, jerking the head or shrugging"], ["pho", "Sounds, such as throat clearing, sniffing or words"], ["none", "Neither"]], w(o, "Sudden, quick, not rhythmic. They needn't happen at the same time."));
+  yn("tc_1y", "Tics have been present for 1 year or more", "", w(o));
+  yn("tc_on", "Tics began in childhood or adolescence", "", w(o));
+  yn("tc_med", "Another medical condition, a substance, a medicine or withdrawal explains the tics", "", w(o));
+
+  page("kid", "Behaviour, wetting and bonding in detail", "Only the kinds you marked. Talk to the child alone too, and ask what happens at home when things go wrong.", some("kd"));
+  o = part(["kd", "defi"], "Defiance");
+  yn("od_cor", "Markedly noncompliant, defiant and disobedient, not typical for their age, development, gender and culture", "", w(o, "Argues, refuses, annoys on purpose, blames others, spiteful, touchy, loses temper."));
+  yn("od_6m", "The defiance has lasted an extended time, such as 6 months or more", "", w(o));
+  yn("od_rel", "The defiance is explained by a problem with one particular authority figure, such as a harsh parent or teacher", "", w(o));
+  yn("od_imp", "The defiance causes significant impairment", "", w(o));
+  yn("od_oth", "The defiance happens only in a mood episode, only when facing something feared, or another disorder explains it better", "", w(o));
+  yn("od_irr", "Angry or irritable nearly every day, in more than one setting, out of proportion, with most of: resentful, touchy, loses temper", "", w(o, "Not only with parents, and not only from a mood disorder."));
+  o = part(["kd", "cond"], "Conduct");
+  multi("co_ty", "Which kinds of behaviour, repeatedly?", [["agg", "Aggression to people or animals: bullying, fights, weapons, cruelty, robbing, forced sex"], ["des", "Destroying property, or setting fires to cause damage"], ["dec", "Lying to gain something, stealing or breaking in"], ["rul", "Serious rule breaking: out all night, running away, skipping school"], ["none", "None"]], w(o, "Running from an abusive home, or stealing to survive, doesn't by itself justify this."));
+  yn("co_1y", "Many incidents over an extended time, such as 1 year or more", "", w(o, "One or a few offences are never enough."));
+  yn("co_imp", "The behaviour causes significant impairment", "", w(o));
+  yn("co_oth", "The behaviour happens only in a mood episode, only around drug use, or another disorder explains it better", "", w(o));
+  one("co_on", "When did the conduct problems start?", [["0", "Before adolescence, such as before age 10"], ["1", "In adolescence, with nothing before age 10"], UN], w(o));
+  one("cu", "Concern for others", [["0", "Limited: several of little empathy, little remorse, no concern about poor performance, shallow emotions, everywhere and for a year or more"], ["1", "Typical: these are rare or passing"], UN], { when: hs("kd", ["defi", "cond"]), hint: "Ask people who have known them for a long time." });
+  o = part(["kd", "wet"], "Wetting");
+  yn("en_rep", "Wetting is repeated and persistent, such as several times a week over several months", "", w(o));
+  yn("en_age", "Developmental age is about 5 years or more", "", w(o));
+  yn("en_med", "A medicine, a substance or an illness explains the wetting, such as a urine infection, diabetes or a nerve problem", "Any thirst, burning, or weak stream?", w(o));
+  one("en_whe", "When do they wet?", [["0", "Only at night"], ["1", "Only while awake"], ["2", "Both"], UN], w(o));
+  o = part(["kd", "soil"], "Soiling");
+  yn("ep_rep", "Soiling is repeated and persistent, such as once a month or more over several months", "", w(o));
+  yn("ep_age", "Developmental age is about 4 years or more", "", w(o));
+  yn("ep_med", "Laxatives, another medicine or an illness explains the soiling", "", w(o, "Constipation with overflow doesn't count here. Think of bowel or spine disease, infection or long-term diarrhoea."));
+  one("ep_con", "Constipation with overflow?", [["0", "Yes: hard stool is held, and stool leaks around it"], ["1", "No"], UN], w(o, "Needs a doctor's examination. Parents may call it loose motions."));
+  o = part(["kd", "mute"], "Silent in some places");
+  yn("mu_sel", "Speaks well enough in some places, such as home, but consistently not in others, such as school", "Do you have a video of them talking at home?", w(o));
+  yn("mu_dur", "Silent there for at least 1 month, and not only the first month of school", "", w(o));
+  yn("mu_kno", "They don't know the language used there, or aren't comfortable in it", "", w(o));
+  yn("mu_oth", "Autism, a language disorder or another mental disorder explains the silence better", "", w(o));
+  yn("mu_imp", "The silence interferes with learning, social communication or another important area", "", w(o));
+  var nc = { when: hs("kd", ["with", "over"]) }; head("Early care and bonding"); cur.items[cur.items.length - 1].when = nc.when;
+  yn("nc_car", "History of grossly insufficient care: neglect, maltreatment, repeated changes of caregiver, or an institution", "Who has looked after them since birth?", w(nc));
+  yn("nc_5", "The behaviour was evident before age 5", "", w(nc));
+  yn("nc_9", "Developmental age is at least 9 months", "", w(nc));
+  o = { when: hs("kd", "with") };
+  yn("ra_see", "Rarely or never seeks comfort when upset", "", w(o));
+  yn("ra_res", "Rarely or barely responds when comforted", "", w(o));
+  yn("ra_per", "The withdrawal is persistent and shows with all adult caregivers, not just one", "", w(o));
+  yn("ra_due", "The poor care is the likely reason", "", w(o));
+  yn("ra_oth", "Autism or intellectual disability explains the withdrawal better", "", w(o));
+  o = { when: hs("kd", "over") };
+  multi("ds_ty", "With adults they don't know", [["fam", "Overly familiar, in words or touch"], ["bac", "Doesn't check back with the caregiver after wandering away"], ["off", "Goes off with a stranger with little or no hesitation"], ["none", "None"]], w(o));
+  yn("ds_per", "The familiarity with strangers is persistent and shows across situations", "", w(o));
+  yn("ds_oth", "ADHD, intellectual disability or another disorder explains the familiarity better", "", w(o));
+
+  /* shown under a question when the age is below 18: how WHO says the same thing looks in children */
+  var KID = { p_hal: "An imaginary friend, or a monster under the bed, is normal in small children.", p_del: "Magical thinking is normal in small children. Check for real bullying before calling it suspicion.", d_mood: "It can show as constant irritability, headaches or stomach aches, whining, clinging or a lot of crying. Irritability alone doesn't mean depression.", d_conc: "It may show as falling marks or taking much longer over schoolwork.", m_mood: "Rare in children. It can be extreme irritability or severe tantrums, but only as clear episodes that are a change from usual. Excitement on special days is normal.", m_distr: "It may show as falling marks or unfinished schoolwork.", m_grand: "Children normally overestimate themselves. It counts if held against clear evidence, or if it puts them in danger.", ch_2y: "In a child about 1 year can be enough, so answer Yes. It can be constant irritability, headaches or stomach aches, or a lot of crying.", w_gate: "Uncommon under 5. Look for asking for reassurance again and again, perfectionism, strictness about rules and distress when unsure.", pa_gate: "Panic disorder is very rare in younger children.", ag_gate: "Often a fear of getting lost, or of leaving home without a parent.", so_gate: "Not for normal shyness or a small child's fear of strangers.", sp_gate: "Not for fears normal at that age, such as the dark. Small children may freeze, cry or have tantrums.", se_gate: "Not for what's normal at that age. Look for tantrums, crying and following the caregiver from room to room.", oc_obs: "Often about something bad happening to a parent.", bd_gate: "Some worry about looks is normal in the teens.", hy_gate: "Thought to be rare in children.", ho_gate: "Collecting is normal up to about 6. Parents may limit it, so look at the bedroom, toys and food.", ha_gate: "Fairly common before 2, and most stop.", t_re: "In small children: acting out the event in play or drawings, night terrors or frightening dreams without clear content. Ask the caregiver what they see.", t_av: "Go by what the caregiver sees, not only by what the child says.", t_aff: "It may show as going back to younger behaviour, recklessness or aggression.", g_long: "It may show in play about death, waiting for the person to return, or going back to where they last saw them.", g_pain: "Sadness may come and go. Anger may show as tantrums or defiance.", a_pre: "Often not said aloud. Look for stomach aches, tantrums, clinging or poor concentration that began after the stressor. Teenagers may take risks or use substances." };
+  Object.keys(KID).forEach(function (k) { Q[k].kid = KID[k]; });
 
   /* the complaint chips of version 1 -> the screen lines they point to. Only for cases saved then */
   var CC = [

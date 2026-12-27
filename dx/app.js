@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
-  var NOTYET = ["Children and teenagers (this version is for adults)", "Intellectual disability, autism, ADHD, learning disorders, tics", "Sleep disorders", "Sexual problems, including dhat presentations"];
+  var NOTYET = ["Sleep disorders", "Sexual problems, including dhat presentations"];
   var cases = [], cur = null, at = "home", focusQ = null;
   /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
   /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
@@ -37,6 +37,7 @@
     h += "<h3>" + esc(q.q) + (mark ? ' <i class="lk">linked to a symptom</i>' : "") + "</h3>";
     if (q.ask) h += '<p class="ask">&ldquo;' + esc(q.ask) + '&rdquo;</p>';
     if (q.hint) h += '<p class="hint">' + esc(q.hint) + "</p>";
+    if (q.kid && cur.a.age && +cur.a.age < 18) h += '<p class="hint kid"><b>Under 18:</b> ' + esc(q.kid) + "</p>";
     if (q.t === "yn") h += '<div class="yn">' + [["y", "Yes"], ["n", "No"], ["u", "Unclear"]].map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + o[0] + (v === o[0] ? " on" : f === o[0] ? " pre" : "") + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
     else h += '<div class="' + (q.t === "one" ? "one" : q.free ? "chips" : "many") + '">' + opts(q, S).map(function (o) { var on = q.t === "one" ? v === o[0] : (v || []).indexOf(o[0]) >= 0; return '<button type="button" data-v="' + o[0] + '" class="' + (on ? "on" : S.part(q.id) && f.indexOf(o[0]) >= 0 ? "pre" : "") + '" aria-pressed="' + on + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>";
     var said = from(q.id, S);
@@ -51,7 +52,7 @@
     var g = p.id === "screen" ? linked(S) : {}, any = Object.keys(g).length > 0;
     if (p.id === "screen" && any) h += '<p class="tip">Start with the ones marked as linked to a symptom. Then go through the rest quickly.</p>';
     var pend = "";
-    p.items.forEach(function (q) { if (q.head) { pend = "<h2>" + esc(q.head) + "</h2>"; return; } if (!shown(q, S)) return; h += pend + qHtml(q, S, g[q.id]); pend = ""; });
+    p.items.forEach(function (q) { if (q.head) { if (q.when && !q.when(S)) return; pend = "<h2>" + esc(q.head) + "</h2>"; return; } if (!shown(q, S)) return; h += pend + qHtml(q, S, g[q.id]); pend = ""; });
     return h;
   }
 
@@ -83,7 +84,7 @@
   function resultHtml(S) {
     var r = DX.run(cur.a), h = "<h1>Where it points</h1>", ua = unasked(r.S), young = cur.a.age && +cur.a.age < 18;
     h += alertHtml(r.alerts) + body() + remind(S);
-    if (young) h += '<div class="al lo"><b>Under 18</b><p>These rules are written for adults. Several disorders look different in children, and childhood disorders aren\'t covered yet.</p></div>';
+    if (young) h += '<div class="al lo"><b>Under 18</b><p>WHO\'s requirements are mostly the same, but the signs can look different. The checklist says how, under each question. Hear the child, the parents and the school.</p></div>';
     if (r.hold) h += '<p class="tip">Everything below except delirium is on hold until the confusion clears.</p>';
     if (r.met.length) h += '<h2>Provisional diagnosis</h2><p class="hint">All requirements that can be checked here are met. Go through the "You decide" points before you write it down.</p>' + r.met.map(function (x, i) { return card(x, S, "met", i === 0); }).join("");
     else h += '<div class="none"><b>' + (r.open.length ? "Not enough information yet" : ua.length > 8 ? "Too little asked to say anything" : "No disorder in this version fits") + "</b><p>" + (r.open.length ? "Something may fit, but requirements are still open. The questions below settle the most." : ua.length > 8 ? "Add more symptoms, or go through Safety, Causes and the Quick screen in the checklist." : "That can be a real answer. Also check the list of what isn't covered, at the bottom.") + "</p></div>";
@@ -222,7 +223,7 @@
   /* alerts and the next safety question go above the list, the optional questions and the diagnoses below or beside it */
   function side(S) {
     var r = DX.run(cur.a), ps = DX.possible(r), u = urgent(S), h = alertHtml(r.alerts) + body(), nx = useful(S, ps), done = Object.keys(cur.a).filter(function (k) { return Q[k] && answered(k); }).reverse();
-    if (cur.a.age && +cur.a.age < 18) h += '<div class="al lo"><b>Under 18</b><p>These rules are written for adults. Use them only to organise your thinking, and check with your supervisor.</p></div>';
+    if (cur.a.age && +cur.a.age < 18) h += '<div class="al lo"><b>Under 18</b><p>Signs can look different in children. The questions say how. Hear the parents and the school too.</p></div>';
     if (pin && !shown(Q[pin], S)) pin = null;
     var ask = function (q, x) { return qHtml(Q[q], S).replace(/<\/section>$/, x + "</section>"); }, dn = '<button type="button" class="skip" data-done="1">Done</button>', safe = function (q) { return q && Q[q].page === "safety"; };
     var was = last && answered(last) && pin !== last ? '<p class="lastq"><span>' + esc(Q[last].q) + ": <b>" + esc(valText(last, S)) + '</b></span><button type="button" data-pin="' + last + '">Change</button></p>' : "";
@@ -310,7 +311,7 @@
   function home() {
     var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
     if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
-    h += '<h2>What it covers</h2><div class="cov">' + [["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
+    h += '<h2>What it covers</h2><div class="cov">' + [["Neurodevelopmental", "Since childhood: autism, ADHD, learning, speech, tics"], ["Conduct", "Defiance and conduct"], ["Elimination", "Wetting and soiling"], ["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
     return h + '<p class="fine">Works with no internet. Cases stay on this device only, so clearing the app\'s data deletes them. Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
@@ -334,7 +335,7 @@
   function push() { history.pushState({ c: cur && cur.id, p: at }, ""); }
   function goQ(id) { focusQ = id; pin = null; at = Q[id].page; var S = DX.State(cur.a), p = DXQ.PAGES.filter(function (x) { return x.id === at; })[0]; if ((p.when && !p.when(S)) || !shown(Q[id], S)) { focusQ = null; for (var k in PG) if (k === at) { at = "screen"; focusQ = PG[k]; } if (!focusQ) { at = "causes"; } } save(); render(); push(); }
   /* a question on a closed page: go to the screen line that opens it */
-  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate", per: "pd_gate", eat: "ea", dis: "di", imp: "im", ill: "il", pms: "pm_gate", par: "px" };
+  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate", per: "pd_gate", eat: "ea", dis: "di", imp: "im", ill: "il", pms: "pm_gate", par: "px", dev: "nd", kid: "kd" };
   function setA(id, v) {
     if (id === "mc_for" || id === "s_for") cur.a.arx = 1;
     var q = Q[id], a = cur.a, S = DX.State(a);

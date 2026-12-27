@@ -8,7 +8,7 @@
   function s(k, t, w, f, g, u, nc) { var o = { k: k, t: t, w: w.split("|"), f: f || {}, g: g ? g.split(" ").map(function (q) { return q.split(":")[0]; }).filter(function (q, i, l) { return l.indexOf(q) === i; }) : [], h: g ? g.split(" ") : [], s: u ? u.split(" ") : [], nc: nc, now: NOW[k] }; SX.push(o); by[k] = o; }
 
   /* the body first: shown in red with the entry */
-  var NOW = { breath: "Chest pain or breathlessness that is new, severe or happening now needs a doctor before anything else.", numb: "Sudden weakness, numbness, or loss of speech or sight can be a stroke. If it's new, get a doctor now.", attempt: "If they took or did something in the last few days, get a doctor now, even if they look fine.", drowsy: "Drowsy and hard to wake needs a doctor now.", fits: "A fit in the last few days, or more than one, needs a doctor today." };
+  var NOW = { breath: "Chest pain or breathlessness that is new, severe or happening now needs a doctor before anything else.", numb: "Sudden weakness, numbness, or loss of speech or sight can be a stroke. If it's new, get a doctor now.", attempt: "If they took or did something in the last few days, get a doctor now, even if they look fine.", drowsy: "Drowsy and hard to wake needs a doctor now.", unclear: "New slurred speech can be a stroke. If it isn't from childhood, get a doctor now.", stammer: "New trouble getting words out can be a stroke. If it isn't from childhood, get a doctor now.", fits: "A fit in the last few days, or more than one, needs a doctor today." };
 
   /* sleep and appetite */
   s("nosleep", "Not sleeping", "poor sleep|cant sleep|no sleep|sleepless|insomnia|disturbed sleep|sleep problem|less sleep|awake at night|neend nahi aati|neend nahi|nidde baralla|nidde illa", { d_sleep: "u" }, "d_mood m_mood w_gate t_ev p_del s_use");
@@ -126,7 +126,7 @@
   s("gas", "Gas, burning or stomach trouble", "gastric|acidity|stomach pain|burning sensation|bloating|loose motion|nausea|vomiting|ibs|constipation", { b_gate: "y" }, "w_gate d_mood hy_gate mf");
   s("weak", "Body weakness or dizziness", "weakness|giddiness|dizzy|dizziness|feels weak|vertigo|kamzori|chakkar|sustu", { b_gate: "y" }, "d_mood d_int w_gate mf di:neu");
   s("doctors", "Many doctors, tests are normal", "normal reports|doctor shopping|all tests normal|repeated scans|no cause found", { b_gate: "u" }, "b_gate hy_gate d_mood p_del");
-  s("numb", "Numbness, paralysis, or loss of voice or sight", "cant move the arm|cant move the leg|lost voice|conversion|paralysed|tingling|vision loss|cant walk", { mf: ["neuro"] }, "mf mc di:neu t_ev b_gate");
+  s("numb", "Numbness, paralysis, or loss of voice or sight", "slurred speech|slurring|face drooping|cant move the arm|cant move the leg|lost voice|conversion|paralysed|tingling|vision loss|cant walk", { mf: ["neuro"] }, "mf mc di:neu t_ev b_gate");
 
   /* substances */
   s("alcohol", "Drinking alcohol", "drinks|drinking|alcoholic|alcohol|daily drinking|drunk|liquor|beer|whisky|alcohol abuse|sharab|daru", { s_use: ["alc"] }, "s_prob s_time d_mood p_hal", "wd si");
@@ -175,8 +175,24 @@
   s("illworse", "Habits or feelings are making a medical illness worse", "poor diabetes control|not following treatment|skips diabetes medicines", {}, "il:med d_mood p_del mf mc");
   s("wantsamp", "Wants to be disabled, or to lose a limb", "wants amputation|wants to be paralysed", { il: ["bid"] }, "il p_del bd_gate", "si si_att");
   s("premens", "Low, irritable or tense before periods", "pms|premenstrual|pmdd|mood changes before periods|angry before periods", { pm_gate: "y" }, "pm_gate d_mood w_gate", "si");
-  s("adhd", "Inattentive or hyperactive since childhood", "adhd|always distracted|never sits still since childhood|careless mistakes", {}, "m_mood w_gate d_mood", "", "ADHD");
-  s("autism", "Social or learning difficulties since childhood", "autism|autistic|learning disability|slow learner|intellectual disability|low iq|delayed speech|tics", {}, "so_gate p_del", "", "Autism, intellectual disability, learning disorders and tics");
+  s("adhd", "Inattentive or hyperactive since childhood", "adhd|always distracted|never sits still since childhood|careless mistakes|hyperactive|very naughty and restless", { nd: ["adhd"] }, "nd ah_12 m_mood w_gate d_mood");
+  s("autism", "Doesn't connect with others, fixed routines since childhood", "autism|autistic|doesnt make eye contact|doesnt respond to name|plays alone|lines up toys", { nd: ["asd"] }, "nd as_soc so_gate p_del");
+  s("slowdev", "Slow in learning and daily skills since childhood", "slow learner|intellectual disability|low iq|mental retardation|late milestones|developmental delay|walked late", { nd: ["id"] }, "nd nd:learn iq_int mf");
+  s("reading", "Trouble with reading, writing or maths", "learning disability|dyslexia|poor marks|weak in studies|cant read|spelling mistakes|cant do maths|failing in school", { nd: ["learn"] }, "nd nd:adhd nd:id mf d_mood");
+  s("latetalk", "Late to talk, or speaks poorly for their age", "delayed speech|late speech|speech delay|language delay|doesnt speak yet", { nd: ["lang"] }, "nd nd:asd nd:id mf");
+  s("unclear", "Speech unclear since childhood", "lisp|pronunciation problem|cant say words properly|others cant understand the child", { nd: ["sound"] }, "nd mf");
+  s("stammer", "Stammers since childhood", "stammering|stutter|stuttering|speech gets stuck", { nd: ["stam"] }, "nd so_gate");
+  s("clumsy", "Clumsy since childhood", "clumsiness|drops things|cant tie laces|bad handwriting", { nd: ["motor"] }, "nd nd:adhd mf");
+  s("rocking", "Rocks, flaps hands or bangs head since childhood", "body rocking|hand flapping|head banging|stereotypy|bites own hands", { nd: ["ster"] }, "nd nd:asd mf");
+  s("tics", "Tics: sudden jerky movements or sounds", "tic|tourette|blinking again and again|throat clearing|makes sudden sounds|shrugs again and again", { nd: ["tic"] }, "nd oc_comp nd:adhd tx");
+  s("defiant", "Defiant, argues and won't listen", "disobedient|stubborn|talks back|doesnt listen to parents|oppositional|tantrums", { kd: ["defi"] }, "kd nd:adhd d_mood", "ab");
+  s("conduct", "Lies, steals, bunks school or hurts others", "bunking school|truancy|runs away from home repeatedly|bullies others|cruel to animals|conduct problem|lying|juvenile", { kd: ["cond"] }, "kd nd:adhd s_use im:ste", "ab hv");
+  s("bedwet", "Wets the bed or clothes", "bed wetting|bedwetting|enuresis|passes urine in bed|wets pants", { kd: ["wet"] }, "kd mf mc a_pre", "ab");
+  s("soils", "Passes stool in clothes", "soiling|encopresis|stool in pants|passes motion in clothes", { kd: ["soil"] }, "kd mf mc", "ab");
+  s("selmute", "Talks at home but not at school", "selective mutism|silent at school|doesnt talk outside home|doesnt speak to teacher", { kd: ["mute"] }, "kd so_gate nd:asd nd:lang");
+  s("noschool", "Refuses to go to school", "school refusal|wont go to school|cries before school|stomach ache before school", {}, "se_gate so_gate d_mood nd:learn kd:cond", "ab si");
+  s("nobond", "Doesn't go to any adult for comfort", "attachment problem|doesnt respond to comfort|grew up in an orphanage", { kd: ["with"] }, "kd nd:asd", "ab");
+  s("strangers", "Too friendly with strangers", "goes with strangers|hugs strangers|no fear of strangers", { kd: ["over"] }, "kd nd:adhd m_mood", "ab");
   s("sleepodd", "Snoring, sleepwalking or falling asleep in the day", "snoring|sleep apnoea|sleepwalking|sleep talking|restless legs|acts out dreams|daytime sleepiness", {}, "d_mood n_gate mf", "", "Sleep disorders");
 
   /* ---------- search: every main word typed must match, small words and small typing mistakes don't matter ---------- */
