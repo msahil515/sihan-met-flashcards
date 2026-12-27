@@ -1,6 +1,7 @@
 /* M.Clin.Psy app, in the prep site's look (Sihan, 12 Dec 2026: "this is a very shitty looking ai. The dashboard in the
-   met prep was relatively better"). Home opens on a countdown over the brain of points of light, the way the DIMHANS
-   countdown did, then the 6 papers as full-width sections, then the rest of the course. Four tabs only: Home, Notes,
+   met prep was relatively better"). Home is only what he studies from (Sihan, 27 Dec: "I dont need all the paper list and
+   course specs on the front opening screen"): search, Continue reading, patient shortcuts, then the topics. The papers,
+   marks, practicals, thesis and rules are on one page, Exams (#/exams), opened from the topics. Four tabs only: Home, Notes,
    Books, Tools; search opens full screen from the top bar. Same routes and data as before (app.js), so links into the
    app keep working. Data: window.COURSE from data.js (built by build.py). */
 (function () {
@@ -13,15 +14,14 @@
   C.pages.forEach(function (p) { PAGE[p.id] = p; });
   var $ = function (id) { return document.getElementById(id); };
 
-  /* Each paper's colour (as rgb, so its glow can fade) and the short name its section leads with; the chip name is
-     for the jump row under the countdown. Grey for the pages that are not papers. */
+  /* Each paper's colour (as rgb, so its glow can fade) and the short name its section leads with. Grey for the pages that are not papers. */
   var LOOK = {
-    y1p1: ["255,123,71", "Psychosocial foundations and psychopathology", "Psychosocial"],
-    y1p2: ["255,96,84", "Psychiatry", "Psychiatry"],
-    y1p3: ["90,200,250", "Statistics and research", "Statistics"],
-    y2p1: ["185,140,255", "Biology and neuropsychology", "Neuropsychology"],
-    y2p2: ["48,209,88", "Behavioral medicine", "Behavioral medicine"],
-    y2p3: ["255,179,64", "Psychotherapy and counseling", "Psychotherapy"],
+    y1p1: ["255,123,71", "Psychosocial foundations and psychopathology"],
+    y1p2: ["255,96,84", "Psychiatry"],
+    y1p3: ["90,200,250", "Statistics and research"],
+    y2p1: ["185,140,255", "Biology and neuropsychology"],
+    y2p2: ["48,209,88", "Behavioral medicine"],
+    y2p3: ["255,179,64", "Psychotherapy and counseling"],
     y1prac: ["210,210,215", "Year 1 practical"], y2prac: ["210,210,215", "Year 2 practical"],
     thesis: ["210,210,215", "Thesis"], rules: ["210,210,215", "Rules"]
   };
@@ -30,8 +30,8 @@
   function col(rgb) { return "--c:rgb(" + rgb + ");--cr:" + rgb; }
 
   /* What Home counts down to: the next real date in the course calendar (item 11, calendar.js), to the start of that
-     day in India. With no real date ahead it shows the day of the course and the next working date on the plan. */
-  var DUE = [], PLAN = null;
+     day in India. With no real date ahead it shows the day of the course. */
+  var DUE = [];
   function dues() {
     var up = window.CAL ? window.CAL.upcoming() : [];
     DUE = up.filter(function (e) { return !e.w; }).map(function (e) {
@@ -39,7 +39,6 @@
       return { from: from, to: new Date(Date.parse(from) + DAY).toISOString(), to_: "go", on: e.on, eb: "Next up: " + e.t,
         tomorrow: "Tomorrow.", today: "Today.", d: e.n || "From your course calendar." };
     });
-    PLAN = up.filter(function (e) { return e.w; })[0] || null;
   }
   var START = Date.parse("2026-12-14T00:00:00+05:30");
 
@@ -82,21 +81,38 @@
 
   /* ---------- Home ---------- */
   function home() {
-    var h = '<section class="hero" id="top"><div class="hb" id="hb" aria-hidden="true"></div>' +
-      '<p class="tagline in-w"><b>Sihan.</b> M.Clin.Psy at DIMHANS Dharwad.</p>' +
-      '<div class="box in-w"><p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w">&nbsp;</p>' +
+    var h = '<section class="hero" id="top"><div class="hb" id="hb" aria-hidden="true"></div><div class="box in-w">' +
+      '<p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w"></p>' +
       '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
-      '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div>' +
-      contHTML() + '<p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p>' +
-      '<nav class="jumps" aria-label="Jump to a paper">' +
-      PAPERS.map(function (id) { return '<button type="button" data-go="sec-' + id + '" style="' + col(LOOK[id][0]) + '">' + esc(LOOK[id][2]) + "</button>"; }).join("") +
-      '<button type="button" data-go="sec-rest" style="--c:#fff">The rest</button></nav></div></section>';
-    h += backupCard('<section class="sec bk-sec"><div class="in-w">', "</div></section>");
-    h += '<section class="sec papers"><div class="in-w"><h2>The six papers.</h2><p class="lead2">Tap one to open it.</p><div class="folds">' +
-      PAPERS.map(paperSec).join("") + "</div></div></section>" + rest();
-    h += '<footer class="foot"><div class="in-w"><a href="' + notesLink("mclinpsy-syllabus") + '" target="_blank" rel="noopener">RCI syllabus</a>' +
-      '<a href="' + NOTES + '" target="_blank" rel="noopener">Notes app</a><a href="' + TEXTBOOKS + '">Textbooks</a></div></footer>';
+      '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div></div></section>';
+    h += '<div class="in-w front">' + contHTML() + backupCard("", "") +
+      '<h2 class="fh">With a patient</h2><nav class="quick" style="' + col(TABC.tools) + '" aria-label="With a patient">' +
+      '<a href="' + notesLink("mclinpsy-workup") + '" target="_blank" rel="noopener">Case workup</a><a href="#/tools/tests">Test cards</a>' +
+      '<a href="#/tools/kn">Kannada phrasebook</a><a href="#/tools/log">Logbook</a></nav>' +
+      '<h2 class="fh">Topics</h2><div class="folds">' + C.topics.map(topicSec).join("") + "</div>" +
+      '<div class="offl-end"><p class="offl" id="offl" hidden><i></i><span></span></p><p class="offl-all"><a href="#/tools/offline">Save everything offline &#8250;</a></p></div></div>';
     return h;
+  }
+  /* one topic on Home: its notes, then its books. Exams is a page of its own */
+  function topicSec(t) {
+    if (t.id === "exams") {
+      return '<a class="fold fold-a" style="' + col(t.c) + '" href="#/exams"><i></i><span class="t">' + esc(t.t) + '</span><span class="s">Papers, marks, practicals, thesis and rules</span></a>';
+    }
+    var h = "";
+    if (t.notes.length) h += '<h3 class="bh">Notes</h3><div class="nl">' + t.notes.map(function (x) { return row(notesLink(x.slug), t.c, x.t, x.d, true); }).join("") + "</div>";
+    if (t.books.length) h += '<h3 class="bh">Books</h3><ul class="bl">' + t.books.map(pairItem).join("") + "</ul>";
+    if (t.free.length) h += '<h3 class="bh">Free online</h3><ul class="bl">' + t.free.map(function (e) { return bookItem(e, "free"); }).join("") + "</ul>";
+    if (t.get.length) h += '<a class="oth" href="#/books?g=' + t.id + '">Books to get &#8250;</a>';
+    return fold("home", "h-" + t.id, t.c, t.t, t.d, t.notes.length + t.books.length + t.free.length, h);
+  }
+
+  /* ---------- Exams: everything about the course itself ---------- */
+  function exams() {
+    var t = C.topics.filter(function (x) { return x.id === "exams"; })[0];
+    return '<header class="ph" style="' + col(t.c) + '"><div class="in-w"><a class="back" href="#/">&#8249; Home</a><h1 class="big">Exams.</h1>' +
+      '<p class="lead2"><b>The six papers, practicals, thesis and rules.</b></p></div></header><div class="in-w body"><div class="folds">' + PAPERS.map(paperSec).join("") +
+      fold("exams", "sec-notes", t.c, "Essay answers, old papers and viva", "All the exam notes in one list", t.notes.length, '<div class="nl">' +
+        t.notes.map(function (x) { return row(notesLink(x.slug), t.c, x.t, x.d, true); }).join("") + "</div>") + "</div></div>" + rest();
   }
   function paperSec(id) {
     var p = PAGE[id], L = LOOK[id], M = meta(p), us = unitsOf(p);
@@ -112,7 +128,7 @@
       if (u.part) return '<li class="part">' + esc(u.part) + "</li>";
       return '<li><a href="#/p/' + id + "?u=" + encodeURIComponent(u.u) + '"><span>' + esc(u.n) + "</span>" + esc(u.name) + "</a></li>";
     }).join("") + "</ol></div>";
-    return fold("home", "sec-" + id, L[0], L[1], pageName(p), n, h);
+    return fold("exams", "sec-" + id, L[0], L[1], pageName(p), n, h);
   }
   /* one fold: a row that opens in place, one at a time per page. The open one is remembered until the app is closed */
   function fold(tab, id, rgb, title, sub, n, body) {
@@ -212,10 +228,9 @@
     } else if (next) {
       eb = next.eb.replace(/^Next up/, "Today"); line = next.today; when = "<b>Today.</b> " + esc(next.d);
     } else {
-      eb = "DIMHANS Dharwad, M.Clin.Psy 2026-27";
+      eb = "DIMHANS Dharwad";
       line = "Day " + (Math.floor((now - START) / DAY) + 1) + ".";
-      when = PLAN ? "<b>Next on the plan:</b> " + esc(PLAN.t) + ", " + esc(PLAN.on) + ' (working date). <a href="#/tools/cal">Course calendar</a>' :
-        "<b>No dates ahead.</b> Add internals, record deadlines and exams in Tools, Course calendar.";
+      when = "";
     }
     $("clock").hidden = !ms;
     if (h1.textContent !== line) h1.textContent = line;
@@ -227,10 +242,7 @@
   var B = null, canvas = null, bio = null;
   function brainLayout() {
     if (!B) return;
-    var w = innerWidth;
-    if (w >= 1100) B.set({ cx: 0.73, cy: 0.5, scale: 0.68 });
-    else if (w > 700) B.set({ cx: 0.5, cy: 0.36, scale: 0.78 });
-    else B.set({ cx: 0.5, cy: 0.3, scale: 0.76 });
+    B.set({ cx: innerWidth > 700 ? 0.82 : 0.8, cy: 0.5, scale: innerWidth > 700 ? 1 : 0.85 });
   }
   function mountBrain() {
     var hb = $("hb");
@@ -303,7 +315,7 @@
   }
   function paper(id, opts) {
     var p = PAGE[id], L = LOOK[id], hasBooks = !!C.books.papers[id];
-    var h = '<div style="' + col(L[0]) + '"><header class="ph"><div class="in-w"><a class="back" href="#/">&#8249; Home</a>' +
+    var h = '<div style="' + col(L[0]) + '"><header class="ph"><div class="in-w"><a class="back" href="#/exams">&#8249; Exams</a>' +
       '<p class="eyebrow"><i></i><span><b>' + esc(pageName(p)) + ".</b></span></p><h1>" + esc(L[1]) + ".</h1>" +
       (L[1] !== p.title ? '<p class="full">' + esc(p.title) + "</p>" : "") + "</div></header>" +
       '<nav class="pjump" aria-label="Parts of this page"><div class="in-w"><div class="jumps"><button type="button" data-go="u">Syllabus</button>' +
@@ -1133,7 +1145,7 @@
   }
   function draw(r) {
     clearInterval(ticker);
-    var a = r.parts, tab = "home", h, back = fromPaper, isHome = false;
+    var a = r.parts, tab = "home", h, back = fromPaper, isHome = false, isExams = false;
     fromPaper = null;
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
@@ -1144,16 +1156,20 @@
       a[1] === "th" ? thList() :
       a[1] === "ru" ? ruList() :
       a[1] === "viva" ? (a[3] === "go" ? vivaDrill(a[2], r.opts) : a[2] ? vivaSet(a[2], r.opts) : vivaList()) : toolsTab(); }
+    else if (a[0] === "exams") { h = exams(); isExams = true; }
     else { h = home(); isHome = true; }
     main.innerHTML = h;
+    document.documentElement.classList.toggle("at-home", isHome);
     document.querySelectorAll(".tabbar a").forEach(function (t) {
       if (t.getAttribute("data-t") === tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
     if (isHome) { dues(); mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
     else unmountBrain();
     reveal(); backupDot();
-    // back on Home from a paper: land on that paper's section, not the top
-    if (isHome && back && $("sec-" + back)) openFold("sec-" + back, true);
+    // back on Exams from a paper: land on that paper, not the top
+    if (isExams && back) {
+      if ($("sec-" + back)) openFold("sec-" + back, true); else $("sec-rest").scrollIntoView({ block: "start", behavior: "instant" });
+    }
     else if ((tab === "notes" || tab === "books") && !r.opts.b) {
       var was = null;
       try { was = sessionStorage.getItem("fold:f-" + tab); } catch (e) { /* private mode */ }
@@ -1161,6 +1177,9 @@
       if (r.opts.g) openFold(tab.charAt(0) + "-" + r.opts.g, true); else if (was) openFold(was, true);
     }
     else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
+    if (isHome) {   // the topic he had open is still open, further down
+      try { openFold(sessionStorage.getItem("fold:f-home")); } catch (e) { /* private mode */ }
+    }
   }
   main.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");
