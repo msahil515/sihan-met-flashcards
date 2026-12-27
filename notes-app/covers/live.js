@@ -254,6 +254,29 @@
       });
     } });
 
+  N.add("mclinpsy-perception", { layout: "top", bg: ["#2a1b4a", "#0c0718"], ink: "#f5f0ff", acc: "#ffb45e",
+    kicker: "M.Clin.Psy  ·  Fish, chapter 3", title: "Distortions, Illusions & Hallucinations", sub: "Tell them apart, with clinical examples",
+    foot: "Every type, in coloured boxes", art: function (ctx, R, b, o) {
+      // one coat on a door, three ways: too big, turned into a man, and a man with no coat at all
+      var dw = b.w * 0.27, dh = Math.min(b.h * 0.86, dw * 2.3), y = b.y + (b.h - dh) / 2;
+      function coat(x, y, s, c) {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - s * 0.12, y); ctx.lineTo(x + s * 0.12, y); ctx.lineTo(x + s * 0.42, y + s * 0.2);
+        ctx.lineTo(x + s * 0.5, y + s * 1.05); ctx.lineTo(x + s * 0.34, y + s * 1.07); ctx.lineTo(x + s * 0.32, y + s * 1.5); ctx.lineTo(x - s * 0.32, y + s * 1.5);
+        ctx.lineTo(x - s * 0.34, y + s * 1.07); ctx.lineTo(x - s * 0.5, y + s * 1.05); ctx.lineTo(x - s * 0.42, y + s * 0.2); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 4; line(ctx, x, y + s * 0.1, x, y + s * 1.5);
+      }
+      ["#6cb2ff", "#ffb45e", "#ff8a82"].forEach(function (c, i) {
+        var x = b.x + b.w * (0.18 + i * 0.32), l = x - dw / 2;
+        ctx.fillStyle = hex(c, 0.16); rr(ctx, l, y, dw, dh, 12); ctx.fill(); ctx.strokeStyle = hex(c, 0.8); ctx.lineWidth = 5; ctx.stroke();
+        ctx.save(); rr(ctx, l, y, dw, dh, 12); ctx.clip();
+        if (i === 0) coat(x, y + dh * 0.12, dw * 1.12, c);
+        if (i === 1) { coat(x, y + dh * 0.32, dw * 0.72, c); ctx.setLineDash([10, 9]); ctx.strokeStyle = c; ctx.lineWidth = 5; circle(ctx, x, y + dh * 0.23, dw * 0.15); ctx.stroke(); ctx.setLineDash([]); }
+        if (i === 2) { ctx.setLineDash([10, 9]); ctx.strokeStyle = c; ctx.lineWidth = 5; circle(ctx, x, y + dh * 0.23, dw * 0.15); ctx.stroke();
+          rr(ctx, x - dw * 0.27, y + dh * 0.33, dw * 0.54, dh * 0.34, 26); ctx.stroke(); line(ctx, x - dw * 0.13, y + dh * 0.67, x - dw * 0.13, y + dh * 0.94); line(ctx, x + dw * 0.13, y + dh * 0.67, x + dw * 0.13, y + dh * 0.94); ctx.setLineDash([]); }
+        ctx.restore();
+      });
+    } });
+
   N.add("mclinpsy-workup", { layout: "panel", bg: ["#13454a", "#061a1d"], panel: "#f3ead8", rule: "#e7a83e", ink: "#0f3337", acc: "#b5651d",
     kicker: "M.Clin.Psy  ·  The case", title: "Case Workup Kit", sub: "History, MSE and your five records", art: function (ctx, R, b, o) {
       // a head in profile drawn as the lines of a case record
