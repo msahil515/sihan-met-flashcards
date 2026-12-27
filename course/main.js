@@ -116,7 +116,7 @@
 
   /* ---------- one topic: its notes, then its books, as covers ---------- */
   function topicPage(t) {
-    var h = '<div style="' + col(t.c) + '"><header class="ph"><div class="in-w"><a class="back" href="#/">&#8249; Home</a><h1 class="big">' + esc(t.t) + '.</h1></div></header><div class="in-w body">';
+    var h = '<div class="tp" style="' + col(t.c) + '"><header class="ph"><div class="in-w"><a class="back" href="#/">&#8249; Home</a><h1 class="big">' + esc(t.t) + '.</h1></div></header><div class="in-w body">';
     if (t.books.length) h += '<h2 class="fh">Books</h2><ul class="cvs cvs-b">' + t.books.map(function (b) {
       var u = TEXTBOOKS + "#book=";
       return '<li><a class="cv" href="' + u + (b.n || b.r) + '">' + cover(b.n || b.r) + "<b>" + esc(b.t) + "</b>" + (b.by ? "<span>" + esc(b.by) + "</span>" : "") + '</a><span class="pair">' +

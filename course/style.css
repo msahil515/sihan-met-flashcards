@@ -111,7 +111,13 @@ html.sd-open { overflow: hidden; }
 .fan img:nth-child(2) { right: 36px; bottom: -8px; z-index: 2; }
 .fan img:nth-child(3) { right: 0; bottom: -16px; z-index: 1; }
 .tile:last-child { grid-column: span 2; }   /* 11 topics: fills the last row, 2 or 4 across */
-.tile:active, .quick a:active, .cv:active { opacity: .75; }
+.tile:active, .quick a:active, .cv:active { opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .quick a, .cv { transition: transform .18s ease-out, opacity .18s; }
+  .tile:active, .quick a:active, .cv:active { transform: scale(.97); }
+  .tp { animation: tp .24s ease-out; }
+  @keyframes tp { from { opacity: 0; } }
+}
 /* a topic's page: covers on a shelf, as in Notes and Textbooks */
 .cvs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
 .cvs-b { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
