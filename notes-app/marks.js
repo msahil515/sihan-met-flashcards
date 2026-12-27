@@ -8,7 +8,16 @@
      pen line   o = the letter it was drawn next to, d = its points measured from that letter
    q, p, s are the words themselves and the 30 letters before and after, so a mark finds its words again after the book
    is rebuilt. If they are gone, the mark stays in the list as "words changed" instead of being dropped.
-   Saved in IndexedDB "nfe-marks", one record per mark, so two open tabs can't overwrite each other. */
+     on a picture (a figure, or a scanned page of A. K. Singh) a pen line has b = which picture, and f = how wide the
+     picture was, instead of words
+   Saved in IndexedDB "nfe-marks", one record per mark, so two open tabs can't overwrite each other.
+
+   This one file runs in Notes (each book in its own frame) and in Textbooks (one page, a chapter at a time; its build
+   puts scripts/marks.js in the page). Keep the two copies the same. What only Textbooks passes to attach():
+     area   the part of the page the pen marks; everything else (bars, buttons) works as usual
+     night  the selector of the dark page
+     book, title(slug), open(slug)   the start of this book's slugs, a chapter's name, and opening it
+     pic(x, y), picEl(key), scan(el)   the picture at a point as {b, el, day}, the picture again, is this a scanned page */
 window.Marks = (function () {
   "use strict";
   var KEY = "nfe:mark", COLORS = ["Yellow", "Green", "Pink", "Blue"], INKS = ["Black or white", "Red", "Blue", "Green"];
@@ -18,7 +27,8 @@ window.Marks = (function () {
 
   var S = { on: false, tool: "pen", pen: 0, hl: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-  var C = null;                 /* the open book: {slug, doc, win, art, go, where, toast, fs} */
+  var C = null;                 /* the open book: {slug, doc, win, art, go, where, toast, fs}, and the extras above */
+  var GOTO = null;              /* GOTO: a mark in another chapter to go to once that chapter is open */
   var ITEMS = [], UNDO = [];
   var IX = null;                /* the book's letters: {T, nodes, starts, at} */
   var SVG = null, CAN = null, DRAW = null, LASTG = null, lastPen = 0, lastUp = 0;
@@ -33,7 +43,7 @@ window.Marks = (function () {
       r.onerror = function () { DB = null; no(r.error); };
     }));
   }
-  function read(slug) {   /* one book's marks, or all of them */
+  function read(slug) {   /* one book's marks (or the slugs in a range), or all of them */
     return db().then(function (d) {
       return new Promise(function (ok, no) {
         var st = d.transaction("marks").objectStore("marks"), r = slug ? st.index("slug").getAll(slug) : st.getAll();
@@ -89,11 +99,23 @@ window.Marks = (function () {
     var r = rangeOf(k, k + 1).getClientRects()[0];
     return r && (r.width || r.height) ? r : null;
   }
+  function rectOf(it) {   /* where the letter or the picture a mark hangs on is now */
+    if (!it.b) return it._at >= 0 ? charRect(it._at) : null;
+    var e = C.picEl && C.picEl(it.b), r = e && e.getBoundingClientRect();
+    return r && r.width ? r : null;
+  }
+  function unit(it, r) { return it.b ? r.width : C.fs(); }   /* what a mark grows and shrinks with */
+  function before(el) {   /* how many letters come before a picture: its place in the list */
+    var a = index().nodes, lo = 0, hi = a.length;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (a[m].compareDocumentPosition(el) & 4) lo = m + 1; else hi = m; }
+    return lo < a.length ? IX.starts[lo] : IX.T.length;
+  }
   function context(o, n) {
     var T = index().T;
     return { o: o, q: T.substr(o, n), p: T.slice(Math.max(0, o - 30), o), s: T.substr(o + n, 30) };
   }
   function locate(it) {   /* where the mark's words are now, -1 if they are gone */
+    if (it.b) { var e = C.picEl && C.picEl(it.b); return e ? before(e) : -1; }
     var T = index().T, q = it.q, p = it.p, s = it.s;
     if (T.substr(it.o, q.length) === q && T.slice(Math.max(0, it.o - p.length), it.o) === p) return it.o;
     function near(str, skip) {
@@ -108,16 +130,17 @@ window.Marks = (function () {
   }
 
   /* ---------- painting ---------- */
+  function night() { return C.night || 'html[data-mode="dark"]'; }
   function css() {
     function hl(sel, a) {
       return HL_RGB.map(function (c, i) { return sel + "::highlight(mk-" + i + "){background-color:rgba(" + c + "," + a + ")}"; }).join("");
     }
     function ink(sel, l) { return l.map(function (c, i) { return sel + ".mk-ink .c" + i + "{stroke:" + c + "}"; }).join(""); }
-    return hl("", 0.45) + hl('html[data-mode="dark"] ', 0.42) + ink("", PEN_DAY) + ink('html[data-mode="dark"] ', PEN_NIGHT) +
+    return hl("", 0.45) + hl(night() + " ", 0.42) + ink("", PEN_DAY) + ink(night() + " ", PEN_NIGHT) + ink("html ", PEN_DAY).replace(/\.c/g, ".day.c") +
       ".mk-ink{position:absolute!important;left:0;top:0;width:1px;height:1px;margin:0;overflow:visible;pointer-events:none;z-index:5}" +
       ".mk-ink path{fill:none;stroke-width:" + PEN_W + ";stroke-linecap:round;stroke-linejoin:round}" +
       ".mk-can{position:fixed;left:0;top:0;pointer-events:none;z-index:6}" +
-      "html.mk-on body{cursor:crosshair}";
+      "html.mk-on " + (C.area || "body") + "{cursor:crosshair}";
   }
   function paintHl(live) {
     var W = C.win;
@@ -139,10 +162,10 @@ window.Marks = (function () {
     return s + "L" + d[d.length - 2] + " " + d[d.length - 1];
   }
   function place(it, o) {   /* put a pen line next to its letter; o = the SVG's own corner */
-    var r = it._at >= 0 ? charRect(it._at) : null;
+    var r = rectOf(it);
     it._el.style.display = r ? "" : "none";
     if (!r) return;
-    it._x = r.left - o.left; it._y = r.top - o.top; it._z = C.fs() / it.f;
+    it._x = r.left - o.left; it._y = r.top - o.top; it._z = unit(it, r) / it.f;
     it._el.setAttribute("transform", "translate(" + it._x + " " + it._y + ") scale(" + it._z + ")");
   }
   function show(it) {
@@ -151,7 +174,7 @@ window.Marks = (function () {
     if (!it._el) {
       it._el = C.doc.createElementNS(SVGNS, "path");
       it._el.setAttribute("d", pathD(it.d));
-      it._el.setAttribute("class", "c" + it.c);
+      it._el.setAttribute("class", (it.day ? "day " : "") + "c" + it.c);   /* day: a white figure stays white at night */
     }
     SVG.appendChild(it._el);
     place(it, SVG.getBoundingClientRect());
@@ -254,28 +277,30 @@ window.Marks = (function () {
   function addStroke(P) {
     var xs = P.map(function (p) { return p[0]; }), ys = P.map(function (p) { return p[1]; }), fs = C.fs();
     var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), w = Math.max.apply(null, xs) - x0, h = Math.max.apply(null, ys) - y0;
-    var g = LASTG, r = g && Date.now() - g.t < 4000 && charRect(g.at);
+    var g = LASTG, r = g && Date.now() - g.t < 4000 && rectOf(g);
     // lines written one after another, close together, keep the same letter: a handwritten word moves as one piece
     if (!r || Math.hypot(Math.max(g.x0 - x0 - w, x0 - g.x1, 0), Math.max(g.y0 - y0 - h, y0 - g.y1, 0)) > 60 ||
-        Math.hypot(x0 - r.left, y0 - r.top) > 420) {
+        (!g.b && Math.hypot(x0 - r.left, y0 - r.top) > 420)) {
+      var pic = C.pic && C.pic(x0 + w / 2, y0 + h / 2);
       // an underline belongs to the words above it, anything else to the words it is on
-      var k = nearestLetter(x0 + 2, h < fs * 0.6 && w > 2 * h ? y0 - fs * 0.4 : y0 + h / 2);
+      var k = pic ? before(pic.el) : nearestLetter(x0 + 2, h < fs * 0.6 && w > 2 * h ? y0 - fs * 0.4 : y0 + h / 2);
       if (k < 0) { C.toast("There are no words on this page to attach that to."); return; }
-      g = { id: newId(), at: k, a: context(k, 1), f: fs, x0: x0, y0: y0, x1: x0 + w, y1: y0 + h };
-      r = charRect(k);
+      g = { id: newId(), _at: k, a: pic ? { o: k, q: "", p: "", s: "", b: pic.b } : context(k, 1), x0: x0, y0: y0, x1: x0 + w, y1: y0 + h };
+      if (pic) { g.b = pic.b; if (pic.day) g.a.day = 1; }
+      r = rectOf(g); g.f = unit(g, r);
     }
     g.t = Date.now(); g.x0 = Math.min(g.x0, x0); g.y0 = Math.min(g.y0, y0); g.x1 = Math.max(g.x1, x0 + w); g.y1 = Math.max(g.y1, y0 + h);
     LASTG = g;
-    var z = fs / g.f, d = [];
+    var z = unit(g, r) / g.f, d = [];
     P.forEach(function (p) { d.push(Math.round((p[0] - r.left) / z * 10) / 10, Math.round((p[1] - r.top) / z * 10) / 10); });
-    commit([Object.assign({ id: newId(), slug: C.slug, k: "p", c: S.pen, g: g.id, f: g.f, d: d, t: g.t, _at: g.at }, g.a)], []);
+    commit([Object.assign({ id: newId(), slug: C.slug, k: "p", c: S.pen, g: g.id, f: g.f, d: d, t: g.t, _at: g._at }, g.a)], []);
   }
-  function sizeCanvas() {
-    var W = C.win.innerWidth, H = C.win.innerHeight, z = C.win.devicePixelRatio || 1;
+  function sizeCanvas(at) {
+    var pic = C.pic && C.pic(at.clientX, at.clientY), W = C.win.innerWidth, H = C.win.innerHeight, z = C.win.devicePixelRatio || 1;
     CAN.width = W * z; CAN.height = H * z; CAN.style.width = W + "px"; CAN.style.height = H + "px";
     var x = CAN.getContext("2d");
-    x.scale(z, z); x.lineCap = x.lineJoin = "round"; x.lineWidth = PEN_W * C.fs() / (LASTG ? LASTG.f : C.fs());
-    x.strokeStyle = (C.doc.documentElement.getAttribute("data-mode") === "dark" ? PEN_NIGHT : PEN_DAY)[S.pen];
+    x.scale(z, z); x.lineCap = x.lineJoin = "round"; x.lineWidth = PEN_W * (LASTG && !LASTG.b ? C.fs() / LASTG.f : 1);
+    x.strokeStyle = (C.doc.documentElement.matches(night()) && !(pic && pic.day) ? PEN_NIGHT : PEN_DAY)[S.pen];
     return x;
   }
 
@@ -300,14 +325,17 @@ window.Marks = (function () {
 
   /* ---------- the pen on the page ---------- */
   function stop(e) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }
+  function mine(e) {   /* on the page itself, not on a bar or a button around it */
+    return S.on && C && (!C.area || (e.target.closest && !!e.target.closest(C.area)));
+  }
   function down(e) {
-    if (!S.on || e.pointerType === "touch" || (e.pointerType === "mouse" && e.button !== 0) || DRAW) return;
+    if (!mine(e) || e.pointerType === "touch" || (e.pointerType === "mouse" && e.button !== 0) || DRAW) return;
     stop(e);
     lastPen = Date.now();
     try { C.doc.documentElement.setPointerCapture(e.pointerId); } catch (er) {}
     // 32 = the eraser end of a pen, 2 = its side button
-    DRAW = { id: e.pointerId, tool: e.buttons & 34 ? "erase" : S.tool, P: [], gone: [], from: null, sel: null };
-    if (DRAW.tool === "pen") DRAW.ctx = sizeCanvas();
+    DRAW = { id: e.pointerId, tool: e.buttons & 34 ? "erase" : S.tool === "hl" && C.scan && C.scan(e.target) ? "none" : S.tool, P: [], gone: [], from: null, sel: null };
+    if (DRAW.tool === "pen") DRAW.ctx = sizeCanvas(e);
     if (DRAW.tool === "erase") {
       DRAW.rects = new Map();
       ITEMS.forEach(function (it) { if (it.k === "h" && it._r) DRAW.rects.set(it, Array.prototype.slice.call(it._r.getClientRects())); });
@@ -354,10 +382,13 @@ window.Marks = (function () {
     DRAW = null;
     if (D.tool === "pen") { CAN.width = 0; addStroke(D.P); }
     else if (D.tool === "erase") { apply(D.gone, []); commit([], D.gone); }
+    else if (D.tool === "none") C.toast("This page is a picture, so the highlighter can't pick out its words. Use the pen here.");
     else if (D.sel && D.sel[1] > D.sel[0]) addHl(D.sel[0], D.sel[1]);
     else paintHl();
   }
   function wire(win) {
+    if (win.mkWired) return;   /* Textbooks: the same page for every chapter */
+    win.mkWired = true;
     var o = { capture: true, passive: false };
     win.addEventListener("pointerdown", down, o);
     win.addEventListener("pointermove", move, o);
@@ -365,11 +396,12 @@ window.Marks = (function () {
     win.addEventListener("pointercancel", up, o);
     // the pen sends touch events as well: they must not scroll, select or turn the page, and neither must a resting palm
     ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (t) {
-      win.addEventListener(t, function (e) { if (S.on && (DRAW || Date.now() - lastPen < 350)) stop(e); }, o);
+      win.addEventListener(t, function (e) { if (mine(e) && (DRAW || Date.now() - lastPen < 350)) stop(e); }, o);
     });
-    ["mousedown", "dragstart"].forEach(function (t) { win.addEventListener(t, function (e) { if (S.on) e.preventDefault(); }, o); });
+    ["mousedown", "dragstart"].forEach(function (t) { win.addEventListener(t, function (e) { if (mine(e)) e.preventDefault(); }, o); });
     ["click", "contextmenu"].forEach(function (t) {
-      win.addEventListener(t, function (e) { if (S.on && (DRAW || Date.now() - lastUp < 600)) stop(e); }, o);
+      // after a stroke the click can land on the root element, which held the pen
+      win.addEventListener(t, function (e) { if ((mine(e) || (S.on && e.target === C.doc.documentElement)) && (DRAW || Date.now() - lastUp < 600)) stop(e); }, o);
     });
   }
 
@@ -385,9 +417,9 @@ window.Marks = (function () {
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; }
   function el(id) { return document.getElementById(id); }
   function paintBar() {
-    var b = el("mkBar"), btn = el("mkBtn");
+    var b = el("mkBar");
     document.body.classList.toggle("marking", S.on);
-    if (btn) btn.classList.toggle("on", S.on);
+    document.querySelectorAll("#mkBtn, .mk-btn").forEach(function (btn) { btn.classList.toggle("on", S.on); });
     if (C) C.doc.documentElement.classList.toggle("mk-on", S.on);
     if (!b) return;
     var hl = S.tool === "hl", cur = hl ? S.hl : S.pen;
@@ -419,12 +451,12 @@ window.Marks = (function () {
 
   /* ---------- the Marks tab: everything marked in this book, and the backup ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function entries() {
+  function entries(items) {
     var out = [], by = {};
-    ITEMS.forEach(function (it) {
-      if (it.k === "h") out.push({ at: it._at, o: it.o, items: [it] });
+    items.forEach(function (it) {
+      if (it.k === "h") out.push({ at: it._at == null ? it.o : it._at, o: it.o, items: [it] });
       else if (by[it.g]) by[it.g].items.push(it);
-      else out.push(by[it.g] = { at: it._at, o: it.o, items: [it] });
+      else out.push(by[it.g] = { at: it._at == null ? it.o : it._at, o: it.o, items: [it] });
     });
     return out.sort(function (a, b) { return (a.at < 0 ? a.o : a.at) - (b.at < 0 ? b.o : b.at); });
   }
@@ -439,31 +471,57 @@ window.Marks = (function () {
     return '<svg class="mk-th" width="' + Math.round(w * z) + '" height="' + Math.round(h * z) + '" viewBox="' + [x0 - 4, y0 - 4, w, h].join(" ") + '" role="img" aria-label="Handwriting">' +
       items.map(function (it) { return '<path d="' + pathD(it.d) + '" stroke="' + PEN_NIGHT[it.c] + '"/>'; }).join("") + '</svg>';
   }
-  function list() {
+  function row(g, attr, w, x) {
+    var it = g.items[0];
+    return '<div class="mk-row"><button type="button" class="fh" ' + attr + (g.at < 0 ? " disabled" : "") + '><span class="fh-s">' +
+      (it.k === "h" ? '<span class="mk-q" style="--h:' + HL_RGB[it.c] + '">' + esc(it.x.length > 220 ? it.x.slice(0, 220) + "…" : it.x) + '</span>' : thumb(g.items)) +
+      '<small>' + esc(w.sec) + '</small></span><span class="fh-p">' + w.page + '</span></button>' + x + '</div>';
+  }
+  function list() {   /* Textbooks: this chapter's marks, then the book's other chapters */
+    var c = C;
+    if (!c || !c.book) { fill([]); return; }
+    read(IDBKeyRange.bound(c.book, c.book + "\uffff")).then(function (all) {
+      if (C !== c) return;
+      var by = {};
+      all.forEach(function (it) { if (it.slug !== c.slug && c.title(it.slug)) (by[it.slug] = by[it.slug] || []).push(it); });
+      fill(Object.keys(by).map(function (s) { return { slug: s, title: c.title(s), L: entries(by[s]) }; })
+        .sort(function (a, b) { return a.title.i - b.title.i; }));
+    }).catch(function () { if (C === c) fill([]); });
+  }
+  function fill(others) {
     var box = el("pMarks");
     if (!box || !C) return;
-    var L = entries();
-    box.innerHTML = '<div class="find-sum">' + (L.length ? L.length + (L.length === 1 ? " mark" : " marks") + " in this book" :
+    var L = entries(ITEMS), n = others.reduce(function (t, o) { return t + o.L.length; }, L.length);
+    box.innerHTML = '<div class="find-sum">' + (n ? n + (n === 1 ? " mark" : " marks") + " in this book" :
         "Nothing marked in this book yet. Tap the pen button at the top, then write or highlight with the S Pen.") + '</div>' +
+      (C.book && L.length ? '<div class="mk-ch">This chapter</div>' : "") +
       L.map(function (g, i) {
-        var it = g.items[0], w = g.at < 0 ? { page: "", sec: "The words here have changed since you marked this" } : C.where(point(g.at).n, charRect(g.at));
-        return '<div class="mk-row"><button type="button" class="fh" data-go="' + i + '"' + (g.at < 0 ? " disabled" : "") + '><span class="fh-s">' +
-          (it.k === "h" ? '<span class="mk-q" style="--h:' + HL_RGB[it.c] + '">' + esc(it.x.length > 220 ? it.x.slice(0, 220) + "…" : it.x) + '</span>' : thumb(g.items)) +
-          '<small>' + esc(w.sec) + '</small></span><span class="fh-p">' + w.page + '</span></button>' +
-          '<button type="button" class="mk-x" data-del="' + i + '" aria-label="Delete this mark">' + ic("close") + '</button></div>';
+        var it = g.items[0], w = g.at < 0 ? { page: "", sec: (it.b ? "The picture" : "The words") + " here " + (it.b ? "has" : "have") + " changed since you marked this" } :
+          C.where(it.b ? C.picEl(it.b) : point(g.at).n, rectOf(it));
+        return row(g, 'data-go="' + i + '"', w, '<button type="button" class="mk-x" data-del="' + i + '" aria-label="Delete this mark">' + ic("close") + '</button>');
       }).join("") +
-      '<div class="mk-bk"><b>Backup</b><p>Marks are saved on this device only. Save a file with the marks from every book, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
+      others.map(function (o) {
+        return '<div class="mk-ch">' + esc(o.title.t) + '</div>' + o.L.map(function (g) {
+          return row(g, 'data-open="' + esc(o.slug) + '" data-id="' + esc(g.items[0].id) + '"', { page: "", sec: "" }, "");
+        }).join("");
+      }).join("") +
+      '<div class="mk-bk"><b>Backup</b><p>Marks are saved on this device only. Save a file with the marks from every book, in Notes and in Textbooks, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
       '<button type="button" class="aa-upd" data-bk="save">Save a backup</button><button type="button" class="aa-upd" data-bk="load">Restore a backup</button>' +
       '<input type="file" id="mkFile" accept=".json,application/json" hidden></div>';
     box.onclick = function (e) {
       var b = e.target.closest("button");
       if (!b) return;
-      if (b.hasAttribute("data-go")) C.go(charRect(L[+b.getAttribute("data-go")].at));
+      if (b.hasAttribute("data-go")) jump(L[+b.getAttribute("data-go")].items[0]);
+      else if (b.hasAttribute("data-open")) { GOTO = b.getAttribute("data-id"); C.open(b.getAttribute("data-open")); }
       else if (b.hasAttribute("data-del")) { commit([], L[+b.getAttribute("data-del")].items); list(); C.toast("Deleted. Undo is on the pen toolbar."); }
       else if (b.getAttribute("data-bk") === "save") backup();
       else if (b.getAttribute("data-bk") === "load") el("mkFile").click();
     };
     el("mkFile").onchange = function () { if (this.files[0]) restore(this.files[0]); this.value = ""; };
+  }
+  function jump(it) {   /* an answer or a section that is closed opens first */
+    for (var e = it._at < 0 ? null : it.b ? C.picEl(it.b) : point(it._at).n; e && e !== C.art; e = e.parentNode) if (e.nodeName === "DETAILS") e.open = true;
+    C.go(rectOf(it));
   }
   function backup() {
     read().then(function (all) {
@@ -497,18 +555,20 @@ window.Marks = (function () {
       SVG.textContent = ""; ITEMS = l; UNDO = []; LASTG = null;
       ITEMS.forEach(show);
       paintHl(); paintBar();
+      var g = GOTO && ITEMS.filter(function (it) { return it.id === GOTO; })[0];
+      GOTO = null;
+      if (g) jump(g);
     });
   }
   function attach(ctx) {
     C = ctx; ITEMS = []; UNDO = []; IX = null; DRAW = null; LASTG = null;
-    var d = C.doc, st = d.createElement("style");
-    st.textContent = css();
-    d.head.appendChild(st);
+    var d = C.doc, st = d.getElementById("mk-css") || d.head.appendChild(d.createElement("style"));
+    st.id = "mk-css"; st.textContent = css();
     SVG = d.createElementNS(SVGNS, "svg");
     SVG.setAttribute("class", "mk-ink"); SVG.id = "mk-ink";
     C.art.appendChild(SVG);
-    CAN = d.createElement("canvas"); CAN.className = "mk-can"; CAN.width = 0;
-    d.body.appendChild(CAN);
+    CAN = d.querySelector(".mk-can") || d.body.appendChild(d.createElement("canvas"));
+    CAN.className = "mk-can"; CAN.width = 0;
     // term-popover.js wraps words after the page loads, which splits the text the marks are counted on
     new C.win.MutationObserver(function (ms) {
       if (C !== ctx || ms.every(function (m) { return m.target === SVG || (m.target === C.art && [].concat.apply([], [Array.from(m.addedNodes), Array.from(m.removedNodes)]).every(function (n) { return n === SVG; })); })) return;
