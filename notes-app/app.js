@@ -32,45 +32,69 @@
   var UP = document.documentElement.classList.contains("up");  /* the redo (look.css), live since 12 Dec 2026 */
 
   /* ---------- where each book is shelved ----------
-     The course subject, six study subjects and an Archive. manifest.json still
-     owns the books; this only decides which subject each one sits under, in
-     reading order. A book that is not listed lands in Reference, so a rebuild
-     that adds one can't hide it. acc = cover colour, ink = the same hue dark
-     enough for text on paper, night = light enough for text on the night page.
+     By what he is studying, not by paper (Sihan, 27 Dec 2026: "We don't really
+     know it as paper 3 or 2. Its more of studying fish or icd"). The topics,
+     names and order are course/topics.json's, the same as in the M.Clin.Psy app
+     and Textbooks; course/build.py stops if they differ. manifest.json still
+     owns the books. A book that is not listed lands in the last topic, so a
+     rebuild that adds one can't hide it. tb = that topic's Textbooks: [name, our
+     notes, the real book]. acc = cover colour, ink = the same hue dark enough
+     for text on paper, night = light enough for text on the night page.
      Entrance prep went to the Archive on 11 Dec 2026 (Sihan selected at DIMHANS,
      "Archive anything thats not relevant"): whole shelves, listed in ARCHIVE.shelves. */
   var SUBJECTS = [
-    { key: "course", name: "M.Clin.Psy Course", short: "Course",
-      acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
-      sub: "Your DIMHANS course: RCI's syllabus paper by paper, essay answers for the Year 1 papers and all three Year 2 papers, old M.Phil papers with model answers, easy ICD-11 notes, the case workup kit, the 21 test cards, viva practice, the therapy kit, the thesis kit, the course rules, the Kannada phrasebook, and the books for each paper",
-      books: ["mclinpsy-syllabus", "mclinpsy-y1p1", "mclinpsy-y1p2", "mclinpsy-y1p3", "mclinpsy-y2p1", "mclinpsy-y2p2", "mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-icd11", "mclinpsy-perception", "mclinpsy-workup", "mclinpsy-tests", "mclinpsy-viva", "mclinpsy-therapy", "mclinpsy-thesis", "mclinpsy-rules", "mclinpsy-kannada", "mclinpsy-books"] },
-    { key: "biopsych", name: "Biopsych", short: "Biopsych",
+    { key: "symptoms", name: "Symptoms and MSE", short: "Symptoms",
       acc: "#C0462D", ink: "#A3361F", night: "#EC8E76",
-      sub: "Neurons, the brain, neurotransmitters, sensation",
-      books: ["pinel", "pinel-figures", "biopsychology", "unit4-biopsych"] },
-    { key: "cognitive", name: "Cognitive", short: "Cognitive",
-      acc: "#1C7684", ink: "#155F6B", night: "#72C3CF",
-      sub: "Attention, perception, memory, learning, thinking, intelligence",
-      books: ["eysenck", "cognitive", "unit5-cognition1", "unit6-thinking"] },
-    { key: "clinical", name: "Clinical and DSM", short: "Clinical",
+      sub: "Every type of distortion, illusion and hallucination, from Fish",
+      tb: [["Fish", "fish-psychopathology", "fish-text"], ["Sims", "sims-symptoms", "sims-text"]],
+      books: ["mclinpsy-perception"] },
+    { key: "diagnosis", name: "Diagnosis", short: "Diagnosis",
       acc: "#6A3A7C", ink: "#5E3270", night: "#C9A0DA",
-      sub: "Every disorder, DSM-5-TR, therapy, clinical foundations",
-      books: ["dsm5tr", "abnormal-barlow-durand", "abnormal", "clinical-positive-foundations", "therapy"] },
-    { key: "social", name: "Social and Personality", short: "Social",
-      acc: "#3E7C45", ink: "#2F6436", night: "#8FC795",
-      sub: "Social, personality, emotion and motivation, lifespan development",
-      books: ["social", "personality", "developmental", "unit7-personality", "unit8-social",
-              "unit9-development", "unit10-emerging"] },
-    { key: "stats", name: "Stats and Tests", short: "Stats",
-      acc: "#244F8C", ink: "#224A84", night: "#90B2E8",
-      sub: "Statistics, research methods, psychometrics, every test",
-      books: ["statistics", "research", "research-stats", "unit3-psychometrics", "assessment", "psych-tests"] },
-    { key: "prep", name: "Reference and Theory", short: "Reference",
+      sub: "ICD-11 in its own clinical terms, and the DSM-5-TR",
+      tb: [["ICD-11", "icd11-cddr", "icd11-cddr-text"], ["DSM-5-TR", "dsm5tr-exam-cut", "dsm5tr-text"]],
+      books: ["mclinpsy-icd11", "dsm5tr"] },
+    { key: "psychiatry", name: "Psychiatry", short: "Psychiatry",
       acc: "#CF721C", ink: "#9E500E", night: "#EFA75F",
-      sub: "Quick reference, systems and history, the topics you asked for, UGC NET papers",
-      books: ["concepts", "lookalikes", "textbook", "systems-theories", "systems-theories-explained",
-              "requested-topics", "blatt-spitz-depression", "exam-papers"] }
+      sub: "Every disorder, from Barlow and the core notes",
+      tb: [["Kaplan and Sadock", "kaplan-sadock-pocket", "ksph-text"], ["K&S Study Guide", "", "ksguide-text"], ["Ahuja", "", "ahuja-text"], ["Tripathi", "", "tripathi-text"], ["Barlow and Durand", "barlow-durand-abnormal", "barlow-text"]],
+      books: ["abnormal-barlow-durand", "abnormal"] },
+    { key: "cases", name: "Cases and patients", short: "Cases",
+      acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
+      sub: "The case workup kit, and what to say in Kannada at each step",
+      tb: [],
+      books: ["mclinpsy-workup", "mclinpsy-kannada"] },
+    { key: "testing", name: "Testing", short: "Testing",
+      acc: "#3E7C45", ink: "#2F6436", night: "#8FC795",
+      sub: "The 21 test cards, psychometrics and every test",
+      tb: [],
+      books: ["mclinpsy-tests", "psych-tests", "assessment", "unit3-psychometrics"] },
+    { key: "therapy", name: "Therapy", short: "Therapy",
+      acc: "#1C7684", ink: "#155F6B", night: "#72C3CF",
+      sub: "The therapy kit, and every school of therapy",
+      tb: [["Sharf", "counselling-sharf", "sharf-text"]],
+      books: ["mclinpsy-therapy", "therapy"] },
+    { key: "brain", name: "Brain and behaviour", short: "Brain",
+      acc: "#A03A5E", ink: "#8C2F50", night: "#EE93B0",
+      sub: "Pinel chapter by chapter, its figures, and neurons to sensation",
+      tb: [["Pinel", "pinel-biopsychology", "pinel-text"]],
+      books: ["pinel", "pinel-figures", "biopsychology", "unit4-biopsych"] },
+    { key: "research", name: "Research and thesis", short: "Research",
+      acc: "#244F8C", ink: "#224A84", night: "#90B2E8",
+      sub: "The thesis kit, statistics and research methods",
+      tb: [["A. K. Singh", "singh-research-methods", "singh-text"], ["Statistics", "statistics-research", ""]],
+      books: ["mclinpsy-thesis", "statistics", "research-stats", "research"] },
+    { key: "exams", name: "Exams", short: "Exams",
+      acc: "#5A4BA8", ink: "#4C3F92", night: "#B3A8F0",
+      sub: "Answers for all six papers, old papers, viva practice, the syllabus, course rules and book list",
+      tb: [],
+      books: ["mclinpsy-y1p1", "mclinpsy-y1p2", "mclinpsy-y1p3", "mclinpsy-y2p1", "mclinpsy-y2p2", "mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-viva", "mclinpsy-syllabus", "mclinpsy-rules", "mclinpsy-books"] },
+    { key: "general", name: "General psychology", short: "General",
+      acc: "#55606E", ink: "#46505C", night: "#AEB9C6",
+      sub: "Personality, social, cognitive, development, systems and history, quick reference",
+      tb: [["Schultz", "schultz-personality", "schultz-text"], ["Ewen", "", "ewen-text"], ["Baron", "baron-social-psychology", "baron-text"], ["Eysenck and Keane", "cognitive-eysenck-keane", "eysenck-text"], ["Famous Studies", "", "famous-text"], ["Key Concepts A to Z", "", "richards-text"]],
+      books: ["personality", "social", "developmental", "cognitive", "eysenck", "clinical-positive-foundations", "systems-theories", "systems-theories-explained", "concepts", "lookalikes", "textbook", "requested-topics", "blatt-spitz-depression", "unit5-cognition1", "unit6-thinking", "unit7-personality", "unit8-social", "unit9-development", "unit10-emerging", "exam-papers"] }
   ];
+  var TEXTBOOKS = "/sihan-psych-notes/#book=";
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
     sub: "All the entrance prep: exam plans, interview prep, strategy, mocks and weak spots, the Final Exam Textbook, Psycho Didi, Amity, RML and SGT. Every page kept.",
@@ -101,7 +125,7 @@
       g.books.forEach(function (slug) { var e = BYSLUG[slug]; if (e && !e.group) put(g, e); });
     });
     DATA.shelves.forEach(function (sh) {
-      sh.chapters.forEach(function (c) { if (!BYSLUG[c.slug].group) put(GROUPS.prep, BYSLUG[c.slug]); });
+      sh.chapters.forEach(function (c) { if (!BYSLUG[c.slug].group) put(GROUPS.general, BYSLUG[c.slug]); });
     });
     all.forEach(function (g) { FLAT = FLAT.concat(g.list); });
   }
@@ -327,7 +351,7 @@
         fmtWords(DATA.words) + ' words</span></span></a>' +
       '<a class="s-search" href="#/search">' + icon("search") + 'Search every book</a>' +
       '<a class="s-item' + (active === "home" ? " on" : "") + '" href="#/">' + icon("home") + '<span>Home</span></a>' +
-      '<div class="s-label">Subjects</div>';
+      '<div class="s-label">Topics</div>';
     SUBJECTS.forEach(function (g) {
       var pct = groupPct(g, P);
       h += '<a class="s-item' + (active === g.key ? " on" : "") + '" href="#/s/' + g.key + '" style="--c:' + g.acc + '">' +
@@ -423,11 +447,18 @@
       h += '<section class="shelf" style="--i:' + (i++) + ';--c:' + g.acc + '"><div class="sh-h"><b><i></i>' + esc(g.name) + '</b>' +
         '<em>' + g.list.length + (g.list.length === 1 ? " book" : " books") + (pct ? ", " + pct + "% read" : "") + '</em>' +
         '<a href="#/s/' + g.key + '">See all' + icon("fwd") + '</a></div><div class="sh-row">' +
-        byRecent(g.list).map(function (e) { return tile(e, P, "#/b/" + e.slug); }).join("") + '</div></section>';
+        byRecent(g.list).map(function (e) { return tile(e, P, "#/b/" + e.slug); }).join("") + '</div>' + tbChips(g) + '</section>';
     });
     h += '<a class="arc-row" href="#/s/archive" style="--i:' + i + '">' + icon("box") + '<span><b>Archive</b><small>' +
       ARCHIVE.list.length + ' books from the entrance prep, every page kept</small></span>' + icon("fwd") + '</a>';
     shell("home", h, "home");
+  }
+  /* the same topic's Textbooks: opens the book's page there, which has our notes and the real book */
+  function tbChips(g) {
+    if (!g.tb || !g.tb.length) return "";
+    return '<div class="tbs"><span>In Textbooks</span>' + g.tb.map(function (b) {
+      return '<a href="' + TEXTBOOKS + (b[1] || b[2]) + '">' + esc(b[0]) + '</a>';
+    }).join("") + '</div>';
   }
   /* books you opened recently first (newest first), then the rest in shelf order */
   function byRecent(list) {
@@ -487,7 +518,7 @@
     var h = mtop() + '<section class="blist' + (LIST_SCROLL.top < 0 ? " fresh" : "") + '" id="blist" style="--c:' + g.acc + '">' +
       '<div class="bl-h"><h1><i></i>' + esc(g.name) + '</h1><p>' + esc(g.sub) + '</p>' +
       '<p>' + g.list.length + ' books, ' + fmtTime(mins) + ' of reading' + (pct ? ', ' + pct + '% read' : '') + '</p>' +
-      '<span class="bar"><b style="width:' + pct + '%"></b></span></div>';
+      '<span class="bar"><b style="width:' + pct + '%"></b></span>' + tbChips(g) + '</div>';
     var shelfH = null;   /* the archive holds whole shelves: head each one */
     var rows = UP && key !== "archive" ? byRecent(g.list) : g.list;
     rows.forEach(function (e, i) {
@@ -652,6 +683,16 @@
     var ALL = '<a class="sv-all" href="/sihan-met-flashcards/course/#/search/' + encodeURIComponent(q) + '">Search Textbooks and the app too' + icon("fwd") + '</a>';
     var ql = q.toLowerCase(), terms = ql.split(/\s+/).filter(Boolean);
     var need = Math.max(1, Math.ceil(terms.length / 2)), full = [], part = [];
+    /* a textbook's own name ("fish", "icd") puts that book on top */
+    var named = [];
+    SUBJECTS.forEach(function (g) { g.tb.forEach(function (b) {
+      var ws = b[0].toLowerCase().split(/[^a-z0-9]+/);
+      if (b[0].toLowerCase() === ql || terms.every(function (w) { return ws.some(function (x) { return x.indexOf(w) === 0; }); })) named.push(b);
+    }); });
+    if (ql.length > 1) ALL = named.map(function (b) {
+      return '<div class="sv-tb"><b>' + esc(b[0]) + '</b><small>In Textbooks</small>' + (b[1] ? '<a href="' + TEXTBOOKS + b[1] + '">' + (b[2] ? "Our notes" : "Open") + '</a>' : "") +
+        (b[2] ? '<a href="' + TEXTBOOKS + b[2] + '">Real book</a>' : "") + '</div>';
+    }).join("") + ALL;
     SEARCH.forEach(function (it) {
       var e = BYSLUG[it.slug];
       if (!e) return;

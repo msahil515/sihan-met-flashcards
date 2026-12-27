@@ -368,6 +368,10 @@ keys = [b[k] for t in TOPICS for b in t.get("books", []) for k in ("n", "r") if 
 once("books", [k for k in keys if k in have], have)
 if len(keys) != len(set(keys)):
     raise SystemExit("topics.json: a Textbooks book is listed twice")
+# Notes shelves by the same topics (notes-app/app.js SUBJECTS); a topic with no Notes books has no shelf there
+subj = re.findall(r'\{ key: "([a-z]+)", name: "(.*?)",.*?books: (\[.*?\]) \}', re.search(r"var SUBJECTS = \[(.*?)\n  \];", (ROOT / "notes-app/app.js").read_text(), re.S).group(1), re.S)
+if [(k, n, json.loads(b)) for k, n, b in subj] != [(t["id"], t["t"], t["notes"]) for t in TOPICS if t["notes"]]:
+    raise SystemExit("notes-app/app.js SUBJECTS and topics.json differ")
 topics = []
 for t in TOPICS:
     notes, books = [], []
