@@ -423,7 +423,7 @@
       { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
       { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
       { n: ["mclinpsy-proforma"], t: "DIMHANS IDD proforma in Kannada", d: "The 7-page child work-up in the form's order: what to say, what to write, what to ask next and what to watch for. Opens in Notes" },
-      { n: ["mclinpsy-proforma", "pf-miles"], t: "Milestones on one page", d: "All 20 ages on the DIMHANS form with the Kannada line next to each, how to ask, and how to read the answers. Opens in Notes" },
+      { n: ["mclinpsy-proforma", "pf-miles"], t: "Milestones and reflexes on one page", d: "The 20 on the DIMHANS form with the Kannada line and what counts, the ones it leaves out, and when each reflex comes and goes. Opens in Notes" },
       { n: ["mclinpsy-workup", "wk-idd"], t: "DIMHANS IDD proforma, filled in", d: "All 7 pages filled in for a made-up 12-year-old, with what to ask and why each line is written that way. Opens in Notes" },
       { n: ["final-assessment-11", "a11-hmse"], t: "HMSE: Hindi Mental State Examination", d: "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes" },
       { n: ["mclinpsy-workup", "wk-geno"], t: "Genogram", d: "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes" },
