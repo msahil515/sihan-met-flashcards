@@ -396,6 +396,29 @@
       ctx.fillText("50% to pass", rx, ry + rr0 + s * 0.42); ctx.textAlign = "left";
     } });
 
+  N.add("mclinpsy-proforma", { layout: "top", bg: ["#0f4a3c", "#04150f"], ink: "#effaf4", acc: "#ffd23f",
+    kicker: "M.Clin.Psy  ·  DIMHANS", title: "The IDD Proforma in Kannada", sub: "What to say, ask next and write",
+    foot: "All 7 pages, in the form's order", art: function (ctx, R, b, o) {
+      // the form's seven pages, fanned out, the top one with tick boxes and "magu" (child)
+      var h = b.h * 0.9, w = h * 0.72, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      for (var i = 6; i >= 0; i--) {
+        ctx.save(); ctx.translate(cx - b.w * 0.1 + i * b.w * 0.045, cy); ctx.rotate((i - 1.5) * 0.045);
+        ctx.fillStyle = i ? hex("#effaf4", 0.75 - i * 0.09) : "#fdfbf3"; rr(ctx, -w / 2, -h / 2, w, h, 12); ctx.fill();
+        ctx.strokeStyle = "rgba(4,21,15,.45)"; ctx.lineWidth = 3; ctx.stroke();
+        if (!i) {
+          ctx.fillStyle = "#0f4a3c"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; L.setFont(ctx, 700, h * 0.17, "'Kannada Sangam MN'");
+          ctx.fillText("ಮಗು", 0, -h * 0.32); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          for (var k = 0; k < 5; k++) {
+            var y = -h * 0.14 + k * h * 0.12, s = h * 0.055;
+            ctx.strokeStyle = "#0f4a3c"; ctx.lineWidth = 5; rr(ctx, -w * 0.38, y, s, s, 5); ctx.stroke();
+            ctx.strokeStyle = "rgba(15,74,60,.45)"; ctx.lineWidth = 7; line(ctx, -w * 0.24, y + s / 2, w * (k % 2 ? 0.2 : 0.36), y + s / 2);
+            if (k < 3) { ctx.strokeStyle = "#d9480f"; ctx.lineWidth = 8; line(ctx, -w * 0.375, y + s * 0.45, -w * 0.345, y + s * 0.85); line(ctx, -w * 0.345, y + s * 0.85, -w * 0.29, y - s * 0.15); }
+          }
+        }
+        ctx.restore();
+      }
+    } });
+
   N.add("mclinpsy-kannada", { layout: "panel", bg: ["#c8102e", "#5c0614"], panel: "#ffd23f", rule: "#c8102e", ink: "#3a0710", acc: "#c8102e",
     kicker: "M.Clin.Psy  ·  Karnataka", title: "Kannada Phrasebook", sub: "History, MSE and the test room", art: function (ctx, R, b, o) {
       // speech bubbles with Kannada letters

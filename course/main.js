@@ -30,7 +30,7 @@
   /* Home: the covers fanned on each topic's tile (front one first), and the four shortcuts */
   var TILE = {
     symptoms: ["fish-psychopathology", "sims-symptoms", "mclinpsy-perception"], diagnosis: ["icd11-cddr", "dsm5tr-exam-cut", "mclinpsy-icd11"],
-    psychiatry: ["kaplan-sadock-pocket", "ahuja-text", "tripathi-text"], cases: ["mclinpsy-workup", "mclinpsy-kannada"],
+    psychiatry: ["kaplan-sadock-pocket", "ahuja-text", "tripathi-text"], cases: ["mclinpsy-workup", "mclinpsy-proforma", "mclinpsy-kannada"],
     testing: ["mclinpsy-tests", "assessment", "psych-tests"], therapy: ["counselling-sharf", "mclinpsy-therapy", "therapy"],
     brain: ["pinel-biopsychology", "pinel-figures", "biopsychology"], research: ["singh-research-methods", "mclinpsy-thesis", "statistics"],
     exams: ["mclinpsy-oldpapers", "mclinpsy-viva", "mclinpsy-y1p2"], law: ["key-acts-law", "who-prevention", "india-mental-health"],
@@ -420,6 +420,7 @@
       { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
       { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
       { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
+      { n: ["mclinpsy-proforma"], t: "DIMHANS IDD proforma in Kannada", d: "The 7-page child work-up in the form's order: what to say, what to write, what to ask next and what to watch for. Opens in Notes" },
       { n: ["final-assessment-11", "a11-hmse"], t: "HMSE: Hindi Mental State Examination", d: "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes" },
       { n: ["mclinpsy-workup", "wk-geno"], t: "Genogram", d: "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes" },
       { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" }] },
