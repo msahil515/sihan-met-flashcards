@@ -159,8 +159,16 @@
   s("unreal", "Feels unreal or cut off from everything", "depersonalisation|derealisation|depersonalization|derealization|like a dream|detached|numb inside|watching myself from outside", { di: ["unr"] }, "di pa_gate t_ev d_mood p_hal s_use");
   s("unstable", "Stormy relationships, sudden anger, feels empty", "borderline|unstable relationships|fear of being left|impulsive|emptiness|personality disorder", { pd_gate: "u" }, "pd_gate t_ev m_mood d_mood", "si si_att");
   s("alwaysso", "Always been difficult with people", "never gets along with anyone|difficult person since teens|manipulative|no remorse|breaks rules all the time|too perfectionist", { pd_gate: "y" }, "pd_gate m_mood s_use d_mood", "hv si");
-  s("dhat", "Weakness blamed on passing semen", "dhat|semen loss|nightfall|white discharge|passing semen|masturbation guilt", { b_gate: "y" }, "d_mood w_gate hy_gate", "", "Dhat presentations");
-  s("sexual", "Sexual problems", "erection problem|erectile dysfunction|premature ejaculation|low sexual desire|pain during sex|impotence", {}, "d_int d_mood w_gate mf tx", "", "Sexual dysfunctions");
+  s("dhat", "Weakness blamed on passing semen", "dhat|dhatu|semen loss|nightfall|night fall|wet dreams|white discharge in urine|passing semen|masturbation guilt", { b_gate: "y", sq: ["sem"] }, "sq d_mood w_gate hy_gate");
+  s("sexual", "Sexual problems", "sexual dysfunction|sex problem|problem in bed|cant satisfy wife|cant satisfy partner", {}, "sq:ere sq:des sq:pen d_int d_mood w_gate mf tx");
+  s("nodesire", "Little or no interest in sex", "low sexual desire|low libido|loss of libido|no sex drive|not interested in sex", { sq: ["des"] }, "sq d_int d_mood tx mf t_ev");
+  s("noerect", "Can't get or keep an erection", "erection problem|erectile dysfunction|impotence|impotent|loses erection|namardi", { sq: ["ere"] }, "sq mf tx d_mood w_gate s_use");
+  s("earlyej", "Ejaculates too early", "premature ejaculation|early ejaculation|early discharge|comes too early|shighrapatan", { sq: ["ear"] }, "sq w_gate d_mood");
+  s("lateej", "Takes very long to ejaculate, or can't", "delayed ejaculation|cant ejaculate|no ejaculation", { sq: ["del"] }, "sq tx mf d_mood s_use");
+  s("noorgasm", "Doesn't reach orgasm", "anorgasmia|no orgasm|never had an orgasm|cant climax", { sq: ["org"] }, "sq tx mf d_mood");
+  s("noarouse", "Wants sex but doesn't get aroused (woman)", "vaginal dryness|no lubrication|doesnt get wet|not aroused", { sq: ["aro"] }, "sq mf tx d_mood");
+  s("painsex", "Pain, tightness or fear with sex", "pain during sex|painful intercourse|dyspareunia|vaginismus|afraid of penetration|afraid of sex", { sq: ["pen"] }, "sq mf t_ev w_gate", "ab");
+  s("noconsum", "Married, but never had intercourse", "unconsummated marriage|marriage not consummated|no intercourse since marriage", {}, "sq:ere sq:pen sq:des w_gate t_ev", "ab");
   s("gambling", "Can't stop gambling or betting", "gambling|rummy|online betting|cricket betting|betting apps|satta", { im: ["gam"] }, "im m_mood d_mood s_use", "si");
   s("gaming", "Can't stop gaming", "gaming|video games|pubg|bgmi|mobile games|always playing games", { im: ["vid"] }, "im m_mood d_mood so_gate", "si");
   s("phone", "On the phone all the time", "phone addiction|mobile addiction|internet addiction|social media all day|reels", {}, "im:vid im:gam d_mood so_gate", "si");

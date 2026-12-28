@@ -454,6 +454,35 @@
     return sleep(id, name, code, name, "odd", function (S) { return and(S.is("sr_due", k), k === "med" && (S.v("sr_ty") || []).length === 1 && S.has("sr_ty", "a") === true ? false : true); }, function (S) { return [R("Abnormal behaviour or experience in or around sleep", several(S, "sr_ty"), ["sr_ty"]), R(t, S.is("sr_due", k), ["sr_due"]), R("Significant distress or impairment, or risk of injury", S.y("sr_imp"), ["sr_imp"])]; },
       { note: function () { return [k === "med" ? "Code the illness as well." : "Tell the doctor which medicine, and when it began. Don't stop it yourself."]; }, sep: [["A sleep disorder that was there before", "sr_due"], ["Epilepsy", "mf"]] });
   }
+  /* ---------- sexual dysfunctions and pain: chapter 17. The CDDR doesn't cover them either, so these follow WHO's descriptions in the ICD-11 list.
+     Last digit of the code: 0 lifelong or 2 acquired, plus 1 if only in some situations. What contributes is added as HA40 */
+  function sexual(id, name, pre, k, core, sep, note) {
+    return { id: id, area: "Sexual", name: name, src: name, sep: sep, core: function (S) { return S.has("sq", k); },
+      code: function (S) { var o = S.v("sq_o_" + k), w = S.v("sq_w_" + k); return pre + (S.is("sq_o_" + k, "0", "2") && S.is("sq_w_" + k, "0", "1") ? +o + +w : "Z"); },
+      extra: function (S) { var l = (S.v("sq_why") || []).filter(function (c) { return c !== "none"; }); if (S.v("sq_part_" + k) === "foc" && l.indexOf("1") < 0) l = l.concat("1"); return l.slice().sort().map(function (c) { return "HA40." + c; }); },
+      req: function (S) {
+        return (kidAge(S) ? [R("An adult: WHO describes these for adults", false)] : []).concat([R(core, k === "des" || k === "aro" || k === "pen" ? several(S, "sq_c_" + k) : S.y("sq_c_" + k), ["sq_c_" + k])],
+          k === "des" || k === "ear" ? [] : [R("Despite wanting sex and enough stimulation", S.y("sq_a_" + k), ["sq_a_" + k])],
+          [R("Often, over at least several months", S.y("sq_m_" + k), ["sq_m_" + k]), R("Significant distress", S.y("sq_d_" + k), ["sq_d_" + k])],
+          k === "pen" ? [R("Not fully explained by a medical illness, dryness, age, menopause or a mental disorder", S.is("sq_x_pen", "no"), ["sq_x_pen"])] : [],
+          [R("Not just part of another mental disorder, or needs attention of its own", S.is("sq_part_" + k, "no", "foc"), ["sq_part_" + k])]);
+      },
+      note: function (S) {
+        var c = function (x) { return S.has("sq_why", x) === true; };
+        return [S.is("sq_o_" + k, "0", "2") && S.is("sq_w_" + k, "0", "1") ? "" : "Ask since when, and in which situations, to get the exact code.", note || "", c("0") ? "Code the illness as well." : "", c("2") ? "Tell the doctor which medicine or substance, and when the trouble began. They shouldn't stop a medicine by themselves." : "", S.v("sq_part_" + k) === "foc" ? "Code the mental disorder as well." : "",
+          S.y("dh_be") === true && !c("5") ? "He blames loss of semen. If that belief is part of the problem, tick cultural beliefs under What is contributing (HA40.5)." : "", S.n("sq") - (S.has("sq", "sem") === true ? 1 : 0) > 1 && S.n("sq_why") > 0 ? "They have more than one sexual problem, so keep only the added codes that fit this one." : ""];
+      } };
+  }
+  var SXM = [["Depressive disorder", "d_mood"], ["Medicine, alcohol or drug effect", "sq_why"], ["Medical illness", "mf"]];
+  DX.push(
+    sexual("hsdd", "Hypoactive sexual desire dysfunction", "HA00.", "des", "Sexual thoughts, response or lasting interest absent or much reduced", SXM.concat([["Another sexual problem that puts them off sex", "sq"], ["No wish for sex, and content with that", "sq_d_des"]]), "Lost interest in everything, not only sex, is a symptom of depression."),
+    sexual("fsad", "Female sexual arousal dysfunction", "HA01.0", "aro", "Response of the genitals, the body or feelings absent or much reduced", SXM.concat([["Low desire", "sq_a_aro"], ["Dryness after menopause or while breastfeeding", "mf"]])),
+    sexual("erd", "Male erectile dysfunction", "HA01.1", "ere", "Can't get or keep an erection firm or long enough", SXM.concat([["Low desire", "sq_a_ere"], ["Early ejaculation, then loses the erection", "sq_c_ear"], ["Dhat presentation", "dh_be"]])),
+    sexual("anorg", "Anorgasmia", "HA02.0", "org", "Orgasm absent, rare or much weaker, or very delayed in a woman", SXM.concat([["Delayed ejaculation in a man", "sq_c_del"], ["Not enough stimulation", "sq_a_org"]])),
+    sexual("eje", "Male early ejaculation", "HA03.0", "ear", "Ejaculates before or very soon after it starts, with little control", [["Erection trouble: he hurries before it goes", "sq_c_ere"], ["Expects to last longer than is usual", "sq_c_ear"], ["Anxiety", "w_gate"], ["Dhat presentation", "dh_be"]]),
+    sexual("ejd", "Male delayed ejaculation", "HA03.1", "del", "Can't ejaculate, or it takes far too long", SXM.concat([["Retrograde ejaculation: orgasm with little or no semen", "sq_c_del"], ["Not enough stimulation", "sq_a_del"]])),
+    sexual("sppd", "Sexual pain-penetration disorder", "HA20.", "pen", "Difficult, painful or feared penetration", [["Pain from a physical cause (dyspareunia, GA12)", "sq_x_pen"], ["Dryness or menopause", "sq_x_pen"], ["PTSD after sexual violence", "t_ev"], ["Specific phobia", "sp_gate"]], "Never push for an examination. Ask alone whether sex is forced or feared.")
+  );
   var NRSEP = [["Seizures at night", "mf"], ["REM sleep behaviour disorder", "sr_dre"], ["Nightmares", "sr_ale"], ["Dissociative disorder", "di"], ["Zolpidem or another medicine", "sr_due"]];
   DX.push(
     sleep("cins", "Chronic insomnia", "7A00", "Chronic insomnia", "ins", null, function (S) { return insReq(S, R("Several times a week for at least 3 months, or repeated spells over several years", S.is("sn_dur", "ge3", "epi"), ["sn_dur"])); }, { note: insNote, sep: INSEP }),
@@ -523,6 +552,7 @@
   }
 
   /* ---------- normal reactions and other findings that aren't a disorder ---------- */
+  var SXID = ["hsdd", "fsad", "erd", "anorg", "eje", "ejd", "sppd"], SXK = ["des", "aro", "ere", "org", "ear", "del", "pen"];
   function normal(S, met) {
     var o = [], has = function (i) { return met.indexOf(i) >= 0; };
     if (S.has("t_ev", "threat") === true && S.y("t_fade") === true && !has("ptsd") && !has("cptsd") && psych(S) !== true) o.push({ code: "QE84", name: "Acute stress reaction (not a disorder)", why: "A normal response to a horrific event that is already settling. If it isn't fading about a week after the event ended, or a month if it's ongoing, check PTSD and adjustment disorder again.", src: "Acute stress reaction (not a disorder)" });
@@ -544,6 +574,13 @@
     if (S.has("im", "sex") === true && S.is("cs_imp", "mor") === true) o.push({ code: "", name: "Moral distress about sex", why: "Guilt or disapproval alone, about masturbation, pornography or sexual feelings, isn't compulsive sexual behaviour disorder." });
     if (S.has("sl", "ins") === true && S.y("sn_day") === false) o.push({ code: "", name: "Poor sleep, but not an insomnia disorder", why: "ICD-11 needs trouble in the day because of it. If they need little sleep and are full of energy, check for mania." });
     if (S.has("sl", "ins") === true && S.y("sn_opp") === false) o.push({ code: "", name: "Not enough chance to sleep", why: "Insomnia is diagnosed only when they have the time and a suitable place to sleep. If they are sleepy in the day, mark that under Trouble with sleep to check insufficient sleep syndrome." });
+    if (S.has("sq", "sem") === true && S.y("dh_be") !== false) {
+      var dh = ["dep1", "dep2", "dys", "gad", "mda", "hyp", "bdy", "dd"].concat(SXID).filter(has).map(function (i) { return byId[i].name; });
+      o.push({ code: "", name: "Dhat presentation (no ICD-11 code of its own)", pres: 1, src: "Aetiological considerations associated with cultural factors", why: (S.y("dh_be") === null ? "Ask what he thinks is causing it. " : "") + "ICD-10 listed dhat syndrome under F48.8. ICD-11 has no code for it, so diagnose what he has along with it" + (dh.length ? ": " + dh.join(", ") + "." : ". Nothing else is met yet, so work through low mood, worry, health anxiety, body symptoms and sexual problems.") + (S.is("dh_cul", "cul") === true ? " A belief his community shares isn't a delusion." : S.is("dh_cul", "fix") === true ? " You marked the belief as fixed and beyond what his community believes, so go through the delusion questions." : "") + (S.y("dh_im") === false ? " You marked that it causes no real distress or trouble, so explanation and reassurance may be enough." : "") + " If the belief is an important part of a sexual dysfunction, add HA40.5 (cultural factors). WHO's own example there is the belief that losing semen leads to weakness, disease or death." });
+    }
+    var sxp = SXK.filter(function (k) { return S.has("sq", k) === true && S.y("sq_d_" + k) === false; });
+    if (sxp.length) o.push({ code: "", name: "Sexual change without distress", why: "ICD-11 needs significant distress in the person. Little interest in sex, or a change with age, isn't a disorder if they're content. If only the partner is unhappy, see them together." });
+    if (S.has("sq", "pen") === true && S.is("sq_x_pen", "med") === true && S.has("sq_c_pen", "pa") === true) o.push({ code: "GA12", name: "Painful sex from a physical cause (dyspareunia) may fit", why: "For a woman, once a doctor finds the physical cause. Dryness alone doesn't count. It isn't a mental disorder. In a man, painful sex is GB06.Y." });
     if (S.is("m_ad", "off") === true) o.push({ code: "", name: "High mood from an antidepressant", why: "It settled as the treatment wore off, so ICD-11 doesn't count it as a manic or hypomanic episode. Tell the psychiatrist, and watch for highs later." });
     return o;
   }
@@ -572,6 +609,7 @@
     else if (S.y("dl_att") === true) p("Confused now", "Find out if it began in hours or days. If so, it's delirium until proven otherwise.");
     if (S.y("wd") === true) p("Alcohol or sedative withdrawal risk", "Shaking, sweating, fits or confusion can become dangerous. Tell the doctor today. If they drink heavily and are confused or unsteady, or their eyes move oddly, think of Wernicke encephalopathy.");
     if (S.y("ns") === true) p("Fever, stiffness or unstable pulse and BP", "Could be neuroleptic malignant syndrome, malignant catatonia or an infection. Get a doctor now.");
+    if (kidAge(S) && SXK.some(function (k) { return S.has("sq", k) === true; })) p("Sexual problem under 18", "Ask alone about sexual contact, force or abuse, and tell your senior today. In India sexual offences against a child must be reported (POCSO Act).", 0);
     if (S.has("mf", "preg") === true && or(psych(S), manicSx(S)) === true) p("Psychosis or mania around childbirth", "Urgent: check the safety of mother and baby, and tell the psychiatrist now.");
     return o;
   }
@@ -584,6 +622,10 @@
     if (S.has("sl", "day") === true && S.y("sd_irr") === true) o.push("Drops off in the day: tell them not to drive or use machines until a doctor has seen them.");
     if (S.has("sl", "snore") === true) o.push("Loud snoring or pauses in breathing: ask the doctor about a sleep study, and before any sedative is given.");
     if (S.has("sl", "odd") === true) { if (["0", "1", "2", "a"].some(function (k) { return S.has("sr_ty", k) === true; })) o.push("Moves or acts in sleep: ask about injuries, and make the bedroom safe. If the spells are short and always the same, ask about epilepsy."); if (S.has("sr_ty", "a") === true && +S.a.age >= 50) o.push("Acts out dreams, aged 50 or over: ask the doctor for a neurological examination, for Parkinson disease and Lewy body dementia."); }
+    if (S.has("sq", "ere") === true) o.push("Erection trouble: ask the doctor about sugar, BP, heart disease and hormones, as it can be an early sign of blood vessel disease. Sildenafil is dangerous with nitrate heart medicines.");
+    if (["des", "org", "del"].some(function (k) { return S.has("sq", k) === true; })) o.push("Low desire, or trouble with orgasm or ejaculation: go through every medicine with the doctor, and ask about thyroid, prolactin and other hormones.");
+    if (S.has("sq", "pen") === true) o.push("Painful sex: a doctor should examine them before you settle on a psychological cause. Ask alone about force or abuse.");
+    if (S.has("sq", "sem") === true) o.push(S.y("dh_inf") === true ? "Burning, a sore or discharge: ask the doctor to check for a urine or sexual infection first." : "Worry about losing semen: if he sees whitish urine, ask the doctor for a simple urine test. A normal result also helps you reassure him.");
     if (["id", "asd", "sound", "lang", "learn"].some(function (k) { return S.has("nd", k) === true; })) o.push("Check hearing and vision before settling a developmental diagnosis.");
     if (S.has("kd", "wet") === true || S.has("kd", "soil") === true) o.push("Wetting or soiling: ask the doctor about a urine test, blood sugar and constipation.");
     if (+S.a.age >= 40 && psych(S) === true && S.v("p_prev") === "0") o.push("First psychosis after 40: look harder for a medical or neurological cause.");
@@ -605,7 +647,8 @@
     oc_obs: ["ocd"], oc_comp: ["ocd"], bd_gate: ["bdd"], or_gate: ["ord"], hy_gate: ["hyp"], ho_gate: ["hoa"], ha_gate: ["tri"], sk_gate: ["exc"], "t_ev:threat": ["ptsd", "adj"], "t_ev:loss": ["pgd"], "t_ev:stress": ["adj"], t_ev: ["adj"], t_re: ["ptsd"], t_av: ["ptsd"], t_thr: ["ptsd"], b_gate: ["bdy"], dl_att: ["delirium"], n_gate: ["dem", "mci"], s_use: ["sdep", "sharm"], s_prob: ["sdep", "sharm"], wd: ["swd"],
     pd_gate: ["pd"], pm_gate: ["pmdd"], "ea:thin": ["an"], "ea:binge": ["bn", "bed"], "ea:few": ["arf"], "ea:pica": ["pica"], "ea:reg": ["rrd"], "di:neu": ["dneu"], "di:amn": ["damn"], "di:tra": ["dtra"], "di:pos": ["dpos"], "di:idn": ["did", "pdid"], "di:unr": ["dpdr"], "im:gam": ["gamb"], "im:vid": ["game"], "im:ste": ["klep"], "im:fir": ["pyro"], "im:sex": ["csbd"], "im:rag": ["ied"], "il:self": ["fsel"], "il:other": ["foth"], "il:med": ["pfac"], "il:bid": ["bid"],
     "nd:id": ["idd"], "nd:asd": ["asd"], "nd:adhd": ["adhd"], "nd:learn": ["dld"], "nd:sound": ["dsound"], "nd:stam": ["dflu"], "nd:lang": ["dlang"], "nd:motor": ["dcd"], "nd:ster": ["smd"], "nd:tic": ["tour", "ctic"], "kd:defi": ["odd"], "kd:cond": ["cdd"], "kd:wet": ["enu"], "kd:soil": ["enc"], "kd:mute": ["smut"], "kd:with": ["rad"], "kd:over": ["dsed"],
-    "sl:ins": ["cins", "sins"], "sl:day": ["nar1", "ihyp", "insu", "hmen"], "sl:snore": ["osa"], "sl:clock": ["cdel", "cshi"], "sl:move": ["rls", "plm"], "sl:odd": ["nmr", "nrw", "nrt", "rbd", "spar"], "sr_ty:1": ["nrw"], "sr_ty:2": ["nrt"], "sr_ty:3": ["nre"], "sr_ty:a": ["rbd"], "sr_ty:b": ["spar"], "sr_ty:c": ["nmr"], "sv_ty:0": ["rls"], "sv_ty:3": ["brx"] };
+    "sl:ins": ["cins", "sins"], "sl:day": ["nar1", "ihyp", "insu", "hmen"], "sl:snore": ["osa"], "sl:clock": ["cdel", "cshi"], "sl:move": ["rls", "plm"], "sl:odd": ["nmr", "nrw", "nrt", "rbd", "spar"], "sr_ty:1": ["nrw"], "sr_ty:2": ["nrt"], "sr_ty:3": ["nre"], "sr_ty:a": ["rbd"], "sr_ty:b": ["spar"], "sr_ty:c": ["nmr"], "sv_ty:0": ["rls"], "sv_ty:3": ["brx"],
+    "sq:des": ["hsdd"], "sq:aro": ["fsad"], "sq:ere": ["erd"], "sq:org": ["anorg"], "sq:ear": ["eje"], "sq:del": ["ejd"], "sq:pen": ["sppd"] };
   var PSY = ["p_del", "p_hal", "p_pas", "p_dis"], MOOD = ["d_mood", "d_int", "m_mood"], ANX = ["w_gate", "pa_gate"];
   /* the areas one entry points to: 2 = it was said, less = worth checking */
   function points(e, S) {
@@ -635,7 +678,7 @@
   var FRESH = NOWQ.concat(["d_now", "m_now", "p_now", "an_low", "t_fade", "c_sig", "c_dur", "c_imp"]);
   /* time has passed since these were answered, so these answers may have changed. The others can only stay true */
   var GROW = { d_dur: ["lt"], m_dur: ["short", "days"], m_mixd: ["lt"], p_dur: ["lt1", "1to3"], t_dur: ["days", "wk"], g_dur: ["lt"], be_fr: ["1s", "1m", "lt"], s_pat: ["d0", "d1", "e0", "ep"], s_ind: ["link", "u"], mc: ["u"], a_end: ["on", "lt"], gb_dur: ["lt"], gm_dur: ["lt"], si_att: ["n", "u"], sn_dur: ["lt3", "few"] };
-  "ch_2y z_2y pd_2y w_dur ag_dur so_dur sp_dur se_dur b_dur ie_dur cs_6m ah_6m tc_1y od_6m co_1y mu_dur p_mood1 tr_rec sd_mon sc_mon".split(" ").forEach(function (k) { GROW[k] = ["n"]; });
+  "ch_2y z_2y pd_2y w_dur ag_dur so_dur sp_dur se_dur b_dur ie_dur cs_6m ah_6m tc_1y od_6m co_1y mu_dur p_mood1 tr_rec sd_mon sc_mon sq_m_des sq_m_aro sq_m_ere sq_m_org sq_m_ear sq_m_del sq_m_pen".split(" ").forEach(function (k) { GROW[k] = ["n"]; });
   /* the length of a spell that was already over doesn't change */
   var OVER = { d_dur: "d_now", m_dur: "m_now", m_mixd: "m_now", p_dur: "p_now" };
   /* the answers to start the next visit with, and the ones to ask again with what was said last time */
