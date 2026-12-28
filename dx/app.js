@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
-  var NOTYET = ["Sleep disorders", "Sexual problems, including dhat presentations"];
+  var NOTYET = ["Breathing and movement problems in sleep that begin in babies", "Sexual problems, including dhat presentations"];
   var cases = [], cur = null, at = "home", focusQ = null;
   /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
   /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
@@ -374,7 +374,9 @@
 
   /* ---------- WHO's text ---------- */
   function srcHtml(t) {
-    var s = DXSRC[t], h = "", sec = "", B = { C: ["bc", "Criteria"], D: ["bd", "Duration"], S: ["bs", "Specifiers"], H: ["bh", "How it shows up"], X: ["bxx", "Differentials"], M: ["bm", "In simple words"] };
+    var s = DXSRC[t], h = "", sec = "";
+    if (s.w) return '<div class="bx bc"><h4>What WHO says</h4>' + s.b.map(function (l) { return l[0] === "G" ? "</div><div class=\"bx bs\"><h4>" + l[1] + "</h4>" : l[0] === "M" ? "</div><div class=\"bx bm\"><h4>In simple words</h4><p>" + l[1] + "</p>" : "<p>" + l[1] + "</p>"; }).join("") + '</div><p class="fine">WHO\'s own words, from the ICD-11 list (MMS, 2026-01), CC BY-ND 3.0 IGO. The simple words are mine. WHO\'s diagnostic manual (CDDR) doesn\'t cover sleep disorders, so this is all WHO gives.</p>';
+    var B = { C: ["bc", "Criteria"], D: ["bd", "Duration"], S: ["bs", "Specifiers"], H: ["bh", "How it shows up"], X: ["bxx", "Differentials"], M: ["bm", "In simple words"] };
     s.b.forEach(function (l) {
       var k = l[0] === "-" ? "C" : l[0].charAt(0); if (k !== sec) { h += (sec ? "</div>" : "") + '<div class="bx ' + B[k][0] + '"><h4>' + B[k][1] + "</h4>"; sec = k; }
       h += l[0] === "C#" ? "<h5>" + l[1] + "</h5>" : l[0] === "S|" || l[0] === "X|" ? "<p><b>" + l[1] + "</b> " + l[2] + "</p>" : '<p' + (l[0] === "-" ? ' class="li"' : "") + ">" + l[1] + (l[0] === "H+" ? " <em>General knowledge, not from WHO</em>" : "") + "</p>";
@@ -389,7 +391,7 @@
   function home() {
     var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
     if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + (c.v ? ", visit " + (c.v.length + 1) : "") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
-    h += '<h2>What it covers</h2><div class="cov">' + [["Neurodevelopmental", "Since childhood: autism, ADHD, learning, speech, tics"], ["Conduct", "Defiance and conduct"], ["Elimination", "Wetting and soiling"], ["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
+    h += '<h2>What it covers</h2><div class="cov">' + [["Neurodevelopmental", "Since childhood: autism, ADHD, learning, speech, tics"], ["Conduct", "Defiance and conduct"], ["Elimination", "Wetting and soiling"], ["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Sleep"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
     return h + '<p class="fine">Works with no internet. Cases stay on this device only, so clearing the app\'s data deletes them. Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
@@ -414,7 +416,7 @@
   function push() { history.pushState({ c: cur && cur.id, p: at }, ""); }
   function goQ(id) { focusQ = id; pin = null; at = Q[id].page; var S = DX.State(cur.a), p = DXQ.PAGES.filter(function (x) { return x.id === at; })[0]; if ((p.when && !p.when(S)) || !shown(Q[id], S)) { focusQ = null; for (var k in PG) if (k === at) { at = "screen"; focusQ = PG[k]; } if (!focusQ) { at = "causes"; } } save(); render(); push(); }
   /* a question on a closed page: go to the screen line that opens it */
-  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate", per: "pd_gate", eat: "ea", dis: "di", imp: "im", ill: "il", pms: "pm_gate", par: "px", dev: "nd", kid: "kd" };
+  var PG = { dep: "d_mood", man: "m_mood", chr: "ch_2y", psy: "p_del", odd: "z_gate", cat: "p_del", anx: "w_gate", ocd: "oc_obs", str: "t_ev", bod: "b_gate", mix: "d_mood", mem: "n_gate", sle: "sl", per: "pd_gate", eat: "ea", dis: "di", imp: "im", ill: "il", pms: "pm_gate", par: "px", dev: "nd", kid: "kd" };
   function setA(id, v) {
     if (id === "mc_for" || id === "s_for") cur.a.arx = 1;
     var q = Q[id], a = cur.a, S = DX.State(a);

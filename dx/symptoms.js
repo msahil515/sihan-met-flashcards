@@ -11,12 +11,12 @@
   var NOW = { breath: "Chest pain or breathlessness that is new, severe or happening now needs a doctor before anything else.", numb: "Sudden weakness, numbness, or loss of speech or sight can be a stroke. If it's new, get a doctor now.", attempt: "If they took or did something in the last few days, get a doctor now, even if they look fine.", drowsy: "Drowsy and hard to wake needs a doctor now.", unclear: "New slurred speech can be a stroke. If it isn't from childhood, get a doctor now.", stammer: "New trouble getting words out can be a stroke. If it isn't from childhood, get a doctor now.", fits: "A fit in the last few days, or more than one, needs a doctor today." };
 
   /* sleep and appetite */
-  s("nosleep", "Not sleeping", "poor sleep|cant sleep|no sleep|sleepless|insomnia|disturbed sleep|sleep problem|less sleep|awake at night|neend nahi aati|neend nahi|nidde baralla|nidde illa", { d_sleep: "u" }, "d_mood m_mood w_gate t_ev p_del s_use");
-  s("fallsleep", "Takes long to fall asleep", "difficulty falling asleep|lies awake|trouble getting to sleep", { d_sleep: "y" }, "w_gate d_mood m_mood t_ev");
-  s("early", "Wakes too early and can't go back to sleep", "early morning awakening|wakes at 3 am|broken sleep|wakes in the night", { d_sleep: "y" }, "d_mood d_int w_gate");
-  s("oversleep", "Sleeping too much", "sleeps all day|oversleeping|hypersomnia|always sleepy|excess sleep", { d_sleep: "y" }, "d_mood d_int");
+  s("nosleep", "Not sleeping", "poor sleep|cant sleep|no sleep|sleepless|insomnia|disturbed sleep|sleep problem|less sleep|awake at night|neend nahi aati|neend nahi|nidde baralla|nidde illa", { d_sleep: "u" }, "d_mood m_mood sl:ins w_gate t_ev p_del s_use");
+  s("fallsleep", "Takes long to fall asleep", "difficulty falling asleep|lies awake|trouble getting to sleep", { d_sleep: "y" }, "w_gate d_mood sl:ins sl:clock m_mood t_ev");
+  s("early", "Wakes too early and can't go back to sleep", "early morning awakening|wakes at 3 am|broken sleep|wakes in the night", { d_sleep: "y" }, "d_mood d_int sl:ins w_gate");
+  s("oversleep", "Sleeping too much", "sleeps all day|oversleeping|hypersomnia|always sleepy|excess sleep", { d_sleep: "y" }, "d_mood d_int sl:day sl:snore tx mf");
   s("lesssleep", "Sleeps very little but isn't tired", "needs less sleep|decreased need for sleep|sleeps 2 hours full of energy|not tired without sleep", { m_sleep: "y", m_mood: "u" }, "m_mood p_del s_use tx");
-  s("nightmare", "Nightmares", "bad dreams|scary dreams|wakes up screaming", {}, "t_re t_ev d_mood w_gate");
+  s("nightmare", "Nightmares", "bad dreams|scary dreams", { sl: ["odd"], sr_ty: ["c"] }, "t_re t_ev d_mood w_gate");
   s("noappetite", "Not eating well, poor appetite", "no appetite|loss of appetite|not hungry|eating less|not eating|bhook nahi", { d_app: "u" }, "d_mood d_int p_del", "ne");
   s("overeat", "Eating much more than before", "increased appetite|overeating|always hungry", { d_app: "y" }, "d_mood d_int");
   s("weight", "Lost or gained weight", "weight loss|weight gain|clothes are loose|become thin", { d_app: "u" }, "d_mood d_int ea:thin ea:few mf");
@@ -193,7 +193,18 @@
   s("noschool", "Refuses to go to school", "school refusal|wont go to school|cries before school|stomach ache before school", {}, "se_gate so_gate d_mood nd:learn kd:cond", "ab si");
   s("nobond", "Doesn't go to any adult for comfort", "attachment problem|doesnt respond to comfort|grew up in an orphanage", { kd: ["with"] }, "kd nd:asd", "ab");
   s("strangers", "Too friendly with strangers", "goes with strangers|hugs strangers|no fear of strangers", { kd: ["over"] }, "kd nd:adhd m_mood", "ab");
-  s("sleepodd", "Snoring, sleepwalking or falling asleep in the day", "snoring|sleep apnoea|sleepwalking|sleep talking|restless legs|acts out dreams|daytime sleepiness", {}, "d_mood n_gate mf", "", "Sleep disorders");
+  s("sleepodd", "Snoring, sleepwalking or falling asleep in the day", "sleep disorder|odd things at night|sleep talking", {}, "sl:snore sl:odd sl:day d_mood n_gate mf");
+  s("snores", "Snores loudly, or stops breathing in sleep", "snoring|sleep apnoea|sleep apnea|gasps in sleep|chokes in sleep|osa", { sl: ["snore"] }, "sl sl:day d_mood n_gate mf");
+  s("daysleepy", "Falls asleep in the day without meaning to", "daytime sleepiness|sleep attacks|narcolepsy|dozes off at work|sleeps in class|cataplexy", { sl: ["day"] }, "sl sl:snore d_mood tx s_use mf");
+  s("sleepwalk", "Walks in their sleep", "sleepwalking|sleep walking|somnambulism|gets up and walks at night", { sl: ["odd"], sr_ty: ["1"] }, "sl mf tx di:amn");
+  s("sleepeat", "Eats while asleep", "sleep eating|eats at night and doesnt remember", { sl: ["odd"], sr_ty: ["3"] }, "sl tx ea:binge");
+  s("terrors", "Screams in terror at night, and doesn't remember it", "night terrors|sleep terrors|wakes up screaming", { sl: ["odd"], sr_ty: ["2"] }, "sl mf t_ev pa_gate");
+  s("actsdream", "Acts out dreams, shouts or kicks in sleep", "acts out dreams|punches in sleep|rem sleep behaviour disorder|hits partner in sleep", { sl: ["odd"], sr_ty: ["a"] }, "sl n_gate mf tx t_ev");
+  s("sleeppar", "Can't move on waking, or while falling asleep", "sleep paralysis|ghost sitting on chest|pressed down at night|wakes up and cant move", { sl: ["odd"], sr_ty: ["b"] }, "sl sl:day pa_gate mf");
+  s("restlegs", "Legs won't stay still at night", "restless legs|restless leg syndrome|urge to move legs|crawling feeling in legs|rls", { sl: ["move"], sv_ty: ["0"] }, "sl tx mf w_gate");
+  s("grinds", "Grinds teeth in sleep", "teeth grinding|bruxism|clenches teeth", { sl: ["move"], sv_ty: ["3"] }, "sl w_gate s_use tx");
+  s("legcramp", "Leg cramps at night", "calf cramps|muscle cramps at night", { sl: ["move"], sv_ty: ["2"] }, "sl mf tx");
+  s("wronghours", "Sleeps by day, awake by night", "sleeps very late|night owl|day night reversal|reversed sleep cycle|sleep cycle changed|night shift|shift work|jet lag", { sl: ["clock"] }, "sl d_mood m_mood im:vid n_gate dl_att s_use");
 
   /* ---------- search: every main word typed must match, small words and small typing mistakes don't matter ---------- */
   var WEAK = {}; "a an the is are was has have had to of in on at and or for with my his her their he she they i it that be been being very not no cant doesnt dont wont isnt patient says said feels feel feeling having getting keeps lot too so much really always since yesterday today family himself herself himsef from this these".split(" ").forEach(function (w) { WEAK[w] = 1; });
