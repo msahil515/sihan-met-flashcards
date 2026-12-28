@@ -27,7 +27,7 @@
   var TOCS = {};            // slug -> [{id,label}], fetched for book pages
   var FS_KEY = "nfe:fs", LAST_KEY = "nfe:last", SCROLL_KEY = "nfe:scroll", SPREAD_KEY = "nfe:spread";
   var PROG_KEY = "nfe:prog", OPENS_KEY = "nfe:opens";
-  var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1";
+  var PLACE_KEY = "nfe:place", RECENT_KEY = "nfe:recent", LAYOUT_KEY = "nfe:layout", HINT_KEY = "lib:hint1", FLIP_KEY = "lib:flip";
   var SECP_KEY = "nfe:secs";  /* how far into each chapter: {slug: {section id: 0..1}} */
   var UP = document.documentElement.classList.contains("up");  /* the redo (look.css), live since 12 Dec 2026 */
 
@@ -793,6 +793,7 @@
 
   function leaveReader() {
     if (!READING) return;
+    dropFlip();
     READING = false; FRAME = null;
     if (document.body.classList.contains("fs")) setFS(false);
     document.body.classList.remove("reading", "ui-on", "mode-1up", "mode-2up", "mode-scroll", "panel-open", "aa-open", "r-ready");
@@ -800,6 +801,7 @@
 
   function renderReader(slug, params) {
     var e = BYSLUG[slug], g = GROUPS[e.group], cp = coverParts(e), P = readMap(PROG_KEY);
+    dropFlip();
     READING = true;
     document.body.classList.remove("nav-open", "mode-1up", "mode-2up", "mode-scroll", "r-ready");
     document.body.classList.add("reading");
@@ -823,7 +825,7 @@
         '<div class="fold"></div>' +
         '<div class="rh rh-l" id="rhL"></div><div class="rh rh-r" id="rhR"></div>' +
         '<div class="fo fo-l" id="foL"></div><div class="fo fo-r" id="foR"></div>' +
-        '<div class="hint" id="turnHint">Tap the right edge or swipe to turn. Tap the middle for the menu.<br>Underlined words show their definition when tapped.</div>' +
+        '<div class="hint" id="turnHint">Hold the edge of the page and pull it over, or just tap the edge. Tap the middle for the menu.<br>Underlined words show their definition when tapped.</div>' +
       '</div>' +
       '<header class="rbar rtop">' +
         '<a class="rb rb-home" href="/sihan-met-flashcards/course/#/" target="_blank" rel="noopener" aria-label="M.Clin.Psy app">' + icon("home") + '</a>' +
@@ -861,6 +863,7 @@
           '<output id="fsVal">' + fontSize() + '</output><button type="button" id="fsUp" aria-label="Larger text">A+</button></div></div>' +
         '<div class="aa-row"><span>Page</span>' + themeSeg(false) + '</div>' +
         '<div class="aa-row" id="layRow"><span>Layout</span><div class="seg" id="laySeg"></div></div>' +
+        '<div class="aa-row" id="flipRow"><span>Page turning</span><div class="seg" id="flipSeg"><button type="button" data-flip="1">Real page</button><button type="button" data-flip="0">Off</button></div></div>' +
         '<button type="button" class="aa-upd" id="updBtn">' + icon("refresh") + 'Check for updates</button>' +
       '</div>' +
       '<div class="mkbar" id="mkBar" role="toolbar" aria-label="Marking"></div>' +
@@ -894,6 +897,10 @@
     $("laySeg").addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-lay]");
       if (b) { try { localStorage.setItem(LAYOUT_KEY, b.getAttribute("data-lay")); } catch (er) {} relayout(); }
+    });
+    $("flipSeg").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-flip]");
+      if (b) { try { localStorage.setItem(FLIP_KEY, b.getAttribute("data-flip")); } catch (er) {} paintFlip(); }
     });
     var scrub = $("scrub");
     scrub.addEventListener("input", function () { previewScrub(+scrub.value); });
@@ -988,13 +995,14 @@
   }
 
   function clearPaged(doc) {
+    dropFlip();
     NEAR = null;
     try {
       Array.prototype.forEach.call(doc.querySelectorAll(".nfe-far"), function (k) { k.classList.remove("nfe-far"); });
       doc.documentElement.classList.remove("nfe-paged");
       doc.body.classList.remove("nfe-paged");
       var a = doc.querySelector(".nfe-article");
-      if (a) { a.classList.remove("nfe-paged-article"); a.style.transition = ""; a.style.width = ""; a.style.removeProperty("--pg-x"); }
+      if (a) { a.classList.remove("nfe-paged-article"); a.style.transition = ""; a.style.width = ""; a.style.transform = ""; }
     } catch (e) {}
   }
   function pagedArt() { var d = frameDoc(); return d && d.querySelector(".nfe-paged-article"); }
@@ -1044,7 +1052,7 @@
     }
 
     art.style.transition = "none";
-    art.style.setProperty("--pg-x", "0px");
+    art.style.transform = "translateX(0px)";
     // A tab's real width can be a fraction (870.12px). clientWidth rounds it, so
     // each page slid a little further off its place: 54px by the end of a long book.
     art.style.width = W + "px";
@@ -1125,6 +1133,7 @@
     if (!FRAME) return;
     clearTimeout(FRAME._remTimer);
     FRAME._remTimer = setTimeout(function () {
+      if (flipping()) { scheduleRemeasure(); return; }   /* a page is in the air */
       layoutMarks();
       if (!PAGED || !FRAME) return;
       var beforeN = NSPREADS, beforeC = CUR, art = pagedArt();
@@ -1148,7 +1157,7 @@
   function applySpread() {
     var art = pagedArt();
     var step = SPREAD_PITCH || SPREAD_W;
-    if (art) art.style.setProperty("--pg-x", (CUR * step) + "px");
+    if (art) art.style.transform = "translateX(" + -CUR * step + "px)";
     captureAnchor();
     showNear();
     var sec = activeSec(CUR);
@@ -1214,18 +1223,21 @@
       if (el) { el.style.left = p[1] + "px"; el.style.width = COL_W + "px"; }
     });
   }
+  function headText(spread, label) {
+    var title = coverParts(RBOOK).t, first = spread * NCOLS + 1;
+    return NCOLS === 2 ? { rhL: title, rhR: label, foL: String(first), foR: first + 1 <= NPAGES ? String(first + 1) : "" }
+                       : { rhL: label || title, foL: String(first) };
+  }
   function paintChrome(sec) {
     var label = sec ? sec.label : "";
-    var title = coverParts(RBOOK).t;
     var first = CUR * NCOLS + 1, total = NSPREADS * NCOLS;
     var set = function (id, t) { var el = $(id); if (el) el.textContent = t; };
     if (PAGED) {
+      var ht = headText(CUR, label);
+      for (var id in ht) set(id, ht[id]);
       if (NCOLS === 2) {
-        set("rhL", title); set("rhR", label);
-        set("foL", String(first)); set("foR", first + 1 <= NPAGES ? String(first + 1) : "");
         set("scrubPg", "Pages " + first + "–" + (first + 1) + " of " + total);
       } else {
-        set("rhL", label || title); set("foL", String(first));
         set("scrubPg", "Page " + first + " of " + total);
       }
       var sc = $("scrub");
@@ -1266,7 +1278,9 @@
 
   function turnPage(dir) {
     if (!PAGED) return;
+    if (window.PageFlip) window.PageFlip.stop();
     clearSelectionHighlight();
+    if (canFlip(dir) && window.PageFlip.auto(flipBook(dir))) return;
     if (dir > 0) {
       if (CUR < NSPREADS - 1) { CUR++; applySpread(); }
       else if (NEXT) { go(NEXT.slug); }
@@ -1277,8 +1291,48 @@
   }
   function goToSpread(i) {
     if (!PAGED) return;
+    dropFlip();
     CUR = Math.min(NSPREADS - 1, Math.max(0, i));
     applySpread();
+  }
+
+  /* ----- real page turning (flip.js) ----- */
+  function flipping() { return !!window.PageFlip && window.PageFlip.on(); }
+  function dropFlip() { if (window.PageFlip) window.PageFlip.drop(); }
+  function flipOn() { return PAGED && !!window.PageFlip && localStorage.getItem(FLIP_KEY) !== "0"; }
+  function canFlip(dir) { return flipOn() && !!NEAR && (dir > 0 ? CUR < NSPREADS - 1 : CUR > 0); }
+  function paintFlip() {
+    var on = localStorage.getItem(FLIP_KEY) !== "0", doc = frameDoc();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-flip]"), function (b) { b.classList.toggle("on", (b.getAttribute("data-flip") === "1") === on); });
+    $("flipRow").hidden = colsForViewport() === 0;
+    if (doc) doc.documentElement.classList.toggle("pf-can", flipOn());
+  }
+  /* what flip.js needs to know about the open pages */
+  function flipBook(dir) {
+    var doc = frameDoc(), art = pagedArt();
+    document.body.classList.add("pf-on");        /* the shell's running heads go, the copies carry their own */
+    return {
+      doc: doc, win: frameWin(), art: art, W: SPREAD_W, H: FRAME.clientHeight, n: NCOLS, dir: dir,
+      col: CUR * NCOLS, pitch: COL_PITCH, pad: PAD_H, lo: NEAR.lo, hi: NEAR.hi,
+      heads: function (col) {
+        var sp = Math.floor(col / NCOLS), side = col % NCOLS ? "R" : "L", sec = activeSec(sp), t = headText(sp, sec ? sec.label : "");
+        return [["rh" + side, t["rh" + side]], ["fo" + side, t["fo" + side]]].map(function (p) {
+          var src = $(p[0]), cs = getComputedStyle(src), e = doc.createElement("div");
+          e.className = "pf-head"; e.textContent = p[1];
+          ["left", "width", "fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textAlign", "visibility", "fontVariantNumeric"].forEach(function (k) { e.style[k] = cs[k]; });
+          e.style[p[0].charAt(0) === "r" ? "top" : "bottom"] = cs[p[0].charAt(0) === "r" ? "top" : "bottom"];
+          return e;
+        });
+      },
+      done: function (turned) {
+        if (!turned) return;
+        art.style.transition = "none";
+        CUR += dir;
+        applySpread();
+        frameWin().requestAnimationFrame(function () { art.style.transition = ""; });
+      },
+      clear: function () { document.body.classList.remove("pf-on"); }
+    };
   }
 
   function setProgress(frac) {
@@ -1649,24 +1703,65 @@
     var doc = frameDoc(), win = frameWin();
     if (!doc) return;
     var sx = 0, sy = 0, st = 0, moved = false, tracking = false;
+    /* real page turning: a sideways pull anywhere takes hold of the page and it follows the finger. Holding still at the
+       edge lifts it, and there the long press must not start selecting words. */
+    var PF = window.PageFlip, pull = 0, atEdge = false, holdT = null, vx = 0, lx = 0, lt = 0;
+    function edgeDir(x) { var e = Math.max(PAD_H, frame.clientWidth * 0.09); return x < e ? -1 : x > frame.clientWidth - e ? 1 : 0; }
+    function grab(dir) {
+      if (!canFlip(dir) || !PF.start(flipBook(dir), sx, sy)) return false;
+      pull = dir;
+      return true;
+    }
+    function letGo(ok) {
+      clearTimeout(holdT);
+      setTimeout(function () { if (!tracking) atEdge = false; }, 60);
+      if (pull) { pull = 0; PF.release(ok); }
+    }
+    // not a class with user-select on it: that restyles the whole book, 0.2 s in a long one
+    ["contextmenu", "selectstart"].forEach(function (t) { doc.addEventListener(t, function (ev) { if (atEdge) ev.preventDefault(); }); });
+    doc.addEventListener("touchcancel", function () { tracking = false; letGo(false); }, { passive: true });
     var SWIPE = 42, TAP_MOVE = 12, TAP_MS = 450;
     function frac(x) { return x / (frame.clientWidth || 1); }
     doc.addEventListener("touchstart", function (ev) {
-      if (!ev.touches || ev.touches.length !== 1) { tracking = false; return; }
-      var t = ev.touches[0]; sx = t.clientX; sy = t.clientY; st = nowMs();
+      if (!ev.touches || ev.touches.length !== 1) { tracking = false; letGo(false); return; }
+      var t = ev.touches[0]; sx = t.clientX; sy = t.clientY; st = ev.timeStamp;
       moved = false; tracking = true;
+      atEdge = false;
+      if (!flipOn()) return;
+      PF.stop();                                 /* a page still landing lands now */
+      vx = 0; lx = sx; lt = ev.timeStamp;
+      var dir = edgeDir(sx);
+      if (dir && canFlip(dir) && !hasSelection(win)) {
+        atEdge = true;
+        holdT = setTimeout(function () { if (tracking && !moved && grab(dir)) PF.peek(); }, 170);
+      }
     }, { passive: true });
     doc.addEventListener("touchmove", function (ev) {
       if (!tracking || !ev.touches || !ev.touches.length) return;
       var t = ev.touches[0];
       if (Math.abs(t.clientX - sx) > TAP_MOVE || Math.abs(t.clientY - sy) > TAP_MOVE) moved = true;
+      if (!flipOn()) return;
+      if (ev.timeStamp > lt) { vx = 0.6 * (t.clientX - lx) / (ev.timeStamp - lt) + 0.4 * vx; lx = t.clientX; lt = ev.timeStamp; }
+      var ax = Math.abs(t.clientX - sx);
+      if (moved && !pull && ax > TAP_MOVE && ax > Math.abs(t.clientY - sy) * 1.3 && !hasSelection(win) && grab(t.clientX < sx ? 1 : -1)) afterTurn();
+      if (pull && moved) PF.move(t.clientX, t.clientY);
     }, { passive: true });
     doc.addEventListener("touchend", function (ev) {
       if (!tracking) return;
       tracking = false; _lastTouch = nowMs();
       var t = ev.changedTouches && ev.changedTouches[0];
+      if (pull) {
+        // let go: far enough, or flicked, and it turns; a short pull falls back, and a flick back cancels
+        var go = (sx - t.clientX) * pull, v = ev.timeStamp - lt > 90 ? 0 : -vx * pull;
+        _lastTouchAct = nowMs();
+        var turned = moved ? v > -0.25 && (go > frame.clientWidth / NCOLS * 0.36 || (go > SWIPE && (v > 0.3 || ev.timeStamp - st < 400))) : ev.timeStamp - st < TAP_MS;
+        letGo(turned);
+        if (turned) afterTurn();
+        return;
+      }
+      letGo(false);
       if (!t || hasSelection(win)) return;
-      var dx = t.clientX - sx, dy = t.clientY - sy, dt = nowMs() - st;
+      var dx = t.clientX - sx, dy = t.clientY - sy, dt = ev.timeStamp - st;
       if (PAGED && Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.3) {
         turnPage(dx < 0 ? 1 : -1); afterTurn(); return;          // swipe left = next
       }
@@ -1734,6 +1829,7 @@
   function paintLayoutSeg() {
     var seg = $("laySeg"), row = $("layRow");
     if (!seg || !row) return;
+    paintFlip();
     var w = window.innerWidth, wide = w >= 1000 && !window.matchMedia("(orientation: portrait)").matches;
     row.hidden = w < 680;
     var L = localStorage.getItem(LAYOUT_KEY) || "auto";

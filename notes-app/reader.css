@@ -126,7 +126,7 @@ body.nfe-reader {
    The shell turns this leaf into an open book: the article becomes a
    multi-column flow whose columns ARE the printed pages, two visible at a
    time, paged by a horizontal slide. The shell measures the frame and sets
-   --pg-col / --pg-gap / --pg-pv / --pg-ph and drives --pg-x to turn pages.
+   --pg-col / --pg-gap / --pg-pv / --pg-ph and moves the article to turn pages.
    ============================================================ */
 html.nfe-paged { height: 100%; overflow: hidden; }
 body.nfe-reader.nfe-paged {
@@ -158,7 +158,7 @@ body.nfe-reader.nfe-paged {
   column-fill: auto;
   -webkit-column-fill: auto;
   overflow: visible;
-  transform: translateX(calc(-1 * var(--pg-x, 0px)));
+  /* the shell sets the transform itself. As a custom property (--pg-x) it restyled the whole book on every turn, 0.2 s in a long one */
   transition: transform .36s cubic-bezier(.22,.61,.36,1);
   will-change: transform;
 }
@@ -498,3 +498,26 @@ html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article .tw { border: 
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article .tw > table { margin: 0; }
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article th { font-size: 0.84em; letter-spacing: 0; text-transform: none; }
 html[data-book="on"][data-look="dash"][data-up="on"] .nfe-article table { font-size: 0.9em; line-height: 1.5; }
+
+/* ============================================================
+   REAL PAGE TURNING (flip.js). The copies of the open pages sit over the
+   real one while a page turns. Every moving part is its own layer and only
+   its transform changes, so no text is repainted on the way.
+   ============================================================ */
+html.pf-can { touch-action: pan-y pinch-zoom; }   /* sideways pulls go to the page, not the browser */
+.pf { position: fixed; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; contain: strict; }
+.pf-half, .pf-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.pf-half { overflow: hidden; }
+.pf-leaf { position: absolute; top: 0; overflow: hidden; background: var(--leaf); }
+.pf-face { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--leaf); will-change: transform; }
+.pf-ghost { opacity: 0.09; }
+.pf-paper { background: color-mix(in srgb, var(--leaf) 95%, #6b5020); }   /* the back of a single page */
+html[data-mode="dark"] .pf-paper { background: #121215; }
+.pf-drop { position: absolute; top: 0; box-shadow: 0 0 46px 8px rgba(40, 28, 8, 0.42); will-change: opacity; }
+.pf-strip { position: absolute; left: 0; top: 0; width: 64px; height: 8px; transform-origin: 0 0; will-change: transform; }
+.pf-back { background: linear-gradient(90deg, rgba(50,36,14,0.30) 0, rgba(50,36,14,0.10) 9%, rgba(255,255,255,0.42) 30%, rgba(255,255,255,0.12) 52%, rgba(50,36,14,0.09) 78%, rgba(50,36,14,0) 100%); }
+.pf-under { background: linear-gradient(90deg, rgba(40,28,8,0.46) 0, rgba(40,28,8,0.18) 30%, rgba(40,28,8,0) 100%); }
+.pf-head { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-mode="dark"] .pf-drop { box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 0 46px 10px rgba(0,0,0,0.9); }
+html[data-mode="dark"] .pf-back { background: linear-gradient(90deg, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.13) 12%, rgba(255,255,255,0.26) 30%, rgba(255,255,255,0.09) 60%, rgba(255,255,255,0) 100%); }
+html[data-mode="dark"] .pf-under { background: linear-gradient(90deg, rgba(0,0,0,0.85) 0, rgba(0,0,0,0.4) 35%, rgba(0,0,0,0) 100%); }
