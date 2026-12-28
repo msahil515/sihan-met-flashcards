@@ -74,7 +74,7 @@ def text(h):
 # the cards in RCI's order (card n = core test n), and the groups from the book's contents box
 tests = []
 for m in re.finditer(r'<h2 id="(t-[a-z0-9-]+)">(\d+)\. (.*?)</h2>(.*?)(?=<h2 id=|\Z)', TESTS_SRC, re.S):
-    mm = re.search(r"<th>Measures</th><td>(.*?)</td>", m.group(4), re.S)
+    mm = re.search(r"<div>Measures</div><div>(.*?)</div>", m.group(4), re.S)
     meas = text(mm.group(1)) if mm else ""
     if len(meas) > 120:
         meas = meas[:120].rsplit(" ", 1)[0].rstrip(",;:(") + "..."

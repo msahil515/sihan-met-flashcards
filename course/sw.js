@@ -2,7 +2,7 @@
    DIMHANS has no internet (Sihan, 12 Dec), so the app loads from the phone first: every file it needs is saved at
    install, each open shows the saved copy straight away, and a fresh copy is fetched in the background for next time.
    Every app on msahil515.github.io shares one CacheStorage, so this only ever reads and deletes its own "mclinpsy-" caches. */
-var CACHE = "mclinpsy-v51";
+var CACHE = "mclinpsy-v52";
 importScripts("covers.js");   // COVERS: the topic covers
 var BASE = new URL("./", self.location).pathname;
 var SHELL = ["", "index.html", "style.css", "main.js", "marks.js", "brain.js", "offline.js", "allsearch.js", "data.js", "covers.js", "logbook.js", "calendar.js", "geno.js",

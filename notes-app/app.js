@@ -570,6 +570,8 @@
       var id = (a.getAttribute("href") || "").slice(1);
       if (id && !ids[id] && doc.getElementById(id)) { ids[id] = 1; items.push({ id: id, label: a.textContent.replace(/\s+/g, " ").trim() }); }
     });
+    // page order: the reader works out where you are by walking this list, and a contents box can be grouped another way
+    items.sort(function (a, b) { return doc.getElementById(a.id).compareDocumentPosition(doc.getElementById(b.id)) & 4 ? -1 : 1; });
     if (!items.length) {
       // prose pages expose <h2>; accordion cram pages expose <summary>
       var seen = {};

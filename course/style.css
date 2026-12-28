@@ -335,7 +335,6 @@ html.sd-open { overflow: hidden; }
 /* test cards (item 2) */
 .tgrp { margin: 0 0 44px; }
 .tgrp .rows { margin-top: 16px; }
-.syl table.glance th { width: 6.5em; }
 .syl .callout ul { margin: 6px 0 0; }
 .syl .eg { margin: 12px 0 18px; padding: 12px 16px; border-radius: 14px; background: var(--card); font-style: italic; }
 .syl dl.viva { margin: 10px 0 18px; }
@@ -642,4 +641,22 @@ div.cal-item { cursor: default; }
   html:has(.gn-two) { scroll-padding: calc(var(--nav) + 12px) 0 calc(var(--tab) + 12px); }
   .gn-two { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
   .gn-paper { max-height: calc(100svh - var(--nav) - var(--tab) - 80px); }
+}
+
+/* test cards in coloured boxes (28 Dec 2026): the same colours as the Notes book, a colour always means the same kind of thing */
+.tcard .bx { --b1: #8ab8ff; margin: 0 0 14px; padding: 14px 18px 16px; border-radius: 16px; background: color-mix(in srgb, var(--b1) 9%, var(--card)); box-shadow: inset 3px 0 0 var(--b1); overflow-wrap: anywhere; }
+.tcard .bx.t { --b1: #ff8cc3; } .tcard .bx.h { --b1: #5fd98a; } .tcard .bx.s { --b1: #c9a2ff; } .tcard .bx.d { --b1: #ffa95c; }
+.tcard .bx.b { --b1: #4fd0d6; } .tcard .bx.x { --b1: #ff8a80; } .tcard .bx.i { --b1: #e6c84a; } .tcard .bx.m { --b1: #b8b8be; }
+.tcard .bx.e { --b1: #b8b8be; background: none; box-shadow: none; border: 1.5px dashed #5a5a60; }
+.tcard .bh { margin: 0 0 8px; color: var(--b1); font-weight: 700; }
+.tcard .bx ul, .tcard .bx ol { margin: 0; } .tcard .bx p + ul { margin-top: -6px; } .tcard .bx li { margin: 7px 0; line-height: 1.5; } .tcard .bx li::marker { color: var(--b1); }
+.tcard .bx > :last-child { margin-bottom: 0; } .tcard .bx .sh { margin: 14px 0 12px; font-weight: 600; color: var(--text); } .tcard .egx { font-style: italic; }
+.tcard .rw { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.tcard .bh + .rw { border-top: 0; padding-top: 0; } .tcard .rw > :first-child { color: var(--text); font-weight: 600; }
+.tcard .bx table { margin: 8px 0; } .tcard .bx th { color: var(--b1); } .tcard .bx :is(th, td) { padding: 9px 10px 9px 0; }
+.tcard .bx dl.viva { margin: 0; } .tcard .bx dl.viva dt:first-child { margin-top: 0; }
+@media (max-width: 600px) {
+  .tcard .rw { grid-template-columns: 5.4em minmax(0, 1fr); }
+  .tcard .bx table.wide thead { display: none; } .tcard .bx table.wide :is(tbody, tr, td) { display: block; } .tcard .bx table.wide tr { padding: 10px 0; border-top: 1px solid var(--line); }
+  .tcard .bx table.wide td { padding: 2px 0; border: 0; } .tcard .bx table.wide td:not(:first-child)::before { content: attr(data-h) ": "; color: var(--b1); font-weight: 600; }
 }
