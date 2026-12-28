@@ -1,6 +1,6 @@
 /* ICD-11 Diagnosis: everything is saved at install, so it opens with no internet. Shows the saved copy, and a new
    version replaces it whole (build.py stamps the name). Only touches its own "icddx-" caches. */
-var CACHE = "icddx-aed382df";
+var CACHE = "icddx-15cdd450";
 var FILES = ["index.html", "style.css", "terms.js", "questions.js", "symptoms.js", "rules.js", "meds.js", "source.js", "app.js", "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 var BASE = new URL("./", self.location).href;
 self.addEventListener("install", function (e) {

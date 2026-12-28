@@ -31,7 +31,7 @@
   multi("mf", "Any of these in the history", [["epi", "Seizures or blackouts"], ["head", "Head injury"], ["neuro", "New headache, weakness, numbness, vision or gait change"], ["fever", "Recent fever or infection"], ["thy", "Weight, heat or cold, tremor or neck swelling (thyroid)"], ["nut", "Poor diet, strict vegan diet, tingling feet, anaemia (B12, folate)"], ["card", "Chest pain, breathlessness or irregular heartbeat"], ["preg", "Pregnant, or delivered within about 6 weeks"], ["drug", "Started or stopped a medicine recently, e.g. steroids"], ["hiv", "HIV, syphilis or another long-term illness"], ["none", "None of these"]]);
   one("mc", "Is a medical condition directly causing the symptoms?", [["n", "No, checked and nothing explains it"], ["y", "Yes, or strongly suspected"], ["u", "Not checked yet"]], { hint: "Needs the history, an examination and the doctor's tests, not only the interview." });
   var AR = [["psy", "Psychosis"], ["mood", "Low or high mood"], ["anx", "Anxiety or panic"], ["ocd", "Obsessions, rituals, hair pulling or skin picking"]];
-  AR.push(["per", "Long-standing personality problems"], ["eat", "Eating or weight"], ["dis", "Spells, memory gaps, separate selves or feeling unreal"], ["imp", "Urges they can't control, or rage"]);
+  AR.push(["per", "Personality problems, or a change in personality"], ["eat", "Eating or weight"], ["dis", "Spells, memory gaps, separate selves or feeling unreal"], ["imp", "Urges they can't control, or rage"]);
   multi("mc_for", "Which symptoms does the medical condition explain?", AR.concat([["sub", "What looks like intoxication or withdrawal"], ["oth", "Something else"]]), { when: function (S) { return S.v("mc") === "y"; }, hint: "Only these are ruled out as a primary disorder. Anything that began before the illness still counts." });
   yn("mc_ev", "There is evidence from the history, examination or tests, and the timing fits", "", { when: function (S) { return S.v("mc") === "y"; }, hint: "The condition is known to cause this, and the symptoms follow its course." });
   multi("s_use", "Substances used in the past year", [["alc", "Alcohol"], ["nic", "Tobacco, bidi, gutkha, vape"], ["can", "Cannabis: ganja, bhang, charas"], ["opi", "Opioids: heroin, tramadol, codeine syrup"], ["sed", "Sleeping or anxiety tablets"], ["sti", "Amphetamines or similar"], ["coc", "Cocaine"], ["inh", "Glue, petrol, whitener"], ["hal", "LSD, mushrooms"], ["mdm", "MDMA (ecstasy)"], ["ket", "Ketamine or PCP"], ["syn", "Synthetic cannabinoids"], ["caf", "Very high caffeine"], ["med", "A medicine that can affect the mind, e.g. steroids"], ["none", "None"]], { ask: "Many people drink, smoke or take something to cope. What about you? Ask the family separately." });
@@ -41,7 +41,7 @@
   one("s_which", "Which substance caused these symptoms?", function (S) { return S.subs().filter(function (k) { return k !== "nic"; }).map(function (k) { return [k, root.DXSUB[k].n]; }).concat([["multi", "Several, can't separate them"]]); }, { when: function (S) { return S.subs().filter(function (k) { return k !== "nic"; }).length > 1 && (S.v("s_time") === "y" || S.v("dl_cause") === "sub"); } });
   one("s_ind", "Do the symptoms also stand on their own?", [["own", "Yes: they came before the use, went on about a month or more after stopping, or there were earlier episodes without it"], ["link", "No: only ever with the substance"], ["u", "Can't tell yet, not enough time without it"]], { when: function (S) { return S.v("s_time") === "y"; } });
   yn("s_exc", "The symptoms are clearly more than usual intoxication or withdrawal from that substance", "", { when: function (S) { return S.v("s_time") === "y" && S.v("s_ind") === "link"; }, hint: "In how strong they are, or how long they last." });
-  yn("s_prob", "The use is risky, causes harm, or is hard to control", "Has it caused any trouble with health, work, money or family? Have you tried to cut down?", { when: function (S) { return S.subs().length > 0; } });
+  yn("s_prob", "The use is risky, causes harm, or is hard to control", "How much, how often, and in what situations? Has it caused any trouble? Have you tried to cut down?", { when: function (S) { return S.subs().length > 0; } });
 
   /* ---------- 3 complaint and MSE ---------- */
   page("complaint", "Mental state (MSE)", "What you see and hear in the interview. It fills in the matching answers, and you can change them.");
@@ -53,7 +53,7 @@
   head("Mood");
   yn("d_mood", "Low mood for most of the day, nearly every day (now or an earlier spell)", "How has your mood been? Do you feel sad or empty most of the day?", { hint: "Looking tearful or defeated also counts." });
   yn("d_int", "Marked loss of interest or pleasure", "Do you still enjoy the things you used to?", { hint: "Includes lower sexual desire. In patients who only report body pain or tiredness, this is often the way in." });
-  yn("m_mood", "Ever a spell of unusually high, irritable or expansive mood, not their usual self", "Was there ever a time you felt so good, or so irritable, that people said you weren't yourself?", { hint: "Ask about any time in life, not only now." });
+  yn("m_mood", "Ever a spell of unusually high, irritable or expansive mood, not their usual self", "Was there ever a time you felt so good, or so irritable, that people said you weren't yourself?", { hint: "Ask about any time in life, not only now. A mixed spell can look mostly low: also say Yes for low mood with racing thoughts and much more talk and energy than usual." });
   yn("ch_2y", "Mood trouble on more days than not for 2 years or more", "Has it been like this for years?");
   head("Psychosis");
   yn("p_del", "Fixed belief that others find untrue (delusion)", "Is anyone against you? Do things on TV or in the street have a special meaning for you?");
@@ -75,11 +75,11 @@
   yn("bd_gate", "Preoccupied with a flaw in appearance", "Is there any part of your looks that troubles you a lot?");
   yn("or_gate", "Preoccupied with giving off a bad smell", "Do you worry that your body or breath smells?");
   yn("hy_gate", "Preoccupied with having a serious illness", "Are you afraid you have a serious disease?");
-  yn("ho_gate", "Home so cluttered that rooms can't be used or are unsafe", "Is it hard to throw things away?", { hint: "Also yes if it's only clear because the family clears it." });
+  yn("ho_gate", "Home so cluttered that rooms can't be used or are unsafe", "Are any rooms so full that you can't use them safely, or would be if no one cleared them?", { hint: "Also yes if it's only clear because the family clears it." });
   yn("ha_gate", "Pulls out own hair again and again");
   yn("sk_gate", "Picks own skin again and again");
   head("Stress, body and memory");
-  multi("t_ev", "Any of these, recent or past", [["threat", "Extremely threatening or horrific event: violence, sexual assault, accident, disaster, witnessing a violent death"], ["stress", "Other stressor: job, exam, marriage, money, illness, conflict"], ["loss", "Death of someone close"], ["none", "None"]], { ask: "Did anything happen before this started? Has anything very frightening ever happened to you?" });
+  multi("t_ev", "Any of these, recent or past", [["threat", "Extremely threatening or horrific event: violence, sexual assault, accident, disaster, a life-threatening illness such as a heart attack, seeing a violent death, or hearing that a loved one died suddenly or violently"], ["stress", "Other stressor: job, exam, marriage, money, illness, conflict"], ["loss", "Death of someone close (if it was sudden or violent, tick the first one too)"], ["none", "None"]], { ask: "Did anything happen before this started? Has anything very frightening ever happened to you?" });
   yn("b_gate", "Distressing body symptoms: pain, tiredness, gas, burning, weakness", "What body problems trouble you the most?");
   yn("n_gate", "Decline in memory or thinking", "Do they repeat questions, get lost, or make mistakes with money?", { hint: "Ask the family. The patient may not notice it." });
 
@@ -118,7 +118,7 @@
   yn("d_imp", "It clearly affects work, home, study or relationships, or they manage only with a lot of extra effort");
   one("d_sev", "Overall severity", [["mild", "Mild: no symptom is intense, some difficulty functioning"], ["mod", "Moderate: several marked symptoms or many lesser ones, considerable difficulty"], ["sev", "Severe: most symptoms marked or a few intense, serious difficulty in most areas"], UN], { hint: "WHO's definitions, shortened. ICD-11 leaves the final call to you." });
   one("d_now", "How are they now?", [["now", "In the episode now"], ["part", "Better, some symptoms left"], ["full", "Fully better"], UN]);
-  one("d_past", "Any other spells like this before?", [["0", "No, this is the only one"], ["1", "Yes, with several months of no significant mood trouble in between"], ["2", "Yes, but no clear gap between them"], UN], { ask: "Before this, was there ever another time like this? Were you fully well in between?" });
+  one("d_past", "Any other spells like this before?", [["0", "No, this is the only one"], ["1", "Yes, with several months of no significant mood trouble in between (in dysthymia: back to the usual mild low mood)"], ["2", "Yes, but no clear gap between them"], UN], { ask: "Before this, was there ever another time like this? Were you fully well in between?" });
   yn("d_grief", "There is more here than grief for the person who died", "", { when: function (S) { return S.has("t_ev", "loss") === true; }, hint: "Points to a depressive episode: constant symptoms a month or more after the loss, guilt not about the person who died, psychosis, suicidal ideas, slowing." });
   yn("m_prb", "Checked with family too: any past spell of needing little sleep and still being full of energy, overspending or talking far too much", "Was there ever a time they slept 2 or 3 hours and were still full of energy?", { when: function (S) { return S.v("m_mood") !== "y"; }, hint: "People often don't report past highs themselves. A yes opens the mania questions." });
   multi("d_spec", "Extra features of this episode", [["anx", "Prominent anxiety most of the time"], ["pan", "Panic attacks in the past month, set off by low or anxious thoughts"], ["mel", "Melancholia: several of pervasive loss of pleasure, mood never lifts, waking 2 hours early, worse in the morning, marked slowing or agitation, marked weight loss"], ["sea", "Comes and goes with a season, most episodes"], ["none", "None"]]);
@@ -160,6 +160,7 @@
   one("p_on", "How did it start?", [["fast", "Well to clearly psychotic within 2 weeks, no warning phase"], ["slow", "Slowly, over weeks or months: withdrawn, poor self-care, suspicious"], UN], { ask: "Can you name the day or week it began?" });
   yn("p_shift", "Symptoms change quickly in type and strength, day to day or within a day");
   yn("p_ok", "Apart from the belief, their mood, speech and behaviour are mostly normal");
+  yn("p_imp", "The psychotic symptoms cause significant distress, or significantly affect daily life", "", { hint: "Schizophrenia doesn't need this. Other specified primary psychotic disorder does." });
   yn("p_dem", "The psychosis began before the memory or thinking problems", "", { when: function (S) { return S.any(["n_gate"]); }, hint: "If it began after, ICD-11 records it as part of the dementia." });
   yn("p_moodep", "Were they in a full depressive, manic or mixed episode during the psychosis?", "When the voices were there, how was their mood and sleep?", { when: function (S) { return S.any(["d_mood", "d_int", "m_mood", "m_prb"]); } });
   yn("p_start", "Mood and psychosis began together or within a few days of each other", "", { when: function (S) { return S.v("p_moodep") === "y"; } });
@@ -178,7 +179,7 @@
 
   page("cat", "Catatonia signs", "Watch first, then examine. 3 or more signs are needed.", function (S) { return S.v("p_mot") === "y"; });
   multi("c_sig", "Signs found", [["star", "Staring, little blinking"], ["ambi", "Ambitendency: stuck between movements"], ["nega", "Negativism"], ["stup", "Stupor"], ["mute", "Mutism"], ["incr", "Purposeless agitation, impulsivity or combativeness (counts once)"], ["grim", "Grimacing"], ["mann", "Mannerisms"], ["post", "Posturing"], ["ster", "Stereotypy"], ["rigi", "Rigidity"], ["echo", "Echolalia or echopraxia"], ["verb", "Verbigeration"], ["waxy", "Waxy flexibility"], ["cata", "Catalepsy"], ["none", "None"]]);
-  yn("c_dur", "Lasted several hours, or a shorter time if severe (stupor, catalepsy, mutism, negativism)");
+  yn("c_dur", "Lasted several hours, or a shorter time if severe (stupor, catalepsy, mutism, negativism, or abnormal pulse, BP or temperature)");
   yn("c_imp", "Severe enough to impair daily life or risk medical complications");
   one("c_ctx", "What is it linked to?", [["men", "Another mental disorder"], ["sub", "A substance or medicine, or stopping one"], ["med", "A medical condition"], UN]);
 
@@ -257,9 +258,9 @@
   yn("g_imp", "The grief affects daily life", "", { when: ev("loss") });
   var st = function (S) { return ev("stress")(S) || ev("threat")(S); };
   yn("a_pre", "Preoccupied with the stressor: worries, distressing thoughts, keeps going over it", "", { when: st });
-  yn("a_on", "Began after the stressor, within about 3 months", "", { when: st, hint: "WHO says it usually begins within a month, but can be later, such as 3 months." });
+  yn("a_on", "Began after the stressor, usually within a month, sometimes later, such as 3 months", "", { when: st });
   yn("a_imp", "Can't adapt, and it affects daily life", "", { when: st });
-  one("a_end", "Is the stressor over?", [["on", "Still going on"], ["lt", "Over, less than 6 months ago"], ["gt", "Over for more than 6 months, symptoms still there"], UN], { when: st });
+  one("a_end", "Are the stressor and its effects over?", [["on", "Still going on"], ["lt", "Over, less than 6 months ago"], ["gt", "Over for more than 6 months, symptoms still there"], UN], { when: st });
 
   page("bod", "Body symptoms in detail", "Take them seriously and check they've been examined.", function (S) { return S.v("b_gate") === "y"; });
   yn("b_att", "A lot of attention goes to them: preoccupied, or sees doctors far more than needed");
@@ -271,6 +272,7 @@
 
   page("mix", "Low mood and anxiety together", "Checks for the case where neither is enough on its own.", dep);
   multi("x_anx", "Anxiety symptoms present most of the time, alongside the low mood", [["ner", "Nervous or on edge"], ["wor", "Can't control worrying"], ["awf", "Fears something awful will happen"], ["rel", "Trouble relaxing"], ["ten", "Muscle tension"], ["aut", "Palpitations, sweating, dry mouth and similar"], ["none", "None"]]);
+  yn("x_imp", "The low mood and anxiety cause significant distress", "", { when: function (S) { return S.n("x_anx") > 0 && S.v("d_imp") !== "y"; } });
 
   page("sub", "Substance use in detail", "About the substance causing the most trouble.", function (S) { return S.subs().length > 0 && (S.v("s_prob") === "y" || S.v("s_prob") === "u" || S.v("wd") === "y"); });
   yn("s_ctl", "Can't control it: when, how much, how long, or stopping", "Do you end up having more than you planned?");
@@ -279,8 +281,8 @@
   one("s_pat", "Pattern of use", [["d0", "Daily or almost daily, under 1 month"], ["d1", "Daily or almost daily, 1 to 3 months"], ["d3", "Daily or almost daily, 3 months or more"], ["e12", "On and off, for 12 months or more"], ["e0", "On and off, under 12 months"], ["ep", "One occasion, or the pattern isn't known"], UN]);
   yn("s_harm", "It has damaged their physical or mental health, or behaviour while intoxicated harmed someone's health", "", { hint: "Clear evidence, such as liver disease, injury or a psychosis. Arguments, missed work or a mild hangover don't count." });
   yn("s_rx", "It's a prescribed medicine, taken exactly as advised");
-  yn("s_int", "Intoxicated now: changed alertness, thinking, mood, behaviour or coordination that fits the substance");
-  yn("s_wd", "Symptoms after stopping or cutting down that fit that substance");
+  yn("s_int", "Intoxicated now, enough to matter clinically: changed alertness, thinking, mood, behaviour or coordination that fits the substance");
+  yn("s_wd", "Symptoms after stopping or cutting down that fit that substance, more than a hangover");
   yn("s_wd2", "Before that, was dependent, or used for a long time or in large amounts", "", { when: function (S) { return S.v("s_wd") === "y"; } });
 
   page("mem", "Memory and thinking in detail", "Ask the family, and test. Then the app narrows down the type of dementia.", function (S) { return S.v("n_gate") === "y" || S.v("n_gate") === "u"; });
@@ -288,7 +290,7 @@
   yn("n_dec", "It is a decline from how they were before", "Were they always like this?");
   yn("n_inf", "The patient, family or your observation supports it", "", { hint: "Best is someone who has known them for years." });
   one("n_test", "Cognitive testing", [["below", "Tested, clearly below what's expected for age and education"], ["norm", "Tested, as expected for age and education"], ["u", "Not tested yet"]], { hint: "Such as HMSE or MoCA in their own language, or full neuropsychological testing. Schooling, hearing and vision affect scores." });
-  yn("n_fun", "It interferes with daily life: money, medicines, cooking, travel, self-care", "Who handles the money and medicines now? Since when?");
+  yn("n_fun", "It significantly interferes with daily life: money, medicines, cooking, travel, self-care", "Who handles the money and medicines now? Since when?", { hint: "Being a bit slower with complex tasks they still manage is a No. Coping with memory loss only through a lot of extra effort is a Yes." });
   one("n_md", "Is there depression that explains it?", [["no", "No depression, or thinking declined well before the low mood"], ["yes", "Thinking problems came with the low mood, and are mild"], UN], { hint: "Depression in older people can look like dementia and often improves with treatment." });
   one("n_on", "How did it come on?", [["grad", "Slowly, over months or years"], ["abr", "Suddenly, after a stroke"], ["step", "In steps: drops, then level"], ["rap", "Fast, over weeks to a few months"], UN]);
   one("n_fir", "What changed first?", [["mem", "Memory or finding words"], ["beh", "Personality or behaviour: rude, apathetic, disinhibited"], ["lan", "Language, with memory still fine"], ["mot", "Movement, balance or falls"], ["vis", "Attention, planning or finding the way, more than memory"], UN], { ask: "What was the very first thing you noticed?" });
@@ -313,7 +315,7 @@
 
   yn("sd_irr", "Every day they can't resist sleep, or drop off in the day", "Do you fall asleep while eating, talking or travelling?", { when: sl("day"), hint: "Ask if they drive or work with machines." });
   yn("sd_mon", "It has gone on for at least several months", "", { when: sl("day") });
-  one("sd_why", "What explains the sleepiness best?", [["none", "Nothing found after a proper look"], ["few", "They don't sleep enough, because of work, study or habit"], ["med", "A medical or neurological illness"], ["sub", "A medicine, alcohol or drug, or stopping one"], ["men", "A mental disorder, such as depression"], ["slp", "Another sleep disorder, such as apnoea or a shifted body clock"], UN], { when: sl("day"), hint: "Many psychiatric medicines do this: antipsychotics, sedating antidepressants, mood stabilisers and benzodiazepines. Sleepiness that stays after apnoea is well treated goes under medical illness." });
+  one("sd_why", "What explains the sleepiness best?", [["none", "Nothing found after a proper look"], ["few", "They don't sleep enough, because of work, study or habit"], ["med", "A medical or neurological illness"], ["sub", "A medicine, alcohol or drug, or stopping one"], ["men", "A mental disorder, such as depression"], ["slp", "Another sleep disorder, such as apnoea or a shifted body clock"], UN], { when: sl("day"), hint: "Many psychiatric medicines do this: antipsychotics, sedating antidepressants, mood stabilisers and benzodiazepines. Sleepiness that stays after apnoea is well treated goes under medical illness. Cataplexy or low orexin points to narcolepsy even when apnoea is found too: ask the sleep doctor which explains it." });
   yn("sd_foc", "The sleepiness is bad enough to need attention of its own", "", { when: sl("day", "sd_why", ["med", "sub", "men"]) });
   yn("sd_able", "They can fall asleep and stay asleep normally when they get the chance", "", { when: sl("day", "sd_why", ["few"]) });
   yn("sd_ext", "Sleeping longer clears the sleepiness", "Are you fine after a week of holidays?", { when: sl("day", "sd_why", ["few"]) });
@@ -340,7 +342,7 @@
 
   multi("sv_ty", "Which movements?", [["0", "Strong urge to move the legs, sometimes the arms, while awake"], ["1", "Legs or arms jerk again and again in sleep"], ["2", "Painful cramps in the leg or foot, with the muscle hard"], ["3", "Grinds or clenches the teeth in sleep"], ["4", "Rocks or rolls the body, or bangs the head, in a rhythm"], ["6", "Sudden jerks of the trunk, hips and knees while dropping off"], ["7", "Other movements, directly from a neurological or medical illness"], ["8", "Other movements, directly from a medicine or substance"], ["none", "None"]], { when: sl("move"), hint: "Restless all day after starting or raising an antipsychotic is more likely akathisia." });
   yn("sv_rls", "The urge is worse at rest, eases with moving, and is mostly in the evening or night", "Does walking about help? Is it worse when you lie down?", { when: sl("move", "sv_ty", ["0"]) });
-  yn("sv_psg", "A sleep study shows more than 15 limb movements an hour (over 5 in a child)", "", { hint: "Leave it blank if not done. In a baby, jerks that happen only in sleep are usually harmless and have their own code, 7A85.", when: sl("move", "sv_ty", ["1"]) });
+  yn("sv_psg", "A sleep study shows more than 15 limb movements an hour (over 5 in a child), and they have poor sleep or tiredness from it", "", { hint: "Leave it blank if not done. In a baby, jerks that happen only in sleep are usually harmless and have their own code, 7A85.", when: sl("move", "sv_ty", ["1"]) });
   yn("sv_oth", "Restless legs, narcolepsy, REM sleep behaviour disorder or another cause explains the jerks", "", { when: sl("move", "sv_ty", ["1"]) });
   yn("sv_foc", "The movements in sleep, or their effects, need attention of their own", "", { hint: "For a medicine, also pick Yes if the movements aren't an expected side effect of it.", when: sl("move", "sv_ty", ["7", "8"]) });
   yn("sv_imp", "Significant distress or impairment, such as from broken sleep", "", { when: sl("move", "sv_ty", ["0", "1", "2", "3", "4"]), hint: "Damaged teeth from grinding, or an injury from rocking, also count." });
@@ -386,7 +388,7 @@
       multi("sq_c_pen", "What happens?", [["ti", "Penetration is difficult, such as when the muscles tighten by themselves"], ["pa", "Marked pain in the vulva, vagina or pelvis during penetration"], ["fe", "Marked fear of that pain, before, during or after"], ["none", "None of these"]], { when: sx(k), ask: "Is it pain, tightness, or fear? Can you use a tampon, or have an internal examination?" });
       one("sq_x_pen", "Does something else explain the pain or tightness completely?", [["no", "No, or only partly"], ["med", "Yes, a medical illness of that area"], ["dry", "Yes, dryness, age or menopause"], ["men", "Yes, a mental disorder"], ["u", "Not examined yet"]], { when: sx(k), hint: "Needs a doctor's examination: infection, endometriosis, scars, skin disease. Pain in the penis during sex isn't this diagnosis. It goes under male dyspareunia (GB06.Y)." });
     }
-    if (k !== "des" && k !== "ear") yn("sq_a_" + k, { aro: "Happens even though she wants sex and the stimulation is enough", ere: "Happens even though he wants sex and the stimulation is enough", org: "Happens even though they want sex and orgasm, and the stimulation is enough", del: "Happens even though he wants to ejaculate and the stimulation is enough", pen: "Happens even though they want sex and are aroused enough" }[k] + t, "", { when: sx(k), hint: "Ask what they actually do and for how long. Many couples have never been told what to do." });
+    if (k !== "des" && k !== "ear") yn("sq_a_" + k, { aro: "Happens even though she wants sex and the stimulation is enough", ere: "Happens even though he wants sex and the stimulation is enough", org: "Happens even though they want sex and orgasm, and the stimulation is enough", del: "Happens even though he wants to ejaculate and the stimulation is enough", pen: "Happens even though they want sex and the stimulation is enough" }[k] + t, "", { when: sx(k), hint: "Ask what they actually do and for how long. Many couples have never been told what to do." });
     yn("sq_m_" + k, "Happens often, over at least several months" + t, "When did it start? Is it every time?", { when: sx(k), hint: "It can come in spells, and it can be absent now and then." });
     yn("sq_d_" + k, "Causes significant distress" + t, "How much does this bother you?", { when: sx(k), hint: "Their own distress. If only the partner is unhappy, or they're content without sex, it isn't a disorder." });
     one("sq_o_" + k, "Since when?" + t, [["0", "Always, since they first became sexually active"], ["2", "Began after a time without the problem"], UN], w);
@@ -417,7 +419,7 @@
   yn("be_else", "A depressive or other mental disorder explains the overeating better", "", { when: bin });
   multi("ar_res", "What has the limited eating led to?", [["wt", "Significant weight loss, or a child not growing as expected"], ["nut", "A nutritional deficiency"], ["sup", "Depends on supplements or tube feeding"], ["hea", "Physical health harmed in another way"], ["imp", "Significant impairment, such as avoiding meals with others"], ["none", "None"]], { when: hs("ea", "few") });
   yn("ar_shape", "They limit food because of their weight or shape", "What puts you off the food? The taste, choking, or your weight?", { when: hs("ea", "few") });
-  yn("ar_else", "Something else explains it: no food available, fasting or food rules, an illness, a medicine or another mental disorder", "", { when: hs("ea", "few") });
+  yn("ar_else", "Something else explains it: no food available, fasting or food rules, an illness, a medicine or another mental disorder", "", { when: hs("ea", "few"), hint: "Answer No if autism or a phobia is also there but the limited eating itself harms health or daily life. Religious or cultural food rules count only if the eating stays within them." });
   yn("pi_reg", "They eat non-food things regularly, such as mud, chalk, paper or raw starch in large amounts", "", { when: hs("ea", "pica") });
   yn("pi_sev", "Eating non-food things has harmed or could harm their health, or affects daily life, enough to need clinical attention", "", { when: hs("ea", "pica"), hint: "Eating clay, or craving chalk in pregnancy, isn't a disorder unless it reaches this point." });
   yn("pi_age", "They are old enough, in age and understanding, to tell food from non-food (about 2 years)", "", { when: hs("ea", "pica") });
@@ -557,7 +559,7 @@
   o = part(["nd", "learn"], "Reading, writing and maths");
   multi("le_ty", "Which skills?", [["0", "Reading"], ["1", "Writing: spelling, grammar, putting ideas in order"], ["2", "Maths"], ["3", "Another specific school skill"], ["none", "None"]], w(o));
   yn("le_low", "The school skill is markedly below what's expected for their age, despite proper teaching", "", w(o, "Ideally shown on a standardised test."));
-  yn("le_on", "The learning trouble goes back to the early school years, even if noticed later", "", w(o));
+  yn("le_on", "The learning trouble began in childhood or the teens, usually in the early school years, even if noticed later", "", w(o));
   yn("le_ext", "Missed or poor schooling, poverty, or not knowing the teaching language explains the learning trouble", "", w(o));
   yn("le_oth", "Intellectual disability, another developmental disorder, or a vision, hearing or movement problem explains the learning trouble better", "", w(o, "Answer No if learning is clearly worse than that would predict."));
   yn("le_imp", "The learning trouble causes significant impairment, or they keep up only with significant extra effort", "", w(o));
@@ -567,7 +569,7 @@
   yn("ss_imp", "Speech is so unclear that it significantly limits communication", "", w(o));
   yn("ss_med", "A nerve disease, hearing loss, cleft palate or another medical condition explains the speech errors", "", w(o));
   o = part(["nd", "stam"], "Stammering");
-  yn("sf_err", "The flow of speech is often broken: sounds or words repeated, stretched or blocked, or words avoided", "", w(o, "Minor breaks are common in preschool children."));
+  yn("sf_err", "The flow of speech is often broken: sounds or words repeated, stretched or blocked, words avoided, or fast jumbled speech with parts of words dropped (cluttering)", "", w(o, "Minor breaks are common in preschool children."));
   yn("sf_per", "The stammering has persisted, and fluency is markedly below what's expected for their age", "", w(o));
   yn("sf_on", "The stammering began in childhood", "", w(o, "Typically between 2 and a half and 4 years. New stammering in an adult needs a doctor."));
   yn("sf_imp", "The stammering causes significant impairment, such as in talking to people", "", w(o));
@@ -613,12 +615,12 @@
   o = part(["kd", "wet"], "Wetting");
   yn("en_rep", "Wetting is repeated and persistent, such as several times a week over several months", "", w(o));
   yn("en_age", "Developmental age is about 5 years or more", "", w(o));
-  yn("en_med", "A medicine, a substance or an illness explains the wetting, such as a urine infection, diabetes or a nerve problem", "Any thirst, burning, or weak stream?", w(o));
+  yn("en_med", "A medicine, a substance or an illness explains the wetting, such as a urine infection, diabetes or a nerve problem", "Any thirst, burning, or weak stream?", w(o, "Answer No if it began before the medicine or illness, or goes on after treatment."));
   one("en_whe", "When do they wet?", [["0", "Only at night"], ["1", "Only while awake"], ["2", "Both"], UN], w(o));
   o = part(["kd", "soil"], "Soiling");
   yn("ep_rep", "Soiling is repeated and persistent, such as once a month or more over several months", "", w(o));
   yn("ep_age", "Developmental age is about 4 years or more", "", w(o));
-  yn("ep_med", "Laxatives, another medicine or an illness explains the soiling", "", w(o, "Constipation with overflow doesn't count here. Think of bowel or spine disease, infection or long-term diarrhoea."));
+  yn("ep_med", "Laxatives, another medicine or an illness explains the soiling", "", w(o, "Constipation with overflow doesn't count here. Think of bowel or spine disease, infection or long-term diarrhoea. Answer No if it began before the medicine or illness, or goes on after treatment."));
   one("ep_con", "Constipation with overflow?", [["0", "Yes: hard stool is held, and stool leaks around it"], ["1", "No"], UN], w(o, "Needs a doctor's examination. Parents may call it loose motions."));
   o = part(["kd", "mute"], "Silent in some places");
   yn("mu_sel", "Speaks well enough in some places, such as home, but consistently not in others, such as school", "Do you have a video of them talking at home?", w(o));
