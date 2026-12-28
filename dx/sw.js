@@ -1,14 +1,14 @@
 /* ICD-11 Diagnosis: everything is saved at install, so it opens with no internet. Shows the saved copy, and a new
-   version replaces it whole (build.py stamps the name). Only touches its own "icddx-7978892f" caches. */
-var CACHE = "icddx-7978892f";
-var FILES = ["index.html", "style.css", "questions.js", "symptoms.js", "rules.js", "meds.js", "source.js", "app.js", "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png", "icons/icon-512.png"];
+   version replaces it whole (build.py stamps the name). Only touches its own "icddx-3e207a90" caches. */
+var CACHE = "icddx-3e207a90";
+var FILES = ["index.html", "style.css", "terms.js", "questions.js", "symptoms.js", "rules.js", "meds.js", "source.js", "app.js", "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 var BASE = new URL("./", self.location).href;
 self.addEventListener("install", function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(BASE + f, { cache: "reload" }); })); }));
 });
 self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { if (k.indexOf("icddx-7978892f") === 0 && k !== CACHE) return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { if (k.indexOf("icddx-3e207a90") === 0 && k !== CACHE) return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || e.request.url.indexOf(BASE) !== 0) return;

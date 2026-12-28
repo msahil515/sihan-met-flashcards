@@ -8,11 +8,27 @@
   function not(x) { return x == null ? null : !x; }
   function least(n, xs) { var y = 0, u = 0; xs.forEach(function (x) { if (x === true) y++; else if (x == null) u++; }); return y >= n ? true : y + u < n ? false : null; }
 
+  /* safety answers that are only true on the day. A past attempt (si_att) stays true */
+  var NOWQ = ["si", "si_plan", "hv", "ab", "ne", "dl_att", "dl_fast", "dl_cause", "wd", "ns", "p_mot", "s_int", "s_wd"];
   function State(a) {
     var fill = {}, memo = {};
-    (a.obs || []).forEach(function (k) { var o = DXQ.OBS.filter(function (x) { return x.k === k; })[0]; if (o) for (var q in o.f) if (fill[q] !== "y") fill[q] = o.f[q]; });
-    /* the symptom list fills answers the same way. A list value ticks only what was said, so the rest stays "not asked" */
-    (a.sx || []).forEach(function (e) { var s = root.DXSX.by[e.k]; if (s) for (var q in s.f) { if (Array.isArray(s.f[q])) fill[q] = (fill[q] || []).concat(s.f[q].filter(function (k) { return (fill[q] || []).indexOf(k) < 0; })); else if (fill[q] !== "y") fill[q] = s.f[q]; } });
+    function put(f, old) {
+      for (var q in f) {
+        /* a safety sign from an earlier visit never counts as today's answer */
+        if (old && q === "c_sig") continue;
+        if (old && NOWQ.indexOf(q) >= 0) { if (old === 1 && fill[q] !== "y") fill[q] = "u"; }
+        else if (Array.isArray(f[q])) fill[q] = (fill[q] || []).concat(f[q].filter(function (k) { return (fill[q] || []).indexOf(k) < 0; }));
+        else if (fill[q] !== "y") fill[q] = f[q];
+      }
+    }
+    /* what was seen: today, and at earlier visits (a.old), so a sign that has gone still counts for the episode */
+    [a, a.old || {}].forEach(function (x, old) {
+      (x.obs || []).forEach(function (k) { var o = DXQ.OBS.filter(function (y) { return y.k === k; })[0]; if (o) put(o.f, old && 2); });
+      root.DXMSE.forEach(function (g) { (x[g.id] || []).forEach(function (k) { var o = g.l.filter(function (y) { return y.k === k; })[0]; if (o) put(o.f, old && 2); }); });
+    });
+    /* the symptom list fills answers the same way. A list value ticks only what was said, so the rest stays "not asked".
+       e.c = carried over from an earlier visit */
+    (a.sx || []).forEach(function (e) { var s = root.DXSX.by[e.k]; if (s) put(s.f, e.c ? (e.go === "st" ? 2 : 1) : 0); });
     var si = a.si !== undefined ? a.si : fill.si; if (si === "y" || si === "n") fill.d_death = si;
     var S = {
       a: a, fill: fill,
@@ -71,7 +87,7 @@
   function halP(S) { return and(hal(S), S.is("p_halk", "pers")); }
   function pas(S) { var d = S.y("p_pas"); return d === false ? false : and(d, real(S)); }
   function psych(S) { return or(del(S), hal(S), pas(S)); }
-  function schSx(S) { var c = [del(S), halP(S), S.y("p_dis"), pas(S)]; return and(least(1, c), least(2, c.concat([S.y("p_neg"), S.y("p_beh"), S.y("p_mot")]))); }
+  function schSx(S) { var c = [del(S), halP(S), S.y("p_dis"), pas(S)]; return and(least(1, c), least(2, c.concat([S.y("p_neg"), S.y("p_beh"), S.a.omo ? true : S.y("p_mot")]))); }
   function schDur(S) { return and(S.is("p_dur", "1to3", "gt3"), S.y("p_most")); }
   function moodFull(S) { return or(and(dep5(S), depTime(S), S.y("d_mood"), S.is("d_sev", "mod", "sev")), manicSx(S), mixed(S)); }
   function moodNone(S) { return and(not(S.y("d_mood")), not(S.y("d_int")), not(mMood(S))) === true; }
@@ -458,7 +474,8 @@
   function alerts(S) {
     var o = [], p = function (t, x, hi) { o.push({ t: t, x: x, hi: hi !== 0 }); };
     if (S.y("si_plan") === true) p("Suicide risk: plan, means or intent", "Don't leave them alone. Tell the psychiatrist or senior on duty now, and keep means away. Outside the hospital, Tele-MANAS is 14416, day and night.");
-    else if (or(S.y("si"), S.y("d_death")) === true) p("Thoughts of suicide", S.v("si_plan") === undefined ? "Ask about a plan, means and intent now, then tell your supervisor today." : "Do a full risk assessment and tell your supervisor today.");
+    else if (S.a.ods && S.y("si") === null) p("Thoughts of suicide at an earlier visit", "Not asked yet today, or still unclear. Ask before you finish.", 0);
+    else if (S.y("si") === true || (S.y("d_death") === true && !S.a.ods)) p("Thoughts of suicide", S.v("si_plan") === undefined ? "Ask about a plan, means and intent now, then tell your supervisor today." : "Do a full risk assessment and tell your supervisor today.");
     if (S.y("si_att") === true || (S.y("pd_gate") === true && S.has("pd_bp", "sh") === true)) p("Self-harm or a suicide attempt", "Ask today when it was, how, and what they feel about it now. If it was recent, tell the psychiatrist or senior on duty now. Any past attempt raises the risk.");
     if (S.y("hv") === true) p("Risk to others", "Tell the senior on duty now, and don't see them alone. Ask who, how and when.");
     if (S.y("ab") === true) p("They may not be safe at home", "Tell your supervisor today. If a child is being sexually abused, reporting is required by law (POCSO).");
@@ -532,5 +549,30 @@
       return x.status === "open" || (x.core === null && !x.fails && sc[x.d.id] > 0);
     }).map(function (x) { return { r: x, by: by[x.d.id] || [], s: (sc[x.d.id] || 0) + (x.status === "met" ? 100 : x.status === "open" ? 1 : 0) + x.good / (x.req.length + 1) }; }).sort(function (a, b) { return b.s - a.s; });
   }
-  root.DX = { possible: possible, points: points, run: run, State: State, list: DX, byId: byId };
+  /* ---------- follow-up visits ---------- */
+  /* asked fresh at every visit, because they are about now */
+  var FRESH = NOWQ.concat(["d_now", "m_now", "p_now", "an_low", "t_fade", "c_sig", "c_dur", "c_imp"]);
+  /* time has passed since these were answered, so these answers may have changed. The others can only stay true */
+  var GROW = { d_dur: ["lt"], m_dur: ["short", "days"], m_mixd: ["lt"], p_dur: ["lt1", "1to3"], t_dur: ["days", "wk"], g_dur: ["lt"], be_fr: ["1s", "1m", "lt"], s_pat: ["d0", "d1", "e0", "ep"], s_ind: ["link", "u"], mc: ["u"], a_end: ["on", "lt"], gb_dur: ["lt"], gm_dur: ["lt"], si_att: ["n", "u"] };
+  "ch_2y z_2y pd_2y w_dur ag_dur so_dur sp_dur se_dur b_dur ie_dur cs_6m ah_6m tc_1y od_6m co_1y mu_dur p_mood1 tr_rec".split(" ").forEach(function (k) { GROW[k] = ["n"]; });
+  /* the length of a spell that was already over doesn't change */
+  var OVER = { d_dur: "d_now", m_dur: "m_now", m_mixd: "m_now", p_dur: "p_now" };
+  /* the answers to start the next visit with, and the ones to ask again with what was said last time */
+  function followUp(a) {
+    var S = State(a), n = JSON.parse(JSON.stringify(a)), re = {}, drop = function (q) { if (S.v(q) !== undefined) re[q] = S.v(q); delete n[q]; };
+    if (S.v("d_death") === "y") { n.d_death = "y"; n.ods = 1; } else delete n.d_death;
+    if (S.v("p_mot") === "y") n.omo = 1; /* it still counts for the psychosis, but not as catatonia today */
+    FRESH.forEach(drop);
+    for (var q in GROW) if (GROW[q].indexOf(a[q]) >= 0 && !(OVER[q] && a[OVER[q]] === "full")) drop(q);
+    n.old = n.old || {}; ["obs"].concat(root.DXMSE.map(function (g) { return g.id; })).forEach(function (k) { if (n[k]) n.old[k] = (n.old[k] || []).concat(n[k].filter(function (x) { return (n.old[k] || []).indexOf(x) < 0; })); delete n[k]; });
+    delete n.tn;
+    (n.sx || []).forEach(function (e) { e.c = 1; delete e.ch; delete e.pg; delete e.r; });
+    return { a: n, re: re };
+  }
+  /* what changed in the diagnoses between two visits */
+  function compare(p, c) {
+    var x = run(p), y = run(c), has = function (r, id) { return r.met.filter(function (m) { return m.d.id === id; })[0]; };
+    return { was: x, now: y, stay: y.met.filter(function (m) { return has(x, m.d.id); }).map(function (m) { return { m: m, from: has(x, m.d.id).code }; }), add: y.met.filter(function (m) { return !has(x, m.d.id); }), gone: x.met.filter(function (m) { return !has(y, m.d.id); }).map(function (m) { return y.res.filter(function (r) { return r.d.id === m.d.id; })[0]; }) };
+  }
+  root.DX = { followUp: followUp, compare: compare, NOWQ: NOWQ, possible: possible, points: points, run: run, State: State, list: DX, byId: byId };
 })(typeof window === "undefined" ? globalThis : window);

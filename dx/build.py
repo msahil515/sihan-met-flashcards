@@ -3,7 +3,7 @@
 (~/sihan-fx/icd11easy/v2/1.txt to 7.txt). Only the disorders rules.js names. Then stamp sw.js. Run: python3 dx/build.py"""
 import hashlib, html, json, pathlib, re, subprocess
 H = pathlib.Path(__file__).resolve().parent; KIT = pathlib.Path.home() / "sihan-fx/icd11easy/v2"
-want = set(json.loads(subprocess.run(["node", "-e", 'require("./questions.js"); require("./symptoms.js"); require("./rules.js"); console.log(JSON.stringify(DX.list.map(d => d.src).filter(Boolean)))'], cwd=H, capture_output=True, text=True, check=True).stdout)) | set(re.findall(r'src: "([^"]+)"', (H / "rules.js").read_text())) | {"Depressive episode", "Manic episode", "Mixed episode", "Hypomanic episode"}
+want = set(json.loads(subprocess.run(["node", "-e", 'require("./terms.js"); require("./questions.js"); require("./symptoms.js"); require("./rules.js"); console.log(JSON.stringify(DX.list.map(d => d.src).filter(Boolean)))'], cwd=H, capture_output=True, text=True, check=True).stdout)) | set(re.findall(r'src: "([^"]+)"', (H / "rules.js").read_text())) | {"Depressive episode", "Manic episode", "Mixed episode", "Hypomanic episode"}
 out, cur = {}, None
 fmt = lambda t: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(t.strip(), quote=False))
 for n in range(1, 8):

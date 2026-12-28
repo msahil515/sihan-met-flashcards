@@ -14,7 +14,7 @@
   /* ---------- 1 safety ---------- */
   page("safety", "Safety first", "Before any diagnosis. If something here is positive, deal with it first.");
   yn("si", "Thoughts of death or suicide", "Sometimes when things get this hard, people feel life isn't worth living. Has that happened to you?", { hint: "Recurrent thoughts of death or suicide, not just fear of dying. A yes also counts as a symptom of depression." });
-  yn("si_plan", "Has a plan, means or intent", "Have you thought about how you would do it? Do you feel you might act on it?", { when: function (S) { return S.any(["si", "d_death"]); } });
+  yn("si_plan", "Has a plan, means or intent", "Have you thought about how you would do it? Do you feel you might act on it?", { when: function (S) { return S.any(["si"]) || (S.any(["d_death"]) && !S.a.ods); } });
   yn("si_att", "Self-harm or a suicide attempt, ever", "Have you ever hurt yourself or tried to end your life? When was the last time?");
   yn("hv", "Risk of harming someone else", "Have you felt like hurting anyone? Anyone in particular?", { hint: "Include voices giving commands, a named person inside a delusion, and access to weapons." });
   yn("ab", "Being hurt, neglected or threatened by someone", "Is anyone at home hurting you or making you afraid?", { hint: "Ask when the family isn't in the room." });
@@ -44,8 +44,9 @@
   yn("s_prob", "The use is risky, causes harm, or is hard to control", "Has it caused any trouble with health, work, money or family? Have you tried to cut down?", { when: function (S) { return S.subs().length > 0; } });
 
   /* ---------- 3 complaint and MSE ---------- */
-  page("complaint", "What you see in the room", "The complaints themselves go in the symptom list. This is only what you observe.");
-  multi("obs", "Tick what you saw", [], { free: true, hint: "It fills in the matching answers, and you can change them." });
+  page("complaint", "Mental state (MSE)", "What you see and hear in the interview. It fills in the matching answers, and you can change them.");
+  multi("obs", "Tick what you saw", [], { free: true, hint: "In plain words. The proper terms are below, each with its meaning." });
+  root.DXMSE.forEach(function (m) { multi(m.id, m.t, m.l.map(function (x) { return [x.k, x.t]; }), { hint: m.hint, terms: m.l }); });
 
   /* ---------- 4 quick screen: one gate per area ---------- */
   page("screen", "Quick screen", "One line for each area, so nothing gets missed. Ones linked to the complaint are marked.");

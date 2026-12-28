@@ -8,7 +8,7 @@
   /* the symptom screen: which entry is open, which is being changed, which order, the last answer, a tick-list still being filled, the open diagnosis */
   /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
   var loose = {};
-  var openSx = null, swap = null, byStart = false, last = null, pin = null, openDx = null, allDx = false;
+  var openSx = null, swap = null, byStart = false, last = null, pin = null, openDx = null, allDx = false, openMs = {};
   try { cases = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cases = []; }
   /* version 1 kept the complaints as chips in a.cc: same words, same order, now entries in the list */
   cases.forEach(function (c) { if (c.a.cc && !c.a.sx) { c.a.sx = c.a.cc.map(function (k, i) { var o = DXQ.CC.filter(function (x) { return x.k === k; })[0]; return o ? { id: "v1" + i, t: o.t, g: o.g } : null; }).filter(Boolean); if (!c.a.sx.length) delete c.a.sx; delete c.a.cc; } });
@@ -39,11 +39,21 @@
     if (q.hint) h += '<p class="hint">' + esc(q.hint) + "</p>";
     if (q.kid && cur.a.age && +cur.a.age < 18) h += '<p class="hint kid"><b>Under 18:</b> ' + esc(q.kid) + "</p>";
     if (q.t === "yn") h += '<div class="yn">' + [["y", "Yes"], ["n", "No"], ["u", "Unclear"]].map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + o[0] + (v === o[0] ? " on" : f === o[0] ? " pre" : "") + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    else if (q.terms) h += termsHtml(q, v || []);
     else h += '<div class="' + (q.t === "one" ? "one" : q.free ? "chips" : "many") + '">' + opts(q, S).map(function (o) { var on = q.t === "one" ? v === o[0] : (v || []).indexOf(o[0]) >= 0; return '<button type="button" data-v="' + o[0] + '" class="' + (on ? "on" : S.part(q.id) && f.indexOf(o[0]) >= 0 ? "pre" : "") + '" aria-pressed="' + on + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>";
     var said = from(q.id, S);
     if (said.length) h += '<p class="from">From the list: ' + said.map(function (e) { return esc(name(e)) + (e.on ? ", " + when(e) : ""); }).join("; ") + "</p>";
     if (f) h += '<p class="pre-n">' + (S.part(q.id) ? "Ticked from the symptom list. Tap to confirm, then add any others." : q.id === "d_death" ? "Filled in from the suicide question. Tap to change." : f === "u" ? "There's a sign of this. Now ask about it." : "Filled in from what you added. Tap to change.") + "</p>";
     return h + "</section>";
+  }
+  /* mental state terms: the meaning beside each one, more in a sheet */
+  function termsHtml(q, v) {
+    return '<details class="tms" data-ms="' + q.id + '"' + (openMs[q.id] ? " open" : "") + "><summary>" + (v.length ? esc(v.map(function (k) { return term(q.id, k).t; }).join("; ")) : q.terms.length + " signs, each explained") + "</summary>" + q.terms.map(function (x) { var on = v.indexOf(x.k) >= 0; return '<div class="tm' + (on ? " on" : "") + '"><button type="button" data-v="' + x.k + '" aria-pressed="' + on + '"><b>' + esc(x.t) + "</b><small>" + esc(x.m) + '</small></button><button type="button" class="tmi" data-term="' + q.id + ":" + x.k + '" aria-label="More about ' + esc(x.t) + '">More</button></div>'; }).join("") + "</details>";
+  }
+  function term(g, k) { return Q[g].terms.filter(function (x) { return x.k === k; })[0]; }
+  function termSheet(g, k) {
+    var x = term(g, k), bx = function (c, h, t) { return '<div class="bx ' + c + '"><h4>' + h + "</h4><p>" + esc(t) + "</p></div>"; };
+    sheet(x.t, bx("bc", "What it means", x.m) + bx("bh", "Example, or how to check", x.x) + bx("bxx", "Not to be mixed up with", x.d) + bx("bd", "What it can point to", x.p) + '<p class="fine">From ' + esc(x.s) + ". In simpler words, with a few practical tips and Indian examples added.</p>");
   }
   function pageHtml(p, S) {
     var h = "<h1>" + esc(p.title) + '</h1><p class="lead">' + esc(p.sub) + "</p>";
@@ -94,17 +104,20 @@
     if (ps.length) h += "<h2>Still possible</h2>" + ps.map(function (x) { return card(x.r, S, "open"); }).join("");
     if (r.miss.length) h += '<h2>One requirement not met</h2><p class="hint">Useful for your differentials. Check that answer once more.</p>' + r.miss.map(function (x) { return card(x, S, "miss"); }).join("");
     if (r.med.length) h += "<h2>Medical points to follow up</h2><ul class=\"plain\">" + r.med.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+    var bk = sx().filter(function (e) { return e.k && DXBK[e.k]; }); if (bk.length) h += '<details class="more"><summary>From your books (' + bk.length + ")</summary>" + bk.map(function (e) { return '<div class="bk"><h4>' + esc(name(e)) + "</h4>" + bookHtml(e.k) + "</div>"; }).join("") + "</details>";
     if (r.out.length) h += '<details class="more"><summary>Considered and not met (' + r.out.length + ")</summary>" + r.out.map(function (x) { return "<p><b>" + esc(x.d.name) + "</b> " + esc(x.req.filter(function (y) { return y.v === false; }).map(function (y) { return y.t; }).join("; ")) + "</p>"; }).join("") + "</details>";
     if (ua.length) h += '<details class="more"><summary>Not asked yet in Safety, Causes and Quick screen (' + ua.length + ')</summary><div class="next">' + ua.map(function (q) { return '<button type="button" data-go="' + q.id + '">' + esc(q.q) + "<span>&rsaquo;</span></button>"; }).join("") + "</div></details>";
-    h += '<h2>Summary</h2><p class="hint">Copy it into your workup and edit it there.</p><pre id="sum">' + esc(summary(r)) + '</pre><button type="button" class="big" id="copy">Copy the summary</button>' + notYet();
+    h += '<h2>Summary</h2><p class="hint">Copy it into your workup and edit it there.</p><pre id="sum">' + esc(summary(r)) + '</pre><button type="button" class="big" id="copy">Copy the summary</button>' + (filled() ? '<h2>Seeing them again?</h2><p class="hint">Start a new visit when you next see them. This one is kept as it is.</p><button type="button" class="big ghost" data-fu="1">Start visit ' + (vis().length + 2) + "</button>" : "") + notYet();
     return h + '<p class="fine">Fixed ICD-11 rules, no AI. This guides your thinking. The provisional diagnosis still needs your interview, MSE and supervisor.</p>';
   }
   function notYet() { return '<details class="more"><summary>Not covered in this version</summary><p>These are not ruled out just because the app doesn\'t mention them.</p><ul class="plain">' + NOTYET.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul></details>"; }
   function summary(r) {
     var S = r.S, L = [], low = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); };
     var ln = function (h, t) { if (t) L.push(h + ": " + t); };
-    ln("Case", cur.code); ln("Age", cur.a.age); ln("History from", cur.a.inf); if (cur.a.obs && cur.a.obs.length) ln("Observed", valText("obs", S));
+    ln("Case", cur.code); if (vis().length) ln("Visit", vis().length + 1 + ", " + day(cur.d) + " (last seen " + day(prev().d) + ")"); ln("Age", cur.a.age); ln("History from", cur.a.inf); if (cur.a.obs && cur.a.obs.length) ln("Observed", valText("obs", S));
+    if (vis().length) { var ch = changes(); L.push("", "SINCE THE LAST VISIT", ch.sx.concat(ch.dx, ch.ms).map(function (x) { return x[0] + ": " + x[1]; }).join("\n") || "Nothing recorded yet"); ln("Treatment and tests", (cur.a.tn || "").trim()); }
     if (sx().length) L.push("", "CHIEF COMPLAINTS (in the order mentioned)", sx().map(function (e, i) { return i + 1 + ". " + complaint(e); }).join("\n"), "", "HISTORY (in the order it started)", course(low));
+    var ms = DXMSE.filter(function (g) { return answered(g.id); }); if (ms.length) L.push("", "MENTAL STATE", ms.map(function (g) { return g.t + ": " + valText(g.id, S); }).join("\n"));
     L.push(""); ln("Risk and safety", r.alerts.map(function (a) { return a.t; }).join("; ") || (["si", "hv", "dl_att"].every(function (q) { return S.v(q) === "n"; }) ? "No suicidal ideas, risk to others or confusion reported" : "Not fully asked"));
     ln("Medical cause", valText("mc", S)); ln("Substances", valText("s_use", S)); L.push("");
     DXQ.PAGES.forEach(function (p) {
@@ -124,6 +137,68 @@
     if (r.med.length) L.push("", "MEDICAL FOLLOW-UP", r.med.map(function (t) { return "- " + t; }).join("\n"));
     L.push("", "Provisional. To be confirmed with the supervisor.");
     return L.join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  /* ---------- visits: cur.a is the latest one, cur.v the earlier ones, cur.re what to ask again with last time's answer ---------- */
+  var CH = [["go", "Gone"], ["be", "Better"], ["sa", "Same"], ["wo", "Worse"]], CH2 = [["sg", "Still gone"], ["bk", "Came back"]];
+  function vis() { return cur.v || []; }
+  function prev() { return cur.v[cur.v.length - 1]; }
+  function began(c) { return c.d || +String(c.id).slice(1) || c.t; }
+  function day(t) { return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+  function since(a, b) { var n = Math.round((new Date(b).setHours(12, 0, 0, 0) - new Date(a).setHours(12, 0, 0, 0)) / 864e5); return n < 1 ? "earlier today" : n < 14 ? span(n, "d") + " ago" : n < 60 ? span(Math.round(n / 7), "w") + " ago" : span(Math.round(n / 30.4), "m") + " ago"; }
+  function filled() { return Object.keys(cur.a).some(function (k) { return k === "sx" || Q[k]; }); }
+  function startVisit() {
+    var f = DX.followUp(cur.a), now = Date.now();
+    cur.v = vis().concat({ d: began(cur), a: cur.a, re: cur.re, skip: cur.skip }); cur.a = f.a; cur.re = f.re; cur.d = now; delete cur.skip; fresh(); go("visit"); window.scrollTo(0, 0);
+  }
+  function undoVisit() { var p = cur.v.pop(); cur.a = p.a; cur.d = p.d; if (p.re) cur.re = p.re; else delete cur.re; if (p.skip) cur.skip = p.skip; else delete cur.skip; if (!cur.v.length) delete cur.v; fresh(); go("say"); toast("Visit removed"); }
+  /* an entry that had already stopped before this visit */
+  function wasOver(e) { return e.ch === "sg" || e.ch === "bk" || (e.go === "st" && e.ch !== "go"); }
+  function setCh(e, k) {
+    if (e.pg !== undefined) { if (e.pg) e.go = e.pg; else delete e.go; delete e.pg; }
+    if (e.ch === k) { delete e.ch; return; }
+    e.ch = k; if (k === "go" || k === "bk") { e.pg = e.go || ""; e.go = k === "go" ? "st" : "on"; }
+  }
+  /* what changed since the last visit, as [heading, text] lines */
+  function changes() {
+    var L = sx(), P = prev().a, one = function (h, f) { var l = L.filter(f); if (l.length) o.sx.push([h, l.map(name).join("; ")]); }, o = { sx: [], dx: [], ms: [], an: [] }, D = DX.compare(P, cur.a), S = D.now.S, was = D.was.S, msNew = [], msOld = [];
+    one("Worse", function (e) { return e.ch === "wo"; }); one("Came back", function (e) { return e.ch === "bk"; }); one("New", function (e) { return !e.c; }); one("Same", function (e) { return e.ch === "sa"; }); one("Better", function (e) { return e.ch === "be"; }); one("Gone", function (e) { return e.ch === "go"; });
+    one("Not asked about yet", function (e) { return e.c && !e.ch && e.go !== "st"; });
+    var nm = function (x) { return x.d.name + (/x/.test(x.code) ? "" : " (" + x.code + ")"); };
+    if (D.stay.length) o.dx.push(["Diagnosis unchanged", D.stay.map(function (x) { return nm(x.m) + (x.from !== x.m.code && !/x/.test(x.from) ? ", code was " + x.from : ""); }).join("; ")]);
+    if (D.add.length) o.dx.push(["Now met", D.add.map(nm).join("; ")]);
+    D.gone.forEach(function (x) { var f = x.req.filter(function (q) { return q.v === false; }).map(function (q) { return q.t; }), u = x.req.filter(function (q) { return q.v === null; }).map(function (q) { return q.t; }); o.dx.push([f.length || x.status === "off" ? "Was met, no longer fits" : "Was met, open again", x.d.name + (f.length ? ". Not met now: " + f.join("; ") : u.length ? ". Still to ask: " + u.join("; ") : "")]); });
+    ["obs"].concat(DXMSE.map(function (g) { return g.id; })).forEach(function (id) { var a = cur.a[id] || [], b = P[id] || [], t = function (l) { return opts(Q[id]).filter(function (x) { return l.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }); }; msNew = msNew.concat(t(a.filter(function (k) { return b.indexOf(k) < 0; }))); msOld = msOld.concat(t(b.filter(function (k) { return a.indexOf(k) < 0; }))); });
+    if (msNew.length) o.ms.push(["Seen today, not last time", msNew.join("; ")]); if (msOld.length) o.ms.push(["Seen last time, not ticked today", msOld.join("; ")]);
+    Object.keys(Q).forEach(function (id) { if (id === "obs" || Q[id].terms || !shown(Q[id], S)) return; var x = was.v(id), y = S.v(id); if (x !== undefined && y !== undefined && JSON.stringify(x) !== JSON.stringify(y)) o.an.push([Q[id].q.replace(/[.?:]$/, ""), valText(id, was) + ", now " + valText(id, S)]); });
+    return o;
+  }
+  function visitHtml(S) {
+    var p = prev(), n = vis().length + 1, L = sx(), was = DX.State(p.a), h = "<h1>Visit " + n + '</h1><p class="lead">' + day(cur.d) + ". Last seen " + day(p.d) + (since(p.d, cur.d) === "earlier today" ? ", the same day" : ", " + since(p.d, cur.d).replace(/ ago$/, " before")) + ".</p>";
+    h += alertHtml(DX.run(cur.a).alerts);
+    var re = cur.re || {}, ask = ["si", "hv", "dl_att"].concat(Object.keys(re)).filter(function (q, i, l) { return l.indexOf(q) === i && Q[q] && shown(Q[q], S); }).sort(function (a, b) { return (Q[a].page === "safety" ? 0 : 1) - (Q[b].page === "safety" ? 0 : 1); });
+    if (L.length) h += "<h2>How is each symptom now?</h2><ul class=\"sxl\">" + L.map(function (e) { return '<li class="sx vs" data-sx="' + e.id + '"><b>' + esc(name(e)) + (e.c ? "" : " <i>New</i>") + "</b>" + (line(e) ? "<small>" + esc(line(e)) + "</small>" : "") + (e.c ? '<div class="seg">' + (wasOver(e) ? CH2 : CH).map(function (o) { return '<button type="button" data-ch="' + o[0] + '" class="' + (e.ch === o[0] ? "on" : "") + '" aria-pressed="' + (e.ch === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>" : "") + "</li>"; }).join("") + "</ul>";
+    h += '<button type="button" class="big ghost" data-page="say">Add a new symptom</button>';
+    h += '<h2>Ask again today</h2><p class="hint gap">These can change between visits, so they start blank. Everything else is kept from last time.</p>' + ask.map(function (q) { return qHtml(Q[q], S).replace("</h3>", '</h3><p class="was">Last visit: ' + esc(valText(q, was)) + "</p>"); }).join("");
+    h += '<div class="next"><button type="button" data-page="complaint"><em>Mental state today (MSE)<b>What you ticked last time is kept with that visit</b></em><span>&rsaquo;</span></button><button type="button" data-page="check"><em>Checklist<b>Change anything else that is different</b></em><span>&rsaquo;</span></button></div><p class="tip">Is this a fresh episode after they were well? Then answer for the new one, and change "Any other spells like this before?" or "Earlier episodes" in the checklist.</p>';
+    h += '<h2>Treatment and tests</h2><textarea id="f-tn" rows="4" maxlength="1500" aria-label="Treatment and tests since last visit" placeholder="Medicines started or changed, missed tablets, side effects, therapy, test results. No names.">' + esc(cur.a.tn) + "</textarea>";
+    h += '<h2>What changed</h2><div id="chg">' + changeHtml() + "</div>";
+    h += "<h2>Earlier visits</h2>" + vis().map(function (v, i) { return '<details class="more"><summary>Visit ' + (i + 1) + ", " + day(v.d) + "</summary><pre>" + esc(pastSummary(i)) + "</pre></details>"; }).reverse().join("");
+    return h + '<button type="button" class="skip red" data-unv="1">Remove this visit</button><p class="hint">It goes back to visit ' + (n - 1) + ", as you left it.</p>";
+  }
+  function changeHtml() {
+    var c = changes(), row = function (x) { return "<p><b>" + esc(x[0]) + ":</b> " + esc(x[1]) + "</p>"; }, l = c.sx.concat(c.dx, c.ms);
+    return '<div class="chg">' + (l.length ? l.map(row).join("") : "<p>Nothing yet. It fills in as you answer.</p>") + "</div>" + (c.an.length ? '<details class="more"><summary>Answers that changed (' + c.an.length + ")</summary>" + c.an.map(row).join("") + "</details>" : "");
+  }
+  /* an earlier visit's summary, worked out from its saved answers */
+  function pastSummary(i) {
+    var now = cur, v = cur.v[i]; cur = { id: now.id, code: now.code, a: v.a, d: v.d, t: v.d, v: now.v.slice(0, i) };
+    try { return summary(DX.run(cur.a)); } finally { cur = now; }
+  }
+  function visitBar() {
+    var h = vis().length ? '<button type="button" data-page="visit"><em>Visit ' + (vis().length + 1) + ", " + day(cur.d) + "<b>What changed since " + day(prev().d) + "</b></em><span>&rsaquo;</span></button>" : "";
+    if (filled() && new Date(began(cur)).toDateString() !== new Date().toDateString()) h += '<button type="button" data-fu="1"><em>Seeing them again today?<b>Start visit ' + (vis().length + 2) + ". The last one, " + day(began(cur)) + ", is kept</b></em><span>&rsaquo;</span></button>";
+    return h ? '<div class="next">' + h + "</div>" : "";
   }
 
   /* ---------- the symptom list ---------- */
@@ -206,6 +281,7 @@
     if (s && s.nc) h += '<p class="nc">Not covered in this version: ' + esc(s.nc) + ". It isn't ruled out.</p>";
     if (!e.k) h += '<p class="nc">Kept in your words. It doesn\'t change the possible diagnoses' + (e.g ? " until you pick a match" : "") + ".</p>";
     if (!o) return h + "</li>";
+    if (s && DXBK[s.k]) h += '<div class="bk"><h4>From your books</h4>' + bookHtml(s.k) + "</div>";
     h += '<div class="sxd"><h4>When did it start?</h4><div class="row">' + (e.on === "c" ? "" : num("n", e.n, "How long ago")) + seg("on", e.on, UNIT.map(function (u) { return [u[0], u[1]]; }).concat([["c", "childhood"]])) + '</div><p class="hint">' + (e.on === "c" ? "Since childhood." : "How long ago, counting back from today.") + "</p>";
     h += "<h4>How long has it lasted?</h4>" + seg("go", e.go, [["on", "Still there"], ["cg", "Comes and goes"], ["st", "Stopped"]]);
     if (e.go === "st") h += '<div class="row">' + num("ln", e.ln, "It lasted") + seg("lu", e.lu, UNIT.map(function (u) { return [u[0], u[1]]; })) + '</div><p class="hint">' + (known(e) && e.on !== "c" && +e.ln > 0 && e.lu && days(e.ln, e.lu) > days(e.n, e.on) * 1.1 ? "That\'s longer than the time since it started. Check the two." : "How long it lasted before it stopped.") + "</p>";
@@ -213,6 +289,7 @@
     h += '<label class="fld">In their words<input data-f="w" maxlength="160" autocomplete="off" placeholder="Optional" value="' + esc(e.w) + '"></label>';
     return h + '<div class="acts">' + (byStart ? "" : '<button type="button" data-mv="-1"' + (i ? "" : " disabled") + '>Move up</button><button type="button" data-mv="1"' + (i < sx().length - 1 ? "" : " disabled") + ">Move down</button>") + '<button type="button" data-swap="' + e.id + '">' + (e.k ? "Change" : "Pick a match") + '</button><button type="button" class="red" data-rm="' + e.id + '">Delete</button></div></div></li>';
   }
+  function bookHtml(k) { return DXBK[k].map(function (b) { return "<p>" + esc(b[0]) + " <cite>" + esc(b[1]) + "</cite></p>"; }).join(""); }
   function listHtml() {
     var L = sx(); if (!L.length) return '<div class="none"><b>Nothing added yet</b><p>Type the first thing they tell you, then the next. They stay in that order.</p></div><h2>Common ones</h2><div class="chips">' + ["nosleep", "low", "worry", "voices", "suspicious", "irritable", "pain", "alcohol", "forget"].map(function (k) { return '<button type="button" data-add="' + k + '">' + esc(DXSX.by[k].t) + "</button>"; }).join("") + "</div>";
     var h = '<div class="seg two" role="group" aria-label="Order">' + [["", "As they told you"], ["1", "As it started"]].map(function (o) { return '<button type="button" data-order="' + o[0] + '" class="' + (!!o[0] === byStart ? "on" : "") + '" aria-pressed="' + (!!o[0] === byStart) + '">' + o[1] + "</button>"; }).join("") + "</div>";
@@ -250,9 +327,9 @@
   }
   /* the box stays put while everything under it is redrawn, so the keyboard never closes between symptoms */
   function sayHtml(S) {
-    if (!$("sxq")) main.innerHTML = '<div class="box"><input id="sxq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="120" aria-label="Add a symptom"><div id="sxr"></div></div><details class="who" id="who"></details><div id="sxu"></div><div class="say"><div id="sxs"></div><div id="sxi"></div></div>';
+    if (!$("sxq")) main.innerHTML = '<div class="box"><input id="sxq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="120" aria-label="Add a symptom"><div id="sxr"></div></div><details class="who" id="who"></details><div id="vis"></div><div id="sxu"></div><div class="say"><div id="sxs"></div><div id="sxi"></div></div>';
     $("sxq").placeholder = swap ? "Type what it should be" : sx().length ? "What else do they say?" : "What do they say? e.g. not sleeping";
-    $("who").innerHTML = whoHtml(); $("sxs").innerHTML = listHtml(); side(S); $("sxr").innerHTML = findHtml();
+    $("who").innerHTML = whoHtml(); $("vis").innerHTML = visitBar(); $("sxs").innerHTML = listHtml(); side(S); $("sxr").innerHTML = findHtml();
   }
   function checkHtml(S) {
     return '<div class="next">' + DXQ.PAGES.filter(function (p) { return !p.when || p.when(S); }).map(function (p) { var q = p.items.filter(function (x) { return x.id && shown(x, S); }), n = q.filter(function (x) { return !unset(x.id, S); }).length; return '<button type="button" data-page="' + p.id + '"><em>' + esc(p.title) + "<b>" + (n ? n + " of " + q.length + " answered" : "Not started") + "</b></em><span>&rsaquo;</span></button>"; }).join("") + '</div><div class="how"><b>How answers work</b><p><i class="d y"></i>Yes and <i class="d n"></i>No count as facts. <i class="d u"></i>Unclear and blank never count for or against anything. Tap an answer again to clear it.</p></div>';
@@ -304,13 +381,14 @@
     });
     return h + '</div><p class="fine">Shortened from WHO\'s ICD-11 diagnostic manual (CDDR, 2024). Words in bold in the criteria are WHO\'s own.</p>';
   }
-  function openSrc(t) { $("sht").textContent = t + (DXSRC[t].c && !/no own/.test(DXSRC[t].c) ? " (" + DXSRC[t].c + ")" : ""); $("shb").innerHTML = srcHtml(t); $("sheet").hidden = false; $("shb").scrollTop = 0; document.documentElement.classList.add("lock"); $("shx").focus(); }
+  function openSrc(t) { sheet(t + (DXSRC[t].c && !/no own/.test(DXSRC[t].c) ? " (" + DXSRC[t].c + ")" : ""), srcHtml(t)); }
+  function sheet(t, h) { $("sht").textContent = t; $("shb").innerHTML = h; $("sheet").hidden = false; $("shb").scrollTop = 0; document.documentElement.classList.add("lock"); $("shx").focus(); }
   function closeSrc() { $("sheet").hidden = true; document.documentElement.classList.remove("lock"); }
 
   /* ---------- screens ---------- */
   function home() {
     var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
-    if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
+    if (cases.length) h += "<h2>Your cases</h2>" + cases.slice().sort(function (a, b) { return b.t - a.t; }).map(function (c) { var r = DX.run(c.a), si = r.S.v("si"); return '<div class="cs"><button type="button" data-open="' + c.id + '"><b>' + esc(c.code || "No code") + (c.v ? ", visit " + (c.v.length + 1) : "") + "</b><span>" + esc(r.met.length ? r.met.map(function (x) { return x.d.name; }).join(", ") : (c.a.sx || []).length ? c.a.sx.length + (c.a.sx.length === 1 ? " symptom" : " symptoms") + ", not settled yet" : "Not settled yet") + "</span>" + (si === undefined || si === "u" ? '<span class="nsi">Suicide risk ' + (si ? "unclear" : "not asked yet") + "</span>" : "") + "<small>" + ago(c.t) + '</small></button><button type="button" class="del" data-del="' + c.id + '" aria-label="Delete ' + esc(c.code || "case") + '">Delete</button></div>'; }).join("");
     h += '<h2>What it covers</h2><div class="cov">' + [["Neurodevelopmental", "Since childhood: autism, ADHD, learning, speech, tics"], ["Conduct", "Defiance and conduct"], ["Elimination", "Wetting and soiling"], ["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
@@ -318,17 +396,18 @@
   }
   function render(keep) {
     var y = window.scrollY, S = cur ? DX.State(cur.a) : null, ps = cur ? pages(S) : [], i = ps.map(function (p) { return p.id; }).indexOf(at), list = i > 1 && at !== "result";
-    if (cur && i < 0 && at !== "meds") { at = "say"; i = 0; }
+    if (cur && i < 0 && at !== "meds" && !(at === "visit" && cur.v)) { at = "say"; i = 0; }
     $("back").hidden = !cur && at !== "meds"; $("ttl").textContent = !cur && at === "meds" ? "Medicines" : cur ? cur.code || "New case" : "ICD-11 Diagnosis"; $("where").textContent = list ? i - 1 + " of " + (ps.length - 3) : "";
     $("bar").innerHTML = list ? ps.slice(2, -1).map(function (p, n) { return '<button type="button" data-page="' + p.id + '" aria-label="' + esc(p.title) + '" class="' + (n === i - 2 ? "on" : n < i - 2 ? "done" : "") + '"></button>'; }).join("") : "";
     document.documentElement.classList.toggle("wide", at === "say" && !!cur);
     if (at === "meds") main.innerHTML = mxHtml(S);
     else if (!cur) main.innerHTML = home();
     else if (at === "say") sayHtml(S);
+    else if (at === "visit") main.innerHTML = visitHtml(S);
     else main.innerHTML = at === "result" ? resultHtml(S) : alertHtml(DX.run(cur.a).alerts.filter(function (a) { return at === "safety" || (at === "dep" && S.v("d_death") === "y" && /suicid/i.test(a.t)); })) + pageHtml(ps[i], S);
     $("foot").hidden = !cur;
     var b = function (p, t, g) { return '<button type="button"' + (g ? ' class="ghost"' : "") + ' data-page="' + p + '">' + t + "</button>"; };
-    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "say" ? b("check", "Checklist", 1) + b("result", "Summary") : at === "check" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "meds" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "result" ? b("say", "Symptoms", 1) + '<button type="button" id="done">Save and close</button>' : b("say", "Symptoms", 1) + b("result", "Summary", 1) + (i < ps.length - 2 ? b(ps[i + 1].id, "Next") : b("check", "Done"))) + "</div>";
+    if (cur) $("foot").innerHTML = '<div class="w">' + (at === "say" ? b("check", "Checklist", 1) + b("result", "Summary") : at === "check" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "meds" || at === "visit" ? b("say", "Symptoms", 1) + b("result", "Summary") : at === "result" ? b("say", "Symptoms", 1) + '<button type="button" id="done">Save and close</button>' : b("say", "Symptoms", 1) + b("result", "Summary", 1) + (i < ps.length - 2 ? b(ps[i + 1].id, "Next") : b("check", "Done"))) + "</div>";
     if (focusQ && $("q-" + focusQ)) { $("q-" + focusQ).scrollIntoView({ block: "center" }); focusQ = null; } else window.scrollTo(0, keep ? y : 0);
   }
   function go(p) { at = p; last = pin = null; if (cur) save(); render(); push(); }
@@ -343,6 +422,9 @@
     if (q.t === "multi" && S.part(id) && S.fill[id].indexOf(v) >= 0) a[id] = S.fill[id].slice();
     else if (q.t === "multi") { var l = (a[id] || (S.part(id) ? S.fill[id] : [])).slice(), i = l.indexOf(v), none = v === "none" || (id === "obs" && Q.obs.o[Q.obs.o.length - 1][0] === v); if (i >= 0) l.splice(i, 1); else l = none ? [v] : l.filter(function (k) { return k !== "none" && !(id === "obs" && k === Q.obs.o[Q.obs.o.length - 1][0]); }).concat(v); if (l.length) a[id] = l; else delete a[id]; if (id === "s_use" && l.indexOf(a.s_main) < 0 && a.s_main !== "multi") delete a.s_main; }
     else if (a[id] === v) delete a[id]; else a[id] = v;
+    if (id === "d_death") delete a.ods;
+    /* a sign that contradicts an earlier No opens it again */
+    if (q.terms && (a[id] || []).indexOf(v) >= 0) { var f = term(id, v).f; for (var k in f) if (f[k] === "y" && a[k] === "n") { a[k] = "u"; toast("You had marked No for: " + Q[k].q + ". Check it again."); } }
     save();
   }
   function copy(t) {
@@ -351,7 +433,7 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) { if (e.target.id === "sheet") closeSrc(); return; } var d = b.dataset;
-    if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), a: {} }; cases.push(cur); fresh(); go("say"); $("sxq").focus(); }
+    if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), d: Date.now(), a: {} }; cases.push(cur); fresh(); go("say"); $("sxq").focus(); }
     else if (d.open) { cur = cases.filter(function (c) { return c.id === d.open; })[0]; fresh(); go("say"); }
     else if (d.del) { if (d.sure) { cases = cases.filter(function (c) { return c.id !== d.del; }); save(); render(true); } else { d.sure = 1; b.textContent = "Tap again"; b.classList.add("sure"); setTimeout(function () { if (b.isConnected) { delete d.sure; b.textContent = "Delete"; b.classList.remove("sure"); } }, 3000); } }
     else if (d.inf) { cur.a.inf = cur.a.inf === d.inf ? undefined : d.inf; save(); render(true); }
@@ -367,15 +449,19 @@
     else if (d.all) { allDx = !allDx; render(true); }
     else if (b.id === "meds") { loose = {}; go("meds"); }
     else if (d.med) mxOpen(d.med);
+    else if (d.term) { var tk = d.term.split(":"); termSheet(tk[0], tk[1]); }
+    else if (d.fu) startVisit();
+    else if (d.ch) { setCh(mine(b), d.ch); save(); render(true); }
+    else if (d.unv) { if (d.sure) undoVisit(); else { d.sure = 1; b.textContent = "Tap again to remove it"; setTimeout(function () { if (b.isConnected) { delete d.sure; b.textContent = "Remove this visit"; } }, 3000); } }
     else if (d.md !== undefined) { if (d.md) mx().d = d.md; else delete mx().d; if (cur) save(); render(!d.md); if (d.md) window.scrollTo(0, 0); else $("mxq").focus(); }
     else if (d.mg) { mx().g = d.mg; if (cur) save(); render(); }
     else if (d.mf) { var M = mx(), was = b.classList.contains("on"); M.on = (M.on || []).filter(function (k) { return k !== d.mf; }); M.off = (M.off || []).filter(function (k) { return k !== d.mf; }); M[was ? "off" : "on"].push(d.mf); M.fo = 1; if (cur) save(); render(true); }
     else if (d.page) go(d.page); else if (d.go) goQ(d.go); else if (d.src) openSrc(d.src);
-    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back") { if (at === "meds") { if (cur) go("result"); else { at = "home"; render(); push(); } } else if (at === "say") leave(); else go(at === "result" || at === "check" ? "say" : "check"); } else if (b.id === "done") leave();
+    else if (b.id === "shx") closeSrc(); else if (b.id === "copy") copy($("sum").textContent); else if (b.id === "back") { if (at === "meds") { if (cur) go("result"); else { at = "home"; render(); push(); } } else if (at === "say") leave(); else go(at === "result" || at === "check" || at === "visit" ? "say" : "check"); } else if (b.id === "done") leave();
     else if (d.v) { var s = b.closest(".q"); var id = s.dataset.q; setA(id, d.v); if (at === "say") { if (Q[id].t === "multi") pin = id; else { pin = null; last = id; } } render(true); }
   });
   function mine(b) { var i = b.closest("[data-sx]").dataset.sx; return sx().filter(function (e) { return e.id === i; })[0]; }
-  function fresh() { openSx = swap = last = pin = openDx = null; byStart = allDx = false; main.innerHTML = ""; }
+  function fresh() { openSx = swap = last = pin = openDx = null; byStart = allDx = false; openMs = {}; main.innerHTML = ""; }
   function leave() { if (cur && !cur.code && Object.keys(cur.a).length === 0) cases = cases.filter(function (c) { return c !== cur; }); save(); cur = null; at = "home"; render(); push(); }
   document.addEventListener("input", function (e) {
     var t = e.target, S;
@@ -383,6 +469,7 @@
     if (t.id === "sxq") { $("sxr").innerHTML = findHtml(); return; }
     if (t.id === "f-code") { cur.code = t.value.trim(); $("ttl").textContent = cur.code || "New case"; }
     else if (t.id === "f-age") { if (t.value) cur.a.age = t.value; else delete cur.a.age; }
+    else if (t.id === "f-tn") { if (t.value.trim()) cur.a.tn = t.value; else delete cur.a.tn; }
     else if (t.dataset.f) { var en = mine(t), k = t.dataset.f; if (t.value) en[k] = t.value; else delete en[k]; if (k === "n") en.at = Date.now(); $("l-" + en.id).textContent = line(en) || "Tap to add when it started and how bad it is"; }
     else return;
     save(); S = DX.State(cur.a); if (at === "say") side(S);
@@ -391,7 +478,7 @@
   /* keep the keyboard open when a match is tapped */
   document.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
   document.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest("#sxr")) e.preventDefault(); });
-  document.addEventListener("toggle", function (e) { if (e.target.id === "mxf") { mx().fo = e.target.open ? 1 : 0; return; } var d = e.target.dataset && e.target.dataset.dx; if (d) { if (e.target.open) openDx = d; else if (openDx === d) openDx = null; } }, true);
+  document.addEventListener("toggle", function (e) { if (e.target.dataset && e.target.dataset.ms) { openMs[e.target.dataset.ms] = e.target.open; return; } if (e.target.id === "mxf") { mx().fo = e.target.open ? 1 : 0; return; } var d = e.target.dataset && e.target.dataset.dx; if (d) { if (e.target.open) openDx = d; else if (openDx === d) openDx = null; } }, true);
   document.addEventListener("keydown", function (e) { if (e.target.id !== "sxq") return; if (e.key === "Escape") { e.target.value = ""; swap = null; render(true); } if (e.key === "Enter") { var x = DXSX.exact(e.target.value); if (x) { add(x.k, ""); e.target.value = ""; save(); render(true); } else if (e.target.value.trim()) toast("Pick a match, or add it as typed"); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSrc(); });
   window.addEventListener("popstate", function (e) { if (!$("sheet").hidden) { closeSrc(); push(); return; } var s = e.state || {}; cur = cases.filter(function (c) { return c.id === s.c; })[0] || null; at = cur || s.p === "meds" ? s.p || "home" : "home"; fresh(); render(); });
@@ -399,7 +486,7 @@
   window.nlBack = function () {
     if (!$("sheet").hidden) { closeSrc(); return true; } if (at === "meds") { at = cur ? "result" : "home"; render(); return true; } if (!cur) return false;
     if (at === "say") { if ($("sxq").value || swap) { $("sxq").value = ""; swap = null; render(true); } else if (openSx) { openSx = null; render(true); } else leave(); return true; }
-    var ps = pages(DX.State(cur.a)), i = ps.map(function (p) { return p.id; }).indexOf(at); at = at === "result" || at === "check" ? "say" : ps[i - 1].id; render(); return true;
+    var ps = pages(DX.State(cur.a)), i = ps.map(function (p) { return p.id; }).indexOf(at); at = at === "result" || at === "check" || at === "visit" ? "say" : ps[i - 1].id; render(); return true;
   };
   history.replaceState({ c: null, p: "home" }, ""); render();
   if ("serviceWorker" in navigator && !window.Native) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

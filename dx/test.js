@@ -1,6 +1,6 @@
 /* Made-up cases with the diagnosis each should give. For each area: a clear case, a near miss and a lookalike.
    Run: node dx/test.js */
-require("./questions.js"); require("./symptoms.js"); require("./rules.js"); require("./meds.js");
+require("./terms.js"); require("./questions.js"); require("./symptoms.js"); require("./rules.js"); require("./meds.js");
 const fs = require("fs"), path = require("path");
 const CODES = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../icd11app/www/mms.json"))).map(e => e[0]).filter(Boolean));
 const Y = s => Object.fromEntries(s.split(" ").filter(Boolean).map(k => k[0] === "-" ? [k.slice(1), "n"] : k[0] === "?" ? [k.slice(1), "u"] : [k, "y"]));
@@ -158,6 +158,22 @@ for (let i = 0; i < 40000; i++) {
   for (const [x, y] of EX) if (ids.includes(x) && ids.includes(y)) { say("random " + i, x + " and " + y + " together"); }
   if (bad > 12) break;
 }
+/* mental state terms: whole, and they fill real answers; book notes sit on real symptoms */
+for (const g of DXMSE) { const ks = g.l.map(x => x.k); if (new Set(ks).size !== ks.length) say(g.id, "a key twice"); for (const x of g.l) { for (const f of ["t", "m", "x", "d", "p", "s"]) if (!x[f] || /\u2014/.test(x[f])) say(g.id + " " + x.k, "text " + f); for (const q in x.f || {}) { const Q = DXQ.Q[q]; if (!Q) say(x.k, "no question " + q); else if (Array.isArray(x.f[q])) { for (const o of x.f[q]) if (!Q.o.some(z => z[0] === o)) say(x.k, "no option " + q + " " + o); } else if (Q.t !== "yn") say(x.k, "not a yes or no question " + q); } if (DX.run({ [g.id]: [x.k] }).met.length) say(x.k, "diagnosis from one sign"); } }
+if (DX.run(Object.fromEntries(DXMSE.map(g => [g.id, g.l.map(x => x.k)]))).met.length) say("MSE", "diagnosis from signs alone");
+for (const k in DXBK) { if (!SX.some(x => x.k === k)) say("book note", k); for (const b of DXBK[k]) if (b.length !== 2 || !b[0] || !b[1]) say("book note", k); }
+/* follow-up visits */
+{ const fu = (a, add) => { const f = DX.followUp(a); return { f, r: DX.compare(a, { ...f.a, ...add }) }; }, ids = l => l.map(m => (m.m || m).d.id).join(" ");
+  const P0 = { ...base, ...dep, si: "y", si_plan: "y", sx: [{ id: "1", k: "low", go: "on" }], obs: ["slow"], tn: "x" }, keep = JSON.stringify(P0), a = fu(P0, {});
+  if (JSON.stringify(P0) !== keep) say("follow-up", "changed the earlier visit"); if (a.f.a.si || a.f.a.si_plan || a.f.a.d_now || a.f.a.obs || a.f.a.tn) say("follow-up", "today's answers must start blank"); if (a.f.re.si !== "y" || a.f.re.d_now !== dep.d_now) say("follow-up", "last answers not kept for asking");
+  if (!DX.run(P0).alerts.some(x => /suicide/i.test(x.t))) say("follow-up", "test case has no alert"); if (DX.run(a.f.a).alerts.some(x => /plan/.test(x.t))) say("follow-up", "old plan alerts as today's");
+  const b = fu(P0, { si: "n", d_now: "part" }); if (ids(b.r.stay) !== "dep1" || b.r.add.length || b.r.gone.length) say("follow-up", "depression in part remission: " + ids(b.r.stay) + "|" + ids(b.r.add) + "|" + ids(b.r.gone));
+  const c = DX.compare({ ...base, ...dep }, { ...base }); if (ids(c.gone) !== "dep1") say("follow-up", "a lost diagnosis must show");
+  if (DX.followUp({ d_dur: "lt" }).a.d_dur || DX.followUp({ d_dur: "2w" }).a.d_dur !== "2w") say("follow-up", "only a short duration is asked again");
+  for (const [n, x, id] of [["intoxication", { ...base, s_use: ["alc"], s_int: "y", s_time: "y", s_exc: "n" }, /^6C40\.3/], ["withdrawal", { ...base, s_use: ["alc"], s_wd: "y", s_wd2: "y" }, /^6C40\.4/], ["catatonia", { ...base, p_mot: "y", c_sig: ["stup", "mute", "nega"], c_dur: "y", c_imp: "y" }, /^6A4/]]) { const hit = a => DX.run(a).met.some(m => id.test(m.code)); if (!hit(x)) say("follow-up", n + " test case isn't met"); if (hit(DX.followUp(x).a)) say("follow-up", n + " carried over as today's"); }
+  if (!/sz/.test(ids(fu({ ...base, ...psy, p_hal: "n", p_dis: "n", p_pas: "n", p_neg: "n", p_beh: "n", p_del: "y", p_mot: "y" }, { p_mot: "n", p_now: "now" }).r.stay))) say("follow-up", "schizophrenia lost when catatonia clears");
+  let r2 = DX.followUp(DX.followUp({ ms_mo: [DXMSE.find(g => g.id === "ms_mo").l[0].k] }).a).a; if (!r2.old || !r2.old.ms_mo || r2.ms_mo) say("follow-up", "signs from two visits ago are lost");
+  for (let i = 0; i < 3000; i++) { const x = { age: String(20 + rnd(70)) }; for (const q of qs) { if (rnd(4) < 1) continue; const o = q.t === "yn" ? ["y", "n", "u"] : (typeof q.o === "function" ? q.o(DX.State(x)) : q.o).map(z => z[0]); if (!o.length) continue; x[q.id] = q.t === "yn" || q.t === "one" ? o[rnd(o.length)] : [o[rnd(o.length)]]; } const f = DX.followUp(x), r = DX.run(f.a); DX.compare(x, f.a); for (const m of r.met) if (m.req.some(z => z.v !== true)) say("random follow-up", m.d.id); if (r.alerts.some(z => /plan|today|now/i.test(z.t) && /suicide/i.test(z.t))) { say("random follow-up", "stale alert " + r.alerts.map(z => z.t)); break; } } }
 /* medicines: every id exists, nothing is both usual and unusual, every diagnosis has a guide, and the reasons that matter most come up */
 const M = DXM, FK = M.F.map(f => f[0]);
 M.X.forEach(x => { x[1].split(" ").forEach(d => { if (!M.D[d]) say("medicine fact " + x[0], d); }); if (!FK.includes(x[0]) || !/^[gca]$/.test(x[2])) say("medicine fact", x[0]); });
