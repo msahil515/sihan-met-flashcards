@@ -12,11 +12,13 @@
      picture was, instead of words
    Saved in IndexedDB "nfe-marks", one record per mark, so two open tabs can't overwrite each other.
 
-   This one file runs in Notes (each book in its own frame) and in Textbooks (one page, a chapter at a time; its build
-   puts scripts/marks.js in the page). Keep the two copies the same. What only Textbooks passes to attach():
+   This one file runs in Notes (each book in its own frame), in Textbooks (one page, a chapter at a time; its build
+   puts scripts/marks.js in the page) and in the M.Clin.Psy app (course/marks.js, one page). Keep the three copies the
+   same. What only the last two pass to attach():
      area   the part of the page the pen marks; everything else (bars, buttons) works as usual
      night  the selector of the dark page
      book, title(slug), open(slug)   the start of this book's slugs, a chapter's name, and opening it
+     names  what the Marks list calls the book and the open chapter, if not "this book" and "This chapter"
      pic(x, y), picEl(key), scan(el)   the picture at a point as {b, el, day}, the picture again, is this a scanned page */
 window.Marks = (function () {
   "use strict";
@@ -100,7 +102,11 @@ window.Marks = (function () {
     return r && (r.width || r.height) ? r : null;
   }
   function rectOf(it) {   /* where the letter or the picture a mark hangs on is now */
-    if (!it.b) return it._at >= 0 ? charRect(it._at) : null;
+    if (!it.b) {
+      if (!(it._at >= 0)) return null;
+      var w = point(it._at).n.parentElement;
+      return w.checkVisibility && !w.checkVisibility() ? null : charRect(it._at);   /* a closed answer still has a place on the page */
+    }
     var e = C.picEl && C.picEl(it.b), r = e && e.getBoundingClientRect();
     return r && r.width ? r : null;
   }
@@ -491,10 +497,10 @@ window.Marks = (function () {
   function fill(others) {
     var box = el("pMarks");
     if (!box || !C) return;
-    var L = entries(ITEMS), n = others.reduce(function (t, o) { return t + o.L.length; }, L.length);
-    box.innerHTML = '<div class="find-sum">' + (n ? n + (n === 1 ? " mark" : " marks") + " in this book" :
-        "Nothing marked in this book yet. Tap the pen button at the top, then write or highlight with the S Pen.") + '</div>' +
-      (C.book && L.length ? '<div class="mk-ch">This chapter</div>' : "") +
+    var N = C.names || ["this book", "This chapter"], L = entries(ITEMS), n = others.reduce(function (t, o) { return t + o.L.length; }, L.length);
+    box.innerHTML = '<div class="find-sum">' + (n ? n + (n === 1 ? " mark" : " marks") + " in " + N[0] :
+        "Nothing marked in " + N[0] + " yet. Tap the pen button at the top, then write or highlight with the S Pen.") + '</div>' +
+      (C.book && L.length ? '<div class="mk-ch">' + N[1] + '</div>' : "") +
       L.map(function (g, i) {
         var it = g.items[0], w = g.at < 0 ? { page: "", sec: (it.b ? "The picture" : "The words") + " here " + (it.b ? "has" : "have") + " changed since you marked this" } :
           C.where(it.b ? C.picEl(it.b) : point(g.at).n, rectOf(it));
@@ -505,7 +511,7 @@ window.Marks = (function () {
           return row(g, 'data-open="' + esc(o.slug) + '" data-id="' + esc(g.items[0].id) + '"', { page: "", sec: "" }, "");
         }).join("");
       }).join("") +
-      '<div class="mk-bk"><b>Backup</b><p>Marks are saved on this device only. Save a file with the marks from every book, in Notes and in Textbooks, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
+      '<div class="mk-bk"><b>Backup</b><p>Marks are saved on this device only. Save a file with all of them, from Notes, Textbooks and the M.Clin.Psy app, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
       '<button type="button" class="aa-upd" data-bk="save">Save a backup</button><button type="button" class="aa-upd" data-bk="load">Restore a backup</button>' +
       '<input type="file" id="mkFile" accept=".json,application/json" hidden></div>';
     box.onclick = function (e) {

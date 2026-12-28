@@ -1152,6 +1152,57 @@
     main.querySelectorAll(".rv").forEach(function (el) { rio.observe(el); });
   }
 
+  /* ---------- S Pen marking (marks.js, the same file as in Notes and Textbooks) ----------
+     Sihan, 27 Dec: "Add the pen feature", "All of the apps". On the pages that are read: a paper, a test card, a Kannada
+     section and a viva set. Each page keeps its marks as mc:<route>. Notes books opened from here have their own pen. */
+  var root = document.documentElement, mkPanel = $("mkPanel"), toastT = 0;
+  function toast(t) {
+    $("toast").textContent = t; $("toast").hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { $("toast").hidden = true; }, 4000);
+  }
+  var MKPAGES = {};   // route -> its name in the Marks list, in the app's own order
+  (function () {
+    var i = 0;
+    function add(k, t) { MKPAGES["mc:" + k] = { t: t, i: i++ }; }
+    C.pages.forEach(function (p) { add("p/" + p.id, pageName(p) + ": " + LOOK[p.id][1]); });
+    TESTS.forEach(function (t) { add("tools/tests/" + t.id, "Test card: " + t.t); });
+    KN.secs.forEach(function (x) { add("tools/kn/" + x.id, "Kannada: " + x.t); });
+    VV.sets.forEach(function (s) { add("tools/viva/" + s.id, "Viva: " + s.t); });
+  })();
+  function attachMarks(a) {
+    var slug = "mc:" + a.join("/"), art = main.querySelector(".body"), can = slug in MKPAGES;
+    mkPanel.hidden = true;
+    root.classList.toggle("can-mark", can);
+    if (!can) return;
+    art.parentNode.classList.add("mk-page");
+    Marks.attach({
+      slug: slug, doc: document, win: window, art: art, area: ".mk-page", night: "html", names: ["this app", "This page"],
+      fs: function () { return parseFloat(getComputedStyle(art).fontSize); },
+      toast: toast,
+      openList: function () { mkPanel.hidden = false; Marks.list(); },
+      go: function (r) {
+        mkPanel.hidden = true;
+        if (r) window.scrollTo({ top: scrollY + r.top - innerHeight * .3, behavior: "instant" });
+      },
+      where: function (n) {
+        var sec = "";
+        art.querySelectorAll("h2,h3,summary").forEach(function (h) { if (h.compareDocumentPosition(n) & 20) sec = h.textContent; });
+        return { sec: sec, page: "" };
+      },
+      book: "mc:",
+      title: function (s) { return MKPAGES[s]; },
+      open: function (s) { location.hash = "#/" + s.slice(3); }
+    });
+  }
+  document.querySelector(".mk-btn").addEventListener("click", function () { Marks.toggle(); });
+  mkPanel.addEventListener("click", function (e) { if (e.target === mkPanel || e.target.closest("#mkClose")) mkPanel.hidden = true; });
+  addEventListener("keydown", function (e) { if (e.key === "Escape") mkPanel.hidden = true; });
+  // an opened answer, a turned tab or a loaded font moves the words, so the pen lines move with them
+  function layMarks() { if (root.classList.contains("can-mark")) Marks.layout(); }
+  main.addEventListener("toggle", layMarks, true);
+  addEventListener("resize", layMarks);
+  if (document.fonts) document.fonts.ready.then(layMarks);
+
   /* ---------- router ---------- */
   function parse() {
     var h = location.hash.replace(/^#/, "") || "/", i = h.indexOf("?"), opts = {};
@@ -1199,7 +1250,7 @@
     });
     if (isHome) { dues(); mountBrain(); tick(); ticker = setInterval(tick, 1000); offline(); }
     else unmountBrain();
-    reveal(); backupDot();
+    reveal(); backupDot(); attachMarks(a);
     // back on Exams from a paper: land on that paper, not the top
     if (isExams && back) {
       if ($("sec-" + back)) openFold("sec-" + back, true); else $("sec-rest").scrollIntoView({ block: "start", behavior: "instant" });
