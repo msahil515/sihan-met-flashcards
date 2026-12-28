@@ -318,6 +318,25 @@
       ctx.globalCompositeOperation = "source-atop"; L.glowDot(ctx, W / 2, b.y + b.h * 0.42, 160, "#c2412d", 0.55); ctx.globalCompositeOperation = "source-over";
     } });
 
+  N.add("mclinpsy-scales", { layout: "top", bg: ["#2a1b4a", "#0d0819"], ink: "#f4efff", acc: "#ffd166",
+    kicker: "M.Clin.Psy  ·  Rating scales", title: "Rating Scale Cards", sub: "All 31 scales in your PDF, how to give and score each",
+    foot: "HAM-D to CIWA-B, in coloured boxes", art: function (ctx, R, b, o) {
+      // a severity gauge: coloured bands from mild to severe, ticks, and a needle
+      var cx = b.x + b.w / 2, r = Math.min(b.w * 0.42, b.h * 0.62), cy = b.y + b.h / 2 + r * 0.42;
+      ctx.lineCap = "butt"; ctx.lineWidth = r * 0.24;
+      ["#69db7c", "#c0eb75", "#ffd166", "#ff9f5a", "#ff6b6b"].forEach(function (c, i) {
+        ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * (1 + i / 5) + 0.02, Math.PI * (1 + (i + 1) / 5) - 0.02); ctx.stroke();
+      });
+      ctx.strokeStyle = hex("#f4efff", 0.7);
+      for (var i = 0; i <= 20; i++) {
+        var a = Math.PI * (1 + i / 20), q = i % 5 ? 0.76 : 0.69; ctx.lineWidth = i % 5 ? 3 : 6;
+        line(ctx, cx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.82, cx + Math.cos(a) * r * q, cy + Math.sin(a) * r * q);
+      }
+      var t = Math.PI * 1.66; ctx.strokeStyle = "#f4efff"; ctx.lineCap = "round"; ctx.lineWidth = 12;
+      line(ctx, cx, cy, cx + Math.cos(t) * r * 0.66, cy + Math.sin(t) * r * 0.66);
+      L.glowDot(ctx, cx, cy, r * 0.3, o.acc, 0.6); ctx.fillStyle = o.acc; circle(ctx, cx, cy, r * 0.085); ctx.fill();
+    } });
+
   N.add("mclinpsy-viva", { layout: "top", bg: ["#123b33", "#04140f"], ink: "#eef7f1", acc: "#ffb340",
     kicker: "M.Clin.Psy  ·  Viva", title: "Viva Practice", sub: "Say it out loud, then check",
     foot: "Every paper and every case", art: function (ctx, R, b, o) {

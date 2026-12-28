@@ -40,7 +40,7 @@ NOTES = {
     "y1p1": ["mclinpsy-y1p1", "mclinpsy-perception", "mclinpsy-oldpapers", "abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
     "y1p2": ["mclinpsy-y1p2", "mclinpsy-icd11", "mclinpsy-pathways", "mclinpsy-oldpapers", "dsm5tr", "abnormal", "abnormal-barlow-durand"],
     "y1p3": ["mclinpsy-y1p3", "mclinpsy-oldpapers", "statistics", "research-stats", "research"],
-    "y1prac": ["mclinpsy-tests", "mclinpsy-workup", "mclinpsy-proforma", "mclinpsy-icd11", "mclinpsy-perception", "psych-tests", "assessment", "unit3-psychometrics"],
+    "y1prac": ["mclinpsy-tests", "mclinpsy-scales", "mclinpsy-workup", "mclinpsy-proforma", "mclinpsy-icd11", "mclinpsy-perception", "psych-tests", "assessment", "unit3-psychometrics"],
     "y2p1": ["mclinpsy-y2p1", "mclinpsy-pathways", "mclinpsy-oldpapers", "pinel", "pinel-figures", "biopsychology"],
     "y2p2": ["mclinpsy-y2p2", "mclinpsy-oldpapers", "therapy"],
     "y2p3": ["mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-therapy", "therapy", "unit9-development"],
@@ -263,6 +263,13 @@ for s in VV["sets"]:
                 raise SystemExit("test card without viva questions: " + t["id"])
             s["groups"].append(dict(t="%d. %s" % (t["n"], t["t"]),
                                     items=[dict(q=text(q), a=text(a), more=["mclinpsy-tests", t["id"]]) for q, a in pairs]))
+    if s.get("from") == "scales":  # the same for the rating scale cards (Notes book mclinpsy-scales), one group per scale
+        s["groups"] = [dict(t=text(m.group(2)), items=[dict(q=text(q), a=text(a), more=["mclinpsy-scales", m.group(1)])
+                                                       for q, a in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", m.group(3), re.S)])
+                       for m in re.finditer(r'<h3 id="(sc-[a-z0-9]+)">(.*?)</h3>(.*?)(?=<h[23] id=|\Z)', (ROOT / "notes-app/merged/mclinpsy-scales.html").read_text(), re.S)
+                       if "<dt>" in m.group(3)]
+        if len(s["groups"]) != 31:
+            raise SystemExit("rating scale cards: expected 31 with viva questions, found %d" % len(s["groups"]))
     n = 0
     for g in s["groups"]:
         for it in g["items"]:
