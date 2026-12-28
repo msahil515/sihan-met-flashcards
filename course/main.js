@@ -426,7 +426,8 @@
       { n: ["mclinpsy-proforma", "pf-miles"], t: "Milestones and reflexes on one page", d: "The 20 on the DIMHANS form with the Kannada line and what counts, the ones it leaves out, and when each reflex comes and goes. Opens in Notes" },
       { n: ["mclinpsy-workup", "wk-idd"], t: "DIMHANS IDD proforma, filled in", d: "All 7 pages filled in for a made-up 12-year-old, with what to ask and why each line is written that way. Opens in Notes" },
       { n: ["final-assessment-11", "a11-hmse"], t: "HMSE: Hindi Mental State Examination", d: "Every item with its points, cut-offs, scores by schooling, and the original Hindi form. Opens in Notes" },
-      { n: ["mclinpsy-workup", "wk-geno"], t: "Genogram", d: "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes" },
+      { id: "geno", t: "Genogram maker", d: "Add the family members one by one and it draws the genogram: generations, illness, deaths, who lives together, how they get on, and the key. Save it as a picture" },
+      { n: ["mclinpsy-workup", "wk-geno"], t: "Genogram guide", d: "All the symbols on one page, what to ask the family in order, and one example from the history to the finished drawing. Opens in Notes" },
       { id: "tk", t: "Therapy kit", d: "Session plans for each therapy, and the format for your 5 therapy records with two worked records" }] },
     { g: "Exams and thesis", l: [
       { id: "viva", t: "Viva practice", d: "What the examiners ask on each paper and when you present a case. Say it out loud, then check" },
@@ -724,6 +725,14 @@
       (list ? '<a class="back" href="#/tools">&#8249; Tools</a>' : '<a class="back" href="#/tools/cal">&#8249; Calendar</a>') +
       '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
       '</div></header><div class="in-w body lb">' + v.html + "</div></div>";
+  }
+  /* genogram maker (geno.js) */
+  function geno(parts) {
+    var v = window.GENO.view(parts);
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w">' +
+      (v.list ? '<a class="back" href="#/tools">&#8249; Tools</a>' : '<a class="back" href="#/tools/geno">&#8249; All genograms</a>') +
+      '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
+      '</div></header><div class="in-w body lb gn">' + v.html + "</div></div>";
   }
   function calc() {
     var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
@@ -1234,7 +1243,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :
