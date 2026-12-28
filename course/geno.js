@@ -447,7 +447,7 @@
     });
     Object.keys(g.p).forEach(function (id) {
       var p = g.p[id], x = L.x[id], y = L.y[L.gen[id]];
-      s += '<g data-p="' + id + '"' + (picked === undefined ? "" : ' role="button" tabindex="0" aria-label="' + esc(first(g, p)) + '" style="cursor:pointer"') + ">" +
+      s += '<g data-p="' + esc(id) + '"' + (picked === undefined ? "" : ' role="button" tabindex="0" aria-label="' + esc(first(g, p)) + '" style="cursor:pointer"') + ">" +
         (picked === undefined ? "" : '<rect x="' + n1(x - L.half[id]) + '" y="' + n1(y - R - 9) + '" width="' + n1(2 * L.half[id]) + '" height="' + (2 * R + 16 + 14 * L.lab[id].length) + '" fill="' + (picked === id ? "#ffe0a3" : "transparent") + '" rx="8"/>') +
         symbol(p, x, y, id === g.pt) + L.lab[id].map(function (l, i) { return txt(x, y + R + 16 + i * 14, l.s, { b: l.b, z: l.b ? 12.5 : 11.5 }); }).join("") + "</g>";
     });
@@ -569,6 +569,19 @@
     setTimeout(wireList, 0);
     return { title: "Genogram maker", lead: "Add the family, one person at a time. The app draws it.", html: h, list: true };
   }
+  /* a loaded file is only trusted if every id, link and choice in it is one this app could have written */
+  function sound(g) {
+    function has(l, v) { return l.some(function (o) { return o[0] === (v || ""); }); }
+    try {
+      var P = function (id) { return typeof id === "string" && /^p\d+$/.test(id) && Object.prototype.hasOwnProperty.call(g.p, id); };
+      return /^[a-z0-9]+$/.test(g.id) && /^\d{4}-\d\d-\d\d$/.test(g.d) && P(g.pt) && g.n > 0 && Object.keys(g.p).every(function (k) {
+        var p = g.p[k];
+        return P(k) && p.id === k && +k.slice(1) <= g.n && has(SEX, p.sex) && has(SHADE, p.sh) && (!p.k || ["preg", "misc", "abort"].indexOf(p.k) >= 0);
+      }) && g.c.every(function (c) {
+        return /^c\d+$/.test(c.id) && +c.id.slice(1) <= g.n && P(c.a) && P(c.b) && c.kids.every(P) && has(MAR, c.t) && has(REL, c.rel);
+      }) && g.r.every(function (x) { return P(x.a) && P(x.b) && x.a !== x.b && has(LINES, x.k); }) && !without(g, "").length && !!sheet(g);
+    } catch (e) { return false; }
+  }
   function start(g) { G = g; save(); sel = g.pt; past = []; zoom = 0; location.hash = "#/tools/geno/" + g.id; }
   function blank() { return { id: uid(), d: ymd(new Date()), inf: "", p: {}, c: [], r: [] }; }
   function wireList() {
@@ -592,15 +605,15 @@
       var f = this.files && this.files[0], rd = new FileReader();
       if (!f) return;
       rd.onload = function () {
-        var got = null, d = load(), n = 0;
+        var got = null, d = load(), n = 0, skip = 0;
         try { got = JSON.parse(rd.result); } catch (e) {}
         if (!got || got.app !== "mclinpsy-geno" || !Array.isArray(got.g)) { $("gn-msg").textContent = "That isn't a genogram backup file."; return; }
         got.g.forEach(function (g) {
-          if (!g || !g.p || !g.p[g.pt] || !Array.isArray(g.c) || !Array.isArray(g.r)) return;
+          if (!sound(g)) { skip++; return; }
           var i = d.g.findIndex(function (x) { return x.id === g.id; });
           if (i < 0) { d.g.push(g); n++; } else if (g.u > d.g[i].u) { d.g[i] = g; n++; }
         });
-        msg = store(d) ? "Loaded " + n + (n === 1 ? " genogram." : " genograms.") + " Nothing here was deleted." : "Couldn't save on this device. Is the storage full?";
+        msg = store(d) ? "Loaded " + n + (n === 1 ? " genogram." : " genograms.") + (skip ? " Left out " + skip + " that couldn't be read." : "") + " Nothing here was deleted." : "Couldn't save on this device. Is the storage full?";
         document.querySelector(".gn").innerHTML = listView().html;
       };
       rd.readAsText(f);
@@ -637,7 +650,7 @@
   function opts(list, v) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v == null ? "" : v) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
   function field(id, t, v, a) { return "<label>" + t + '<input data-f="' + id + '" value="' + esc(v) + '" autocomplete="off" ' + (a || 'maxlength="80"') + "></label>"; }
   function chk(id, t, on) { return '<label class="lb-chk"><input type="checkbox" data-f="' + id + '"' + (on ? " checked" : "") + "> " + t + "</label>"; }
-  function add(k, t, c) { return '<button type="button" data-add="' + k + '"' + (c ? ' data-c="' + c + '"' : "") + ">+ " + t + "</button>"; }
+  function add(k, t, c) { return '<button type="button" data-add="' + k + '"' + (c ? ' data-c="' + esc(c) + '"' : "") + ">+ " + t + "</button>"; }
   var NUM = function (max) { return 'type="number" inputmode="numeric" min="0" max="' + max + '"'; };
   /* what a three-generation genogram still lacks */
   function missing() {
@@ -656,7 +669,7 @@
   function todo() {
     var m = missing();
     if (!m.length) return "";
-    return '<details class="lb-box gn-todo"' + ($("gn-todo") && $("gn-todo").open ? " open" : "") + ' id="gn-todo"><summary>Still to ask: ' + m.length + "</summary>" + m.map(function (x) { return '<button type="button" data-go="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</details>";
+    return '<details class="lb-box gn-todo"' + ($("gn-todo") && $("gn-todo").open ? " open" : "") + ' id="gn-todo"><summary>Still to ask: ' + m.length + "</summary>" + m.map(function (x) { return '<button type="button" data-go="' + esc(x[0]) + '">' + esc(x[1]) + "</button>"; }).join("") + "</details>";
   }
   function panel() {
     var p = G.p[sel], id = p.id, pt = id === G.pt, par = parentsOf(G, id), cs = couplesOf(G, id), i = par ? par.kids.indexOf(id) : -1, h = "";
@@ -685,7 +698,7 @@
     if (!p.k) {
       cs.forEach(function (c) {
         var o = first(G, G.p[other(c, id)]);
-        h += '<div class="calc gn-f" data-couple="' + c.id + '"><h2>With ' + esc(o) + '</h2><div class="gn-add">' + add("son", "Son", c.id) + add("dau", "Daughter", c.id) + add("preg", "Pregnancy", c.id) + add("misc", "Miscarriage", c.id) + '</div><div class="two"><label>They are<select data-f="t">' + opts(MAR, c.t) + "</select></label>" +
+        h += '<div class="calc gn-f" data-couple="' + esc(c.id) + '"><h2>With ' + esc(o) + '</h2><div class="gn-add">' + add("son", "Son", c.id) + add("dau", "Daughter", c.id) + add("preg", "Pregnancy", c.id) + add("misc", "Miscarriage", c.id) + '</div><div class="two"><label>They are<select data-f="t">' + opts(MAR, c.t) + "</select></label>" +
           field("y", c.t === "s" ? "Separated in" : c.t === "d" ? "Divorced in" : "Since", c.y, NUM(2100)) + '</div><label>Blood relatives before that?<select data-f="rel">' + opts(REL, c.rel) + "</select></label>" +
           (c.rel === "blood relatives" ? field("relt", "How they were related", c.relt, 'maxlength="50"') : "") + "</div>";
       });
