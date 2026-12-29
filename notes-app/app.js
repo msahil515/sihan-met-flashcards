@@ -1007,6 +1007,18 @@
       if (a) { a.classList.remove("nfe-paged-article"); a.style.transition = ""; a.style.width = ""; a.style.transform = ""; }
     } catch (e) {}
   }
+  /* Chrome never splits a box that clips or scrolls between pages: one taller than a page lost everything past the bottom */
+  function splitTall(art, pageH) {
+    var win = frameWin(), hit = [];
+    (function look(box) {
+      for (var e = box.firstElementChild; e; e = e.nextElementSibling) {
+        if (!(Math.max(e.offsetHeight, e.scrollHeight) > pageH)) continue;
+        if (win.getComputedStyle(e).overflowX !== "visible") hit.push(e);
+        look(e);
+      }
+    })(art);
+    hit.forEach(function (e) { e.classList.add("nfe-split"); });
+  }
   function pagedArt() { var d = frameDoc(); return d && d.querySelector(".nfe-paged-article"); }
 
   /* ----- paged (2-up spread or 1-up single page) ----- */
@@ -1080,6 +1092,7 @@
     var tables = art.querySelectorAll("table");
     Array.prototype.forEach.call(tables, function (t) { t.classList.remove("nfe-wide"); });
     Array.prototype.forEach.call(tables, function (t) { if (t.getBoundingClientRect().width > colW + 2) t.classList.add("nfe-wide"); });
+    splitTall(art, H - 2 * pv);
     COL_PITCH = colW + gap;
     SPREAD_PITCH = NCOLS * COL_PITCH;
     measureSpreads();

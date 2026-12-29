@@ -43,21 +43,26 @@ window.PageFlip = (function () {
         if (k.id === "mk-ink" || (!r.width && !r.height) || colAt(r.right - 3) < col) continue;
         if (colAt(r.left) > col) break;
         var open = /^(DIV|SECTION|ARTICLE|MAIN|OL|UL|LI)$/.test(k.nodeName) && k.getElementsByTagName("*").length > 400;
-        var c = k.cloneNode(!open);
+        var c = k.cloneNode(!open), top = false;
         if (first < 0) {
           var f = k.getClientRects()[0], cut = open && colAt(f.left) < col;
           if (cut) c.style.cssText += ";margin-top:0!important;padding-top:0!important;border-top:0!important";
           else {
-            first = colAt(f.left);
-            el("", out, "height:" + Math.max(0, f.top - top0) + "px;margin:0;padding:0");
+            first = colAt(f.left); top = true;
+            el("", out, "height:" + Math.max(0, f.top - top0) + "px;margin:0;padding:0;break-after:avoid");   /* the page kept it here, so the copy must */
             c.style.setProperty("margin-top", "0", "important");
+            c.style.setProperty("break-before", "auto", "important");   /* it is on its page already */
           }
         }
+        /* a run of headings too long to stay together: the browser split one that says never to, so the copy may too */
+        if (!open && k.getClientRects().length > 1 && X.win.getComputedStyle(k).breakInside !== "auto") c.style.cssText += ";break-inside:auto!important" + (/^H\d$/.test(k.nodeName) ? ";orphans:1;widows:1" : "");
         c.classList.remove("nfe-far");
         if (out.nodeName === "OL" && !out.querySelector("li")) out.start = box.start + i;   /* a list cut in the middle keeps its numbers */
         out.appendChild(c);
         if (open) take(k, c, 0, k.children.length - 1);
         else pairs.push([k, c]);
+        /* its first child's top margin (a picture's) reaches out through it and would push the page down */
+        if (top) for (var ko = k, co = c; (ko = ko.firstElementChild) && (co = co.firstElementChild) && (ko.getBoundingClientRect().top - f.top) < 0.5;) co.style.setProperty("margin-top", "0", "important");
       }
     }
     take(art, a, X.lo, X.hi);
