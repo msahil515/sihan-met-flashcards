@@ -44,6 +44,29 @@
     { id: "p-rec2", d: "2028-10", k: "rec", t: "Five therapy records due", n: "Two months before the Year 2 exam (RGUHS M.Phil rule). Ask DIMHANS for its own date.", src: RULES },
     { id: "p-y2", d: "2028-12", k: "exam", t: "Year 2 exams and practical viva", n: "Estimate from the course start; RGUHS notifies the real dates. Ask when the thesis viva is.", src: RULES }
   ];
+  /* Public holidays 2027 for RGUHS and its affiliated colleges: RGUHS circular RGUHSB/EST/GEN/90/2026, posted
+     21 Dec 2026. Kept out of the main list and out of Home's countdown. */
+  var HOLSRC = "https://rguhs.ac.in/uploads/notifications/1797927066144-662902222.pdf";
+  var HOLS = [
+    ["2027-01-15", "Makara Sankranti"],
+    ["2027-01-26", "Republic Day"],
+    ["2027-03-06", "Maha Shivaratri"],
+    ["2027-03-10", "Khutub-e-Ramzan (Eid al-Fitr)"],
+    ["2027-03-26", "Good Friday"],
+    ["2027-04-07", "Ugadi"],
+    ["2027-04-14", "Ambedkar Jayanti"],
+    ["2027-05-01", "Labour Day"],
+    ["2027-05-17", "Bakrid"],
+    ["2027-06-16", "Last day of Moharram"],
+    ["2027-09-04", "Ganesh Chaturthi (Varasiddhi Vinayaka Vrata)"],
+    ["2027-09-29", "Mahalaya Amavasya"],
+    ["2027-10-02", "Gandhi Jayanti"],
+    ["2027-10-15", "Valmiki Jayanti"],
+    ["2027-10-28", "Naraka Chaturdashi"],
+    ["2027-10-30", "Deepavali"],
+    ["2027-11-01", "Kannada Rajyotsava"],
+    ["2027-11-16", "Kanakadasa Jayanti"]
+  ].map(function (h) { return { id: "h-" + h[0], d: h[0], k: "course", t: "Holiday: " + h[1], name: h[1], n: "", r: 1, fix: true }; });
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -101,9 +124,10 @@
   /* ---------- the list ---------- */
   function item(e, t) {
     var K = KINDS[e.k], tag = e.w ? "Working date" : until(e, t), href = e.fix ? "" : "#/tools/cal/edit/" + esc(e.id);
-    var x = [e.n && !/[.!?]$/.test(e.n) ? e.n + "." : e.n, e.was ? "Was a working date: " + nice(e.was) + "." : ""].filter(Boolean).join(" ");
+    var hol = e.name ? null : HOLS.filter(function (h) { return h.d === e.d; })[0];
+    var x = [hol ? "Public holiday: " + hol.name + "." : "", e.n && !/[.!?]$/.test(e.n) ? e.n + "." : e.n, e.was ? "Was a working date: " + nice(e.was) + "." : ""].filter(Boolean).join(" ");
     return "<" + (href ? 'a href="' + href + '"' : "div") + ' class="lb-item cal-item' + (e.w ? " cal-w" : "") + '" style="--c:rgb(' + K[1] + ");--cr:" + K[1] + '">' +
-      '<span class="lb-k">' + esc(K[0]) + '</span><span class="lb-d">' + esc(nice(e.d)) + "</span><b>" + esc(e.t) + "</b>" +
+      '<span class="lb-k">' + esc(e.name ? "Holiday" : K[0]) + '</span><span class="lb-d">' + esc(nice(e.d)) + "</span><b>" + esc(e.name || e.t) + "</b>" +
       '<span class="lb-x">' + esc(x) + "</span>" + (tag ? '<span class="lb-s' + (e.w ? "" : " ok") + '">' + esc(tag) + "</span>" : "") +
       "</" + (href ? "a" : "div") + ">";
   }
@@ -125,9 +149,14 @@
       '<p class="small">Saves a calendar file. Open it and pick your Calendar app: each date goes in with a reminder ' +
       "at 9 am (the day before, and earlier for exams and records), and it rings with no internet.</p>" +
       '<label class="lb-chk"><input type="checkbox" id="cal-w" checked> Working dates too</label>' +
+      '<label class="lb-chk"><input type="checkbox" id="cal-h"> Public holidays too</label>' +
       '<div class="lb-acts"><button type="button" class="btn" id="cal-ics">Put on phone calendar</button></div>' +
       '<p class="small" id="cal-msg" role="status"></p>' +
       '<p class="small">Changed a date here after adding the file? Delete the old one in your calendar app, then add the file again.</p></section>';
+    h += '<details class="lb-box cal-more" id="cal-hols"><summary>Public holidays 2027 (' + HOLS.length + ")</summary>" +
+      '<p class="small">From <a href="' + HOLSRC + '" target="_blank" rel="noopener">RGUHS\'s 2027 list</a> for the university and its colleges. ' +
+      "Every Sunday and every second and fourth Saturday is off too, so holidays that fall on those days aren't listed. " +
+      "Ward postings may still run on a holiday, so ask your department.</p>" + HOLS.map(function (e) { return item(e, t); }).join("") + "</details>";
     if (past.length) h += '<details class="lb-box cal-more"><summary>Done (' + past.length + ")</summary>" + past.slice().reverse().map(function (e) { return item(e, t); }).join("") + "</details>";
     if (hid.length) h += '<details class="lb-box cal-more"><summary>Hidden (' + hid.length + ")</summary>" + hid.map(function (e) { return item(e, t); }).join("") + "</details>";
     h += '<p class="small">Where the working dates come from: <a href="' + THESIS + '" target="_blank" rel="noopener">Thesis kit, Your timeline</a> and ' +
@@ -141,6 +170,7 @@
     b.addEventListener("click", function () {
       var t = today(), w = $("cal-w").checked;
       var es = all(load()).filter(function (e) { return !e.hid && !done(e, t) && (w || !e.w); });
+      if ($("cal-h").checked) es = es.concat(HOLS.filter(function (e) { return !done(e, t); }));
       if (!es.length) { $("cal-msg").textContent = "No dates to add yet. Add one, or tick Working dates too."; return; }
       download("mclinpsy-dates.ics", ics(es), "text/calendar");
       $("cal-msg").textContent = "Saved mclinpsy-dates.ics with " + es.length + " date" + (es.length === 1 ? "" : "s") +
