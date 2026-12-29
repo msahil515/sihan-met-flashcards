@@ -1,6 +1,6 @@
 /* ICD-11 Cases: everything is saved at install, so it opens with no internet. Shows the saved copy, and a new
    version replaces it whole (build.py stamps the name). Only touches its own "icdcases-" caches. */
-var CACHE = "icdcases-62f304ea";
+var CACHE = "icdcases-86a9df5b";
 var FILES = ["index.html", "style.css", "data.js", "app.js", "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 var BASE = new URL("./", self.location).href;
 self.addEventListener("install", function (e) {

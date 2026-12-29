@@ -3,6 +3,7 @@
 import hashlib, pathlib, re, subprocess
 H = pathlib.Path(__file__).resolve().parent
 subprocess.run(["node", "check.js"], cwd=H, check=True)
+subprocess.run(["node", "--check", "app.js"], cwd=H, check=True)
 sw = (H / "sw.js").read_text()
 files = re.findall(r'"([\w./-]+)"', re.search(r"var FILES = \[(.*?)\]", sw, re.S).group(1))
 h = hashlib.sha1(b"".join((H / f).read_bytes() for f in files)).hexdigest()[:8]

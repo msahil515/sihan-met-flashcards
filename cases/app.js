@@ -36,7 +36,7 @@
       }).join("") + "</details>";
     }).join("");
     h += '<h2>Lookalikes, side by side</h2><div class="list">' + Object.keys(VS).map(function (k) { return '<button type="button" class="step" data-vs="' + k + '">' + D[VS[k][0]][0] + " or " + low(D[VS[k][1]][0]) + "</button>"; }).join("") + "</div>";
-    h += '<p class="fine">Drugs and medical causes are ruled out unless the story says so. All the patients are made up. Your answers stay on this device.</p>';
+    h += '<p class="fine">In the answers, bold words are straight from ICD-11, copied exactly. The brackets after them are our plain meaning. Drugs and medical causes are ruled out unless the story says so. All the patients are made up. Your answers stay on this device.</p>';
     show(h, "ICD-11 Cases", "", 0, d || f ? "Start a round" : "Go over some again", function () { start(null); }, null);
   }
   function start(ids) {
