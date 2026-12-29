@@ -11,6 +11,7 @@ Outputs:
   downloads/MET-Notes.apk  -> notes only  (pkg com.sihan.notes26, label "MET Note")
 """
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -111,6 +112,26 @@ def drop_unused(assets: Path):
     (assets / "notes-app/search-index.json").unlink()
     for cache in list(assets.rglob("__pycache__")):
         shutil.rmtree(cache)
+    share_search_text(assets)
+
+
+def share_search_text(assets: Path):
+    """search-live.json repeats the text of its books word for word from
+    search-full.json (~5 MB packed). Keep only slug + title there and let the
+    M.Clin.Psy app's search take the text from search-full.json."""
+    live = assets / "notes-app/search-live.json"
+    full = {b["slug"]: b["text"] for b in json.loads((assets / "notes-app/search-full.json").read_text(encoding="utf-8"))}
+    books = json.loads(live.read_text(encoding="utf-8"))
+    assert all(full[b["slug"]] == b["text"] for b in books), "search-live.json differs from search-full.json"
+    live.write_text(json.dumps([{"slug": b["slug"], "title": b["title"]} for b in books], ensure_ascii=False), encoding="utf-8")
+    js = assets / "course/allsearch.js"
+    old = "load(NOTES, t => { notes = JSON.parse(t); "
+    new = ('load(NOTES.replace("search-live", "search-full"), async t => { '
+           "const x = new Map(JSON.parse(t).map(b => [b.slug, b.text])); "
+           "notes = (await (await fetch(NOTES)).json()).map(b => ({ ...b, text: x.get(b.slug) })); ")
+    code = js.read_text(encoding="utf-8")
+    assert code.count(old) == 1
+    js.write_text(code.replace(old, new), encoding="utf-8")
 
 
 def drop_live_only(assets: Path):
