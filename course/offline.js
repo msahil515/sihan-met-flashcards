@@ -9,7 +9,7 @@
    hasn't changed is kept, or moved into the new version's cache, and only changed files are downloaded. */
 window.OFFL = (function () {
   "use strict";
-  const ORG = location.origin, APP = ORG + "/sihan-met-flashcards/course/", NOTES = ORG + "/sihan-met-flashcards/notes-app/", BOOKS = ORG + "/sihan-psych-notes/", DX = ORG + "/sihan-met-flashcards/dx/";
+  const ORG = location.origin, APP = ORG + "/sihan-met-flashcards/course/", NOTES = ORG + "/sihan-met-flashcards/notes-app/", BOOKS = ORG + "/sihan-psych-notes/", DX = ORG + "/sihan-met-flashcards/dx/", CASES = ORG + "/sihan-met-flashcards/cases/";
   const LISTS = [["sihan-met-flashcards", ORG + "/sihan-met-flashcards/", ""], ["sihan-psych-notes", BOOKS, "docs/"]];
   const FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/";
   const EXTRA = "offline-extra", SEARCH = "offline-search", FCACHE = "offline-files", BOOKPICS = "psych-notes-img";
@@ -184,7 +184,7 @@ window.OFFL = (function () {
 
   /* the button */
   const SAVE = {
-    app: async () => { if (!(await appReady(await worker(APP)))) throw new Error("app not saved"); await worker(DX); },
+    app: async () => { if (!(await appReady(await worker(APP)))) throw new Error("app not saved"); await worker(DX); await worker(CASES); },
     notes: async () => {
       const cache = (await get(NOTES + "sw.js", r => r.text())).match(/var CACHE = "([^"]+)"/)[1];
       await download("notes", [{ u: NOTES + "manifest.json", c: cache }]);
@@ -218,7 +218,7 @@ window.OFFL = (function () {
   };
   /* what is saved now; works with no internet too */
   const LEFT = {
-    app: async () => ((await appReady(await worker(APP, true))) ? 0 : 1) + ((await has(DX)) ? 0 : 1),
+    app: async () => ((await appReady(await worker(APP, true))) ? 0 : 1) + ((await has(DX)) ? 0 : 1) + ((await has(CASES)) ? 0 : 1),
     notes: async () => {
       const cache = (await names(/^library-/)).pop();
       if (!cache || !(await has(NOTES))) return -1;

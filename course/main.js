@@ -419,6 +419,7 @@
   var TOOLS = [
     { g: "With a patient", l: [
       { u: "/sihan-met-flashcards/dx/", t: "ICD-11 Diagnosis", d: "Add symptoms as you hear them and it shows which ICD-11 requirements are met, not met or still to ask, what else it could be, and a summary to copy. Also why one medicine is picked over another. Adults and children. Works offline once opened" },
+      { u: "/sihan-met-flashcards/cases/", t: "ICD-11 Cases", d: "Learn ICD-11 with hardly any reading: a short story, pick the answer, see what decides it. 110 cases on psychosis, mood, anxiety, OCD and trauma. The ones you get wrong come back. Works offline once opened" },
       { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
       { n: ["mclinpsy-scales"], t: "Rating scale cards: 31 scales", d: "HAM-D, Y-BOCS, PANSS, AUDIT, CIWA-Ar and the rest of your PDF: how to give and score each one, cut-offs, mistakes and viva questions. Opens in Notes" },
       { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
