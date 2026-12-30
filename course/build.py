@@ -37,15 +37,15 @@ PAGES = [
 
 # Notes books that cover each page, best first. All of these are already in the Notes app.
 NOTES = {
-    "y1p1": ["mclinpsy-y1p1", "mclinpsy-perception", "mclinpsy-oldpapers", "abnormal-barlow-durand", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
-    "y1p2": ["mclinpsy-y1p2", "mclinpsy-icd11", "mclinpsy-pathways", "mclinpsy-oldpapers", "dsm5tr", "abnormal", "abnormal-barlow-durand"],
-    "y1p3": ["mclinpsy-y1p3", "mclinpsy-oldpapers", "statistics", "research-stats", "research"],
+    "y1p1": ["mclinpsy-y1p1", "mclinpsy-perception", "mclinpsy-oldpapers", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
+    "y1p2": ["mclinpsy-y1p2", "mclinpsy-icd11", "mclinpsy-pathways", "mclinpsy-oldpapers", "abnormal"],
+    "y1p3": ["mclinpsy-y1p3", "mclinpsy-oldpapers", "research"],
     "y1prac": ["mclinpsy-tests", "mclinpsy-scales", "mclinpsy-workup", "mclinpsy-proforma", "mclinpsy-icd11", "mclinpsy-perception", "psych-tests", "assessment", "unit3-psychometrics"],
-    "y2p1": ["mclinpsy-y2p1", "mclinpsy-pathways", "mclinpsy-oldpapers", "pinel", "pinel-figures", "biopsychology"],
+    "y2p1": ["mclinpsy-y2p1", "mclinpsy-pathways", "mclinpsy-oldpapers", "pinel-figures", "biopsychology"],
     "y2p2": ["mclinpsy-y2p2", "mclinpsy-oldpapers", "therapy"],
     "y2p3": ["mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-therapy", "therapy", "unit9-development"],
     "y2prac": ["mclinpsy-therapy", "mclinpsy-viva", "mclinpsy-y2p3"],
-    "thesis": ["mclinpsy-thesis", "mclinpsy-y1p3", "research-stats", "statistics"],
+    "thesis": ["mclinpsy-thesis", "mclinpsy-y1p3"],
     "rules": ["mclinpsy-rules", "mclinpsy-thesis"],
 }
 

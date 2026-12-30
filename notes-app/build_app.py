@@ -47,6 +47,7 @@ SECTIONS = [
     ("sgt",       "SGT University",        "The general-psychology core the SGT MA Clinical entrance samples, taught from scratch", "#2f7fc9", "#1e4e7a"),
     ("psychodidi","Study with Psycho Didi", "The full MPhil Clinical / UGC NET JRF notes set (Psycho Didi, AIR-1 CIP), folded in chapter by chapter", "#7c3aed", "#4c1d95"),
     ("reference", "Quick Reference",       "Effects, theorists, lookalikes, the one-page cram", "#7e22ce", "#581c87"),
+    ("doubles",   "Second Copies",         "Books that Textbooks covers better. Kept as they were on 30 Dec 2026, mistakes included", "#6D6E66", "#3f403b"),
     ("mocks",     "Mocks & Weak Spots",    "Every debrief reorganised by what kept costing marks", "#be123c", "#831843"),
 ]
 
@@ -448,6 +449,15 @@ BOOKS = [
          short="Pinel Diagram Atlas",
          blurb="Every diagram and table in Pinel and Barnes, Biopsychology 11e, lifted straight out of the book and laid out chapter by chapter, each tagged with its sub-section in the full-depth book. Search by caption, section or figure number; tap to open full size."),
 ]
+
+# Sihan, 30 Dec 2026: "clear the duplicates", keep the better version. Both copies were checked against the real book
+# (~/sihan-fx/dupes/*.md); the Textbooks copy won each time. The Notes copy keeps its slug, so old links and marks work.
+DOUBLES = {"pinel": "Biopsychology (Pinel)", "eysenck": "Cognitive Psychology (Eysenck and Keane)", "abnormal-barlow-durand": "Abnormal Psychology (Barlow and Durand)",
+           "dsm5tr": "DSM-5-TR", "statistics": "Statistics and Research Methods", "research-stats": "Statistics and Research Methods", "unit4-biopsych": "Biopsychology (Pinel)"}
+for b in BOOKS:
+    if b["slug"] in DOUBLES:
+        b["shelf"] = "doubles"
+        b["blurb"] = "Archived 30 Dec 2026. Read %s in Textbooks instead: it is fuller, and the mistakes found in this copy are fixed there. %s" % (DOUBLES[b["slug"]], b["blurb"])
 
 GATE_STYLE = "html.gate-locked body{display:none!important}"
 

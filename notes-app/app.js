@@ -50,14 +50,14 @@
       books: ["mclinpsy-perception"] },
     { key: "diagnosis", name: "Diagnosis", short: "Diagnosis",
       acc: "#6A3A7C", ink: "#5E3270", night: "#C9A0DA",
-      sub: "ICD-11 in its own clinical terms, and the DSM-5-TR",
+      sub: "ICD-11 in its own clinical terms; DSM-5-TR is in Textbooks",
       tb: [["ICD-11", "icd11-cddr", "icd11-cddr-text"], ["DSM-5-TR", "dsm5tr-exam-cut", "dsm5tr-text"]],
-      books: ["mclinpsy-icd11", "dsm5tr"] },
+      books: ["mclinpsy-icd11"] },
     { key: "psychiatry", name: "Psychiatry", short: "Psychiatry",
       acc: "#CF721C", ink: "#9E500E", night: "#EFA75F",
-      sub: "Every disorder, from Barlow and the core notes",
+      sub: "Every disorder, from the core notes; Barlow is in Textbooks",
       tb: [["Kaplan and Sadock", "kaplan-sadock-pocket", "ksph-text"], ["K&S Study Guide", "", "ksguide-text"], ["Ahuja", "", "ahuja-text"], ["Tripathi", "", "tripathi-text"], ["Barlow and Durand", "barlow-durand-abnormal", "barlow-text"]],
-      books: ["abnormal-barlow-durand", "abnormal"] },
+      books: ["abnormal"] },
     { key: "cases", name: "Cases and patients", short: "Cases",
       acc: "#8A6A12", ink: "#76590C", night: "#E9C86A",
       sub: "The case workup kit, DIMHANS's IDD form, and what to say in Kannada at each step",
@@ -75,14 +75,14 @@
       books: ["mclinpsy-therapy", "therapy"] },
     { key: "brain", name: "Brain and behaviour", short: "Brain",
       acc: "#A03A5E", ink: "#8C2F50", night: "#EE93B0",
-      sub: "Dopamine and the other brain pathways, Pinel chapter by chapter, and its figures",
+      sub: "Dopamine and the other brain pathways, the figures from Pinel, and a primer",
       tb: [["Pinel", "pinel-biopsychology", "pinel-text"]],
-      books: ["mclinpsy-pathways", "pinel", "pinel-figures", "biopsychology", "unit4-biopsych"] },
+      books: ["mclinpsy-pathways", "pinel-figures", "biopsychology"] },
     { key: "research", name: "Research and thesis", short: "Research",
       acc: "#244F8C", ink: "#224A84", night: "#90B2E8",
-      sub: "The thesis kit, statistics and research methods",
+      sub: "The thesis kit and research methods; statistics is in Textbooks",
       tb: [["A. K. Singh", "singh-research-methods", "singh-text"], ["Statistics", "statistics-research", ""]],
-      books: ["mclinpsy-thesis", "statistics", "research-stats", "research"] },
+      books: ["mclinpsy-thesis", "research"] },
     { key: "exams", name: "Exams", short: "Exams",
       acc: "#5A4BA8", ink: "#4C3F92", night: "#B3A8F0",
       sub: "Answers for all six papers, old papers, viva practice, the syllabus, course rules and book list",
@@ -92,13 +92,13 @@
       acc: "#55606E", ink: "#46505C", night: "#AEB9C6",
       sub: "Personality, social, cognitive, development, systems and history, quick reference",
       tb: [["Schultz", "schultz-personality", "schultz-text"], ["Ewen", "", "ewen-text"], ["Baron", "baron-social-psychology", "baron-text"], ["Eysenck and Keane", "cognitive-eysenck-keane", "eysenck-text"], ["Famous Studies", "", "famous-text"], ["Key Concepts A to Z", "", "richards-text"]],
-      books: ["personality", "social", "developmental", "cognitive", "eysenck", "clinical-positive-foundations", "systems-theories", "systems-theories-explained", "concepts", "lookalikes", "textbook", "requested-topics", "blatt-spitz-depression", "unit5-cognition1", "unit6-thinking", "unit7-personality", "unit8-social", "unit9-development", "unit10-emerging", "exam-papers"] }
+      books: ["personality", "social", "developmental", "cognitive", "clinical-positive-foundations", "systems-theories", "systems-theories-explained", "concepts", "lookalikes", "textbook", "requested-topics", "blatt-spitz-depression", "unit5-cognition1", "unit6-thinking", "unit7-personality", "unit8-social", "unit9-development", "unit10-emerging", "exam-papers"] }
   ];
   var TEXTBOOKS = "/sihan-psych-notes/#book=";
   var ARCHIVE = { key: "archive", name: "Archive", short: "Archive",
     acc: "#6D6E66", ink: "#55564F", night: "#B8B9B0",
-    sub: "All the entrance prep: exam plans, interview prep, strategy, mocks and weak spots, the Final Exam Textbook, Psycho Didi, Amity, RML and SGT. Every page kept.",
-    shelves: ["plans", "interview", "strategy", "mocks", "final", "psychodidi", "amity", "rml", "sgt"],
+    sub: "All the entrance prep: exam plans, interview prep, strategy, mocks and weak spots, the Final Exam Textbook, Psycho Didi, Amity, RML and SGT. Also second copies of books that Textbooks covers better. Every page kept.",
+    shelves: ["plans", "interview", "strategy", "mocks", "final", "psychodidi", "amity", "rml", "sgt", "doubles"],
     books: [] };  /* filled in shelve() from those shelves, in that order */
   var GROUPS = {};
 
@@ -108,7 +108,7 @@
     reference: "Quick reference", strategy: "Exam strategy", coursework: "MA coursework",
     dsm: "DSM-5-TR", tests: "Test bank", requested: "You asked", stats: "From scratch",
     systems: "Systems and theories", amity: "Amity", rml: "RML CET-166", sgt: "SGT",
-    mocks: "Mock fixes", interview: "Interview", plans: "Exam plans", course: "M.Clin.Psy"
+    doubles: "Second copy", mocks: "Mock fixes", interview: "Interview", plans: "Exam plans", course: "M.Clin.Psy"
   };
 
   function shelve() {
@@ -450,7 +450,7 @@
         byRecent(g.list).map(function (e) { return tile(e, P, "#/b/" + e.slug); }).join("") + '</div>' + tbChips(g) + '</section>';
     });
     h += '<a class="arc-row" href="#/s/archive" style="--i:' + i + '">' + icon("box") + '<span><b>Archive</b><small>' +
-      ARCHIVE.list.length + ' books from the entrance prep, every page kept</small></span>' + icon("fwd") + '</a>';
+      ARCHIVE.list.length + ' books: the entrance prep and second copies, every page kept</small></span>' + icon("fwd") + '</a>';
     shell("home", h, "home");
   }
   /* the same topic's Textbooks: opens the book's page there, which has our notes and the real book */
