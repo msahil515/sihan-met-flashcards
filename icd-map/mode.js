@@ -1,0 +1,9 @@
+// Day or Night, for every map. Day unless Night was picked.
+(function () {
+  "use strict";
+  var h = document.documentElement, b = document.getElementById("dm"), t = document.querySelector('meta[name="theme-color"]');
+  function show() { var day = h.dataset.mode !== "night"; b.innerHTML = day ? "<i>\u263E</i><b>Night</b>" : "<i>\u2600\uFE0E</i><b>Day</b>"; b.setAttribute("aria-label", day ? "Switch to night mode" : "Switch to day mode"); t.content = day ? "#ffffff" : "#000000"; }
+  b.onclick = function () { h.dataset.mode = h.dataset.mode === "night" ? "day" : "night"; try { localStorage.setItem("icdmap-mode", h.dataset.mode); } catch (e) {} show(); };
+  addEventListener("pageshow", function () { try { h.dataset.mode = localStorage.getItem("icdmap-mode") || "day"; } catch (e) {} show(); });
+  show();
+})();

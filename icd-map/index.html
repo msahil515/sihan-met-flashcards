@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ICD-11 maps and audio</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
+<script>(function () { var m = "day"; try { m = localStorage.getItem("icdmap-mode") || m; } catch (e) {} document.documentElement.dataset.mode = m; })();</script>
 <link rel="icon" href="../cases/icons/icon-192.png">
-<link rel="stylesheet" href="map.css?v=0f5bdbe9">
+<link rel="stylesheet" href="map.css?v=49eb9313">
 </head>
 <body>
 <main id="list">
-<h1>ICD-11</h1>
+<div class="lh"><h1>ICD-11</h1><button type="button" class="dm" id="dm">Night</button></div>
 <p>One screen per disorder. Tap a box for WHO's exact words and the page, or press Listen to hear it. For a viva, send "viva" on WhatsApp.</p>
 <h2>Psychosis</h2><div class="ls"><a href="schizophrenia.html" data-id="schizophrenia" data-n="19"><b>Schizophrenia</b><span>6A20 &middot; 9 min audio</span></a><a href="schizoaffective.html" data-id="schizoaffective" data-n="16"><b>Schizoaffective disorder</b><span>6A21 &middot; 7 min audio</span></a><a href="schizotypal.html" data-id="schizotypal" data-n="17"><b>Schizotypal disorder</b><span>6A22 &middot; 7 min audio</span></a><a href="acute-transient.html" data-id="acute-transient" data-n="17"><b>Acute and transient psychotic disorder</b><span>6A23 &middot; 7 min audio</span></a><a href="delusional.html" data-id="delusional" data-n="17"><b>Delusional disorder</b><span>6A24 &middot; 8 min audio</span></a></div><h2>Mood</h2><div class="ls"><a href="depressive-episode.html" data-id="depressive-episode" data-n="17"><b>Depressive episode</b><span>Mood episode &middot; 9 min audio</span></a><a href="manic-episode.html" data-id="manic-episode" data-n="17"><b>Manic episode</b><span>Mood episode &middot; 8 min audio</span></a><a href="mixed-episode.html" data-id="mixed-episode" data-n="15"><b>Mixed episode</b><span>Mood episode &middot; 6 min audio</span></a><a href="hypomanic-episode.html" data-id="hypomanic-episode" data-n="17"><b>Hypomanic episode</b><span>Mood episode &middot; 8 min audio</span></a><a href="bipolar-1.html" data-id="bipolar-1" data-n="19"><b>Bipolar type I disorder</b><span>6A60 &middot; 8 min audio</span></a><a href="bipolar-2.html" data-id="bipolar-2" data-n="19"><b>Bipolar type II disorder</b><span>6A61 &middot; 8 min audio</span></a><a href="cyclothymic.html" data-id="cyclothymic" data-n="13"><b>Cyclothymic disorder</b><span>6A62 &middot; 6 min audio</span></a><a href="single-episode-depressive.html" data-id="single-episode-depressive" data-n="19"><b>Single episode depressive disorder</b><span>6A70 &middot; 8 min audio</span></a><a href="recurrent-depressive.html" data-id="recurrent-depressive" data-n="19"><b>Recurrent depressive disorder</b><span>6A71 &middot; 8 min audio</span></a><a href="dysthymic.html" data-id="dysthymic" data-n="18"><b>Dysthymic disorder</b><span>6A72 &middot; 6 min audio</span></a><a href="mixed-depressive-anxiety.html" data-id="mixed-depressive-anxiety" data-n="11"><b>Mixed depressive and anxiety disorder</b><span>6A73 &middot; 6 min audio</span></a><a href="premenstrual-dysphoric.html" data-id="premenstrual-dysphoric" data-n="13"><b>Premenstrual dysphoric disorder</b><span>GA34.41 &middot; 8 min audio</span></a></div>
 <p class="fine">WHO's words: ICD-11 CDDR, 2024, CC BY-NC-ND 3.0 IGO. The plain meanings are ours, and WHO hasn't checked them. The voices are computer-made.</p>
 </main>
+<script src="mode.js?v=49eb9313"></script>
 <script>
 document.querySelectorAll("[data-id]").forEach(function (a) { var s = []; try { s = JSON.parse(localStorage.getItem("icdmap-" + a.dataset.id)) || []; } catch (e) {} if (s.length) a.lastChild.append(" \u00b7 " + (s.length >= +a.dataset.n ? "all boxes seen" : s.length + " of " + a.dataset.n + " boxes seen")); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
