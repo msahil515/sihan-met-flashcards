@@ -36,7 +36,11 @@ class Store {
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     private static File dir(Context c) { File d = new File(c.getFilesDir(), "notes"); d.mkdirs(); return d; }
-    private static AtomicFile file(Context c, String id) { return new AtomicFile(new File(dir(c), id + ".json")); }
+    /* ids are times in ms; other apps can start the main screen with any id, so nothing else becomes a path */
+    private static AtomicFile file(Context c, String id) {
+        if (!id.matches("[0-9]{1,19}")) throw new IllegalArgumentException("not a note id");
+        return new AtomicFile(new File(dir(c), id + ".json"));
+    }
 
     static void write(Context c, String id, String head, String body) throws IOException {
         AtomicFile f = file(c, id);
