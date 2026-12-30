@@ -56,3 +56,7 @@ table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px;
 }
 
 @media (max-width: 380px) { #map { font-size: 13.5px; } #map button[data-k] { padding: 5px 8px; overflow-wrap: anywhere; hyphens: auto; } }
+/* differentials: what else it could be, and the one difference */
+.diff { --p: #0b5c57; --q: #fff; --k: rgba(0, 0, 0, .24); } #map .diff button { font-weight: 480; line-height: 1.32; padding-top: 8px; padding-bottom: 8px; } .diff button b { display: block; font-weight: 750; letter-spacing: -.02em; }
+@media (min-width: 600px) { .diff { display: grid; grid-template-columns: 1fr 1fr; } .diff h2, .diff button:last-child:nth-child(even) { grid-column: 1 / -1; } }
+.dc { font-size: 15px; line-height: 1.4; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .dc > b:first-child { color: var(--t); } .dc span { display: block; margin-top: 2px; } #txt .dd summary b { display: block; } #txt .dd summary span { color: var(--text); font-weight: 450; line-height: 1.35; }
