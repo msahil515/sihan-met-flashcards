@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/w_bg">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:baselineAligned="false">
+    <LinearLayout android:id="@+id/type" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="horizontal" android:background="@drawable/w_type">
+      <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/keyboard" android:tint="@color/text" android:contentDescription="@null"/>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Type" android:textColor="@color/text" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:maxLines="1"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="8dp" android:layout_height="1dp" android:visibility="invisible"/>
+    <LinearLayout android:id="@+id/write" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="horizontal" android:background="@drawable/w_write">
+      <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/pen" android:tint="@color/on_accent" android:contentDescription="@null"/>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Write" android:textColor="@color/on_accent" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:maxLines="1"/>
+    </LinearLayout>
+  </LinearLayout>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp">
+    <ListView android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@color/line" android:dividerHeight="1dp"/>
+    <TextView android:id="@+id/none" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="No notes yet" android:textColor="@color/soft" android:textSize="15sp"/>
+  </FrameLayout>
+</LinearLayout>
