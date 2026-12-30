@@ -419,7 +419,7 @@
   var TOOLS = [
     { g: "With a patient", l: [
       { u: "/sihan-met-flashcards/dx/", t: "ICD-11 Diagnosis", d: "Add symptoms as you hear them and it shows which ICD-11 requirements are met, not met or still to ask, what else it could be, and a summary to copy. Also why one medicine is picked over another. Adults and children. Works offline once opened" },
-      { u: "/sihan-met-flashcards/icd-map/", t: "ICD-11 Maps and audio", d: "The big picture first: one chart of all 21 groups, then the types in each with a short list. Tap a type for WHO's exact words. 94 disorders have a map with audio. For a viva, send viva on WhatsApp" },
+      { id: "maps", t: "ICD-11 Maps and audio", d: "A picture for every group and every disorder. Tap a group and its types branch out, tap a type for its short list, then WHO's exact words. 94 disorders have a map with audio. For a viva, send viva on WhatsApp" },
       { u: "/sihan-met-flashcards/cases/", t: "ICD-11 Cases", d: "Learn ICD-11 with hardly any reading: a short story, pick the answer, see what decides it. 110 cases on psychosis, mood, anxiety, OCD and trauma. The ones you get wrong come back. Works offline once opened" },
       { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
       { n: ["mclinpsy-scales"], t: "Rating scale cards: 31 scales", d: "HAM-D, Y-BOCS, PANSS, AUDIT, CIWA-Ar and the rest of your PDF: how to give and score each one, cut-offs, mistakes and viva questions. Opens in Notes" },
@@ -443,6 +443,9 @@
       { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device. After that it updates itself once a day" },
       { u: "/sihan-met-flashcards/downloads/", t: "Downloads", d: "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet" }] }
   ];
+  /* the maps are their own pages; in a frame they stay in this app, and back comes out here */
+  window.MAPS_HOME = "#/tools";
+  function mapsView(g) { return '<iframe class="mapf" title="ICD-11 maps" src="/sihan-met-flashcards/icd-map/' + (g ? "#" + esc(g) : "") + '"></iframe>'; }
   function toolsTab() {
     return tabHead(TABC.tools, "Tools.", "<b>For the ward, the exams and the paperwork.</b>") + '<div class="in-w body">' + backupCard("", "") +
       TOOLS.map(function (g) {
@@ -1246,7 +1249,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "maps" ? mapsView(a[2]) : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :

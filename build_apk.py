@@ -96,9 +96,9 @@ LIVE_ONLY = ("notes/psycho-didi-figs", "downloads/final-textbook")  # final-text
 
 # Files no page in the app opens: build sources (notes-app/merged is a second copy
 # of every book in notes-app/content), old design previews, the ICD-11 app's source
-# (it has its own APK). They pushed the APK to 110 MB from 17 Dec.
+# (it has its own APK), 265 MB of audio for the ICD-11 maps. They pushed the APK to 110 MB from 17 Dec.
 UNUSED_IN_APP = ("notes-app/merged", "notes-app/pyq-structured", "revamp-preview",
-                 "redesign-preview", "icd11app")
+                 "redesign-preview", "icd11app", "icd-map/audio")
 
 
 def drop_unused(assets: Path):

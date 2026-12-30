@@ -30,7 +30,8 @@ function badge(c,good){return ' <a class="bad" href="#/misprints">WHO misprint. 
 var V={};
 V.home=function(){
   var last=LS.get('icd-last'),h='<h1>Mental, behavioural and neurodevelopmental disorders</h1><p class="note">WHO clinical descriptions and diagnostic requirements (CDDR), full text</p>'+
-   '<a class="srch" href="#/find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Name, code or symptom</a>';
+   '<a class="srch" href="#/find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Name, code or symptom</a>'+
+   '<a class="btn" href="icd-map/index.html"><span><small>All 21 groups, with a drawing for each disorder</small>Picture maps</span></a>';
   if(last)h+='<a class="btn" href="'+last.h+'"><span><small>Continue reading</small>'+esc(last.t)+'</span></a>';
   var S=C.secs,sec=function(a,b){for(var o='',i=a;i<=b;i++)o+=item(S[i].d.length>1?'#/s/'+i:'#/d/'+S[i].d[0],'',S[i].t);return o};
   h+='<p class="lab">Disorders</p><div class="list">'+sec(4,26)+'</div>'+

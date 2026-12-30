@@ -3,7 +3,7 @@
 whole ICD-11 code table, offline, no permissions. One APK for phone and tab. Same recipe and keystore
 as testsapp/build.py. Data: export.py then pages.py (www/*.json, www/*.html) before this.
 Usage: python3 icd11app/build.py"""
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -31,6 +31,11 @@ def legacy_icon(px):
 if W.exists(): shutil.rmtree(W)
 (W / "classes").mkdir(parents=True)
 shutil.copytree(HERE / "res", W / "res"); shutil.copytree(HERE / "www", W / "assets" / "www")
+# the picture maps (icd-map/), without their audio: this app has no internet permission, and 218 MB is too much to ship
+M = HERE.parent / "icd-map"
+shutil.copytree(M, W / "assets" / "www" / "icd-map", ignore=shutil.ignore_patterns("audio", "sw.js", "offline.json"))
+idx = W / "assets/www/icd-map/index.html"; idx.write_text(re.sub(r"(Open the map), \d+ min audio", r"\1", idx.read_text()))
+(W / "assets/www/cases/fonts").mkdir(parents=True); shutil.copy(HERE.parent / "cases/fonts/inter-var.woff2", W / "assets/www/cases/fonts")
 for name, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
     (W / "res" / f"mipmap-{name}").mkdir(); legacy_icon(px).save(W / "res" / f"mipmap-{name}" / "ic_launcher.png")
 run(BT / "aapt2", "compile", "--dir", W / "res", "-o", W / "res.zip")

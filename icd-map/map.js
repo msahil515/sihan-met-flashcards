@@ -30,8 +30,8 @@
 
   // audio: the whole file is fetched once and kept, so it plays with no internet after the first time
   var A = M.au, au, cur = -1, RATES = [1, 1.25, 1.5, .8], r = 0;
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-  if (!A) return;
+  if ("serviceWorker" in navigator && !window.Native) navigator.serviceWorker.register("sw.js");
+  if (!A || window.Native) return;  // the ICD-11 app has no internet permission: no audio there
   $("hear").hidden = false;
   var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); };
   function load() {

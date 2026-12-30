@@ -9,6 +9,7 @@
      #/s/<key>             a subject or the archive: its books + one book's page
      #/b/<slug>            a book's page (cover, blurb, contents) beside its subject
      #/search[/<words>]    search every book
+     #/maps[/<group>]      the ICD-11 maps (their own pages, in a frame)
      #/read/<slug>[?at=<section id>|start][&f=<words>&n=<k>]   the reader
    Older links (#/read/<slug>, #/search/<words>, #/archive) still land.
 
@@ -309,12 +310,17 @@
     return { path: h, params: params };
   }
 
+  window.MAPS_HOME = "#/b/mclinpsy-icd11";
   function route() {
     if (!DATA) return;
     var h = parseHash(), p = h.path, m;
     closeOverlays();
     if ((m = p.match(/^#\/read\/([a-z0-9\-.]+)/i)) && BYSLUG[m[1]]) { renderReader(m[1], h.params); return; }
     leaveReader();
+    if ((m = p.match(/^#\/maps(?:\/([a-z\-]+))?$/))) {
+      app.innerHTML = '<iframe class="mapf" title="ICD-11 maps" src="/sihan-met-flashcards/icd-map/' + (m[1] ? "#" + m[1] : "") + '"></iframe>';
+      return;
+    }
     if ((m = p.match(/^#\/b\/([a-z0-9\-.]+)/i)) && BYSLUG[m[1]]) renderSubject(BYSLUG[m[1]].group, m[1]);
     else if ((m = p.match(/^#\/s\/([a-z]+)/)) && GROUPS[m[1]]) renderSubject(m[1], null);
     else if (p === "#/archive") renderSubject("archive", null);
@@ -557,7 +563,8 @@
         (started ? '<div class="d-prog"><span class="bar"><b style="width:' + pct + '%"></b></span><span>' +
           (pl && pl.p ? 'Page ' + pl.p + ' of ' + pl.n + (pl.s ? ', ' + esc(pl.s) : '') : pct + '% read') + '</span></div>' : '') +
         '<div class="d-btns"><a class="btn btn-fill" href="#/read/' + e.slug + '">' + (started ? "Resume reading" : "Start reading") + '</a>' +
-        (started ? '<a class="btn" href="#/read/' + e.slug + '?at=start">From the beginning</a>' : '') + '</div>' +
+        (started ? '<a class="btn" href="#/read/' + e.slug + '?at=start">From the beginning</a>' : '') +
+          (e.slug === "mclinpsy-icd11" ? '<a class="btn" href="#/maps">Picture maps</a>' : '') + '</div>' +
       '</div></div>' +
       '<h2 class="d-h" id="dTocH">Contents</h2><ol class="d-toc" id="dToc" data-slug="' + e.slug + '"><li class="ld">Loading the contents</li></ol></section>';
   }

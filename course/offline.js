@@ -9,11 +9,11 @@
    hasn't changed is kept, or moved into the new version's cache, and only changed files are downloaded. */
 window.OFFL = (function () {
   "use strict";
-  const ORG = location.origin, APP = ORG + "/sihan-met-flashcards/course/", NOTES = ORG + "/sihan-met-flashcards/notes-app/", BOOKS = ORG + "/sihan-psych-notes/", DX = ORG + "/sihan-met-flashcards/dx/", CASES = ORG + "/sihan-met-flashcards/cases/";
+  const ORG = location.origin, APP = ORG + "/sihan-met-flashcards/course/", NOTES = ORG + "/sihan-met-flashcards/notes-app/", BOOKS = ORG + "/sihan-psych-notes/", DX = ORG + "/sihan-met-flashcards/dx/", CASES = ORG + "/sihan-met-flashcards/cases/", MAPS = ORG + "/sihan-met-flashcards/icd-map/", MAPAUD = "icdmap-audio";
   const LISTS = [["sihan-met-flashcards", ORG + "/sihan-met-flashcards/", ""], ["sihan-psych-notes", BOOKS, "docs/"]];
   const FILES = "https://raw.githubusercontent.com/msahil515/sihan-files/main/";
   const EXTRA = "offline-extra", SEARCH = "offline-search", FCACHE = "offline-files", BOOKPICS = "psych-notes-img";
-  const ROWS = [["app", "M.Clin.Psy app and Tools"], ["notes", "Notes books, with the diagrams"],
+  const ROWS = [["app", "M.Clin.Psy app and Tools"], ["notes", "Notes books, with the diagrams"], ["maps", "ICD-11 maps, with the audio"],
     ["books", "Textbooks, with the locked books and their pictures"], ["files", "Your files"]];
   const st = { busy: false, auto: false, wifi: false, msg: "", needKey: false, rows: {} };
   let checking = null;
@@ -165,6 +165,10 @@ window.OFFL = (function () {
     const at = (l, c) => l.map(p => ({ u: new URL(p, BOOKS).href, c }));
     return at(j.assets, cache).concat(at(j.pics, BOOKPICS), at(j.shared, EXTRA));
   }
+  function mapsItems(j) {   // the audio goes where the maps' own Listen button looks for it
+    const at = (l, c) => l.map(([p, mb]) => ({ u: new URL(p, MAPS).href, c, mb }));
+    return at(j.files, j.cache).concat(at(j.audio, MAPAUD));
+  }
   async function filesItems() {
     const idx = await newest(FILES + "index.json", FCACHE);
     if (!idx) return null;
@@ -197,6 +201,15 @@ window.OFFL = (function () {
       await worker(NOTES);
       await (await caches.open(SEARCH)).delete(NOTES + "search-live.json");   // the search reads the one just saved
     },
+    maps: async () => {
+      const j = await get(MAPS + "offline.json", r => r.json());
+      await (await caches.open(EXTRA)).put(MAPS + "offline.json", new Response(JSON.stringify(j)));
+      const items = mapsItems(j);
+      await download("maps", items);
+      row("maps", "Finishing", 1);
+      await worker(MAPS);
+      await drop(MAPAUD, items, MAPS + "audio/");
+    },
     books: async () => {
       const j = await get(BOOKS + "offline.json", r => r.json());
       await (await caches.open(EXTRA)).put(BOOKS + "offline.json", new Response(JSON.stringify(j)));
@@ -225,6 +238,11 @@ window.OFFL = (function () {
       if (!(await (await caches.open(cache)).match(NOTES + "manifest.json"))) return -1;
       const p = await notesPages(cache), more = await linked(cache, p.html, inHtml);
       return (await missing(p.html.concat(p.rest).map(u => ({ u, c: cache })).concat(more, await linked(cache, cssOf(more), inCss)))).length;
+    },
+    maps: async () => {
+      const j = await newest(MAPS + "offline.json", EXTRA);
+      if (!j || !(await has(MAPS))) return -1;
+      return (await missing(mapsItems(j))).length;
     },
     books: async () => {
       const cache = (await names(/^psych-notes-\d/)).pop(), j = await newest(BOOKS + "offline.json", EXTRA);
