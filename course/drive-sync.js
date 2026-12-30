@@ -33,7 +33,17 @@ window.DriveSync = (function () {
   function get(k) { return localStorage.getItem(k); }
   function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-  function secret(id) { return id.split("|")[0] in LISTS; }
+  function secret(id) { return Object.keys(LISTS).indexOf(id.split("|")[0]) >= 0; }
+  /* what may come in unlocked: only the keys above, never the sign-in or the passphrase, and patient data only from the locked part */
+  function plain(id, v) {
+    var k = id.split("|")[0];
+    return k === "mark" ? v === null || okMark(v) && v.id === id.slice(5) : k === CAL || MAPS.indexOf(k) >= 0 || WHOLE.indexOf(k) >= 0;
+  }
+  function okMark(it) {   /* must match valid() in marks.js */
+    return it && typeof it.id === "string" && typeof it.slug === "string" && typeof it.o === "number" && it.c >= 0 && it.c < 4 &&
+      [it.q, it.p, it.s].every(function (v) { return typeof v === "string"; }) &&
+      (it.k === "h" ? typeof it.x === "string" : it.k === "p" && it.f > 0 && Array.isArray(it.d) && it.d.length > 1 && it.d.every(isFinite));
+  }
   function tell() { if (api.onchange) api.onchange(); }
   function b64(buf) { var s = ""; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s); }
   function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
@@ -205,9 +215,9 @@ window.DriveSync = (function () {
       var d = await (await drive("drive/v3/files/" + f.id + "?alt=media")).text();
       d = d ? parse(d) : { items: {} };   /* empty: that device is between making its file and filling it */
       if (!d || !d.items) throw new Error("Couldn't read the copy from your other device.");
-      Object.keys(d.items).forEach(function (id) { if (secret(id)) delete d.items[id]; });   /* patient data counts only if it was locked with his passphrase */
+      Object.keys(d.items).forEach(function (id) { if (!plain(id, d.items[id][1])) delete d.items[id]; });
       if (d.sec && !get(PKEY)) need = "pass";
-      else if (d.sec) await unlock(d.sec).then(function (s) { Object.assign(d.items, s); }, function () { need = "wrong"; });
+      else if (d.sec) await unlock(d.sec).then(function (s) { Object.keys(s).forEach(function (id) { if (secret(id)) d.items[id] = s[id]; }); }, function () { need = "wrong"; });
       /* the installed ICD-11 Diagnosis app has a storage of its own and only wants the cases */
       if (window.DRIVE_ONLY) Object.keys(d.items).forEach(function (id) { if (id.split("|")[0] !== window.DRIVE_ONLY) delete d.items[id]; });
       got.push(d.items);
