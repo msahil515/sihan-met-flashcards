@@ -60,3 +60,12 @@ table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px;
 .diff { --p: #0b5c57; --q: #fff; --k: rgba(0, 0, 0, .24); } #map .diff button { font-weight: 480; line-height: 1.32; padding-top: 8px; padding-bottom: 8px; } .diff button b { display: block; font-weight: 750; letter-spacing: -.02em; }
 @media (min-width: 600px) { .diff { display: grid; grid-template-columns: 1fr 1fr; } .diff h2, .diff button:last-child:nth-child(even) { grid-column: 1 / -1; } }
 .dc { font-size: 15px; line-height: 1.4; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .dc > b:first-child { color: var(--t); } .dc span { display: block; margin-top: 2px; } #txt .dd summary b { display: block; } #txt .dd summary span { color: var(--text); font-weight: 450; line-height: 1.35; }
+
+/* the clinical case: closed until tapped, and the diagnosis stays hidden until asked for */
+.cs { margin: 7px 0 0; font-size: 17px; line-height: 1.5; } #txt .cs { margin: 24px 0; } .cs summary { list-style: none; cursor: pointer; } .cs summary::-webkit-details-marker { display: none; }
+.cs details, #txt .cs details { border: 0; padding: 0; } .cs > details > summary, #txt .cs > details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 16px; background: #5a2a8c; color: #fff; border-radius: 22px; font-size: 17px; font-weight: 780; letter-spacing: -.025em; }
+.cs > details > summary::after { content: "+"; font-size: 24px; line-height: 1; } .cs > details[open] > summary::after { content: "\2212"; }
+.cs p { margin: 0 6px; } .cs .fine { margin-top: 12px; } .cs h3 { margin: 16px 6px 2px; font-size: 16px; font-weight: 750; color: var(--text); } .cs .fine + p { margin-top: 10px; } .cs .cn { font-size: 20px; margin-top: 26px; } .cs .cn + p { margin-top: 4px; }
+.cs .ans > summary, #txt .cs .ans > summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; margin: 14px 6px 6px; border-radius: 24px; background: var(--text); color: var(--page); font-weight: 700; font-size: 16px; } .cs .ans[open] > summary { display: none; }
+@media (min-width: 600px) { .cs > details > summary, #txt .cs > details > summary { font-size: 20px; border-radius: 26px; } }
+#txt .cs .ans[open] > summary { display: none; } #txt .cs details p { margin: 0 6px; } #txt .cs p.fine { margin-top: 12px; } #txt .cs .fine + p { margin-top: 10px; } #txt .cs h3 { margin: 16px 6px 2px; }
