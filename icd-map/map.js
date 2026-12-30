@@ -8,12 +8,12 @@
   function draw(i) {
     var p = PTS[i]; at = i; $("who").innerHTML = p.who; $("mean").innerHTML = p.plain; $("n").textContent = i + 1 + " of " + PTS.length;
     $("prev").disabled = !i; $("prev").style.opacity = i ? 1 : .35; $("next").textContent = i + 1 < PTS.length ? "Next" : wide.matches ? "Start again" : "Done";
-    document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); box(p.k).classList.add("cur"); $("body").scrollTop = 0;
+    document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); box(p.k).classList.add("cur"); $("body").scrollTop = 0; sh.classList.remove("sw"); void sh.offsetWidth; sh.classList.add("sw");
     box(p.k).classList.add("seen"); if (seen.indexOf(p.k) < 0) { seen.push(p.k); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
   }
   // each open panel is one step in the phone's back button
   function open(d) { d.showModal(); history.pushState(d.id, ""); }
-  addEventListener("popstate", function () { if (full.open) full.close(); else if (sh.open && !wide.matches) sh.close(); });
+  addEventListener("popstate", function () { if (full.open) full.close(); else if (sh.open && !wide.matches) { sh.close(); document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); } });
   function shut() { history.back(); }
   [sh, full].forEach(function (d) { d.addEventListener("cancel", function (e) { e.preventDefault(); shut(); }); });
   sh.addEventListener("click", function (e) { if (e.target === sh) shut(); });
