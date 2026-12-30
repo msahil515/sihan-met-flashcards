@@ -1460,8 +1460,10 @@
       var sh0 = Math.max(de.scrollHeight, b.scrollHeight), ch0 = win.innerHeight;
       win.scrollTo(0, k * Math.max(0, sh0 - ch0));
     } else {
-      var saved = readMap(SCROLL_KEY)[RSLUG];
+      var saved = readMap(SCROLL_KEY)[RSLUG], far = readMap(PROG_KEY)[RSLUG];
       if (saved) win.scrollTo(0, saved);
+      /* the place came from the other device (drive-sync.js): the same fraction of the book */
+      else if (far) win.scrollTo(0, far * Math.max(0, Math.max(de.scrollHeight, b.scrollHeight) - win.innerHeight));
     }
 
     var ticking = false, saveT = null;

@@ -5,7 +5,7 @@
 var CACHE = "mclinpsy-v60";
 importScripts("covers.js");   // COVERS: the topic covers
 var BASE = new URL("./", self.location).pathname;
-var SHELL = ["", "index.html", "style.css", "main.js", "marks.js", "brain.js", "offline.js", "allsearch.js", "data.js", "covers.js", "logbook.js", "calendar.js", "geno.js",
+var SHELL = ["", "index.html", "style.css", "main.js", "marks.js", "drive-sync.js", "brain.js", "offline.js", "allsearch.js", "data.js", "covers.js", "logbook.js", "calendar.js", "geno.js",
   "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png"].concat(self.COVERS.map(function (k) { return "covers/" + k + ".webp"; })).map(function (p) { return BASE + p; });
 
 self.addEventListener("install", function (e) {

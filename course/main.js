@@ -440,8 +440,9 @@
       { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
       { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
       { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" },
-      { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device. After that it updates itself once a day" },
-      { u: "/sihan-met-flashcards/downloads/", t: "Downloads", d: "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet" }] }
+      { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device. After that it updates itself once a day" }]
+      .concat(DriveSync.on ? [{ id: "sync", t: "Sync phone and tab", d: "Sign in once with Google on each device. Your place, marks, viva marks and calendar match on both, and patient data too, locked with a passphrase" }] : [], [
+      { u: "/sihan-met-flashcards/downloads/", t: "Downloads", d: "The Tests and Psych Arcade APKs, the textbook PDFs, and the links to open every app. Needs internet" }]) }
   ];
   /* the maps are their own pages; in a frame they stay in this app, and back comes out here */
   window.MAPS_HOME = "#/tools";
@@ -1141,6 +1142,55 @@
   };
   main.addEventListener("click", function (e) { if (e.target.closest("[data-offl]")) OFFL.save(); });
 
+  /* ---------- Sync phone and tab (drive-sync.js does the syncing) ---------- */
+  var dsCode = null, dsMsg = "";
+  function syncView() {
+    setTimeout(syncPaint, 0);
+    return '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<h1 class="big">Sync phone and tab.</h1><p class="lead2"><b>Sign in once on each device,</b> with the same Google account.</p></div></header>' +
+      '<div class="in-w body" id="ds"></div></div>';
+  }
+  function syncPaint() {
+    var box = $("ds"), D = DriveSync, h;
+    if (!box || document.activeElement && document.activeElement.id === "ds-pass") return;   /* he is typing */
+    if (!D.signedIn()) {
+      h = dsCode ? '<section class="calc"><h2>Your code: ' + esc(dsCode.code) + '</h2><p>Open Google\'s page, type this code and pick your account. Then come back here.</p>' +
+          '<div class="acts"><a class="btn" href="' + esc(dsCode.url) + '" target="_blank" rel="noopener">Open Google\'s page</a><button type="button" class="btn ghost" data-ds="copy">Copy the code</button></div></section>'
+        : '<button type="button" class="btn" data-ds="in">Sign in with Google</button>';
+    } else {
+      h = '<p class="offl-msg">' + (D.busy ? "Syncing" : D.last() ? "Last synced " + new Date(D.last()).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not synced yet") + ".</p>" +
+        '<div class="acts"><button type="button" class="btn" data-ds="now"' + (D.busy ? " disabled" : "") + '>Sync now</button><button type="button" class="btn ghost" data-ds="out">Sign out</button></div>' +
+        '<section class="calc" style="margin-top:22px"><h2>Patient data</h2><p>' +
+        (D.need === "wrong" ? "This passphrase doesn\'t match the one on your other device, so the logbook and genograms aren\'t syncing."
+          : D.hasPass() ? "The logbook and genograms sync too, locked with your passphrase."
+          : "The logbook and genograms stay on this device until you set a passphrase. Use the same one on both devices.") + "</p>" +
+        (D.hasPass() && D.need !== "wrong" ? "" : '<label>Passphrase, 10 characters or more<input type="text" id="ds-pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
+          '<p><button type="button" class="btn" data-ds="pass">Use this passphrase</button></p>') + "</section>";
+    }
+    box.innerHTML = h + '<p class="offl-msg" role="status">' + esc(dsMsg || D.err) + "</p>" +
+      '<p class="small">This covers Notes, Textbooks and this app. They sync when you open or leave them and every 3 minutes while open, whenever there\'s internet. ' +
+      "A page that\'s already open shows the new things the next time you open it. It can only see its own hidden folder in your Drive, not your files. Write the passphrase down: nobody can reset it.</p>";
+  }
+  DriveSync.onchange = syncPaint;
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ds]"), a = b && b.getAttribute("data-ds"), D = DriveSync;
+    if (!b) return;
+    dsMsg = "";
+    if (a === "in") {
+      b.disabled = true;
+      D.signIn(function (code, url) { dsCode = { code: code, url: url }; syncPaint(); })
+        .catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you\'re online."; })
+        .then(function () { dsCode = null; syncPaint(); });
+    } else if (a === "copy") navigator.clipboard.writeText(dsCode.code).then(function () { b.textContent = "Copied"; });
+    else if (a === "now") { if (!navigator.onLine) dsMsg = "No internet. It syncs by itself when you\'re back online."; D.now(true); syncPaint(); }
+    else if (a === "out") { if (confirm("Sign out on this device? Nothing on it is deleted, it just stops syncing.")) D.signOut(); }
+    else if (a === "pass") {
+      var v = $("ds-pass").value.trim();
+      if (v.length < 10) dsMsg = "Use 10 characters or more."; else { $("ds-pass").blur(); D.setPass(v); }
+      syncPaint();
+    }
+  });
+
   /* ---------- reveal and count up as things scroll in ---------- */
   var rio = null;
   function countUp(el) {
@@ -1249,7 +1299,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "maps" ? mapsView(a[2]) : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "sync" && DriveSync.on ? syncView() : a[1] === "maps" ? mapsView(a[2]) : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :

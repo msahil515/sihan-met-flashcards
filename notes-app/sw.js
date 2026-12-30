@@ -1,7 +1,7 @@
 /* Library — service worker. Own cache, scoped to /notes-app/.
    Precaches the shell + every chapter page + every drawn cover so the whole library works offline.
    CACHE name is stamped by build_notes_app.py on each build so updates self-apply. */
-var CACHE = "library-7da3008206";
+var CACHE = "library-7da3008206s";
 var BASE = "/sihan-met-flashcards/notes-app/";
 var SHELL = [
   BASE,
@@ -30,7 +30,8 @@ var SHELL = [
   "/sihan-met-flashcards/notes/term-popover.css",
   "/sihan-met-flashcards/notes/term-popover.js",
   "/sihan-met-flashcards/notes/term-glossary.js",
-  "/sihan-met-flashcards/force-sync.js"
+  "/sihan-met-flashcards/force-sync.js",
+  "/sihan-met-flashcards/course/drive-sync.js"
 ];
 
 // "Save everything offline" in the M.Clin.Psy app fills this cache before the worker installs, so only add what isn't there
