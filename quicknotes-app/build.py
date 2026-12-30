@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build downloads/Quick-Notes.apk (pkg com.sihan.quicknotes), native, offline, no permissions, one APK for phone
-and tab. Same recipe and keystore as icd11app/build.py. Raise versionCode in AndroidManifest.xml for each release.
+"""Build downloads/Quick-Notes.apk (pkg com.sihan.quicknotes), native, works offline, internet only for Drive sync,
+one APK for phone and tab. The Google client id comes from course/drive-sync.js; with none there, sync stays off. Same recipe and keystore as icd11app/build.py. Raise versionCode in AndroidManifest.xml for each release.
 Usage: python3 quicknotes-app/build.py"""
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -21,6 +21,8 @@ if W.exists(): shutil.rmtree(W)
 shutil.copytree(HERE / "res", W / "res")
 run(BT / "aapt2", "compile", "--dir", W / "res", "-o", W / "res.zip")
 run(BT / "aapt2", "link", "-o", W / "base.apk", "-I", JAR, "--manifest", HERE / "AndroidManifest.xml", "--java", W / "gen", W / "res.zip")
+ID, SECRET = re.search(r'CLIENT = \{ id: "(.*?)", secret: "(.*?)" \}', (HERE.parent / "course/drive-sync.js").read_text()).groups()
+(W / "gen" / "Client.java").write_text(f'package com.sihan.quicknotes;\nclass Client {{ static final String ID = "{ID}", SECRET = "{SECRET}"; }}\n')
 run("javac", "-source", "8", "-target", "8", "-nowarn", "-Xlint:-options", "-bootclasspath", f"{JAR}:{BT / 'core-lambda-stubs.jar'}", "-d", W / "classes", *(HERE / "src").rglob("*.java"), *(W / "gen").rglob("*.java"))
 run(BT / "d8", "--min-api", "24", "--lib", JAR, "--output", W, *(W / "classes").rglob("*.class"))
 run("zip", "-qj", W / "base.apk", W / "classes.dex")

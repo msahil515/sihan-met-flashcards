@@ -3,6 +3,8 @@ package com.sihan.quicknotes;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.appwidget.AppWidgetManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -12,6 +14,7 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -58,7 +61,7 @@ public class MainActivity extends Activity implements InkView.Host {
     private final LruCache<String, Bitmap> thumbs = new LruCache<>(60);
     private SharedPreferences prefs;
     private LinearLayout root, listPane, notePane, column;
-    private View divider, back, typeBtn, writeBtn, fingerBtn, eraseBtn, undoBtn, redoBtn, widgetBtn;
+    private View divider, back, typeBtn, writeBtn, fingerBtn, eraseBtn, undoBtn, redoBtn, widgetBtn, syncBtn;
     private final View[] pens = new View[InkView.COLORS.length];
     private TextView nothing, blank;
     private EditText search;
@@ -67,7 +70,7 @@ public class MainActivity extends Activity implements InkView.Host {
 
     private List<Store.Head> all = new ArrayList<>(), shown = new ArrayList<>();
     private String id; // the open note
-    private boolean stored, dirty, writing, erasing, finger, keyboard;
+    private boolean stored, dirty, touched, writing, erasing, finger, keyboard;
     private boolean penOnInk; // from pen down on ink to pen up
     private int color;
 
@@ -103,10 +106,10 @@ public class MainActivity extends Activity implements InkView.Host {
     protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (stored) out.putString("id", id); }
 
     @Override
-    protected void onResume() { super.onResume(); reload(); }
+    protected void onResume() { super.onResume(); reload(); beat.run(); }
 
     @Override
-    protected void onPause() { save(); super.onPause(); }
+    protected void onPause() { ui.removeCallbacks(beat); ui.removeCallbacks(syncer); save(); sync(); super.onPause(); }
 
     @Override
     protected void onDestroy() { drawing.shutdown(); super.onDestroy(); }
@@ -212,6 +215,16 @@ public class MainActivity extends Activity implements InkView.Host {
         w.setGravity(Gravity.CENTER);
         w.setOnClickListener(v -> addWidget());
         widgetBtn = w;
+        TextView y = text("Sync", 14, R.color.text);
+        y.setBackground(plate(R.color.card, 14));
+        y.setPadding(dp(14), 0, dp(14), 0);
+        y.setGravity(Gravity.CENTER);
+        y.setOnClickListener(v -> syncScreen());
+        y.setVisibility(Sync.on() ? View.VISIBLE : View.GONE);
+        syncBtn = y;
+        LinearLayout.LayoutParams yp = lp(-2, dp(40), 0);
+        yp.setMarginEnd(dp(8));
+        head.addView(y, yp);
         head.addView(w, lp(-2, dp(40), 0));
         listPane.addView(head);
         search = new EditText(this);
@@ -436,7 +449,7 @@ public class MainActivity extends Activity implements InkView.Host {
     }
 
     private void begin(String noteId, boolean saved) {
-        id = noteId; stored = saved; dirty = false;
+        id = Sync.open = noteId; stored = saved; dirty = touched = false;
         writing = erasing = false;
         undo.clear(); redo.clear();
         column = box(true);
@@ -456,6 +469,7 @@ public class MainActivity extends Activity implements InkView.Host {
         if (noteId.equals(id)) return;
         leave();
         hideKeyboard();
+        Sync.open = noteId; // from here on sync leaves this note alone
         Store.IO.execute(() -> { // after any save still in the queue
             JSONArray blocks;
             try { blocks = Store.body(this, noteId); } catch (Exception e) { Log.e("QuickNotes", "open " + noteId, e); blocks = null; }
@@ -465,7 +479,7 @@ public class MainActivity extends Activity implements InkView.Host {
     }
 
     private void show(String noteId, JSONArray blocks) {
-        if (blocks == null) { Toast.makeText(this, "That note could not be opened", Toast.LENGTH_LONG).show(); arrange(); reload(); return; }
+        if (blocks == null) { Sync.open = null; Toast.makeText(this, "That note could not be opened", Toast.LENGTH_LONG).show(); arrange(); reload(); return; }
         leave();
         begin(noteId, true);
         for (int i = 0; i < blocks.length(); i++) {
@@ -497,7 +511,7 @@ public class MainActivity extends Activity implements InkView.Host {
     private void leave() {
         if (id == null) return;
         save();
-        id = null; column = null;
+        id = Sync.open = null; column = null;
         scroll.removeAllViews();
     }
 
@@ -599,7 +613,7 @@ public class MainActivity extends Activity implements InkView.Host {
     private final Runnable saver = this::save;
 
     private void touched() {
-        dirty = true;
+        dirty = touched = true;
         ui.removeCallbacks(saver);
         ui.postDelayed(saver, 700);
     }
@@ -650,7 +664,7 @@ public class MainActivity extends Activity implements InkView.Host {
 
     private void changedOnDisk() {
         RecentWidget.refresh(getApplicationContext());
-        runOnUiThread(() -> { if (wide() || id == null) reload(); });
+        runOnUiThread(() -> { if (wide() || id == null) reload(); ui.removeCallbacks(syncer); ui.postDelayed(syncer, 5000); });
     }
 
     private void askDelete() {
@@ -664,6 +678,80 @@ public class MainActivity extends Activity implements InkView.Host {
                     Store.IO.execute(() -> { Store.delete(this, note); changedOnDisk(); });
                     close();
                 }).show();
+    }
+
+    /* ---------- sync ---------- */
+
+    private final Runnable syncer = this::sync;
+    private final Runnable beat = new Runnable() { @Override public void run() { sync(); ui.postDelayed(this, 180000); } }; // while the app is open
+
+    private void sync() {
+        Sync.now(this, changed -> {
+            if (changed) RecentWidget.refresh(getApplicationContext());
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (syncPaint != null) syncPaint.run();
+                if (changed) reload();
+                // a newer version of the open note: only if he hasn't written in this one since opening it
+                if (Sync.waiting && id != null && !touched) {
+                    final String note = id;
+                    leave();
+                    arrange();
+                    if (!Sync.now(this, again -> runOnUiThread(() -> reopen(note)))) reopen(note);
+                }
+            });
+        });
+    }
+
+    private void reopen(String note) {
+        Store.IO.execute(() -> {
+            final boolean there = Store.exists(this, note);
+            runOnUiThread(() -> { if (isDestroyed() || id != null || Sync.open != null) return; if (there) open(note); reload(); });
+        });
+    }
+
+    private Runnable syncPaint; // redraws the sync window while it is open
+    private String code, codeUrl, syncError = "";
+
+    private void syncScreen() {
+        final LinearLayout b = box(true);
+        b.setPadding(dp(24), dp(20), dp(24), dp(4));
+        final AlertDialog d = new AlertDialog.Builder(this).setTitle("Sync phone and tab").setView(b).setPositiveButton("Close", null).create();
+        d.setOnDismissListener(x -> syncPaint = null);
+        syncPaint = () -> {
+            b.removeAllViews();
+            boolean in = Sync.signedIn(this);
+            String s = !in ? code != null ? "Your code: " + code + "\n\nOpen Google's page, type it and pick your account. Then come back here."
+                    : "Sign in with the same Google account on your phone and tab. After that your notes sync by themselves when there's internet."
+                    : Sync.busy ? "Syncing." : Sync.last(this) == 0 ? "Not synced yet." : "Last synced " + Store.when(this, Sync.last(this)) + ".";
+            String e = syncError.isEmpty() ? Sync.error : syncError;
+            b.addView(text(e.isEmpty() ? s : s + "\n\n" + e, 16, R.color.text));
+            if (in) {
+                add(b, "Sync now", v -> { sync(); syncPaint.run(); });
+                add(b, "Sign out", v -> { Sync.signOut(this); syncPaint.run(); });
+            } else if (code != null) add(b, "Copy the code and open Google", v -> {
+                ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Google code", code));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(codeUrl)));
+            });
+            else add(b, "Sign in with Google", v -> {
+                v.setEnabled(false);
+                syncError = Sync.error = "";
+                Sync.signIn(getApplicationContext(), (k, u) -> runOnUiThread(() -> { code = k; codeUrl = u; if (syncPaint != null) syncPaint.run(); }),
+                        bad -> runOnUiThread(() -> { code = null; syncError = bad == null ? "" : bad; sync(); if (syncPaint != null) syncPaint.run(); }));
+            });
+        };
+        syncPaint.run();
+        d.show();
+    }
+
+    private void add(LinearLayout b, String word, View.OnClickListener tap) {
+        TextView t = text(word, 16, R.color.text);
+        t.setBackground(plate(R.color.card, 14));
+        t.setGravity(Gravity.CENTER);
+        t.setOnClickListener(tap);
+        LinearLayout.LayoutParams p = lp(-1, dp(48), 0);
+        p.topMargin = dp(12);
+        b.addView(t, p);
     }
 
     /* ---------- the list ---------- */

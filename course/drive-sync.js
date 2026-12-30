@@ -205,6 +205,7 @@ window.DriveSync = (function () {
       var d = await (await drive("drive/v3/files/" + f.id + "?alt=media")).text();
       d = d ? parse(d) : { items: {} };   /* empty: that device is between making its file and filling it */
       if (!d || !d.items) throw new Error("Couldn't read the copy from your other device.");
+      Object.keys(d.items).forEach(function (id) { if (secret(id)) delete d.items[id]; });   /* patient data counts only if it was locked with his passphrase */
       if (d.sec && !get(PKEY)) need = "pass";
       else if (d.sec) await unlock(d.sec).then(function (s) { Object.assign(d.items, s); }, function () { need = "wrong"; });
       /* the installed ICD-11 Diagnosis app has a storage of its own and only wants the cases */

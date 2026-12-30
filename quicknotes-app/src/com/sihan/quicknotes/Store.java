@@ -22,8 +22,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -58,6 +60,40 @@ class Store {
 
     private static BufferedReader open(Context c, String id) throws IOException {
         return new BufferedReader(new InputStreamReader(file(c, id).openRead(), StandardCharsets.UTF_8));
+    }
+
+    /* for Sync: the two lines of a note as they are */
+    static String[] raw(Context c, String id) throws IOException {
+        try (BufferedReader r = open(c, id)) { return new String[]{r.readLine(), r.readLine()}; }
+    }
+
+    static boolean exists(Context c, String id) { return times(c).containsKey(id); }
+
+    /* every note there is, with its time; -1 = there, but it cannot be read */
+    static Map<String, Long> times(Context c) {
+        Map<String, Long> all = new HashMap<>();
+        String[] names = dir(c).list();
+        if (names == null) throw new IllegalStateException("cannot list the notes"); // not the same as no notes
+        for (String name : names) {
+            String id = name.replaceFirst("\\.json(\\.new|\\.bak)?$", "");
+            if (!id.matches("[0-9]{1,19}")) continue;
+            long t = -1;
+            try (BufferedReader r = open(c, id)) { t = new JSONObject(r.readLine()).getLong("t"); }
+            catch (Exception e) { Log.e("QuickNotes", "cannot read note " + id, e); }
+            all.put(id, t);
+        }
+        return all;
+    }
+
+    private static AtomicFile stateFile(Context c) { return new AtomicFile(new File(c.getFilesDir(), "sync.json")); }
+    static JSONObject state(Context c) throws Exception {
+        if (!stateFile(c).getBaseFile().exists()) return new JSONObject();
+        return new JSONObject(new String(stateFile(c).readFully(), StandardCharsets.UTF_8));
+    }
+    static void state(Context c, JSONObject s) throws IOException {
+        AtomicFile f = stateFile(c);
+        FileOutputStream o = f.startWrite();
+        try { o.write(s.toString().getBytes(StandardCharsets.UTF_8)); f.finishWrite(o); } catch (IOException e) { f.failWrite(o); throw e; }
     }
 
     static JSONArray body(Context c, String id) throws Exception {
