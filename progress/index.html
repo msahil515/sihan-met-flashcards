@@ -48,6 +48,18 @@
 /* The progress list. The bots edit it in place; cr.js and the Tests widget read it out of this file, so keep its format. */
 var TASKS = [
   { group: "Live now, go open these", items: [
+    { t: "ICD-11 maps, audio and viva: psychosis and mood", pct: 100, tag: "live",
+      n: "<b>New 30 Dec: all three formats, 17 maps.</b> Psychosis: schizophrenia, schizoaffective, schizotypal, acute and transient, delusional. Mood: the four mood episodes, bipolar I and II, cyclothymic, single episode and recurrent depressive, dysthymic, mixed depressive and anxiety, premenstrual dysphoric. <b>Map:</b> one screen each. Tap a box for WHO's exact words with the page, and our plain meaning in a separate box. <b>On the tab in landscape</b> the map is on the left and the words stay open on the right. <b>Listen:</b> WHO's words first, then the simple explanation; the box being read lights up. <b>Viva:</b> send viva on WhatsApp, one question at a time. A second reader (Claude, not a clinician) compared all 283 boxes with WHO's text and 58 were fixed before this went up.",
+      link: "../icd-map/", linkText: "Open the maps" },
+    { t: "Second copies cleared from Notes", pct: 100, tag: "live",
+      n: "<b>New 30 Dec.</b> The Textbooks version won every time and stays: <b>Pinel, Eysenck, Barlow, DSM-5-TR and Statistics</b>. It covers far more, and the Notes copies had more mistakes. What only the Notes copies had was moved over first, and points that aren't in the real book are marked. <b>DSM-5-TR:</b> both copies had the same text, with about 200 lines that were old DSM-5 (2013) figures or wrong wording. They are fixed in the one that stays. <b>In the Archive now:</b> those five, the old Research Methods and Statistics unit, and Unit 4 (Biological Basis). <b>Units 3, 5, 6, 7, 8 and 9 stay</b>, because each has topics that are nowhere else, such as learning theory, intelligence and motivation. Nothing was deleted, and the real textbooks weren't touched. The checking was done by Claude, not a clinician, and in the long books not every line was compared with the real one.",
+      link: "../notes-app/#/s/archive", linkText: "Open the Archive" },
+    { t: "Fish notes checked line by line against the book", pct: 100, tag: "live",
+      n: "<b>New 30 Dec: all 11 chapters.</b> You were right. Every line was compared with the real Fish by one reader, then again by a second (both Claude, not a clinician). About 800 entries in the change list: most were wording that said more than Fish does (always for often, a missing may), or points that weren't from Fish and weren't marked. Some were real mistakes, and those are fixed. Points missing from the book were added. Where Fish itself has a mistake, the note says so. Anything not from Fish is marked.",
+      link: "https://msahil515.github.io/sihan-psych-notes/#book=fish-psychopathology&ch=3", linkText: "Open perception" },
+    { t: "Course calendar", pct: 100, tag: "live",
+      n: "<b>Calendar live 17 Dec</b>, in the M.Clin.Psy app under Tools. Every date in order: the thesis steps, records due and both years' exams as working dates from the Thesis kit and Course rules, plus anything you add yourself (internals, postings, deadlines). Tap a working date to put in the real one. Your next real date counts down on Home, and Put on phone calendar adds them all to your phone's calendar with reminders that ring with no internet. <b>New 29 Dec:</b> the 18 public holidays of 2027 from RGUHS's own list, near the bottom of the calendar. A date that falls on one says so. The DIMHANS dates are off the list, like you said 30 Dec; you can still add any yourself.",
+      link: "../course/#/tools/cal", linkText: "Open the Course calendar" },
     { t: "ICD-11 Cases: practice cases, for later", pct: 100, tag: "live",
       n: "<b>New 29 Dec.</b> 110 short cases. Read a 3 or 4 line story, pick the answer, and see what decides it and why the others don't fit. Topics: psychosis, mood, anxiety, OCD and related, and trauma. Each goes one step at a time: symptoms, how long, how many, specifiers, then mix-ups. The words in bold are ICD-11's own, copied exactly, with a plain meaning next to them. 19 lookalike pairs side by side. Wrong ones come back after 1 day, then 3, then 7. A round is 8 cases, and you can stop anytime. Works offline once opened. It's also in the M.Clin.Psy app under Tools. Every case was checked against WHO's text by a second reader, but no psychiatrist has checked them. Tested in Chrome at phone and tablet sizes, not on your tab. You said cases are for later, so this is here for when you want it. It isn't the main learning tool; that one waits for your pick below.",
       link: "../cases/", linkText: "Start a round" },
@@ -574,22 +586,8 @@ var TASKS = [
       link: "../downloads/#archive", linkText: "MET-Prep.apk, now in the Downloads archive" },
   ]},
   { group: "Still owed, in the order they get done", items: [
-    { t: "11. Course calendar", pct: 70, tag: "queued",
-      n: "<b>Calendar live 17 Dec</b>, in the M.Clin.Psy app under Tools. Every date in order: the thesis steps, records due and both years' exams as working dates from the Thesis kit and Course rules, plus anything you add yourself (internals, postings, deadlines). Tap a working date to put in the real one. Your next real date counts down on Home, and Put on phone calendar adds them all to your phone's calendar with reminders that ring with no internet. <b>New 29 Dec:</b> the 18 public holidays of 2027 from RGUHS's own list, near the bottom of the calendar. A date that falls on one says so. <b>Still to do:</b> DIMHANS's real dates, once you send the timetable.",
-      link: "../course/#/tools/cal", linkText: "Open the Course calendar" },
   ]},
   { group: "Waiting on you (tap an answer, then Send)", items: [
-    { k: "icd-format", t: "ICD-11 learning tool: which format?", pct: 0, tag: "blocked",
-      n: "<b>Asked 29 Dec.</b> WHO's exact words in all three, no DSM comparison, no blanks. a: each disorder as a flow chart on one screen, tap a box for WHO's full wording. b: short audio for each disorder. c: like a viva in chat. <b>One to try, live 29 Dec:</b> schizophrenia as a one-screen map (a). Tap a box for WHO's exact words with the page number, our plain meaning in a separate box, and the full WHO text one tap away. The rest of psychosis and mood gets built once you say this format works.",
-      link: "../icd-map/", linkText: "Open the schizophrenia map",
-      opts: ["a, one-screen map", "b, listen", "c, talk it through", "something else (write below)"] },
-    { k: "clear-duplicates", t: "Clear the duplicates in Notes and Textbooks?", pct: 0, tag: "blocked",
-      n: "<b>Asked 27 Dec.</b> No file is saved twice, but some books are covered twice: the DSM-5-TR exam cut and the statistics book are in both Notes and Textbooks, Pinel, Eysenck and Barlow each have two sets of notes, and the old Unit 3 to 9 notes repeat topics. If you say yes, the fuller one stays and the other moves to the Archive. Nothing is deleted.",
-      opts: ["yes, keep the fuller one", "no, leave them"] },
-    { k: "course-books", t: "Send the rest of the course book PDFs", pct: 0, tag: "blocked",
-      n: "<b>Got Sims and Fish on 12 Dec</b> (both the latest editions), and you picked full-depth notes. Still missing from Year 1: Hooley, the Kaplan and Sadock Synopsis (the Pocket Handbook you sent in April is done), Vyas, Field. Send them in chat whenever you have them; for big ones, a Drive link set to anyone with the link. The full list with editions is in the app's Books tab." },
-    { k: "dimhans-papers", t: "Send what DIMHANS gives you: timetable and rules", pct: 0, tag: "blocked",
-      n: "<b>Whenever you get them.</b> Photos are fine: the timetable, and any page on attendance, leave, internal marks, postings, record and thesis deadlines. The timetable's dates go into 11 (the course calendar), and the rules replace the old M.Phil lines in Course rules with DIMHANS's real ones. Nothing to tap here." },
   ]},
   { group: "Live watch", items: [
     { t: "UGC NET Q116 challenge: done, waiting for NTA's final answer key", pct: null, tag: "live",
