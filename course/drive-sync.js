@@ -37,7 +37,11 @@ window.DriveSync = (function () {
   /* what may come in unlocked: only the keys above, never the sign-in or the passphrase, and patient data only from the locked part */
   function plain(id, v) {
     var k = id.split("|")[0];
-    return k === "mark" ? v === null || okMark(v) && v.id === id.slice(5) : k === CAL || MAPS.indexOf(k) >= 0 || WHOLE.indexOf(k) >= 0;
+    if (/__proto__|constructor|prototype/.test(id)) return false;
+    if (k === "mark") return v === null || okMark(v) && v.id === id.slice(5);
+    if (k === CAL) return /^(own|set|hide)$/.test(id.split("|")[1]);
+    /* places and counts: numbers, book ids and part ids, so nothing that could be read as HTML */
+    return MAPS.indexOf(k) >= 0 ? !/[<>&]|\\"/.test(id + JSON.stringify(v)) : WHOLE.indexOf(k) >= 0 && !/[<>&]/.test(v);
   }
   function okMark(it) {   /* must match valid() in marks.js */
     return it && typeof it.id === "string" && typeof it.slug === "string" && typeof it.o === "number" && it.c >= 0 && it.c < 4 &&
