@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,7 +17,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/* ICD-11 Diagnosis: a WebView over assets/www (the dx/ folder). No internet permission, so nothing typed can leave. */
+/* ICD-11 Diagnosis: a WebView over assets/www (the dx/ folder). It reaches the internet only for Drive sync
+   (course/drive-sync.js): Google's two addresses, nothing else. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
@@ -42,7 +44,9 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !HOST.equals(r.getUrl().getHost());
+                if (HOST.equals(r.getUrl().getHost())) return false;
+                if ("www.google.com".equals(r.getUrl().getHost())) startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));   // the page the sign-in code goes in
+                return true;
             }
         });
         setContentView(web);
@@ -50,7 +54,8 @@ public class MainActivity extends Activity {
     }
 
     private WebResourceResponse serve(Uri uri) {
-        if (!HOST.equals(uri.getHost())) return null;
+        if ("oauth2.googleapis.com".equals(uri.getHost()) || "www.googleapis.com".equals(uri.getHost())) return null;   // goes out to Google
+        if (!HOST.equals(uri.getHost())) return new WebResourceResponse("text/plain", "utf-8", 403, "Not Allowed", new java.util.HashMap<String, String>(), null);
         String p = uri.getPath();
         try {
             return new WebResourceResponse(mime(p), p.endsWith(".png") || p.endsWith(".woff2") ? null : "utf-8", getAssets().open("www" + p));

@@ -1161,14 +1161,14 @@
       h = '<p class="offl-msg">' + (D.busy ? "Syncing" : D.last() ? "Last synced " + new Date(D.last()).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not synced yet") + ".</p>" +
         '<div class="acts"><button type="button" class="btn" data-ds="now"' + (D.busy ? " disabled" : "") + '>Sync now</button><button type="button" class="btn ghost" data-ds="out">Sign out</button></div>' +
         '<section class="calc" style="margin-top:22px"><h2>Patient data</h2><p>' +
-        (D.need === "wrong" ? "This passphrase doesn\'t match the one on your other device, so the logbook and genograms aren\'t syncing."
-          : D.hasPass() ? "The logbook and genograms sync too, locked with your passphrase."
-          : "The logbook and genograms stay on this device until you set a passphrase. Use the same one on both devices.") + "</p>" +
+        (D.need === "wrong" ? "This passphrase doesn\'t match the one on your other device, so the logbook, genograms and saved cases aren\'t syncing."
+          : D.hasPass() ? "The logbook, genograms and ICD-11 Diagnosis cases sync too, locked with your passphrase."
+          : "The logbook, genograms and ICD-11 Diagnosis cases stay on this device until you set a passphrase. Use the same one on both devices.") + "</p>" +
         (D.hasPass() && D.need !== "wrong" ? "" : '<label>Passphrase, 10 characters or more<input type="text" id="ds-pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
           '<p><button type="button" class="btn" data-ds="pass">Use this passphrase</button></p>') + "</section>";
     }
     box.innerHTML = h + '<p class="offl-msg" role="status">' + esc(dsMsg || D.err) + "</p>" +
-      '<p class="small">This covers Notes, Textbooks and this app. They sync when you open or leave them and every 3 minutes while open, whenever there\'s internet. ' +
+      '<p class="small">This covers Notes, Textbooks, ICD-11 Diagnosis and this app. They sync when you open or leave them and every 3 minutes while open, whenever there\'s internet. ' +
       "A page that\'s already open shows the new things the next time you open it. It can only see its own hidden folder in your Drive, not your files. Write the passphrase down: nobody can reset it.</p>";
   }
   DriveSync.onchange = syncPaint;

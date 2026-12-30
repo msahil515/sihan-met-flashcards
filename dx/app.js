@@ -1,5 +1,6 @@
 /* ICD-11 Diagnosis: the screens. Questions in questions.js, rules in rules.js, WHO's text in source.js.
-   Cases stay in this device's localStorage under a code. Nothing is sent anywhere. */
+   Cases stay in this device's localStorage under a code. They leave it only if he turns on Drive sync in the M.Clin.Psy app and
+   sets a passphrase, and then only locked with it (course/drive-sync.js). The installed app has its own sign-in, on the home screen. */
 (function () {
   "use strict";
   var KEY = "icddx-cases", $ = function (i) { return document.getElementById(i); }, main = $("main"), Q = DXQ.Q;
@@ -9,10 +10,31 @@
   /* the medicine screen when it's opened without a case. With a case, the picks are kept in cur.mx */
   var loose = {};
   var openSx = null, swap = null, byStart = false, last = null, pin = null, openDx = null, allDx = false, openMs = {};
-  try { cases = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cases = []; }
+  var seen = null;   /* what storage held when this page last read or wrote it */
+  function read() { seen = localStorage.getItem(KEY); try { return JSON.parse(seen) || []; } catch (e) { return []; } }
+  cases = read();
   /* version 1 kept the complaints as chips in a.cc: same words, same order, now entries in the list */
-  cases.forEach(function (c) { if (c.a.cc && !c.a.sx) { c.a.sx = c.a.cc.map(function (k, i) { var o = DXQ.CC.filter(function (x) { return x.k === k; })[0]; return o ? { id: "v1" + i, t: o.t, g: o.g } : null; }).filter(Boolean); if (!c.a.sx.length) delete c.a.sx; delete c.a.cc; } });
-  function save() { if (cur) cur.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(cases)); } catch (e) { toast("Couldn't save. The device storage is full."); } }
+  function upgrade() { cases.forEach(function (c) { if (c.a.cc && !c.a.sx) { c.a.sx = c.a.cc.map(function (k, i) { var o = DXQ.CC.filter(function (x) { return x.k === k; })[0]; return o ? { id: "v1" + i, t: o.t, g: o.g } : null; }).filter(Boolean); if (!c.a.sx.length) delete c.a.sx; delete c.a.cc; } }); }
+  upgrade();
+  /* Drive sync, or this app open in another tab, may have changed the saved cases: take those in. Saving keeps the open case as it is here */
+  function takeIn(saving) {
+    if (localStorage.getItem(KEY) === seen) return false;
+    var now = read(), i = cur ? now.map(function (c) { return c.id; }).indexOf(cur.id) : -1;
+    if (saving && cur) { if (i < 0) now.push(cur); else now[i] = cur; }
+    cases = now; upgrade();
+    if (!saving && cur) cur = cases[i] || null;
+    return true;
+  }
+  function synced() {
+    var was = JSON.stringify(cur), id = cur && cur.id;
+    if (!takeIn(false)) return;
+    if (id && !cur) { at = "home"; fresh(); toast("This case was deleted on your other device"); }
+    if (!id && at === "home" || id && JSON.stringify(cur) !== was) render(true);
+  }
+  window.addEventListener("storage", synced);
+  if (window.DriveSync) DriveSync.applied = synced;
+  function save() { takeIn(true); if (cur && (seen || "").indexOf(JSON.stringify(cur)) < 0) cur.t = Date.now();   /* only opening a case is not a change */
+    try { localStorage.setItem(KEY, seen = JSON.stringify(cases)); } catch (e) { toast("Couldn't save. The device storage is full."); } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function toast(t) { var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 2600); }
   function opts(q, S) { return typeof q.o === "function" ? q.o(S) : q.o; }
@@ -387,6 +409,34 @@
   function sheet(t, h) { $("sht").textContent = t; $("shb").innerHTML = h; $("sheet").hidden = false; $("shb").scrollTop = 0; document.documentElement.classList.add("lock"); $("shx").focus(); }
   function closeSrc() { $("sheet").hidden = true; document.documentElement.classList.remove("lock"); }
 
+  /* ---------- Drive sync in the installed app. In the browser, signing in once in the M.Clin.Psy app covers this app too ---------- */
+  var SYNC = window.Native && window.DriveSync && DriveSync.on, dsCode = null, dsMsg = "";
+  function syncHtml() {
+    var D = DriveSync, b = function (a, t, ghost) { return '<button type="button" class="big' + (ghost ? " ghost" : "") + '" data-ds="' + a + '">' + t + "</button>"; }, h;
+    if (!D.signedIn()) h = dsCode ? '<p class="lead">Your code: <b>' + esc(dsCode.code) + "</b>. Open Google's page, type it and pick your account, then come back here.</p>" + b("open", "Copy the code and open Google") : '<p class="lead">Sign in with the same Google account on both devices. Only your cases sync, locked with your passphrase.</p>' + b("in", "Sign in with Google");
+    else {
+      h = '<p class="lead">' + (D.busy ? "Syncing." : D.last() ? "Last synced " + ago(D.last()) + "." : "Not synced yet.") + (D.need === "wrong" ? " This passphrase doesn't match the one on your other device, so your cases aren't syncing." : D.hasPass() ? "" : " Your cases stay on this device until you set the passphrase. Use the same one everywhere, and write it down: nobody can reset it.") + "</p>";
+      if (!D.hasPass() || D.need === "wrong") h += '<label class="fld">Passphrase, 10 characters or more<input id="ds-pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' + b("pass", "Use this passphrase");
+      else h += b("now", "Sync now");
+      h += b("out", "Sign out", 1);
+    }
+    return '<div id="ds">' + h + (dsMsg || D.err ? '<p class="hint" role="status">' + esc(dsMsg || D.err) + "</p>" : "") + "</div>";
+  }
+  function syncPaint() { var e = $("ds"); if (e && document.activeElement !== $("ds-pass")) e.outerHTML = syncHtml(); }
+  function syncTap(a) {
+    var D = DriveSync; dsMsg = "";
+    if (a === "in") {
+      D.signIn(function (code, url) { dsCode = { code: code, url: url }; syncPaint(); })
+        .catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you're online."; })
+        .then(function () { dsCode = null; syncPaint(); });
+    } else if (a === "open") { Native.copy(dsCode.code); location.href = dsCode.url; }
+    else if (a === "now") { if (!navigator.onLine) dsMsg = "No internet. It syncs by itself when you're back online."; D.now(true); }
+    else if (a === "out") D.signOut();
+    else if (a === "pass") { var v = $("ds-pass").value.trim(); if (v.length < 10) dsMsg = "Use 10 characters or more."; else { $("ds-pass").blur(); D.setPass(v); } }
+    syncPaint();
+  }
+  if (SYNC) DriveSync.onchange = syncPaint;
+
   /* ---------- screens ---------- */
   function home() {
     var h = '<h1 class="big1">ICD-11 Diagnosis</h1><p class="lead">Add symptoms as you hear them, in any order. It shows what they could mean, what to ask next, and which ICD-11 requirements are met or still open.</p><button type="button" class="big" id="new">New case</button><button type="button" class="big ghost" id="meds">Understand a medicine</button>';
@@ -394,7 +444,8 @@
     h += '<h2>What it covers</h2><div class="cov">' + [["Neurodevelopmental", "Since childhood: autism, ADHD, learning, speech, tics"], ["Conduct", "Defiance and conduct"], ["Elimination", "Wetting and soiling"], ["Psychosis"], ["Mood"], ["Anxiety"], ["OCD and related"], ["Trauma and stress"], ["Personality"], ["Eating"], ["Sleep"], ["Sexual", "Sexual problems, and dhat"], ["Dissociative", "Spells and dissociation"], ["Urges and control"], ["Substance use"], ["Cognitive", "Delirium, dementia and memory"], ["Body", "Body symptoms"], ["Illness behaviour"], ["Sexual arousal patterns"], ["Medical cause", "Medical causes"]].map(function (a) {
       return "<details><summary>" + (a[1] || a[0]) + "</summary><p>" + DX.list.filter(function (d) { return d.area === a[0]; }).map(function (d) { return esc(d.name); }).join(", ") + "</p></details>";
     }).join("") + "</div>" + notYet();
-    return h + '<p class="fine">Works with no internet. Cases stay on this device only, so clearing the app\'s data deletes them. Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
+    if (SYNC) h += "<h2>Sync phone and tab</h2>" + syncHtml();
+    return h + '<p class="fine">Works with no internet. ' + (window.DriveSync && DriveSync.signedIn() && DriveSync.hasPass() ? "Cases sync with your other device, locked with your passphrase." : "Cases stay on this device only, so clearing the app\'s data deletes them.") + ' Fixed ICD-11 rules, no AI. It guides your thinking, and the diagnosis still needs your interview, MSE and supervisor.</p>';
   }
   function render(keep) {
     var y = window.scrollY, S = cur ? DX.State(cur.a) : null, ps = cur ? pages(S) : [], i = ps.map(function (p) { return p.id; }).indexOf(at), list = i > 1 && at !== "result";
@@ -435,7 +486,8 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) { if (e.target.id === "sheet") closeSrc(); return; } var d = b.dataset;
-    if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), d: Date.now(), a: {} }; cases.push(cur); fresh(); go("say"); $("sxq").focus(); }
+    if (d.ds) syncTap(d.ds);
+    else if (b.id === "new") { cur = { id: "c" + Date.now(), code: "", t: Date.now(), d: Date.now(), a: {} }; cases.push(cur); fresh(); go("say"); $("sxq").focus(); }
     else if (d.open) { cur = cases.filter(function (c) { return c.id === d.open; })[0]; fresh(); go("say"); }
     else if (d.del) { if (d.sure) { cases = cases.filter(function (c) { return c.id !== d.del; }); save(); render(true); } else { d.sure = 1; b.textContent = "Tap again"; b.classList.add("sure"); setTimeout(function () { if (b.isConnected) { delete d.sure; b.textContent = "Delete"; b.classList.remove("sure"); } }, 3000); } }
     else if (d.inf) { cur.a.inf = cur.a.inf === d.inf ? undefined : d.inf; save(); render(true); }

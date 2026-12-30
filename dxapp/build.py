@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build downloads/ICD-11-Diagnosis.apk (pkg com.sihan.icddx) from dx/, offline, no permissions, one APK for phone
-and tab. Same recipe and keystore as icd11app/build.py. Raise versionCode in AndroidManifest.xml for each release.
+"""Build downloads/ICD-11-Diagnosis.apk (pkg com.sihan.icddx) from dx/, works offline, internet only for Drive sync, one APK
+for phone and tab. Same recipe and keystore as icd11app/build.py. Raise versionCode in AndroidManifest.xml for each release.
 Usage: python3 dx/build.py && node dx/test.js && python3 dxapp/build.py"""
 import os, shutil, subprocess, sys
 from pathlib import Path
@@ -21,6 +21,8 @@ if W.exists(): shutil.rmtree(W)
 (W / "classes").mkdir(parents=True)
 shutil.copytree(HERE / "res", W / "res")
 shutil.copytree(DX, W / "assets" / "www", ignore=shutil.ignore_patterns("build.py", "test.js", "sw.js", "__pycache__"))
+(W / "assets/www/sihan-met-flashcards/course").mkdir(parents=True)
+shutil.copy(HERE.parent / "course/drive-sync.js", W / "assets/www/sihan-met-flashcards/course")  # index.html asks for it at the site's address
 for name, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
     (W / "res" / f"mipmap-{name}").mkdir()
     Image.open(DX / "icons" / "icon-512.png").resize((px, px), Image.LANCZOS).save(W / "res" / f"mipmap-{name}" / "ic_launcher.png")

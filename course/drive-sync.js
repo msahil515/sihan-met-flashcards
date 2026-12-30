@@ -1,5 +1,5 @@
-/* Drive sync for Notes, Textbooks and the M.Clin.Psy app (Sihan, 30 Dec 2026: "You can make a drive sync for all of them").
-   The three share one origin, so they share one localStorage and one IndexedDB: this one file syncs all of them, and
+/* Drive sync for Notes, Textbooks, the M.Clin.Psy app and ICD-11 Diagnosis (Sihan, 30 Dec 2026: "You can make a drive sync for all of them").
+   The four share one origin, so they share one localStorage and one IndexedDB: this one file syncs all of them, and
    signing in once in the M.Clin.Psy app (Tools, Sync) is enough for a device.
 
    Each device writes only its own file, dev-<id>.json, in the app's hidden folder in Sihan's Drive, and reads the others.
@@ -9,8 +9,11 @@
    know about this: each sync compares what is on the device with what was there last time (IndexedDB "drive-sync"), and
    whatever differs was changed here. A whole key that has vanished is put back, not treated as deleting everything in it.
 
-   Patient data (logbook, genograms) leaves the device only encrypted, AES-GCM with a key from the passphrase. No
-   passphrase on a device = its patient data stays where it is.
+   Patient data (logbook, genograms, saved cases) leaves the device only encrypted, AES-GCM with a key from the passphrase. No
+   passphrase on a device = its patient data stays where it is. A case changed on both devices before they synced is
+   kept twice, so nothing written about a patient is lost.
+
+   Quick Notes is an Android app and does its own syncing (quicknotes-app Sync.java), in the same hidden folder, as qn- files.
 
    Sign-in is Google's code sign-in for devices, because it is the one that keeps a web page signed in. It can only open
    the app's own hidden folder. CLIENT is a "TVs and Limited Input devices" client; with no id, all of this stays off. */
@@ -22,7 +25,8 @@ window.DriveSync = (function () {
   var AKEY = "ds-auth", PKEY = "ds-pass", DKEY = "ds-device";
   var MAPS = ["nfe:prog", "nfe:place", "nfe:secs", "nfe:opens", "nfe:spread", "pn-prog", "pn-at", "mclinpsy-viva"];   /* one item per book or question */
   var WHOLE = ["nfe:last", "nfe:recent", "pn-last", "pn-recent", "mclinpsy-rules-calc"];
-  var LISTS = { "mclinpsy-logbook-v1": "e", "mclinpsy-geno-v1": "g" };   /* patient data: one item per entry */
+  var LISTS = { "mclinpsy-logbook-v1": "e", "mclinpsy-geno-v1": "g", "icddx-cases": "" };   /* patient data: one item per entry; "" = the key is the list itself */
+  var CASES = "icddx-cases";
   var CAL = "mclinpsy-cal-v1";
   var api = { on: !!CLIENT.id, busy: false, err: "", need: "", onchange: null };
 
@@ -63,7 +67,8 @@ window.DriveSync = (function () {
     WHOLE.forEach(function (k) { if (get(k) !== null) { there[k] = 1; L[k + "|"] = get(k); } });
     Object.keys(LISTS).forEach(function (k) {
       var d = parse(get(k));
-      if (d && Array.isArray(d[LISTS[k]])) { there[k] = 1; d[LISTS[k]].forEach(function (x) { L[k + "|" + x.id] = x; }); }
+      var a = listIn(k, d);
+      if (Array.isArray(a)) { there[k] = 1; a.forEach(function (x) { L[k + "|" + x.id] = x; }); }
     });
     var c = parse(get(CAL));
     if (c && Array.isArray(c.own)) {
@@ -73,6 +78,7 @@ window.DriveSync = (function () {
     }
     return { L: L, there: there };
   }
+  function listIn(k, d) { return LISTS[k] ? d && d[LISTS[k]] : d; }
   function putList(a, id, v) {
     var i = a.findIndex(function (x) { return String(x.id) === id; });
     if (v === null) { if (i >= 0) a.splice(i, 1); } else if (i < 0) a.push(v); else a[i] = v;
@@ -85,8 +91,8 @@ window.DriveSync = (function () {
       var d = parse(get(k));
       if (WHOLE.indexOf(k) >= 0) { if (by[k][0][1] === null) localStorage.removeItem(k); else localStorage.setItem(k, by[k][0][1]); return; }
       if (k in LISTS) {
-        if (!d || !Array.isArray(d[LISTS[k]])) { d = d || {}; d[LISTS[k]] = []; }
-        by[k].forEach(function (x) { putList(d[LISTS[k]], x[0], x[1]); });
+        if (!Array.isArray(listIn(k, d))) { if (LISTS[k]) { d = d || {}; d[LISTS[k]] = []; } else d = []; }
+        by[k].forEach(function (x) { putList(listIn(k, d), x[0], x[1]); });
       } else if (k === CAL) {
         d = Object.assign({ own: [], set: {}, hide: {} }, d);
         by[k].forEach(function (x) {
@@ -101,6 +107,7 @@ window.DriveSync = (function () {
       }
       localStorage.setItem(k, JSON.stringify(d));
     });
+    if (api.applied) api.applied();   /* ICD-11 Diagnosis holds its cases in memory: it must read them again before it saves */
   }
 
   /* ---------- merging ---------- */
@@ -114,14 +121,25 @@ window.DriveSync = (function () {
     if (typeof a[1] === "number" && typeof b[1] === "number") return a[1] > b[1];
     return JSON.stringify(a[1]) > JSON.stringify(b[1]);
   }
-  function noteLocal(items, L, there) {
+  /* A case is [time, value, from]: from = the other device's version this one was changed from, 0 if none.
+     Mine is about to be replaced by R. If R wasn't made from mine, both were changed: mine stays, as a copy or, if R is a delete, as it is. */
+  function keepMine(items, id, R, me) {
+    var m = items[id];
+    if (id.indexOf(CASES + "|") !== 0 || !m || !m[1] || m[3] !== me || m[0] <= (R[2] || 0) || same(m[1], R[1])) return false;
+    if (R[1] === null) { items[id] = [R[0] + 1, m[1], R[0], me]; return true; }
+    var n = "c" + Date.now() + Math.floor(Math.random() * 1000), c = Object.assign({}, m[1], { id: n, code: ((m[1].code || "No code") + " (other copy)").slice(0, 40) });
+    items[CASES + "|" + n] = [m[0], c, 0, me];
+    return false;
+  }
+  function noteLocal(items, L, there, me) {
     var now = Date.now(), first = !Object.keys(items).length;
+    function put(id, t, v, old) { return id.indexOf(CASES + "|") ? [t, v] : [t, v, !old ? 0 : old[3] === me ? old[2] : old[0], me]; }
     Object.keys(L).forEach(function (id) {
-      if (!items[id]) items[id] = [first ? stamp(L[id]) : now, L[id]];
-      else if (!same(items[id][1], L[id])) items[id] = [Math.max(now, items[id][0] + 1), L[id]];
+      if (!items[id]) items[id] = put(id, first ? stamp(L[id]) : now, L[id], 0);
+      else if (!same(items[id][1], L[id])) items[id] = put(id, Math.max(id.indexOf(CASES + "|") ? now : stamp(L[id]), items[id][0] + 1), L[id], items[id]);   /* a case knows when it was last changed */
     });
     Object.keys(items).forEach(function (id) {
-      if (!(id in L) && items[id][1] !== null && there[id.split("|")[0]]) items[id] = [Math.max(now, items[id][0] + 1), null];
+      if (!(id in L) && items[id][1] !== null && there[id.split("|")[0]]) items[id] = put(id, Math.max(now, items[id][0] + 1), null, items[id]);
     });
   }
 
@@ -167,7 +185,7 @@ window.DriveSync = (function () {
   async function files() {
     var out = [], page = "";
     do {
-      var j = await (await drive("drive/v3/files?spaces=appDataFolder&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
+      var j = await (await drive("drive/v3/files?spaces=appDataFolder&pageSize=100&q=" + encodeURIComponent("name contains 'dev-'") + "&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
       out = out.concat(j.files); page = j.nextPageToken || "";
     } while (page);
     return out.filter(function (f) { return /^dev-/.test(f.name); });
@@ -189,6 +207,8 @@ window.DriveSync = (function () {
       if (!d || !d.items) throw new Error("Couldn't read the copy from your other device.");
       if (d.sec && !get(PKEY)) need = "pass";
       else if (d.sec) await unlock(d.sec).then(function (s) { Object.assign(d.items, s); }, function () { need = "wrong"; });
+      /* the installed ICD-11 Diagnosis app has a storage of its own and only wants the cases */
+      if (window.DRIVE_ONLY) Object.keys(d.items).forEach(function (id) { if (id.split("|")[0] !== window.DRIVE_ONLY) delete d.items[id]; });
       got.push(d.items);
       if (!need) st.seen[f.id] = f.modifiedTime;
     }
@@ -197,8 +217,8 @@ window.DriveSync = (function () {
     var c = collect();
     c.there.mark = 1;
     marks.forEach(function (m) { c.L["mark|" + m.id] = m; });
-    noteLocal(st.items, c.L, c.there);
-    got.forEach(function (R) { Object.keys(R).forEach(function (id) { if (!st.items[id] || beats(R[id], st.items[id])) st.items[id] = R[id]; }); });
+    noteLocal(st.items, c.L, c.there, me);
+    got.forEach(function (R) { Object.keys(R).forEach(function (id) { if ((!st.items[id] || beats(R[id], st.items[id])) && !keepMine(st.items, id, R[id], me)) st.items[id] = R[id]; }); });
     var ls = {}, mk = [], n = 0;
     Object.keys(st.items).forEach(function (id) {
       var v = st.items[id][1], here = id in c.L ? c.L[id] : null;
