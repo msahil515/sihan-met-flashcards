@@ -6,5 +6,11 @@
   b.onclick = function () { h.dataset.mode = h.dataset.mode === "night" ? "day" : "night"; try { localStorage.setItem("icdmap-mode", h.dataset.mode); } catch (e) {} show(); };
   addEventListener("pageshow", function () { try { h.dataset.mode = localStorage.getItem("icdmap-mode") || "day"; } catch (e) {} show(); });
   show();
+  // WHO's full text: a jump button opens its section and goes there, stopping under the bar
+  document.addEventListener("click", function (e) {
+    var j = e.target.closest("[data-j]"); if (!j) return;
+    var s = document.getElementById(j.dataset.j); if (s.tagName === "DETAILS") s.open = true;
+    s.style.scrollMarginTop = (j.closest(".top") || j.parentNode).offsetHeight + "px"; s.scrollIntoView();
+  });
   if (window.Native) window.nlBack = function () { history.back(); return true; };  // the ICD-11 app's back button
 })();
