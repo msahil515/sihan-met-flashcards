@@ -1,8 +1,8 @@
-/* the posters: one strong colour per group (--c), kept from the first page to WHO's words. lt = light colours, with dark writing. */
+/* the posters: one pastel per group (--c) with dark writing, kept from the first page to WHO's words. --h = the deep shade of the same hue. */
 /*PIC*/
-.dk { --ink: #fff; --chip: rgba(0, 0, 0, .22); --w: #fff; --l: color-mix(in oklab, var(--c) 48%, #fff); --d: color-mix(in oklab, var(--c) 62%, #000); --y: #ffd23f; --t: var(--c); }
-.lt { --ink: #1d1604; --chip: rgba(255, 255, 255, .5); --w: color-mix(in oklab, var(--c) 22%, #000); --l: color-mix(in oklab, var(--c) 68%, #000); --d: #fff; --y: #fff; --t: color-mix(in oklab, var(--c) 48%, #000); }
-:root[data-mode="night"] .dk { --t: color-mix(in oklab, var(--c) 42%, #fff); } :root[data-mode="night"] .lt { --t: var(--c); }
+.pt { --ink: #1f1b2b; --chip: rgba(255, 255, 255, .55); --w: color-mix(in oklab, var(--h) 78%, var(--c)); --l: color-mix(in oklab, var(--h) 38%, var(--c)); --d: #fff; --y: #ffb950; --t: var(--h); }
+.pt:is(.g-anxiety, .g-stress, .g-substance, .g-impulse, .g-disruptive, .g-psychological-factors) { --y: #fffaf0; }
+:root[data-mode="night"] .pt { --t: var(--c); }
 .w { fill: var(--w); } .l { fill: var(--l); } .d { fill: var(--d); } .y { fill: var(--y); } .b { fill: #1d1604; }
 .sw, .sw9, .sl, .sd, .sd9, .sy, .sy9, .sb { fill: none; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; } .sw9, .sd9, .sy9 { stroke-width: 9; }
 .sw, .sw9 { stroke: var(--w); } .sl { stroke: var(--l); } .sd, .sd9 { stroke: var(--d); } .sy, .sy9 { stroke: var(--y); } .sb { stroke: #1d1604; } .pic text { font-family: Inter, system-ui, sans-serif; font-weight: 800; }
@@ -17,7 +17,7 @@
 .gs a { background: var(--c); color: var(--ink); border-radius: 16px; padding: 7px 8px 8px; display: flex; flex-direction: column; min-width: 0; min-height: 118px; transition: transform .15s; } .gs a:active, .nb:active { transform: scale(.97); }
 .gs .pic { width: 62px; height: 62px; margin: 0 auto auto; } .gs b { font-weight: 750; font-size: 13.5px; line-height: 1.12; letter-spacing: -.02em; margin-top: 5px; overflow-wrap: anywhere; } .gs small { display: none; }
 /* a group: its picture in the middle, its types branching out */
-.mm { position: relative; } .br { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .br path { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; }
+.mm { position: relative; } .br { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .br path { fill: none; stroke: color-mix(in oklab, var(--h) 22%, var(--c)); stroke-width: 5; stroke-linecap: round; }
 .hub { position: relative; background: var(--c); color: var(--ink); border-radius: 28px; padding: 14px 18px 18px; } .hub .pic { float: right; width: 116px; height: 116px; margin: -4px -8px 2px 8px; } .hub h1, .id h1, .ks b, .hd h1, .tl h2 { word-spacing: .1em; } .hub h1 { font-size: 34px; font-weight: 820; letter-spacing: -.045em; line-height: 1; padding-top: 6px; overflow-wrap: break-word; } .hub small { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-top: 8px; } .hub p { font-size: 16.5px; line-height: 1.38; margin-top: 10px; }
 .cl { position: relative; padding-left: 40px; } .cl h2 { font-size: 16px; font-weight: 750; letter-spacing: -.02em; color: var(--t); line-height: 1.25; padding: 20px 0 0; }
 .nd { padding-top: 14px; } .nb { display: flex; gap: 13px; align-items: center; width: 100%; text-align: left; border-radius: 20px; transition: transform .15s; } .nb .pic { flex: none; width: 78px; height: 78px; background: var(--c); border-radius: 22px; }
@@ -30,7 +30,7 @@
 .tk, .lr { display: grid; grid-template-columns: 0 repeat(7, 1fr); } .tk { border-bottom: 2px solid var(--text); } .tk i { font-style: normal; font-size: 12.5px; font-weight: 650; line-height: 1.15; padding: 0 2px 5px 0; }
 .lr { row-gap: 5px; padding: 11px 0; align-items: center; } .lr::before { content: ""; grid-column: 2 / -1; grid-row: 1 / 3; align-self: stretch; margin: -11px 0; background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / calc(100% / 7) 100%; } .lr b { grid-column: 1 / -1; grid-row: 1; position: relative; display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; } .lr .pic { width: 34px; height: 34px; background: var(--c); border-radius: 10px; flex: none; }
 .lr u, .lr em { grid-row: 2; } .lr u { position: relative; height: 36px; background: var(--c); } .lr.min u { clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%); border-radius: 8px 0 0 8px; } .lr.max u { border-radius: 0 8px 8px 0; }
-.lr.eg u { background: repeating-linear-gradient(115deg, var(--c) 0 9px, color-mix(in oklab, var(--c) 78%, #000) 9px 18px); } .lt .lr.eg u { background: repeating-linear-gradient(115deg, var(--c) 0 9px, color-mix(in oklab, var(--c) 82%, #fff) 9px 18px); }
+.lr.eg u { background: repeating-linear-gradient(115deg, var(--c) 0 9px, color-mix(in oklab, var(--c) 60%, #fff) 9px 18px); }
 .lr em { font-style: normal; font-weight: 700; font-size: 14px; line-height: 1.15; color: var(--ink); padding: 0 18px 0 10px; z-index: 1; } .lr em.o { color: var(--text); text-align: right; padding: 0 10px 0 0; }
 .nxg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 34px; } .nxg a { display: flex; align-items: center; gap: 10px; background: var(--c); color: var(--ink); border-radius: 18px; padding: 8px 12px 8px 8px; font-weight: 750; font-size: 15.5px; line-height: 1.15; letter-spacing: -.02em; min-width: 0; } .nxg .pic { width: 46px; height: 46px; flex: none; } .nxg span { min-width: 0; overflow-wrap: anywhere; } .nxg small { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .src { color: var(--grey); font-size: 13px; line-height: 1.4; margin-top: 18px; max-width: 900px; }

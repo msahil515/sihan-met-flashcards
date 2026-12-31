@@ -12,17 +12,17 @@ cite { font-style: normal; color: var(--grey); font-size: 14px; white-space: now
 #map { max-width: 680px; min-height: 100dvh; margin: 0 auto; padding: 0 10px calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; font-size: 14.5px; line-height: 1.25; }
 #map .hero { margin: 0 -10px 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 14px; border-radius: 0 0 28px 28px; } h1 { font-size: 23px; letter-spacing: -.025em; line-height: 1.2; }
 .ks { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; } .ks div { flex: 1 1 0; min-width: min-content; } .ks.sm b { font-size: 23px; } .ks b { display: block; font-size: 29px; font-weight: 820; letter-spacing: -.05em; line-height: 1; white-space: nowrap; } .ks span { display: block; font-size: 13.5px; font-weight: 550; line-height: 1.2; margin-top: 3px; }
-/* what must be there: the group's colour. How long: yellow. What rules it out: red. Specifiers: black. */
+/* what must be there: the group's colour. How long: yellow. What rules it out: red. Specifiers: grey. All pastel, with dark writing. */
 .bx { --p: var(--c); --q: var(--ink); --k: var(--chip); background: var(--p); color: var(--q); border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
-.how { --p: #ffc72e; --q: #1d1604; --k: rgba(255, 255, 255, .55); } .g-anxiety .how, .g-disruptive .how { --p: #17408f; --q: #fff; --k: rgba(0, 0, 0, .25); } .out { --p: #bd2418; --q: #fff; --k: rgba(0, 0, 0, .22); } .g-stress .out, .g-bodily .out { --p: #6d1210; } .spec { --p: #1d1d24; --q: #fff; --k: #3a3a45; } :root[data-mode="night"] .spec { --p: #26262e; --k: #44444f; }
+.how { --p: #fff0bd; } .g-anxiety .how, .g-disruptive .how { --p: #d5e4ff; } .out { --p: #fbc4bd; } .g-bodily .out, .g-impulse .out, .g-stress .out { --p: #e3c3c3; } .spec { --p: #e8e8ef; }
 .bx h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 780; letter-spacing: -.025em; padding: 0 3px 2px; line-height: 1.15; } .bx h2 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 #map button[data-k] { position: relative; flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 11px; background: var(--k); border-radius: 13px; font-weight: 600; text-align: left; transition: background .15s, color .15s, transform .15s; }
 #map button[data-k]:active { transform: scale(.98); }
-#map button.big { background: var(--q); color: var(--p); font-weight: 750; font-size: 17px; letter-spacing: -.02em; padding: 9px 13px; } .r { display: flex; gap: 5px; flex: 1 1 auto; } #map .r button { text-align: center; flex: 1 1 0; }
+#map button.big { background: #fff; color: var(--q); font-weight: 750; font-size: 17px; letter-spacing: -.02em; padding: 9px 13px; } .r { display: flex; gap: 5px; flex: 1 1 auto; } #map .r button { text-align: center; flex: 1 1 0; }
 .g { display: grid; grid-template-columns: 5fr 6fr; gap: 5px; flex: 4 1 auto; }
-.need { border-radius: 18px; padding: 6px; box-shadow: inset 0 0 0 2px var(--q); display: flex; flex-direction: column; gap: 5px; flex: 4 1 auto; } #map .need > button:not(.quiet):first-child { background: none; font-weight: 750; padding: 2px 6px; min-height: 28px; }
+.need { border-radius: 18px; padding: 6px; box-shadow: inset 0 0 0 2px var(--h); display: flex; flex-direction: column; gap: 5px; flex: 4 1 auto; } #map .need > button:not(.quiet):first-child { background: none; font-weight: 750; padding: 2px 6px; min-height: 28px; }
 #map button.quiet[data-k] { background: none; font-weight: 480; padding-top: 2px; padding-bottom: 2px; min-height: 30px; }
-#map button.seen::after { content: ""; position: absolute; right: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--q); } #map button.big.seen::after { background: var(--p); }
+#map button.seen::after { content: ""; position: absolute; right: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--q); }
 #map button.cur, #map button.on, #map .need > button.cur:not(.quiet):first-child, #map .need > button.on:not(.quiet):first-child { background: var(--q); color: var(--p); } #map button.cur::after { display: none; } #map button.big.cur, #map button.big.on { box-shadow: 0 0 0 3px var(--p), 0 0 0 6px var(--q); }
 .dn { height: 7px; flex: none; }
 .ft { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 3px 0; color: var(--grey); font-size: 13px; } .ft button { color: var(--t); font-weight: 600; font-size: 15px; min-height: 44px; flex: none; }
@@ -57,13 +57,13 @@ table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px;
 
 @media (max-width: 380px) { #map { font-size: 13.5px; } #map button[data-k] { padding: 5px 8px; overflow-wrap: anywhere; hyphens: auto; } }
 /* differentials: what else it could be, and the one difference */
-.diff { --p: #0b5c57; --q: #fff; --k: rgba(0, 0, 0, .24); } #map .diff button { font-weight: 480; line-height: 1.32; padding-top: 8px; padding-bottom: 8px; } .diff button b { display: block; font-weight: 750; letter-spacing: -.02em; }
+.diff { --p: #cdece5; } .g-elimination .diff, .g-factitious .diff, .g-neurocognitive .diff { --p: #e3ebc4; } #map .diff button { font-weight: 480; line-height: 1.32; padding-top: 8px; padding-bottom: 8px; } .diff button b { display: block; font-weight: 750; letter-spacing: -.02em; }
 @media (min-width: 600px) { .diff { display: grid; grid-template-columns: 1fr 1fr; } .diff h2, .diff button:last-child:nth-child(even) { grid-column: 1 / -1; } }
 .dc { font-size: 15px; line-height: 1.4; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .dc > b:first-child { color: var(--t); } .dc span { display: block; margin-top: 2px; } #txt .dd summary b { display: block; } #txt .dd summary span { color: var(--text); font-weight: 450; line-height: 1.35; }
 
 /* the clinical case: closed until tapped, and the diagnosis stays hidden until asked for */
 .cs { margin: 7px 0 0; font-size: 17px; line-height: 1.5; } #txt .cs { margin: 24px 0; } .cs summary { list-style: none; cursor: pointer; } .cs summary::-webkit-details-marker { display: none; }
-.cs details, #txt .cs details { border: 0; padding: 0; } .cs > details > summary, #txt .cs > details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 16px; background: #5a2a8c; color: #fff; border-radius: 22px; font-size: 17px; font-weight: 780; letter-spacing: -.025em; }
+.cs details, #txt .cs details { border: 0; padding: 0; } .cs > details > summary, #txt .cs > details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 16px; background: #e6dafa; color: #1f1b2b; border-radius: 22px; font-size: 17px; font-weight: 780; letter-spacing: -.025em; }
 .cs > details > summary::after { content: "+"; font-size: 24px; line-height: 1; } .cs > details[open] > summary::after { content: "\2212"; }
 .cs p { margin: 0 6px; } .cs .fine { margin-top: 12px; } .cs h3 { margin: 16px 6px 2px; font-size: 16px; font-weight: 750; color: var(--text); } .cs .fine + p { margin-top: 10px; } .cs .cn { font-size: 20px; margin-top: 26px; } .cs .cn + p { margin-top: 4px; }
 .cs .ans > summary, #txt .cs .ans > summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; margin: 14px 6px 6px; border-radius: 24px; background: var(--text); color: var(--page); font-weight: 700; font-size: 16px; } .cs .ans[open] > summary { display: none; }
