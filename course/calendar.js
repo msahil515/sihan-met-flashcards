@@ -160,7 +160,7 @@
     if (past.length) h += '<details class="lb-box cal-more"><summary>Done (' + past.length + ")</summary>" + past.slice().reverse().map(function (e) { return item(e, t); }).join("") + "</details>";
     if (hid.length) h += '<details class="lb-box cal-more"><summary>Hidden (' + hid.length + ")</summary>" + hid.map(function (e) { return item(e, t); }).join("") + "</details>";
     h += '<p class="small">Where the working dates come from: <a href="' + THESIS + '" target="_blank" rel="noopener">Thesis kit, Your timeline</a> and ' +
-      '<a href="' + RULES + '" target="_blank" rel="noopener">Course rules, What has to be in before each exam</a>. Everything stays on this phone.</p>';
+      '<a href="' + RULES + '" target="_blank" rel="noopener">Course rules, What has to be in before each exam</a>. ' + (window.DriveSync && DriveSync.signedIn() ? "Your dates sync with your other device." : "Everything stays on this phone.") + '</p>';
     setTimeout(wireList, 0);
     return { title: "Course calendar", lead: "Exams, records, internals and the thesis, in date order. Real dates count down on Home.", html: h };
   }

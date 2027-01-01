@@ -83,7 +83,7 @@
   /* ---------- the list ---------- */
   function listView() {
     var d = load(), s = stats(d.e), h = "";
-    h += '<p class="lb-priv"><b>Initials and hospital reg no only, never a name.</b> It all stays on this phone and nothing is sent anywhere, so save a backup file every week or so.</p>';
+    h += '<p class="lb-priv"><b>Initials and hospital reg no only, never a name.</b> ' + (window.DriveSync && DriveSync.signedIn() && DriveSync.hasPass() ? "It syncs with your other device, locked with your passphrase. Still save a backup file every week or so." : "It all stays on this phone and nothing is sent anywhere, so save a backup file every week or so.") + '</p>';
     h += '<div class="lb-add">' + Object.keys(ADD).map(function (k) {
       return '<a class="btn" href="#/tools/log/add/' + k + '">+ ' + ADD[k] + "</a>";
     }).join("") + "</div>";

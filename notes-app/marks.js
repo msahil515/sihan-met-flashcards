@@ -511,7 +511,7 @@ window.Marks = (function () {
           return row(g, 'data-open="' + esc(o.slug) + '" data-id="' + esc(g.items[0].id) + '"', { page: "", sec: "" }, "");
         }).join("");
       }).join("") +
-      '<div class="mk-bk"><b>Backup</b><p>Marks are saved on this device only. Save a file with all of them, from Notes, Textbooks and the M.Clin.Psy app, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
+      '<div class="mk-bk"><b>Backup</b><p>' + (window.DriveSync && DriveSync.signedIn() ? "Marks sync with your other device." : "Marks are saved on this device only.") + ' Save a file with all of them, from Notes, Textbooks and the M.Clin.Psy app, and restore it here or on another device. Restoring adds marks, it never removes any.</p>' +
       '<button type="button" class="aa-upd" data-bk="save">Save a backup</button><button type="button" class="aa-upd" data-bk="load">Restore a backup</button>' +
       '<input type="file" id="mkFile" accept=".json,application/json" hidden></div>';
     box.onclick = function (e) {

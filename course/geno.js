@@ -554,7 +554,7 @@
 
   /* ---------- the list ---------- */
   function listView() {
-    var d = load(), h = '<p class="lb-priv"><b>Initials only, never a name.</b> It all stays on this device and nothing is sent anywhere. Save the picture or a backup file to keep a copy.</p>';
+    var d = load(), h = '<p class="lb-priv"><b>Initials only, never a name.</b> ' + (window.DriveSync && DriveSync.signedIn() && DriveSync.hasPass() ? "It syncs with your other device, locked with your passphrase." : "It all stays on this device and nothing is sent anywhere.") + ' Save the picture or a backup file to keep a copy.</p>';
     h += '<section class="calc"><h2>New genogram</h2><div class="two"><label>Patient\'s initials<input id="gn-n" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="R.K."></label>' +
       '<label>Age<input id="gn-age" type="number" min="0" max="110" inputmode="numeric"></label></div><label>Sex<select id="gn-sex">' + opts(SEX, "M") + "</select></label>" +
       '<div class="lb-acts"><button type="button" class="btn" id="gn-new">Start</button><button type="button" class="btn ghost" id="gn-ex">Open a made-up example</button></div></section>';
