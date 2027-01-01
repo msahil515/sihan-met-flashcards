@@ -756,16 +756,20 @@
   /* case history tick list (Sihan, 31 Dec: "realize instantly what the next thing to do is"). Few words, nothing else on
      the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place.
      The icon at the end of a line opens how to ask it in Kannada and how to report it (HXD, from hx.py), one line at a time. */
+  /* [heading, lines, what belongs under it]: Sihan's own case history format, in their order */
   var HX = [
-    ["Basics", ["Name, age, sex", "Education, job", "Married? Children?", "Language, place", "Who came along, how long they've known the patient"]],
-    ["Complaints", ["What brings you here?", "Since when? (each one)", "Which troubles you most?"]],
-    ["This illness", ["Last completely well", "Sudden or slow start", "Anything happen before it?", "Better, worse or same", "Sleep, appetite, weight", "Work, self-care",
-      "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Treatment so far, taking it?"]],
-    ["Past", ["Same problem before?", "Admissions, medicines, ECT", "Past suicide attempts", "BP, sugar, thyroid, surgery", "Alcohol, tobacco, other drugs, last use"]],
-    ["Family", ["Parents, siblings", "Mental illness, suicide, alcohol", "Who's at home, any conflict"]],
-    ["Personal", ["Birth, milestones", "School, work", "Periods, if relevant", "Relationships, marriage", "Nature before the illness"]],
-    ["MSE", ["Appearance, behaviour", "Speech", "Mood, affect", "Thought", "Perception", "Orientation, attention, memory", "Judgment, insight"]],
-    ["Before they go", ["Anything I missed?", "See patient and family separately", "Any suicide or violence risk: tell your senior before they leave"]]
+    ["Details", ["Name, age, sex", "Education, occupation", "Marital status", "Place, language", "Phone number"], "Who the patient is"],
+    ["Informant", ["Name, relationship", "How long they've known the patient", "Reliable? Enough information?"], "Who is telling you, and how far to trust it"],
+    ["Chief complaints", ["Patient: what brings you here?", "Family: what have you seen?", "Since when? (each one)"], "Their words, oldest first"],
+    ["HOPI", ["Last completely well", "Onset: sudden or slow", "Course: constant or in episodes", "Precipitating factors", "Each complaint in detail", "Sleep, appetite, weight", "Work, self-care", "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Legal problems", "Negative history"], "This episode only, from the first change till today"],
+    ["Treatment history", ["Medicines: dose, how taken, how long", "Temple or healer visits"], "Treatment for this episode only"],
+    ["Past history", ["Same problem before?", "Fully well in between?", "Past admissions, medicines, ECT", "Past suicide attempts", "Medical: BP, sugar, thyroid, surgery", "Drug allergies"], "Earlier episodes and other illnesses"],
+    ["Family history", ["Genogram: parents, siblings", "Parents related by blood?", "Mental illness, suicide, alcohol", "Who's at home, any conflict", "What the family thinks caused it"], "About relatives, not the patient"],
+    ["Personal history", ["Birth, milestones", "Childhood: night terrors, sleep walking, breath holding", "Childhood: inattention, fighting, bullying", "Childhood health: infections, fits, chorea", "School", "Work history", "Periods, if relevant", "Sexual history, in private", "Marriage", "Children", "Habits: alcohol, tobacco, other drugs, last use"], "Their life in order, from birth"],
+    ["Pre-morbid personality", ["With family, friends, work", "Hobbies, interests", "Usual mood", "Character", "Well adjusted?"], "What they were like before they fell ill"],
+    ["General physical examination", ["Vitals, weight, injuries, tremor, reports"], "From the doctor's notes"],
+    ["MSE", ["General appearance, behaviour", "Psychomotor activity", "Speech", "Thought", "Mood, affect", "Perception", "Orientation, attention, memory", "General information, abstract thinking", "Judgment", "Insight"], "Only what you see and hear today"],
+    ["Before they go", ["Anything I missed?", "See patient and family separately", "Any suicide or violence risk: tell your senior before they leave"], ""]
   ];
   var HXKEY = "mclinpsy-hx", hxOn = [];   /* the ticked lines, in the order they were ticked */
   try { hxOn = JSON.parse(localStorage.getItem(HXKEY)) || []; } catch (e) { /* private mode */ }
@@ -786,7 +790,7 @@
     }).join("") + (x.see ? '<p class="see">' + esc(x.see) + "</p>" : "") +
       (x.say.length ? '<div class="hx-q"><h3>Report</h3>' + x.say.map(function (s) { return "<p>\u201c" + esc(s) + "\u201d</p>"; }).join('<p class="or">or</p>') + "</div>" : "") +
       /* the MSE ones: the words to write, and the way into the full guide */
-      (x.words ? '<div class="hx-q"><h3>' + esc(x.head) + "</h3><dl>" + x.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" + (x.say.length ? go : "") : "");
+      (x.words ? '<div class="hx-q"><h3>' + esc(x.head) + "</h3><dl>" + x.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" : "") + (x.say.length ? go : "");
   }
   function hxOpen(b) {   /* b = the icon to open; none = close */
     main.querySelectorAll(".hx-how").forEach(function (d) { d.remove(); });
@@ -803,7 +807,7 @@
       '<div class="in-w hx-look" hidden><div>' + HXF.map(function (f, i) { return '<button type="button" data-hxf="' + i + '" style="font-family:' + esc(f[1]) + '">' + f[0] + "</button>"; }).join("") + "</div>" +
       '<div><button type="button" data-hxs="-1" aria-label="Smaller text">A&#8722;</button><button type="button" data-hxs="1" aria-label="Bigger text">A+</button></div></div></div><div class="in-w body"><h1 class="hx-t">Case history</h1>' +
       HX.map(function (g) {
-        return "<section>" + (HXD[g[0]] ? '<div class="hx-r hx-h"><h2>' + esc(g[0]) + '</h2><button type="button" class="hx-i" data-hxi="' + esc(g[0]) + '" aria-expanded="false">How to report</button></div>' : "<h2>" + esc(g[0]) + "</h2>") + g[1].map(function (t) {
+        return "<section>" + (HXD[g[0]] ? '<div class="hx-r hx-h"><h2>' + esc(g[0]) + '</h2><button type="button" class="hx-i" data-hxi="' + esc(g[0]) + '" aria-expanded="false">How to report</button></div>' : "<h2>" + esc(g[0]) + "</h2>") + (g[2] ? '<p class="hx-s">' + esc(g[2]) + "</p>" : "") + g[1].map(function (t) {
           return '<div class="hx-r"><button type="button" class="hx-l" role="checkbox" aria-checked="' + (hxOn.indexOf(t) >= 0) + '" data-hx="' + esc(t) + '"><i></i><span>' + esc(t) + '</span></button><button type="button" class="hx-i" data-hxi="' + esc(t) + '" aria-expanded="false" aria-label="How to ask and report: ' + esc(t) + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 9.5h8M8 12.7h5"/></svg></button></div>';
         }).join("") + "</section>";
