@@ -46,6 +46,40 @@ def part(s, a, b):
     return s[i:s.rindex("\n", 0, s.index(b, i)) + 1]
 
 
+# Windows 7 and 8.1 stop at Edge 109, which has no color-mix(): the map drawings went black and the coloured boxes went
+# plain. Mixing with transparent is the same as rgba(), so a colour is also kept as its three numbers (--c and --c3);
+# the maps only ever mix two fixed colours, so those are worked out here.
+def rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def mix(a, pct, b):
+    """color-mix(in oklab, a pct%, b) as a hex colour"""
+    def lab(h):
+        r, g, b = [(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (v / 255 for v in rgb(h))]
+        l, m, s = [v ** (1 / 3) for v in (.4122214708 * r + .5363325363 * g + .0514459929 * b,
+                   .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b)]
+        return (.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s,
+                .0259040371 * l + .7827717662 * m - .808675766 * s)
+    L, A, B = [x * pct / 100 + y * (100 - pct) / 100 for x, y in zip(lab(a), lab(b))]
+    l, m, s = (L + .3963377774 * A + .2158037573 * B) ** 3, (L - .1055613458 * A - .0638541728 * B) ** 3, (L - .0894841775 * A - 1.291485548 * B) ** 3
+    out = (4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
+           -.0041960863 * l - .7034186147 * m + 1.707614701 * s)
+    return "#" + "".join("%02x" % round(255 * min(1, max(0, 12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055))) for v in out)
+
+
+def boxes(h):
+    """a book's coloured boxes without color-mix()"""
+    if "color-mix(" not in h:
+        return h
+    h = re.sub(r"(--c[A-Z]):(#[0-9a-f]{6})", lambda m: f"{m[0]};{m[1]}3:" + ",".join(map(str, rgb(m[2]))), h)
+    h = re.sub(r"--c:var\((--c[A-Z])\)", r"--c:var(\1);--c3:var(\g<1>3)", h)
+    h = re.sub(r"color-mix\(in srgb,var\(--c\) (var\(--\w+\)|\d+%),transparent\)", r"rgba(var(--c3),\1)", h)
+    h = re.sub(r"fill:color-mix\(in srgb,currentColor (\d+)%,transparent\)", r"fill:currentColor;fill-opacity:\1%", h)
+    h = re.sub(r"color-mix\(in srgb,currentColor (\d+)%,transparent\)", r"rgba(128,128,128,\1%)", h)
+    assert "color-mix(" not in h
+    return h
+
+
 def js(o): return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -157,6 +191,7 @@ for s in slugs:
     assert not left, (s, left[:3])
     # the popover picks a term's meaning by the page's path, which a page handed over this way doesn't have
     h = h.replace("<head>", f'<head><script>window.PENPATH="/sihan-met-flashcards/notes-app/content/{s}.html"</script>', 1)
+    h = boxes(h)
     write(f"notes/content/{s}.js", f"PEN.book[{js(s)}] = {js(h)};\n")
     if (ROOT / f"notes-app/covers/{s}.webp").exists():
         copy(f"notes-app/covers/{s}.webp", f"notes/covers/{s}.webp")
@@ -212,6 +247,15 @@ write("notes/index.html", h)
 for f in ["app.css", "look.css", "book.css", "reader.css", "book-skin.js", "flip.js", "icons/icon-192.png", *("fonts/" + p.name for p in (ROOT / "notes-app/fonts").iterdir())]:
     copy("notes-app/" + f, "notes/" + f)
 copy("notes-style.css", "notes/notes-style.css")
+# the Notes screens around the books: plain tints where color-mix() is missing
+with open(F / "notes/look.css", "a", encoding="utf-8") as f:
+    f.write('''
+@supports not (color: color-mix(in srgb, red, red)) {
+  mark { background: rgba(255, 190, 60, .4); }
+  .d-toc .here a, .toc a.active, .fh.on, .rb:hover, .rb.on { background: rgba(128, 128, 128, .22); }
+  .scrub input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--c) var(--fill, 0%), rgba(128, 128, 128, .35) var(--fill, 0%)); }
+}
+''')
 for f in ("term-popover.css", "term-glossary.js"):
     copy("notes/" + f, "notes/" + f)
 write("notes/term-popover.js", swap(read("notes/term-popover.js"), [("location.pathname.toLowerCase()", "window.PENPATH.toLowerCase()")]))
@@ -225,12 +269,17 @@ for p in sorted((ROOT / "icd-map").glob("*.html")):
     h = h.replace("<head>", '<head>\n<script src="../nosave.js"></script>', 1)
     h = re.sub(r'if ?\("serviceWorker" in navigator[^;]*;', "", h)
     assert "serviceWorker" not in h, p.name
+    h = re.sub(r'--c:(#[0-9a-f]{6});--h:(#[0-9a-f]{6})', lambda m: f"{m[0]};--w:{mix(m[2], 78, m[1])};--l:{mix(m[2], 38, m[1])};"
+               f"--mb:{mix(m[2], 22, m[1])};--mk:{mix(m[1], 60, '#ffffff')}", h)
     write("maps/" + p.name, h)
 write("maps/map.js", swap(read("icd-map/map.js"), [("if (!A || window.Native) return;", "return;"), (SW, "")]))
 write("maps/chart.js", swap(read("icd-map/chart.js"), [
     (SW, ""), ("host = parent !== window && parent.MAPS_HOME;", "host = null;"), ("if (window.Native || host)", "if (out)"), ('"../index.html"', '"../../START.html"')]))
-for f in ("map.css", "chart.css", "mode.js"):
+for f in ("map.css", "mode.js"):
     write("maps/" + f, read("icd-map/" + f).replace("../cases/fonts/", "../app/fonts/"))
+write("maps/chart.css", swap(read("icd-map/chart.css").replace("../cases/fonts/", "../app/fonts/"), [
+    (" --w: color-mix(in oklab, var(--h) 78%, var(--c)); --l: color-mix(in oklab, var(--h) 38%, var(--c));", ""),
+    ("color-mix(in oklab, var(--h) 22%, var(--c))", "var(--mb)"), ("color-mix(in oklab, var(--c) 60%, #fff)", "var(--mk)")]))
 
 # ---------- START ----------
 TILES = [
