@@ -674,3 +674,19 @@ div.cal-item { cursor: default; }
 /* ICD-11 maps: a whole screen of their own */
 .mapf { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; border: 0; background: #fff; }
 html:has(.mapf) { overflow: hidden; }
+
+/* ---------- case history tick list: one line at a time, read at a glance ---------- */
+.hx-top { position: sticky; top: calc(var(--nav) + env(safe-area-inset-top, 0px)); z-index: 20; background: var(--bg); }
+.hx-top .in-w { display: flex; align-items: center; justify-content: space-between; max-width: 640px; min-height: 48px; }
+.hx-top .back { margin: 0; padding: 12px 0; }
+.hx-top button { min-height: 44px; padding: 0 0 0 16px; border: 0; background: none; color: var(--c); font-size: 15px; font-weight: 600; cursor: pointer; }
+.hx .body { max-width: 640px; padding-top: 4px; padding-bottom: 45svh; }
+.hx-t { font-size: 28px; font-weight: 700; letter-spacing: -.025em; }
+.hx h2 { margin: 26px 0 4px; font-size: 14px; font-weight: 600; color: var(--c); }
+.hx-l { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 14px; background: none; color: var(--text);
+  text-align: left; font-size: 20px; font-weight: 500; line-height: 1.3; cursor: pointer; touch-action: manipulation; }
+.hx-l i { flex: none; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 2px #8e8e93; }
+.hx-l.next { background: rgba(var(--cr), .2); font-weight: 700; }
+.hx-l.next i { box-shadow: inset 0 0 0 2.5px var(--c); }
+.hx-l[aria-checked="true"] { opacity: .32; }
+.hx-l[aria-checked="true"] i { box-shadow: none; background: #8e8e93 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 22px no-repeat; }

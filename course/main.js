@@ -429,6 +429,7 @@
   }
   var TOOLS = [
     { g: "With a patient", l: [
+      { id: "hx", t: "Case history tick list", d: "What to ask next, a few words a line. Tick as you go" },
       { u: "/sihan-met-flashcards/dx/", t: "ICD-11 Diagnosis", d: "Add symptoms as you hear them and it shows which ICD-11 requirements are met, not met or still to ask, what else it could be, and a summary to copy. Also why one medicine is picked over another. Adults and children. Works offline once opened" },
       { id: "maps", t: "ICD-11 Maps and audio", d: "A picture for every group and every disorder. Tap a group and its types branch out, tap a type for its short list, then WHO's exact words. 94 disorders have a map with audio. For a viva, send viva on WhatsApp" },
       { u: "/sihan-met-flashcards/cases/", t: "ICD-11 Cases", d: "Learn ICD-11 with hardly any reading: a short story, pick the answer, see what decides it. 110 cases on psychosis, mood, anxiety, OCD and trauma. The ones you get wrong come back. Works offline once opened" },
@@ -752,6 +753,53 @@
       '<h1 class="big">' + esc(v.title) + '.</h1>' + (v.lead ? '<p class="lead2">' + esc(v.lead) + "</p>" : "") +
       '</div></header><div class="in-w body lb gn">' + v.html + "</div></div>";
   }
+  /* case history tick list (Sihan, 31 Dec: "realize instantly what the next thing to do is"). Few words, nothing else on
+     the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place. */
+  var HX = [
+    ["Basics", ["Name, age, sex", "Education, job", "Married? Children?", "Language, place", "Who came along, how long they've known the patient"]],
+    ["Complaints", ["What brings you here?", "Since when? (each one)", "Which troubles you most?"]],
+    ["This illness", ["Last completely well", "Sudden or slow start", "Anything happen before it?", "Better, worse or same", "Sleep, appetite, weight", "Work, self-care",
+      "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Treatment so far, taking it?"]],
+    ["Past", ["Same problem before?", "Admissions, medicines, ECT", "Past suicide attempts", "BP, sugar, thyroid, surgery", "Alcohol, tobacco, other drugs, last use"]],
+    ["Family", ["Parents, siblings", "Mental illness, suicide, alcohol", "Who's at home, any conflict"]],
+    ["Personal", ["Birth, milestones", "School, work", "Periods, if relevant", "Relationships, marriage", "Nature before the illness"]],
+    ["MSE", ["Appearance, behaviour", "Speech", "Mood, affect", "Thought", "Perception", "Orientation, attention, memory", "Judgment, insight"]],
+    ["Before they go", ["Anything I missed?", "See patient and family separately", "Any suicide or violence risk: tell your senior before they leave"]]
+  ];
+  var HXKEY = "mclinpsy-hx", hxOn = [];   /* the ticked lines, in the order they were ticked */
+  try { hxOn = JSON.parse(localStorage.getItem(HXKEY)) || []; } catch (e) { /* private mode */ }
+  function hxView() {
+    return '<div class="hx" style="' + col(TABC.tools) + '"><div class="hx-top"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
+      '<button type="button" id="hx-new">New patient</button></div></div><div class="in-w body"><h1 class="hx-t">Case history</h1>' +
+      HX.map(function (g) {
+        return "<section><h2>" + esc(g[0]) + "</h2>" + g[1].map(function (t) {
+          return '<button type="button" class="hx-l" role="checkbox" aria-checked="' + (hxOn.indexOf(t) >= 0) + '" data-hx="' + esc(t) + '"><i></i><span>' + esc(t) + "</span></button>";
+        }).join("") + "</section>";
+      }).join("") + "</div></div>";
+  }
+  /* the next line = the first unticked one after the last tick; at the end, the first one that was skipped */
+  function hxNext(jump) {
+    var l = [].slice.call(main.querySelectorAll(".hx-l")), at = -1, n;
+    l.forEach(function (b, i) {
+      b.setAttribute("aria-checked", hxOn.indexOf(b.dataset.hx) >= 0);
+      b.classList.remove("next");
+      if (b.dataset.hx === hxOn[hxOn.length - 1]) at = i;
+    });
+    function open(b) { return b.getAttribute("aria-checked") === "false"; }
+    n = l.slice(at + 1).filter(open)[0] || l.filter(open)[0];
+    if (!n) return;
+    n.classList.add("next");
+    var y = n.getBoundingClientRect().top;
+    if (jump || y < 110 || y > innerHeight * .6) window.scrollTo({ top: scrollY + y - innerHeight * .35, behavior: jump || still ? "instant" : "smooth" });
+  }
+  main.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-hx]"), i;
+    if (b) { i = hxOn.indexOf(b.dataset.hx); if (i >= 0) hxOn.splice(i, 1); else hxOn.push(b.dataset.hx); }
+    else if (e.target.id === "hx-new" && (!hxOn.length || confirm("Clear all the ticks?"))) { hxOn = []; window.scrollTo({ top: 0, behavior: "instant" }); }
+    else return;
+    try { localStorage.setItem(HXKEY, JSON.stringify(hxOn)); } catch (x) { /* private mode */ }
+    hxNext();
+  });
   function calc() {
     var h = '<div style="' + col(TABC.tools) + '"><header class="ph"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
       '<h1 class="big">Calculators.</h1><p class="lead2"><b>Age first,</b> then ratio IQ, SQ or DQ.</p></div></header><div class="in-w body">';
@@ -1319,7 +1367,7 @@
     if (a[0] === "p" && PAGE[a[1]]) { h = paper(a[1], r.opts); fromPaper = a[1]; }
     else if (a[0] === "notes") { tab = "notes"; h = notesTab(r.opts); }
     else if (a[0] === "books") { tab = "books"; h = booksTab(r.opts); }
-    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "sync" && DriveSync.on ? syncView() : a[1] === "maps" ? mapsView(a[2]) : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
+    else if (a[0] === "tools") { tab = "tools"; h = a[1] === "calc" ? calc() : a[1] === "hx" ? hxView() : a[1] === "files" ? filesView() : a[1] === "offline" ? offlineView() : a[1] === "sync" && DriveSync.on ? syncView() : a[1] === "maps" ? mapsView(a[2]) : a[1] === "log" ? logbook(a.slice(2)) : a[1] === "cal" ? calendar(a.slice(2)) : a[1] === "geno" ? geno(a.slice(2)) : a[1] === "tests" ? (a[2] ? testCard(a[2]) : testsList()) :
       a[1] === "kn" ? (a[2] ? knSec(a[2], r.opts) : knList()) :
       a[1] === "tk" ? tkList() :
       a[1] === "th" ? thList() :
@@ -1347,6 +1395,7 @@
       if (r.opts.g) openFold(tab.charAt(0) + "-" + r.opts.g, true); else if (was) openFold(was, true);
     }
     else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
+    if (main.querySelector(".hx")) hxNext(hxOn.length > 0);
     if (isHome && /^#\/(t\/|exams)/.test(lastHash)) window.scrollTo({ top: homeY, behavior: "instant" });   // back from a topic: the tile he tapped
   }
   main.addEventListener("click", function (e) {
