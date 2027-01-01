@@ -254,6 +254,27 @@
       });
     } });
 
+  N.add("mclinpsy-adult-adhd", { layout: "top", bg: ["#123a5a", "#061424"], ink: "#eef7ff", acc: "#ffb45e",
+    kicker: "M.Clin.Psy  ·  6A05", title: "Adult ADHD", sub: "What to ask, how to write it, what to rule out",
+    foot: "ICD-11, in coloured boxes", art: function (ctx, R, b, o) {
+      // a to-do list: one line done, the rest left part way, and attention wandering off the page
+      var w = b.w * 0.56, h = Math.min(b.h * 0.92, w * 1.3), x = b.x + b.w * 0.06, y = b.y + (b.h - h) / 2, p = w * 0.11, s = w * 0.12;
+      ctx.fillStyle = "#f6f1e4"; rr(ctx, x, y, w, h, 22); ctx.fill();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ["#3fae6a", "#4a90e2", "#e39a2d", "#9a66d6", "#dd5a50"].forEach(function (c, i) {
+        var ry = y + h * (0.14 + i * 0.18), full = w - p * 2 - s - p * 0.6, lx = x + p + s + p * 0.6;
+        ctx.strokeStyle = c; ctx.lineWidth = 7; rr(ctx, x + p, ry - s / 2, s, s, 8); ctx.stroke();
+        if (!i) { ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x + p + s * 0.22, ry); ctx.lineTo(x + p + s * 0.45, ry + s * 0.25); ctx.lineTo(x + p + s * 0.95, ry - s * 0.45); ctx.stroke(); }
+        ctx.strokeStyle = hex(c, 0.22); ctx.lineWidth = 18; line(ctx, lx, ry, lx + full, ry);
+        ctx.strokeStyle = c; line(ctx, lx, ry, lx + full * [1, 0.55, 0.3, 0.42, 0.12][i], ry);
+      });
+      var sx = x + w * 0.74, sy = y + h * 0.32, ex = b.x + b.w * 0.9, ey = b.y + b.h * 0.2;
+      ctx.strokeStyle = o.acc; ctx.lineWidth = 8; ctx.setLineDash([3, 20]); ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(sx + w * 0.5, sy + h * 0.05, b.x + b.w * 0.98, y + h * 0.95, b.x + b.w * 0.82, y + h * 0.78);
+      ctx.bezierCurveTo(b.x + b.w * 0.68, y + h * 0.58, b.x + b.w * 0.99, y + h * 0.5, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+      L.glowDot(ctx, ex, ey, w * 0.2, o.acc, 0.6); ctx.fillStyle = o.acc; circle(ctx, ex, ey, w * 0.05); ctx.fill();
+    } });
+
   N.add("mclinpsy-perception", { layout: "top", bg: ["#2a1b4a", "#0c0718"], ink: "#f5f0ff", acc: "#ffb45e",
     kicker: "M.Clin.Psy  ·  Fish, chapter 3", title: "Distortions, Illusions & Hallucinations", sub: "Tell them apart, with clinical examples",
     foot: "Every type, in coloured boxes", art: function (ctx, R, b, o) {
