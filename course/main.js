@@ -779,12 +779,14 @@
     d.querySelectorAll("[data-hxs]").forEach(function (b) { b.disabled = !HXS[hxLook.s + +b.dataset.hxs]; });
   }
   function hxHow(t) {
-    var x = HXD[t];
-    return x.ask.map(function (q) {
+    var x = HXD[t], go = x.links ? '<div class="hx-go">' + x.links.map(function (l) { return '<a href="' + notesLink("mclinpsy-workup", l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + " &#8250;</a>"; }).join("") + "</div>" : "";
+    return (x.say.length ? "" : go) + x.ask.map(function (q) {
       return '<div class="hx-q"><h3>Ask' + (q.who ? " <span>" + esc(q.who) + "</span>" : "") + '</h3><p class="k" lang="kn">' + esc(q.kn) + "</p><p>" + esc(q.ro) + "</p>" +
         (q.dwro ? '<p class="d"><b>Dharwad:</b> ' + esc(q.dwro) + "</p>" : "") + "</div>";
     }).join("") + (x.see ? '<p class="see">' + esc(x.see) + "</p>" : "") +
-      '<div class="hx-q"><h3>Report</h3>' + x.say.map(function (s) { return "<p>\u201c" + esc(s) + "\u201d</p>"; }).join('<p class="or">or</p>') + "</div>";
+      (x.say.length ? '<div class="hx-q"><h3>Report</h3>' + x.say.map(function (s) { return "<p>\u201c" + esc(s) + "\u201d</p>"; }).join('<p class="or">or</p>') + "</div>" : "") +
+      /* the MSE ones: the words to write, and the way into the full guide */
+      (x.words ? '<div class="hx-q"><h3>' + esc(x.head) + "</h3><dl>" + x.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" + (x.say.length ? go : "") : "");
   }
   function hxOpen(b) {   /* b = the icon to open; none = close */
     main.querySelectorAll(".hx-how").forEach(function (d) { d.remove(); });
@@ -801,7 +803,7 @@
       '<div class="in-w hx-look" hidden><div>' + HXF.map(function (f, i) { return '<button type="button" data-hxf="' + i + '" style="font-family:' + esc(f[1]) + '">' + f[0] + "</button>"; }).join("") + "</div>" +
       '<div><button type="button" data-hxs="-1" aria-label="Smaller text">A&#8722;</button><button type="button" data-hxs="1" aria-label="Bigger text">A+</button></div></div></div><div class="in-w body"><h1 class="hx-t">Case history</h1>' +
       HX.map(function (g) {
-        return "<section><h2>" + esc(g[0]) + "</h2>" + g[1].map(function (t) {
+        return "<section>" + (HXD[g[0]] ? '<div class="hx-r hx-h"><h2>' + esc(g[0]) + '</h2><button type="button" class="hx-i" data-hxi="' + esc(g[0]) + '" aria-expanded="false">How to report</button></div>' : "<h2>" + esc(g[0]) + "</h2>") + g[1].map(function (t) {
           return '<div class="hx-r"><button type="button" class="hx-l" role="checkbox" aria-checked="' + (hxOn.indexOf(t) >= 0) + '" data-hx="' + esc(t) + '"><i></i><span>' + esc(t) + '</span></button><button type="button" class="hx-i" data-hxi="' + esc(t) + '" aria-expanded="false" aria-label="How to ask and report: ' + esc(t) + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 9.5h8M8 12.7h5"/></svg></button></div>';
         }).join("") + "</section>";

@@ -110,12 +110,64 @@ for t, x in X.items():
     if len(x[0]) > 1 and not all(q["who"] for q in x[0]):
         raise SystemExit("no tag: " + t)
 
+# MSE lines: the words to write, in plain English, and where the Notes workup explains them (31 Dec 2026)
+WORDS = {
+    "Appearance, behaviour": ("mse-gab", [
+        ("Guarded", "careful, holds back answers"), ("Poor rapport", "hard to connect with them, they don't open up"), ("Psychomotor agitation", "restless, can't sit still"),
+        ("Psychomotor retardation", "moves and answers slowly"), ("Hallucinatory behaviour", "smiles or mutters to themselves, looks around as if hearing someone"), ("Catatonic signs", "stays in odd postures, doesn't move or respond, or copies you")]),
+    "Speech": ("mse-speech", [
+        ("Not spontaneous", "talks only when asked"), ("Reaction time increased", "long gap before answering"), ("Pressure of speech", "fast, nonstop, hard to interrupt"), ("Poverty of speech", "very few words"),
+        ("Irrelevant", "the answer doesn't fit the question"), ("Incoherent", "you can't make sense of it")]),
+    "Mood, affect": ("mse-mood", [
+        ("Euthymic", "normal"), ("Elated", "much too happy"), ("Restricted", "shows less feeling than usual"), ("Blunted", "shows very little feeling"), ("Flat", "shows almost none"),
+        ("Labile", "changes quickly, like crying then laughing"), ("Incongruent", "doesn't match what they say, like smiling about a death")]),
+    "Thought": ("mse-thought", [
+        ("Delusion", "a false belief they are fully sure of, that their own family or community doesn't share. Write what it is and how sure they are"), ("Persecutory", "someone wants to harm them"),
+        ("Reference", "people or the TV are talking about them"), ("Grandiose", "they have special power, money or importance"), ("Obsession", "their own unwanted thought that keeps coming back, and they try to stop it"),
+        ("Insertion, withdrawal, broadcasting", "thoughts are put in, taken out, or known to everyone"), ("Flight of ideas", "jumps fast from one topic to the next, with a small link"),
+        ("Loosening of associations", "the ideas don't connect"), ("Thought block", "stops suddenly, mind goes blank")]),
+    "Perception": ("mse-perc", [
+        ("Auditory hallucination", "hears what no one else hears. Write what the voices say, how many, and how often"), ("Second person", "the voices talk to them"), ("Third person", "the voices talk about them"),
+        ("Command", "the voices give orders. Ask if they obey, and tell your senior"), ("Visual hallucination", "sees what isn't there"), ("Illusion", "sees or hears a real thing wrongly, like a rope as a snake"),
+        ("Only while falling asleep or waking up", "usually normal, so write when it happens")]),
+    "Orientation, attention, memory": ("mse-cog", [
+        ("Disoriented to time", "gets the day, month or year wrong. Place and person are written the same way"), ("Attention not sustained", "loses track partway"), ("Immediate memory", "repeats it straight away"),
+        ("Recent memory", "what they ate today, how they came here"), ("Remote memory", "marriage year, children's ages"), ("Clouded or drowsy", "not fully awake or aware. Tell your senior now"),
+        ("Education", "always write it next to the results")]),
+    "Judgment, insight": ("mse-insight", [
+        ("Test judgment", "their answer to a made-up situation"), ("Social judgment", "how they behave with people here"), ("Personal judgment", "their plans for themselves"), ("Insight grade 1", "says nothing is wrong"),
+        ("Grade 2", "half accepts it, and denies it at the same time"), ("Grade 3", "knows they are ill, but blames others, outside things or a body problem"), ("Grade 4", "knows they are ill from something unknown in them"),
+        ("Grade 5", "knows it is a mental illness, but it changes nothing they do"), ("Grade 6", "truly understands it, and it changes how they live")]),
+}
+# the icon on the MSE heading: a whole normal MSE to write from, and the links
+MSE = dict(ask=[], see="Write only what you checked. Change any line that doesn't fit.", say=[], head="A normal MSE", words=[
+    ("Appearance, behaviour", "Well groomed, cooperative, eye contact maintained, rapport established. Psychomotor activity normal."),
+    ("Speech", "Spontaneous, normal rate and volume, relevant and coherent."),
+    ("Mood", "Their own words, like \u201cI am fine\u201d."),
+    ("Affect", "Euthymic, full range, reactive, congruent."),
+    ("Thought", "Stream and form normal. No delusions or obsessions. No suicidal or homicidal ideas."),
+    ("Perception", "No hallucinations or illusions."),
+    ("Cognition", "Conscious, oriented to time, place and person. Attention, concentration and memory intact."),
+    ("Judgment", "Test, social and personal judgment intact."),
+    ("Insight", "Grade 1 to 6."),
+], links=[("MSE guide in Notes", "wk-mse"), ("A full MSE, written up", "mse-full")])
+
 main = (D / "main.js").read_text()
 src = re.search(r"var HX = (\[.*?\n  \]);", main, re.S).group(1)
 lines = [t for g in json.loads(src) for t in g[1]]
 if sorted(lines) != sorted(X):
     raise SystemExit("main.js and hx.py differ: %s" % (set(lines) ^ set(X)))
 out = {t: dict(ask=[{k: v for k, v in q.items() if v} for q in a], see=s, say=r) for t, (a, s, r) in X.items()}
+if list(WORDS) != next(g[1] for g in json.loads(src) if g[0] == "MSE"):
+    raise SystemExit("WORDS and the MSE lines differ")
+for t, (at, w) in WORDS.items():
+    out[t].update(head="Words to write", words=w, links=[("More in Notes", at)])
+out["MSE"] = MSE
+notes = (D.parent / "notes-app/content/mclinpsy-workup.html").read_text()
+for x in out.values():
+    for _, at in x.get("links", []):
+        if 'id="%s"' % at not in notes:
+            raise SystemExit("no such place in the workup: " + at)
 (D / "hx.js").write_text("/* generated by course/hx.py */\nself.HXD = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 for t, x in out.items():
     print("\n" + t, *["  %s: %s || %s || %s" % (q.get("who", ""), q["kn"], q["ro"], q.get("dwro", "")) for q in x["ask"]], sep="\n")
