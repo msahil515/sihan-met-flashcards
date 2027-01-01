@@ -2,7 +2,7 @@
    The four share one origin, so they share one localStorage and one IndexedDB: this one file syncs all of them, and
    signing in once in the M.Clin.Psy app (Tools, Sync) is enough for a device.
 
-   Each device writes only its own file, dev-<id>.json, in the app's hidden folder in Sihan's Drive, and reads the others.
+   Each device writes only its own file, dev-<id>.json, in a folder called Study sync in Sihan's Drive, and reads the others.
    Nothing is ever written by two devices, so nothing can be overwritten there.
 
    Everything synced is an item, id -> [time changed, value]; value null = deleted; the newer time wins. The apps don't
@@ -13,15 +13,15 @@
    passphrase on a device = its patient data stays where it is. A case changed on both devices before they synced is
    kept twice, so nothing written about a patient is lost.
 
-   Quick Notes is an Android app and does its own syncing (quicknotes-app Sync.java), in the same hidden folder, as qn- files.
+   Quick Notes is an Android app and does its own syncing (quicknotes-app Sync.java), in the same folder, as qn- files.
 
    Sign-in is Google's code sign-in for devices, because it is the one that keeps a web page signed in. It can only open
-   the app's own hidden folder. CLIENT is a "TVs and Limited Input devices" client; with no id, all of this stays off. */
+   files it made itself (drive.file; Google refuses the hidden app folder, drive.appdata, for this kind of sign-in). CLIENT is a "TVs and Limited Input devices" client; with no id, all of this stays off. */
 window.DriveSync = (function () {
   "use strict";
   var CLIENT = { id: "", secret: "" };
   if (window.DRIVE_CLIENT) CLIENT = window.DRIVE_CLIENT;   /* the tests put theirs here */
-  var AUTH = "https://oauth2.googleapis.com/", DRIVE = "https://www.googleapis.com/", SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+  var AUTH = "https://oauth2.googleapis.com/", DRIVE = "https://www.googleapis.com/", SCOPE = "https://www.googleapis.com/auth/drive.file";
   var AKEY = "ds-auth", PKEY = "ds-pass", DKEY = "ds-device";
   var MAPS = ["nfe:prog", "nfe:place", "nfe:secs", "nfe:opens", "nfe:spread", "pn-prog", "pn-at", "mclinpsy-viva"];   /* one item per book or question */
   var WHOLE = ["nfe:last", "nfe:recent", "pn-last", "pn-recent", "mclinpsy-rules-calc"];
@@ -199,13 +199,18 @@ window.DriveSync = (function () {
   async function files() {
     var out = [], page = "";
     do {
-      var j = await (await drive("drive/v3/files?spaces=appDataFolder&pageSize=100&q=" + encodeURIComponent("name contains 'dev-'") + "&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
+      var j = await (await drive("drive/v3/files?spaces=drive&pageSize=100&q=" + encodeURIComponent("name contains 'dev-' and trashed = false") + "&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
       out = out.concat(j.files); page = j.nextPageToken || "";
     } while (page);
     return out.filter(function (f) { return /^dev-/.test(f.name); });
   }
+  async function folder() {
+    var type = "application/vnd.google-apps.folder";
+    var j = await (await drive("drive/v3/files?spaces=drive&q=" + encodeURIComponent("name = 'Study sync' and mimeType = '" + type + "' and trashed = false") + "&fields=files(id)")).json();
+    return j.files.length ? j.files[0].id : (await (await drive("drive/v3/files", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Study sync", mimeType: type }) })).json()).id;
+  }
   async function upload(id, name, text) {
-    if (!id) id = (await (await drive("drive/v3/files", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, parents: ["appDataFolder"] }) })).json()).id;
+    if (!id) id = (await (await drive("drive/v3/files", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name, parents: [await folder()] }) })).json()).id;
     await drive("upload/drive/v3/files/" + id + "?uploadType=media", { method: "PATCH", headers: { "content-type": "application/json" }, body: text });
   }
 

@@ -1169,7 +1169,7 @@
     }
     box.innerHTML = h + '<p class="offl-msg" role="status">' + esc(dsMsg || D.err) + "</p>" +
       '<p class="small">This covers Notes, Textbooks, ICD-11 Diagnosis and this app. They sync when you open or leave them and every 3 minutes while open, whenever there\'s internet. ' +
-      "A page that\'s already open shows the new things the next time you open it. It can only see its own hidden folder in your Drive, not your files. Write the passphrase down: nobody can reset it.</p>";
+      "A page that\'s already open shows the new things the next time you open it. It keeps its files in a folder called Study sync in your Drive and can\'t see anything else there. Don\'t change or delete that folder. Write the passphrase down: nobody can reset it.</p>";
   }
   DriveSync.onchange = syncPaint;
   main.addEventListener("click", function (e) {

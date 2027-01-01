@@ -38,7 +38,7 @@ import java.util.concurrent.Executors;
    in the saved note at that point (another time there now means it was edited since), x = deleted. */
 class Sync {
     private static final String AUTH = "https://oauth2.googleapis.com/", DRIVE = "https://www.googleapis.com/";
-    private static final String SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+    private static final String SCOPE = "https://www.googleapis.com/auth/drive.file";
     private static final ExecutorService NET = Executors.newSingleThreadExecutor();
 
     static volatile String open; // the note on the screen: never replaced under his pen
@@ -140,7 +140,7 @@ class Sync {
         List<Remote> all = new ArrayList<>();
         String page = "";
         do {
-            JSONObject j = new JSONObject(new String(http("GET", DRIVE + "drive/v3/files?spaces=appDataFolder&pageSize=1000&q=" + URLEncoder.encode("name contains 'qn-'", "UTF-8")
+            JSONObject j = new JSONObject(new String(http("GET", DRIVE + "drive/v3/files?spaces=drive&pageSize=1000&q=" + URLEncoder.encode("name contains 'qn-' and trashed = false", "UTF-8")
                     + "&fields=nextPageToken,files(id,name,appProperties)" + (page.isEmpty() ? "" : "&pageToken=" + URLEncoder.encode(page, "UTF-8")), token, null, null), StandardCharsets.UTF_8));
             JSONArray a = j.getJSONArray("files");
             for (int i = 0; i < a.length(); i++) {
@@ -154,6 +154,16 @@ class Sync {
             page = j.optString("nextPageToken");
         } while (!page.isEmpty());
         return all;
+    }
+
+    /* the Study sync folder in his Drive, made the first time */
+    private static String folder(String token) throws IOException, JSONException {
+        String type = "application/vnd.google-apps.folder";
+        JSONArray a = new JSONObject(new String(http("GET", DRIVE + "drive/v3/files?spaces=drive&q=" + URLEncoder.encode("name = 'Study sync' and mimeType = '" + type + "' and trashed = false", "UTF-8")
+                + "&fields=files(id)", token, null, null), StandardCharsets.UTF_8)).getJSONArray("files");
+        if (a.length() > 0) return a.getJSONObject(0).getString("id");
+        byte[] meta = new JSONObject().put("name", "Study sync").put("mimeType", type).toString().getBytes(StandardCharsets.UTF_8);
+        return new JSONObject(new String(http("POST", DRIVE + "drive/v3/files", token, "application/json", meta), StandardCharsets.UTF_8)).getString("id");
     }
 
     /* reads and writes of notes happen in Store's own line, so they never cross one of the editor's saves */
@@ -239,6 +249,7 @@ class Sync {
         disk(() -> { look(c, st); return null; }); // copies made above
         List<String> ids = new ArrayList<>();
         for (java.util.Iterator<String> i = st.keys(); i.hasNext(); ) ids.add(i.next());
+        String folder = null;
         for (String id : ids) {
             JSONObject e = st.getJSONObject(id);
             long v = e.getLong("v");
@@ -249,7 +260,10 @@ class Sync {
                 String[] s = x ? null : disk(() -> Store.exists(c, id) ? Store.raw(c, id) : null);
                 if (s == null && !x) continue; // deleted this moment: the next sync says so
                 JSONObject meta = new JSONObject().put("appProperties", new JSONObject().put("n", id).put("d", dev).put("v", "" + v).put("b", "" + e.getLong("b")).put("x", x ? "1" : "0"));
-                if (f == null) meta.put("name", "qn-" + dev + "-" + id).put("parents", new JSONArray().put("appDataFolder"));
+                if (f == null) {
+                    if (folder == null) folder = folder(token);
+                    meta.put("name", "qn-" + dev + "-" + id).put("parents", new JSONArray().put(folder));
+                }
                 String cut = "qn" + UUID.randomUUID();
                 byte[] body = ("--" + cut + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + cut + "\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"
                         + (x ? "" : s[0] + "\n" + s[1]) + "\r\n--" + cut + "--\r\n").getBytes(StandardCharsets.UTF_8);
