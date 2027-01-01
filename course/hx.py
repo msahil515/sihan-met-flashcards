@@ -37,8 +37,8 @@ def N(kn, ro, who=""):
 
 A = [0]
 FAM = "To the family"
-# The headings and their order are Sihan's own case history format (9 handwritten pages, 31 Dec 2026).
-# Since 1 Jan 2027 the lines down to HOPI follow page 1 of the DIMHANS Out-Patient Brief Work-Up form. Added to the 9 pages:
+# The headings and their order follow the DIMHANS Out-Patient Brief Work-Up form and its Physical Examination Chart (1 Jan 2027).
+# The lines under them come from Sihan's own case history format (9 handwritten pages, 31 Dec 2026). Added to those:
 # age and sex, sleep to self-care, suicide and harm, substances by name, family illness, affect, cognition, judgment, insight.
 X = {  # line: (questions, what to watch, ways to report it)
     "Name, age, sex": ([P("id", "What is your full name?", who="Name"), P("id", "How old are you?", A, "Age")], "", ["35-year-old man."]),
@@ -85,7 +85,7 @@ X = {  # line: (questions, what to watch, ways to report it)
     "Past suicide attempts": ([P("risk", "Have you ever tried to end")], "", ["One attempt in 2023, swallowed tablets, was admitted.", "No past attempts."]),
     "Medical: BP, sugar, thyroid, surgery": ([P("past", "Do you have, or have you had, sugar", who="Illnesses"), P("past", "Have you had any operation", who="Surgery")], "", ["Has high BP, on tablets. No sugar or thyroid problem, no surgery."]),
     "Drug allergies": ([P("past", "Has any tablet or injection")], "", ["No known drug allergy."]),
-    "Genogram: parents, siblings": ([N("ನಿಮ್ಮ ಅಪ್ಪ ಅಮ್ಮ ಇದ್ದಾರಾ?", "nimma appa amma iddaaraa?", "Parents alive"), N("ನಿಮಗೆ ಅಣ್ಣ ತಮ್ಮ, ಅಕ್ಕ ತಂಗಿ ಎಷ್ಟು ಜನ?", "nimage anna tamma, akka tangi eshtu jana?", "Siblings")], "", ["Second of 4 children. Both parents are alive."]),
+    "Genogram: grandparents, parents, siblings": ([N("ನಿಮ್ಮ ಅಜ್ಜ ಅಜ್ಜಿ ಇದ್ದಾರಾ?", "nimma ajja ajji iddaaraa?", "Grandparents alive"), N("ನಿಮ್ಮ ಅಪ್ಪ ಅಮ್ಮ ಇದ್ದಾರಾ?", "nimma appa amma iddaaraa?", "Parents alive"), N("ನಿಮಗೆ ಅಣ್ಣ ತಮ್ಮ, ಅಕ್ಕ ತಂಗಿ ಎಷ್ಟು ಜನ?", "nimage anna tamma, akka tangi eshtu jana?", "Siblings")], "The form wants three generations: grandparents, parents, then the patient with brothers and sisters. Add the patient's children if there are any.", ["Second of 4 children. Both parents are alive."]),
     "Parents related by blood?": ([P("fam", "Were your parents related", who="Related"), P("fam", "How exactly were they related", who="If yes")], "", ["Parents are not blood relatives.", "Parents are first cousins."]),
     "Mental illness, suicide, alcohol": ([P("fam", "Has anyone in the family had a mental", A, "Mental illness"), P("fam", "Has anyone in the family taken", who="Suicide"), P("fam", "Does anyone in the family have a drinking", who="Alcohol")], "", ["Father drank daily. No mental illness or suicide in the family."]),
     "Who's at home, any conflict": ([P("id", "Who all live with you", who="At home"), P("fam", "Are there quarrels", who="Quarrels")], "", ["Lives with his wife, 2 children and mother. Quarrels often about money."]),
@@ -100,7 +100,7 @@ X = {  # line: (questions, what to watch, ways to report it)
     "Childhood health: infections, fits, chorea": ([N("ಚಿಕ್ಕವರಿದ್ದಾಗ ಏನಾದ್ರೂ ದೊಡ್ಡ ಕಾಯಿಲೆ, ಫಿಟ್ಸ್ ಬಂದಿತ್ತಾ?", "chikkavariddaaga enaadroo dodda kaayile, fits bandittaa?")], "Chorea means jerky movements they can't control.", ["No major illness or fits in childhood."]),
     "School": ([P("pers", "Up to which class", who="Studies"), P("pers", "Why did you stop studying?", who="Why they stopped")], "Age they started and finished, marks, any class repeated.", ["School from 6 to 16, average marks. Left after 10th because of money."]),
     "Work history": ([P("pers", "What work do you do now? What jobs", who="Jobs"), P("pers", "Why did you leave your last job?", who="Why they left")], "Age they started, jobs in order, if they liked them, and how often they changed.", ["Working since 17, same job for 10 years, happy with it."]),
-    "Periods, if relevant": ([P("pers", "Are your periods", who="Regular"), P("pers", "When was your last period?", who="Last period"), P("pers", "Have your periods stopped", who="Menopause"),
+    "Menstrual history, for women": ([P("pers", "Are your periods", who="Regular"), P("pers", "When was your last period?", who="Last period"), P("pers", "Have your periods stopped", who="Menopause"),
         N("ಎಷ್ಟು ದಿನ ಹೋಗುತ್ತೆ? ತುಂಬಾ ಹೊಟ್ಟೆ ನೋವು ಬರುತ್ತಾ?", "eshtu dina hogutte? tumbaa hotte novu baruttaa?", "Days, pain")], "Also write the age they started.", ["Started at 13. Regular, 4 days, no pain. Last one on 12 December."]),
     "Sexual history, in private": ([P("pers", "Now I will ask a few private", who="Say this first"), P("pers", "In the husband-wife", who="Then ask")], "Only if relevant, and never in front of the family.", ["Sexually active, no problems reported.", "Not asked today, no privacy."]),
     "Marriage": ([P("pers", "Are you married? At what age", who="Age at marriage"), P("pers", "Was the marriage arranged", who="Arranged or love"), P("fam", "Were your parents related", [1], "Blood relatives"), P("pers", "How is your relationship", who="How they get on"), P("pers", "Does anyone at home hit", who="Only when alone")],
@@ -114,7 +114,15 @@ X = {  # line: (questions, what to watch, ways to report it)
     "Usual mood": ([P("pmp", "Were they usually cheerful", who=FAM)], "", ["Usually cheerful, mood was steady."]),
     "Character": ([P("pmp", "Did they get angry quickly", who="Anger"), P("pmp", "Did they worry a lot", who="Worry"), P("pmp", "Were they very strict", who="Strict"), P("pmp", "How religious", who="Religion")], "", ["Calm, responsible, not a worrier. Prayed daily."]),
     "Well adjusted?": ([P("pmp", "When problems came", who=FAM)], "", ["Well adjusted. Talked to his wife when he had problems.", "Found it hard to cope, drank when stressed."]),
-    "Vitals, weight, injuries, tremor, reports": ([], "Copy this from the doctor's notes. Write whose notes and the date.", ["As per the doctor's notes dated 1 January: vitals normal, no injuries, no tremor."]),
+    "Conscious, cooperative, oriented": ([], "Copy this whole chart from the doctor's notes. Write whose notes and the date. Don't fill in anything nobody checked.", ["Conscious, cooperative, oriented. General appearance: kempt."]),
+    "Built, nourishment, height, weight, BMI": ([], "BMI is weight in kg divided by height in metres, and then by height again.", ["Moderately built and nourished. Height 165 cm, weight 60 kg, BMI 22."]),
+    "P I C K L E": ([], "Circle a letter only if the doctor found it, and write the details below the row.", ["No pallor, icterus, cyanosis, koilonychia, lymphadenopathy or edema."]),
+    "Pupils, fundus": ([], "The form prints FUNDS. It most likely means fundus, the back of the eye, so ask your senior. Leave it blank if nobody looked.", ["Pupils are equal and react to light. Fundus not examined."]),
+    "Vitals: PR, RR, BP, temperature, SpO2": ([], "Write the unit next to each number. The form has no space for SpO2, so write it near RR.", ["PR 76 b/m, RR 16 cpm, BP 120/80 mmHg, temperature 98.4 \u00b0F, SpO2 99%."]),
+    "CVS, RS, PA, genito-urinary": ([], "Write only the systems the doctor examined.", ["CVS: S1S2 heard. RS: air entry equal on both sides. PA: soft, not tender."]),
+    "Neurological examination, tremor": ([], "Look for tremor, stiffness and restlessness too. They can be side effects of the tablets.", ["No focal neurological deficit. No tremor."]),
+    "Identification marks": ([], "Two marks that don't change, like a birthmark. Write the size, which side, and where.", ["1. A 2 cm birthmark on the left elbow. 2. A dimple on the chin."]),
+    "Injuries, reports, other details": ([], "For each injury: where, how big, new or old, and how it happened. Cuts or burns that may be self-harm: tell your senior.", ["No injuries. Blood reports dated 1 January are normal."]),
     "General appearance, behaviour": ([], "Nothing to ask, just look. Are they awake, do they follow you, are they cooperative? Check clothes, posture, eye contact and tics.", ["Conscious, follows questions, cooperative, kempt, good eye contact. No tics.", "Conscious, unkempt, hostile, poor eye contact."]),
     "Psychomotor activity": ([], "Nothing to ask. See how much and how fast they move.", ["Psychomotor activity is normal.", "Psychomotor activity is decreased. Sits still and answers slowly."]),
     "Speech": ([P("bio", "Tell me a little about what you do", who="Gets them talking")], "Listen for relevance, coherence, tone and tempo, and if they talk without being asked.", ["Spontaneous, relevant and coherent. Tone and tempo are normal.", "Speaks only when asked, softly and slowly, but relevant and coherent."]),
@@ -147,7 +155,7 @@ LISTS = {
     "Course: constant or in episodes": ("Which word to write", [("Continuous", "never went away"), ("Episodic remittent", "comes in episodes, well in between"), ("Episodic with stable deficits", "something is left between episodes, and it stays the same"),
         ("Episodic with progressive deficits", "more is left after each episode"), ("Incomplete remission", "better, but some symptoms are left"), ("Complete remission", "all symptoms are gone"), ("Progressive and deteriorating", "keeps getting worse")]),
 }
-LINKS = {"Genogram: parents, siblings": [("Genogram guide in Notes", "wk-geno")]}
+LINKS = {"Genogram: grandparents, parents, siblings": [("Genogram guide in Notes", "wk-geno")]}
 
 # MSE lines: the words to write, in plain English, and where the Notes workup explains them (31 Dec 2026)
 WORDS = {
@@ -166,13 +174,13 @@ WORDS = {
         ("Reference", "people or the TV are talking about them"), ("Grandiose", "they have special power, money or importance"), ("Obsession", "their own unwanted thought that keeps coming back, and they try to stop it"),
         ("Insertion, withdrawal, broadcasting", "thoughts are put in, taken out, or known to everyone"), ("Flight of ideas", "jumps fast from one topic to the next, with a small link"),
         ("Loosening of associations", "the ideas don't connect"), ("Thought block", "stops suddenly, mind goes blank")]),
-    "Mood, affect": ("mse-mood", [
-        ("Euthymic", "normal"), ("Elated", "much too happy"), ("Restricted", "shows less feeling than usual"), ("Blunted", "shows very little feeling"), ("Flat", "shows almost none"),
-        ("Labile", "changes quickly, like crying then laughing"), ("Incongruent", "doesn't match what they say, like smiling about a death")]),
     "Perception": ("mse-perc", [
         ("Auditory hallucination", "hears what no one else hears. Write what the voices say, how many, and how often"), ("Second person", "the voices talk to them"), ("Third person", "the voices talk about them"),
         ("Command", "the voices give orders. Ask if they obey, and tell your senior"), ("Visual hallucination", "sees what isn't there"), ("Pseudohallucination", "the voice or image is felt inside the head, not outside like a real one"), ("Illusion", "sees or hears a real thing wrongly, like a rope as a snake"),
         ("Only while falling asleep or waking up", "usually normal, so write when it happens")]),
+    "Mood, affect": ("mse-mood", [
+        ("Euthymic", "normal"), ("Elated", "much too happy"), ("Restricted", "shows less feeling than usual"), ("Blunted", "shows very little feeling"), ("Flat", "shows almost none"),
+        ("Labile", "changes quickly, like crying then laughing"), ("Incongruent", "doesn't match what they say, like smiling about a death")]),
     "Orientation, attention, memory": ("mse-cog", [
         ("Disoriented to time", "gets the day, month or year wrong. Place and person are written the same way"), ("Attention not sustained", "loses track partway"), ("Immediate memory", "repeats it straight away"),
         ("Recent memory", "what they ate today, how they came here"), ("Remote memory", "marriage year, children's ages"), ("Clouded or drowsy", "not fully awake or aware. Tell your senior now"),
@@ -187,18 +195,41 @@ WORDS = {
         ("Grade 2", "half accepts it, and denies it at the same time"), ("Grade 3", "knows they are ill, but blames others, outside things or a body problem"), ("Grade 4", "knows they are ill from something unknown in them"),
         ("Grade 5", "knows it is a mental illness, but it changes nothing they do"), ("Grade 6", "truly understands it, and it changes how they live")]),
 }
+# short forms DIMHANS writes on the form (1 Jan 2027). Only the abbreviations: nothing from a filled form may come in here
+ASK = ". Most likely this, ask your senior"
+SHORT = {
+    "Patient: what brings you here?": [("C/O", "complains of")],
+    "Each complaint in detail": [("K/C/O", "known case of"), ("H/O", "history of")],
+    "Negative history": [("N/H/O", "no history of")],
+    "Medical: BP, sugar, thyroid, surgery": [("K/C/O", "known case of"), ("N/K/C/O", "not a known case of"), ("H/O", "history of"), ("N/H/O", "no history of"), ("T2DM", "type 2 diabetes, sugar"), ("HTN", "hypertension, high BP")],
+    "Mental illness, suicide, alcohol": [("H/O", "history of"), ("N/H/O", "no history of"), ("ADS", "alcohol dependence syndrome")],
+    "Birth, milestones": [("NVD", "normal vaginal delivery"), ("LSCS", "caesarean")],
+    "Menstrual history, for women": [("LMP", "last menstrual period. Write the date")],
+    "General appearance, behaviour": [("O/E", "on examination"), ("T/P/P", "time, place, person"), ("ETEC", "eye to eye contact" + ASK), ("N in a circle", "normal")],
+    "Psychomotor activity": [("PMA", "psychomotor activity"), ("N in a circle", "normal")],
+    "Speech": [("T/T/V", "tone, tempo, volume"), ("RT", "reaction time" + ASK), ("Rel, Coh", "relevant, coherent"), ("N in a circle", "normal")],
+    "Perception": [("AH, VH", "auditory, visual hallucinations"), ("2PAH", "second person auditory hallucinations"), ("3PAH", "third person auditory hallucinations")],
+    "Orientation, attention, memory": [("T/P/P", "oriented to time, place, person")],
+    "Built, nourishment, height, weight, BMI": [("WC", "waist circumference"), ("HC", "head circumference, mostly for children" + ASK)],
+    "P I C K L E": [("P, pallor", "pale inside the lower eyelids"), ("I, icterus", "yellow eyes, jaundice"), ("C, cyanosis", "blue lips or fingertips"), ("K, koilonychia", "spoon-shaped nails. Some places use K for clubbing, so ask your senior"),
+        ("L, lymphadenopathy", "swollen lymph nodes"), ("E, edema", "swelling, mostly in the feet")],
+    "Vitals: PR, RR, BP, temperature, SpO2": [("PR", "pulse rate, in beats a minute (b/m)"), ("RR", "breathing rate, in cycles a minute (cpm)"), ("SpO2", "oxygen in the blood"), ("RA", "room air, breathing without oxygen support")],
+    "CVS, RS, PA, genito-urinary": [("CVS S1S2+", "heart: both sounds heard"), ("RS B/L AE+", "lungs: air entry on both sides"), ("P/A", "per abdomen"), ("NAD", "nothing abnormal found")],
+    "Neurological examination, tremor": [("FND", "focal neurological deficit, like weakness on one side")],
+}
 # the icon on the MSE heading: a whole normal MSE to write from, and the links
 MSE = dict(ask=[], see="Write only what you checked. Change any line that doesn't fit.", say=[], head="A normal MSE", words=[
     ("Appearance, behaviour", "Conscious, cooperative, kempt, eye contact maintained, rapport established."),
     ("Psychomotor activity", "Normal."),
     ("Speech", "Spontaneous, normal rate and volume, relevant and coherent."),
     ("Thought", "Stream and form normal. No delusions or obsessions. No suicidal or homicidal ideas."),
+    ("Perception", "No hallucinations or illusions."),
     ("Mood", "Their own words, like \u201cI am fine\u201d."),
     ("Affect", "Euthymic, full range, reactive, congruent."),
-    ("Perception", "No hallucinations or illusions."),
     ("Cognition", "Oriented to time, place and person. Attention, concentration and memory intact. General information adequate, abstract thinking intact."),
     ("Judgment", "Test, social and personal judgment intact."),
     ("Insight", "Grade 1 to 6."),
+    ("The short way", "Conscious, cooperative, oriented to T/P/P, kempt, ETEC made, rapport established. PMA normal. Speech: T/T/V and RT normal, relevant, coherent. Thought: no delusions. Perception: no hallucinations. Mood: euthymic."),
 ], links=[("MSE guide in Notes", "wk-mse"), ("A full MSE, written up", "mse-full")])
 
 main = (D / "main.js").read_text()
@@ -213,6 +244,8 @@ for t, (h, w) in LISTS.items():
     out[t].update(head=h, words=w)
 for t, l in LINKS.items():
     out[t]["links"] = l
+for t, w in SHORT.items():
+    out[t]["short"] = w
 for t, (at, w) in WORDS.items():
     out[t].update(head="Words to write", words=w, links=[("More in Notes", at)])
 out["MSE"] = MSE

@@ -756,8 +756,8 @@
   /* case history tick list (Sihan, 31 Dec: "realize instantly what the next thing to do is"). Few words, nothing else on
      the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place.
      The icon at the end of a line opens how to ask it in Kannada and how to report it (HXD, from hx.py), one line at a time. */
-  /* [heading, lines, what belongs under it]. Down to HOPI it follows page 1 of the DIMHANS Out-Patient Brief Work-Up form
-     (1 Jan); from Past history on it is Sihan's own case history format, until the rest of the form is here */
+  /* [heading, lines, what belongs under it]. Headings and order follow the DIMHANS Out-Patient Brief Work-Up form and its
+     Physical Examination Chart (1 Jan); the lines under them come from Sihan's own case history format */
   var HX = [
     ["Details", ["Top of the form: date, unit, hospital number", "Name, age, sex", "Marital status", "Education, years studied", "Occupation", "Monthly income", "Religion, language", "Place: urban or rural"], "Who the patient is"],
     ["Source of referral", ["Who sent them here?"], ""],
@@ -765,11 +765,11 @@
     ["Chief complaints", ["Patient: what brings you here?", "Family: what have you seen?", "Since when? (each one)"], "Their words, oldest first"],
     ["HOPI", ["Last completely well", "Onset: sudden or slow", "Course: constant or in episodes", "Precipitating factors", "Each complaint in detail", "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Biological: sleep, appetite, weight", "Social: work, self-care", "Legal: police or court case", "Treatment: medicines, dose, how long", "Temple or healer visits", "Negative history"], "This episode only, from the first change till today"],
     ["Past history", ["Same problem before?", "Fully well in between?", "Past admissions, medicines, ECT", "Past suicide attempts", "Medical: BP, sugar, thyroid, surgery", "Drug allergies"], "Earlier episodes and other illnesses"],
-    ["Family history", ["Genogram: parents, siblings", "Parents related by blood?", "Mental illness, suicide, alcohol", "Who's at home, any conflict", "What the family thinks caused it"], "About relatives, not the patient"],
-    ["Personal history", ["Birth, milestones", "Childhood: night terrors, sleep walking, breath holding", "Childhood: inattention, fighting, bullying", "Childhood health: infections, fits, chorea", "School", "Work history", "Periods, if relevant", "Sexual history, in private", "Marriage", "Children", "Habits: alcohol, tobacco, other drugs, last use"], "Their life in order, from birth"],
-    ["Pre-morbid personality", ["With family, friends, work", "Hobbies, interests", "Usual mood", "Character", "Well adjusted?"], "What they were like before they fell ill"],
-    ["General physical examination", ["Vitals, weight, injuries, tremor, reports"], "From the doctor's notes"],
-    ["MSE", ["General appearance, behaviour", "Psychomotor activity", "Speech", "Thought", "Mood, affect", "Perception", "Orientation, attention, memory", "General information, abstract thinking", "Judgment", "Insight"], "Only what you see and hear today"],
+    ["Family history", ["Genogram: grandparents, parents, siblings", "Parents related by blood?", "Mental illness, suicide, alcohol", "Who's at home, any conflict", "What the family thinks caused it"], "About relatives, not the patient"],
+    ["Personal history", ["Birth, milestones", "Childhood: night terrors, sleep walking, breath holding", "Childhood: inattention, fighting, bullying", "Childhood health: infections, fits, chorea", "School", "Work history", "Menstrual history, for women", "Sexual history, in private", "Marriage", "Children", "Habits: alcohol, tobacco, other drugs, last use"], "Their life in order, from birth"],
+    ["Premorbid personality", ["With family, friends, work", "Hobbies, interests", "Usual mood", "Character", "Well adjusted?"], "What they were like before they fell ill"],
+    ["MSE", ["General appearance, behaviour", "Psychomotor activity", "Speech", "Thought", "Perception", "Mood, affect", "Orientation, attention, memory", "General information, abstract thinking", "Judgment", "Insight"], "Only what you see and hear today"],
+    ["Physical examination chart", ["Conscious, cooperative, oriented", "Built, nourishment, height, weight, BMI", "P I C K L E", "Pupils, fundus", "Vitals: PR, RR, BP, temperature, SpO2", "CVS, RS, PA, genito-urinary", "Neurological examination, tremor", "Identification marks", "Injuries, reports, other details"], "From the doctor's notes"],
     ["Before they go", ["Anything I missed?", "See patient and family separately", "Any suicide or violence risk: tell your senior before they leave"], ""]
   ];
   var HXKEY = "mclinpsy-hx", hxOn = [];   /* the ticked lines, in the order they were ticked */
@@ -791,7 +791,8 @@
     }).join("") + (x.see ? '<p class="see">' + esc(x.see) + "</p>" : "") +
       (x.say.length ? '<div class="hx-q"><h3>Report</h3>' + x.say.map(function (s) { return "<p>\u201c" + esc(s) + "\u201d</p>"; }).join('<p class="or">or</p>') + "</div>" : "") +
       /* the MSE ones: the words to write, and the way into the full guide */
-      (x.words ? '<div class="hx-q"><h3>' + esc(x.head) + "</h3><dl>" + x.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" : "") + (x.say.length ? go : "");
+      (x.words ? '<div class="hx-q"><h3>' + esc(x.head) + "</h3><dl>" + x.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" : "") +
+      (x.short ? '<div class="hx-q"><h3>Short forms</h3><dl>' + x.short.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl></div>" : "") + (x.say.length ? go : "");
   }
   function hxOpen(b) {   /* b = the icon to open; none = close */
     main.querySelectorAll(".hx-how").forEach(function (d) { d.remove(); });
