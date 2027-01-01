@@ -413,7 +413,8 @@
   var SYNC = window.Native && window.DriveSync && DriveSync.on, dsCode = null, dsMsg = "";
   function syncHtml() {
     var D = DriveSync, b = function (a, t, ghost) { return '<button type="button" class="big' + (ghost ? " ghost" : "") + '" data-ds="' + a + '">' + t + "</button>"; }, h;
-    if (!D.signedIn()) h = dsCode ? '<p class="lead">Your code: <b>' + esc(dsCode.code) + "</b>. Open Google's page, type it and pick your account, then come back here.</p>" + b("open", "Copy the code and open Google") : '<p class="lead">Sign in with the same Google account on both devices. Only your cases sync, locked with your passphrase.</p>' + b("in", "Sign in with Google");
+    if (!D.signedIn() && !D.hasSecret()) h = '<p class="lead">Paste the client secret you made in Google Cloud. It starts with GOCSPX- and each device asks for it once.</p><label class="fld">Client secret<input id="ds-secret" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' + b("secret", "Use this secret");
+    else if (!D.signedIn()) h = dsCode ? '<p class="lead">Your code: <b>' + esc(dsCode.code) + "</b>. Open Google's page, type it and pick your account, then come back here.</p>" + b("open", "Copy the code and open Google") : '<p class="lead">Sign in with the same Google account on both devices. Only your cases sync, locked with your passphrase.</p>' + b("in", "Sign in with Google");
     else {
       h = '<p class="lead">' + (D.busy ? "Syncing." : D.last() ? "Last synced " + ago(D.last()) + "." : "Not synced yet.") + (D.need === "wrong" ? " This passphrase doesn't match the one on your other device, so your cases aren't syncing." : D.hasPass() ? "" : " Your cases stay on this device until you set the passphrase. Use the same one everywhere, and write it down: nobody can reset it.") + "</p>";
       if (!D.hasPass() || D.need === "wrong") h += '<label class="fld">Passphrase, 10 characters or more<input id="ds-pass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' + b("pass", "Use this passphrase");
@@ -422,9 +423,15 @@
     }
     return '<div id="ds">' + h + (dsMsg || D.err ? '<p class="hint" role="status">' + esc(dsMsg || D.err) + "</p>" : "") + "</div>";
   }
-  function syncPaint() { var e = $("ds"); if (e && document.activeElement !== $("ds-pass")) e.outerHTML = syncHtml(); }
+  function syncPaint() { var e = $("ds"); if (e && !/^ds-(pass|secret)$/.test(document.activeElement.id)) e.outerHTML = syncHtml(); }
   function syncTap(a) {
     var D = DriveSync; dsMsg = "";
+    if (a === "secret") {
+      var t = $("ds-secret").value; $("ds-secret").blur();
+      D.setSecret(t).catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you're online."; })
+        .then(function () { syncPaint(); if (dsMsg && $("ds-secret")) $("ds-secret").value = t; });
+      return;
+    }
     if (a === "in") {
       D.signIn(function (code, url) { dsCode = { code: code, url: url }; syncPaint(); })
         .catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you're online."; })

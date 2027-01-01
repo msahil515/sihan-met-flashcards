@@ -1152,8 +1152,12 @@
   }
   function syncPaint() {
     var box = $("ds"), D = DriveSync, h;
-    if (!box || document.activeElement && document.activeElement.id === "ds-pass") return;   /* he is typing */
-    if (!D.signedIn()) {
+    if (!box || document.activeElement && /^ds-(pass|secret)$/.test(document.activeElement.id)) return;   /* he is typing */
+    if (!D.signedIn() && !D.hasSecret()) {
+      h = '<section class="calc"><h2>Paste your client secret</h2><p>The one you made in Google Cloud and sent on WhatsApp. It starts with GOCSPX- and each device asks for it once.</p>' +
+        '<label>Client secret<input type="text" id="ds-secret" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
+        '<p><button type="button" class="btn" data-ds="secret">Use this secret</button></p></section>';
+    } else if (!D.signedIn()) {
       h = dsCode ? '<section class="calc"><h2>Your code: ' + esc(dsCode.code) + '</h2><p>Open Google\'s page, type this code and pick your account. Then come back here.</p>' +
           '<div class="acts"><a class="btn" href="' + esc(dsCode.url) + '" target="_blank" rel="noopener">Open Google\'s page</a><button type="button" class="btn ghost" data-ds="copy">Copy the code</button></div></section>'
         : '<button type="button" class="btn" data-ds="in">Sign in with Google</button>';
@@ -1176,7 +1180,12 @@
     var b = e.target.closest("[data-ds]"), a = b && b.getAttribute("data-ds"), D = DriveSync;
     if (!b) return;
     dsMsg = "";
-    if (a === "in") {
+    if (a === "secret") {
+      var t = $("ds-secret").value;
+      b.disabled = true;
+      D.setSecret(t).catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you\'re online."; })
+        .then(function () { var i = $("ds-secret"); if (i) i.blur(); syncPaint(); if (dsMsg && $("ds-secret")) $("ds-secret").value = t; });
+    } else if (a === "in") {
       b.disabled = true;
       D.signIn(function (code, url) { dsCode = { code: code, url: url }; syncPaint(); })
         .catch(function (x) { dsMsg = navigator.onLine ? x.message : "No internet. Try again when you\'re online."; })

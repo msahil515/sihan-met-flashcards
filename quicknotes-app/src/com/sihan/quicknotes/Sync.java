@@ -56,6 +56,27 @@ class Sync {
 
     /* ---------- Google ---------- */
 
+    /* the client's secret: this code is public, so he pastes it once per device */
+    private static String secret(Context c) { return Client.SECRET.isEmpty() ? prefs(c).getString("cs", "") : Client.SECRET; }
+    static boolean hasSecret(Context c) { return !secret(c).isEmpty(); }
+
+    /* asks Google with a made-up sign-in: a wrong secret is refused before the sign-in is even looked at. Ends with null, or what went wrong */
+    static void setSecret(Context c, String typed, java.util.function.Consumer<String> end) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("GOCSPX-[\\w-]{10,}").matcher(typed);
+        if (!m.find()) { end.accept("That isn't the client secret. It starts with GOCSPX-"); return; }
+        final String s = m.group();
+        new Thread(() -> {
+            String bad = null;
+            try {
+                String e = form(c, "token", "client_secret", s, "grant_type", "refresh_token", "refresh_token", "check").optString("error");
+                if (e.equals("invalid_client")) bad = "Google says that secret is wrong. Copy the whole thing and paste it again.";
+                else if (!e.equals("invalid_grant")) bad = "Google sign-in failed: " + e;
+                else prefs(c).edit().putString("cs", s).apply();
+            } catch (Exception e) { Log.w("QuickNotes", "secret", e); bad = "No internet. Try again when you're online."; }
+            end.accept(bad);
+        }).start();
+    }
+
     private static byte[] http(String method, String url, String token, String type, byte[] body) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         try {
@@ -79,9 +100,9 @@ class Sync {
         } finally { h.disconnect(); }
     }
 
-    private static JSONObject form(String path, String... kv) throws IOException, JSONException {
+    private static JSONObject form(Context c, String path, String... kv) throws IOException, JSONException {
         StringBuilder b = new StringBuilder("client_id=" + Client.ID);
-        if (path.equals("token")) b.append("&client_secret=").append(Client.SECRET);
+        if (path.equals("token") && !String.join(" ", kv).contains("client_secret")) b.append("&client_secret=").append(secret(c));
         for (int i = 0; i < kv.length; i += 2) b.append('&').append(kv[i]).append('=').append(URLEncoder.encode(kv[i + 1], "UTF-8"));
         return new JSONObject(new String(http("POST", AUTH + path, null, "application/x-www-form-urlencoded", b.toString().getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8));
     }
@@ -97,8 +118,9 @@ class Sync {
         String rt = p.getString("rt", null);
         if (rt == null) throw new Problem("");
         if (p.getLong("exp", 0) > System.currentTimeMillis()) return p.getString("at", "");
-        JSONObject j = form("token", "grant_type", "refresh_token", "refresh_token", rt);
+        JSONObject j = form(c, "token", "grant_type", "refresh_token", "refresh_token", rt);
         if ("invalid_grant".equals(j.optString("error"))) { signOut(c); throw new Problem("Google signed this device out. Sign in again."); }
+        if ("invalid_client".equals(j.optString("error"))) { signOut(c); prefs(c).edit().remove("cs").apply(); throw new Problem("That client secret no longer works. Paste the new one and sign in again."); }
         if (!j.has("access_token")) throw new Problem("Google sign-in failed: " + j.optString("error_description", j.optString("error")));
         if (!signedIn(c)) throw new Problem(""); // signed out while this was asking
         keep(c, j);
@@ -112,14 +134,14 @@ class Sync {
         new Thread(() -> {
             String bad = "That code ran out. Get a new one.";
             try {
-                JSONObject d = form("device/code", "scope", SCOPE);
+                JSONObject d = form(c, "device/code", "scope", SCOPE);
                 if (!d.has("device_code")) throw new Problem("Google sign-in failed: " + d.optString("error_description", d.optString("error")));
                 code.show(d.getString("user_code"), d.getString("verification_url"));
                 long wait = d.optLong("interval", 5) * 1000, stop = System.currentTimeMillis() + d.getLong("expires_in") * 1000;
                 while (System.currentTimeMillis() < stop) {
                     Thread.sleep(wait);
                     JSONObject j;
-                    try { j = form("token", "grant_type", "urn:ietf:params:oauth:grant-type:device_code", "device_code", d.getString("device_code")); }
+                    try { j = form(c, "token", "grant_type", "urn:ietf:params:oauth:grant-type:device_code", "device_code", d.getString("device_code")); }
                     catch (IOException e) { continue; } // offline for a moment
                     if (j.has("access_token")) { keep(c, j); bad = null; break; }
                     String e = j.optString("error");
@@ -140,7 +162,7 @@ class Sync {
         List<Remote> all = new ArrayList<>();
         String page = "";
         do {
-            JSONObject j = new JSONObject(new String(http("GET", DRIVE + "drive/v3/files?spaces=drive&pageSize=1000&q=" + URLEncoder.encode("name contains 'qn-' and trashed = false", "UTF-8")
+            JSONObject j = new JSONObject(new String(http("GET", DRIVE + "drive/v3/files?spaces=drive&pageSize=1000&q=" + URLEncoder.encode("mimeType != 'application/vnd.google-apps.folder' and trashed = false", "UTF-8")
                     + "&fields=nextPageToken,files(id,name,appProperties)" + (page.isEmpty() ? "" : "&pageToken=" + URLEncoder.encode(page, "UTF-8")), token, null, null), StandardCharsets.UTF_8));
             JSONArray a = j.getJSONArray("files");
             for (int i = 0; i < a.length(); i++) {

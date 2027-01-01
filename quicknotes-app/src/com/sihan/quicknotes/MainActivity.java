@@ -718,15 +718,26 @@ public class MainActivity extends Activity implements InkView.Host {
         b.setPadding(dp(24), dp(20), dp(24), dp(4));
         final AlertDialog d = new AlertDialog.Builder(this).setTitle("Sync phone and tab").setView(b).setPositiveButton("Close", null).create();
         d.setOnDismissListener(x -> syncPaint = null);
+        final EditText paste = new EditText(this); // one box for the whole window, so a redraw doesn't lose what is in it
+        paste.setHint("GOCSPX-");
+        paste.setSingleLine(true);
+        paste.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         syncPaint = () -> {
             b.removeAllViews();
-            boolean in = Sync.signedIn(this);
-            String s = !in ? code != null ? "Your code: " + code + "\n\nOpen Google's page, type it and pick your account. Then come back here."
+            boolean in = Sync.signedIn(this), ask = !in && !Sync.hasSecret(this);
+            String s = ask ? "Paste the client secret you made in Google Cloud. It starts with GOCSPX- and each device asks for it once." : !in ? code != null ? "Your code: " + code + "\n\nOpen Google's page, type it and pick your account. Then come back here."
                     : "Sign in with the same Google account on your phone and tab. After that your notes sync by themselves when there's internet."
                     : Sync.busy ? "Syncing." : Sync.last(this) == 0 ? "Not synced yet." : "Last synced " + Store.when(this, Sync.last(this)) + ".";
             String e = syncError.isEmpty() ? Sync.error : syncError;
             b.addView(text(e.isEmpty() ? s : s + "\n\n" + e, 16, R.color.text));
-            if (in) {
+            if (ask) {
+                b.addView(paste, lp(-1, -2, 0));
+                add(b, "Use this secret", v -> {
+                    v.setEnabled(false);
+                    syncError = Sync.error = "";
+                    Sync.setSecret(getApplicationContext(), paste.getText().toString(), bad -> runOnUiThread(() -> { syncError = bad == null ? "" : bad; if (syncPaint != null) syncPaint.run(); }));
+                });
+            } else if (in) {
                 add(b, "Sync now", v -> { sync(); syncPaint.run(); });
                 add(b, "Sign out", v -> { Sync.signOut(this); syncPaint.run(); });
             } else if (code != null) add(b, "Copy the code and open Google", v -> {
@@ -742,6 +753,7 @@ public class MainActivity extends Activity implements InkView.Host {
         };
         syncPaint.run();
         d.show();
+        d.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM); // the box can turn up after the window opened
     }
 
     private void add(LinearLayout b, String word, View.OnClickListener tap) {

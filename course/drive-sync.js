@@ -16,13 +16,14 @@
    Quick Notes is an Android app and does its own syncing (quicknotes-app Sync.java), in the same folder, as qn- files.
 
    Sign-in is Google's code sign-in for devices, because it is the one that keeps a web page signed in. It can only open
-   files it made itself (drive.file; Google refuses the hidden app folder, drive.appdata, for this kind of sign-in). CLIENT is a "TVs and Limited Input devices" client; with no id, all of this stays off. */
+   files it made itself (drive.file; Google refuses the hidden app folder, drive.appdata, for this kind of sign-in). CLIENT is a "TVs and Limited Input devices" client; with no id, all of this stays off.
+   The client also has a secret, which Google wants for every sign-in. This code is public, so Sihan pastes it once per device. */
 window.DriveSync = (function () {
   "use strict";
-  var CLIENT = { id: "", secret: "" };
+  var CLIENT = { id: "393606245709-5vtr772hk9kc4p3gd2m71f1ubl0e8rse.apps.googleusercontent.com", secret: "" };
   if (window.DRIVE_CLIENT) CLIENT = window.DRIVE_CLIENT;   /* the tests put theirs here */
   var AUTH = "https://oauth2.googleapis.com/", DRIVE = "https://www.googleapis.com/", SCOPE = "https://www.googleapis.com/auth/drive.file";
-  var AKEY = "ds-auth", PKEY = "ds-pass", DKEY = "ds-device";
+  var AKEY = "ds-auth", SKEY = "ds-secret", PKEY = "ds-pass", DKEY = "ds-device";
   var MAPS = ["nfe:prog", "nfe:place", "nfe:secs", "nfe:opens", "nfe:spread", "pn-prog", "pn-at", "mclinpsy-viva"];   /* one item per book or question */
   var WHOLE = ["nfe:last", "nfe:recent", "pn-last", "pn-recent", "mclinpsy-rules-calc"];
   var LISTS = { "mclinpsy-logbook-v1": "e", "mclinpsy-geno-v1": "g", "icddx-cases": "" };   /* patient data: one item per entry; "" = the key is the list itself */
@@ -177,7 +178,7 @@ window.DriveSync = (function () {
   /* ---------- Google ---------- */
   function form(path, o) {
     o.client_id = CLIENT.id;
-    if (path === "token") o.client_secret = CLIENT.secret;
+    if (path === "token" && !o.client_secret) o.client_secret = CLIENT.secret || get(SKEY) || "";
     return fetch(AUTH + path, { method: "POST", body: new URLSearchParams(o) }).then(function (r) { return r.json(); });
   }
   function keep(a, j) { a.at = j.access_token; a.exp = Date.now() + (j.expires_in - 60) * 1000; localStorage.setItem(AKEY, JSON.stringify(a)); return a; }
@@ -186,6 +187,7 @@ window.DriveSync = (function () {
     if (a.exp > Date.now()) return a.at;
     var j = await form("token", { grant_type: "refresh_token", refresh_token: a.rt });
     if (j.error === "invalid_grant") { localStorage.removeItem(AKEY); throw new Error("Google signed this device out. Sign in again."); }
+    if (j.error === "invalid_client") { [AKEY, SKEY].forEach(function (k) { localStorage.removeItem(k); }); throw new Error("That client secret no longer works. Paste the new one and sign in again."); }
     if (!j.access_token) throw new Error("Google sign-in failed: " + (j.error_description || j.error));
     return get(AKEY) ? keep(a, j).at : j.access_token;
   }
@@ -199,7 +201,7 @@ window.DriveSync = (function () {
   async function files() {
     var out = [], page = "";
     do {
-      var j = await (await drive("drive/v3/files?spaces=drive&pageSize=100&q=" + encodeURIComponent("name contains 'dev-' and trashed = false") + "&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
+      var j = await (await drive("drive/v3/files?spaces=drive&pageSize=100&q=" + encodeURIComponent("mimeType != 'application/vnd.google-apps.folder' and trashed = false") + "&fields=nextPageToken,files(id,name,modifiedTime)" + (page && "&pageToken=" + page))).json();
       out = out.concat(j.files); page = j.nextPageToken || "";
     } while (page);
     return out.filter(function (f) { return /^dev-/.test(f.name); });
@@ -282,6 +284,15 @@ window.DriveSync = (function () {
   api.signedIn = function () { return !!get(AKEY); };
   api.last = function () { return +get("ds-last") || 0; };
   api.hasPass = function () { return !!get(PKEY); };
+  api.hasSecret = function () { return !!(CLIENT.secret || get(SKEY)); };
+  api.setSecret = async function (t) {   /* asks Google with a made-up sign-in: a wrong secret is refused before the sign-in is even looked at */
+    var m = /GOCSPX-[\w-]{10,}/.exec(t);
+    if (!m) throw new Error("That isn't the client secret. It starts with GOCSPX-");
+    var j = await form("token", { client_secret: m[0], grant_type: "refresh_token", refresh_token: "check" });
+    if (j.error === "invalid_client") throw new Error("Google says that secret is wrong. Copy the whole thing and paste it again.");
+    if (j.error !== "invalid_grant") throw new Error("Google sign-in failed: " + (j.error_description || j.error));
+    localStorage.setItem(SKEY, m[0]);
+  };
   api.signIn = async function (show) {   /* show(code, url): the code to type on Google's page */
     var d = await form("device/code", { scope: SCOPE }), wait = (d.interval || 5) * 1000, end = Date.now() + d.expires_in * 1000;
     if (!d.device_code) throw new Error("Google sign-in failed: " + (d.error_description || d.error));
