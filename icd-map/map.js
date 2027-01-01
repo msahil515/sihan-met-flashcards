@@ -4,11 +4,13 @@
     wide = matchMedia("(min-width: 960px) and (orientation: landscape)");  // tablet on its side: map left, WHO's words always open on the right
   try { seen = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
   var box = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
+  // a line of the criteria sheet opens the same words as its box
+  var mark = function (k, c) { document.querySelectorAll('[data-k="' + k + '"], [data-go="' + k + '"]').forEach(function (x) { x.classList.add(c); }); };
   seen.forEach(function (k) { if (box(k)) box(k).classList.add("seen"); });
   function draw(i) {
     var p = PTS[i]; at = i; $("who").innerHTML = p.who; $("mean").innerHTML = p.plain; $("n").textContent = i + 1 + " of " + PTS.length;
     $("prev").disabled = !i; $("prev").style.opacity = i ? 1 : .35; $("next").textContent = i + 1 < PTS.length ? "Next" : wide.matches ? "Start again" : "Done";
-    document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); box(p.k).classList.add("cur"); $("body").scrollTop = 0; sh.classList.remove("sw"); void sh.offsetWidth; sh.classList.add("sw");
+    document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); mark(p.k, "cur"); $("body").scrollTop = 0; sh.classList.remove("sw"); void sh.offsetWidth; sh.classList.add("sw");
     box(p.k).classList.add("seen"); if (seen.indexOf(p.k) < 0) { seen.push(p.k); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
   }
   // Full details shows WHO's lists under every box; Big picture hides them
@@ -21,7 +23,7 @@
   function shut() { history.back(); }
   [sh, full].forEach(function (d) { d.addEventListener("cancel", function (e) { e.preventDefault(); shut(); }); });
   sh.addEventListener("click", function (e) { if (e.target === sh) shut(); });
-  $("map").addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (!b) return; draw(PTS.findIndex(function (p) { return p.k === b.dataset.k; })); if (!wide.matches) open(sh); $("body").focus({ preventScroll: true }); });
+  $("map").addEventListener("click", function (e) { var b = e.target.closest("[data-k], [data-go]"); if (!b) return; var k = b.dataset.k || b.dataset.go; draw(PTS.findIndex(function (p) { return p.k === k; })); if (!wide.matches) open(sh); $("body").focus({ preventScroll: true }); });
   $("next").onclick = function () { if (at + 1 < PTS.length) draw(at + 1); else if (wide.matches) draw(0); else shut(); }; $("prev").onclick = function () { draw(at - 1); };
   $("shut").onclick = $("fshut").onclick = shut; $("all").onclick = $("more").onclick = function () { open(full); };
 
@@ -48,7 +50,7 @@
     var t = au.currentTime, i = 0; while (i + 1 < A.c.length && A.c[i + 1][0] <= t + .05) i++;
     $("sk").value = Math.floor(t); $("sk").setAttribute("aria-valuetext", mmss(t) + " of " + mmss(A.s));
     var c = A.c[i]; $("now").textContent = (c[2] ? "Simple words (ours)" : "WHO's words") + "  \u00b7  " + mmss(t) + " of " + mmss(A.s);
-    if (i !== cur) { cur = i; document.querySelectorAll(".on").forEach(function (b) { b.classList.remove("on"); }); if (c[1]) { var b = box(c[1]); b.classList.add("on"); if (wide.matches) draw(PTS.findIndex(function (p) { return p.k === c[1]; })); b.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+    if (i !== cur) { cur = i; document.querySelectorAll(".on").forEach(function (b) { b.classList.remove("on"); }); if (c[1]) { mark(c[1], "on"); var b = [].find.call(document.querySelectorAll('[data-k="' + c[1] + '"], [data-go="' + c[1] + '"]'), function (x) { return x.offsetParent; }) || box(c[1]); if (wide.matches) draw(PTS.findIndex(function (p) { return p.k === c[1]; })); b.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
   }
   function play() { return au.play(); }
   $("hear").onclick = function () {
