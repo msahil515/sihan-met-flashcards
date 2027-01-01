@@ -92,3 +92,31 @@ table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px;
 .wt .df { padding: 18px 0; border-top: 1px solid var(--line); } #wt.wt summary + .df { border-top: 0; padding-top: 0; } #wt.wt .df > h3:first-child { margin: 0 0 8px; font-size: 18px; font-weight: 450; } .wt .df h3 b { font-weight: 800; }
 #wt.wt .fnn { font-size: 14px; color: var(--grey); } #wt.wt table { width: calc(100% + 42px); }
 @media (min-width: 600px) { #wt.wt { font-size: 18px; } }
+
+/* WHO's list under each box, codes with their meaning, and the closed branches with the rest */
+.pz { display: block; margin-top: 4px; font-weight: 450; letter-spacing: -.005em; line-height: 1.34; } .pz .li, .wp .li { display: block; position: relative; padding-left: 13px; margin-top: 2px; font-weight: 450; }
+.pz .li::before, .wp .li::before { content: ""; position: absolute; left: 2px; top: .52em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .55; }
+#map button.big .pz { font-size: 14.5px; letter-spacing: -.005em; }
+.cc { display: inline-block; font-size: 12.5px; font-weight: 750; letter-spacing: 0; line-height: 1.3; padding: 1px 7px; margin-right: 6px; border-radius: 8px; background: var(--q); color: var(--p); white-space: nowrap; } .cur .cc, .on .cc { background: var(--p); color: var(--q); }
+.cr2 { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; margin-top: 7px; } .cr2 .cc { justify-self: start; align-self: start; margin: 1px 0 0; } .cr2 b { font-weight: 650; display: block; } .cr2 > span:last-child { min-width: 0; }
+#map button[data-k]:has(.pz) { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; } .lb { display: block; }
+#map .r:has(.pz) button { text-align: left; }
+@media (max-width: 599px) { html:not([data-big]) #map .r:has(.pz), html:not([data-big]) #map .g:has(.pz) { display: flex; flex-direction: column; } html:not([data-big]) #map .r:has(.pz) button, html:not([data-big]) #map .g:has(.pz) button { flex: none; } }
+html[data-big] .pz { display: none; } html[data-big] #map button[data-k]:has(.pz) { justify-content: center; } html[data-big] #map .r button { text-align: center; }
+.vz { display: flex; gap: 4px; background: var(--chip); border: 1px solid var(--line); border-radius: 24px; padding: 3px; margin-bottom: 8px; } .vz button { flex: 1; min-height: 44px; border-radius: 21px; font-weight: 650; font-size: 15px; } .vz button[aria-pressed="true"] { background: var(--ink); color: var(--c); }
+.more { --p: #ffe9d2; } .g-impulse .more, .g-substance .more, .g-anxiety .more { --p: #e0e6fb; }
+.bn > summary, .wp > summary { list-style: none; cursor: pointer; } .bn > summary::-webkit-details-marker, .wp > summary::-webkit-details-marker { display: none; }
+.bn { background: var(--k); border-radius: 16px; min-width: 0; } .bn > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; } .bn > summary svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; } .bn > summary b { flex: 1; font-weight: 700; } .bn > summary i { font-style: normal; font-weight: 650; }
+.bn > summary::after { content: "+"; font-size: 22px; font-weight: 600; line-height: 1; } .bn[open] > summary::after { content: "\2212"; } .bn[open] { padding-bottom: 8px; }
+.wp { margin: 0 6px 5px; padding: 8px 10px; border-radius: 12px; background: #fff; color: #1f1b2b; line-height: 1.34; } .wp b { font-weight: 680; } .wp > p { margin-top: 8px; padding-top: 8px; border-top: 1px solid #d9d9de; font-size: 1.06em; line-height: 1.5; } .wp cite { color: #63636a; } .wp > summary { position: relative; padding-right: 18px; } .wp > summary::after { content: "+"; position: absolute; right: 0; top: 0; font-weight: 600; opacity: .6; } .wp[open] > summary::after { content: "\2212"; } .wp table { font-size: 14px; }
+#mp { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 15.5px; } #mp .bx h2 { margin: 0; } #mp .bx > .wp { margin: 0; }
+@media (min-width: 600px) { #map button.big .pz { font-size: 17px; } .cc { font-size: 15px; } .cr2 { grid-template-columns: 90px minmax(0, 1fr); } .more { display: grid; grid-template-columns: 1fr 1fr; align-items: start; } .more h2, .bn[open] { grid-column: 1 / -1; } .bn > summary { min-height: 54px; } #mp { font-size: 17px; } }
+.ph { font-size: 1em; font-weight: 750; letter-spacing: -.02em; margin: 8px 8px 6px; line-height: 1.3; } #mp .ph { margin: 6px 4px 0; }
+.wp .rn { display: block; margin-top: 7px; }
+.bx .wp.one > .cr2:first-child, .bx .wp.one > .li:first-child { margin-top: 0; } html[data-big] section > button + .bn, html[data-big] .need > button + .bn { display: none; } html:not([data-big]) #map .r:has(.bn), html:not([data-big]) #map .g:has(.bn) { display: flex; flex-direction: column; } html:not([data-big]) #map .r:has(.bn) button, html:not([data-big]) #map .g:has(.bn) button { flex: none; } html[data-big] .r > .bn, html[data-big] .g > .bn { display: none; } .wp .cc { background: #1f1b2b; color: #fff; }
+/* text pages: chart.css lays their own summaries out in a row */
+#txt #mp details { border: 0; } #txt #mp .wp[open] { padding-bottom: 8px; } #txt #mp .wp > summary { display: block; padding: 0 18px 0 0; font-weight: 450; } #txt #mp .bn > summary { padding: 6px 12px; justify-content: flex-start; align-items: center; } #mp .ph .cc { background: #1f1b2b; color: #fff; }
+#txt div.dd { padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.45; } #txt div.dd b { display: inline-block; margin-bottom: 2px; }
+.r .cr2 { display: block; } .r .cr2 .cc { margin-bottom: 3px; } .r .cr2 b { overflow-wrap: anywhere; }
+.wp { overflow-wrap: anywhere; }
+.vz { background: #fff; } .vz button { color: #1f1b2b; } #map .r button, #map .g button { min-width: 0; overflow-wrap: anywhere; }

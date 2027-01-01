@@ -11,6 +11,10 @@
     document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); box(p.k).classList.add("cur"); $("body").scrollTop = 0; sh.classList.remove("sw"); void sh.offsetWidth; sh.classList.add("sw");
     box(p.k).classList.add("seen"); if (seen.indexOf(p.k) < 0) { seen.push(p.k); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
   }
+  // Full details shows WHO's lists under every box; Big picture hides them
+  var vz = document.querySelectorAll(".vz button");
+  function size(v) { if (v) document.documentElement.dataset.big = 1; else delete document.documentElement.dataset.big; vz.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v); }); }
+  vz.forEach(function (b) { b.onclick = function () { size(b.dataset.v); try { localStorage.setItem("icdmap-big", b.dataset.v); } catch (e) {} }; }); size(document.documentElement.dataset.big ? "1" : "");
   // each open panel is one step in the phone's back button
   function open(d) { d.showModal(); history.pushState(d.id, ""); }
   addEventListener("popstate", function () { if (full.open) full.close(); else if (sh.open && !wide.matches) { sh.close(); document.querySelectorAll(".cur").forEach(function (b) { b.classList.remove("cur"); }); } });

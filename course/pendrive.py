@@ -72,8 +72,8 @@ def boxes(h):
     if "color-mix(" not in h:
         return h
     h = re.sub(r"(--c[A-Z]):(#[0-9a-f]{6})", lambda m: f"{m[0]};{m[1]}3:" + ",".join(map(str, rgb(m[2]))), h)
-    h = re.sub(r"--c:var\((--c[A-Z])\)", r"--c:var(\1);--c3:var(\g<1>3)", h)
-    h = re.sub(r"color-mix\(in srgb,var\(--c\) (var\(--\w+\)|\d+%),transparent\)", r"rgba(var(--c3),\1)", h)
+    h = re.sub(r"--([cy]):var\((--c[A-Z])\)", r"--\1:var(\2);--\g<1>3:var(\g<2>3)", h)
+    h = re.sub(r"color-mix\(in srgb,var\(--([cy])\) (var\(--\w+\)|\d+%),transparent\)", r"rgba(var(--\g<1>3),\2)", h)
     h = re.sub(r"fill:color-mix\(in srgb,currentColor (\d+)%,transparent\)", r"fill:currentColor;fill-opacity:\1%", h)
     h = re.sub(r"color-mix\(in srgb,currentColor (\d+)%,transparent\)", r"rgba(128,128,128,\1%)", h)
     assert "color-mix(" not in h
