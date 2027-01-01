@@ -332,6 +332,30 @@
       });
     } });
 
+  N.add("mclinpsy-casewriting", { layout: "top", bg: ["#5a2a1a", "#1d0b06"], ink: "#fff3e6", acc: "#ffc46b",
+    kicker: "M.Clin.Psy  ·  The case sheet", title: "Case Writing Practice", sub: "What to ask, how to write it, then try it yourself",
+    foot: "In the DIMHANS form's order", art: function (ctx, R, b, o) {
+      // a ruled case sheet: a struck-out line with the better one under it, and a pen still writing
+      var w = b.w * 0.62, h = Math.min(b.h * 0.94, w * 1.25), x = b.x + b.w * 0.08, y = b.y + (b.h - h) / 2, p = w * 0.1;
+      ctx.fillStyle = "#fbf5e9"; rr(ctx, x, y, w, h, 20); ctx.fill();
+      ctx.strokeStyle = hex("#4a6fa5", 0.28); ctx.lineWidth = 2;
+      for (var i = 1; i < 9; i++) line(ctx, x + p * 0.5, y + h * i / 9, x + w - p * 0.5, y + h * i / 9);
+      ctx.strokeStyle = hex("#d0503c", 0.5); line(ctx, x + p * 1.3, y + 8, x + p * 1.3, y + h - 8);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      function scrawl(row, to, c) {
+        var yy = y + h * row / 9 - 9, sx = x + p * 1.7, ex = x + p * 1.7 + (w - p * 2.5) * to;
+        ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sx, yy);
+        for (var t = sx; t < ex; t += 9) ctx.lineTo(t, yy - (R() < 0.16 ? 0 : R() * 20));
+        ctx.stroke(); return [ex, yy];
+      }
+      scrawl(1, 0.55, "#1f3350"); var s = scrawl(3, 0.7, hex("#1f3350", 0.4));
+      ctx.strokeStyle = "#d0503c"; ctx.lineWidth = 7; line(ctx, x + p * 1.5, s[1] - 6, s[0] + 10, s[1] - 12);
+      scrawl(4, 0.92, "#1b8a43"); scrawl(5, 0.8, "#1b8a43"); var e = scrawl(7, 0.72, "#1f3350");
+      ctx.save(); ctx.translate(e[0], e[1]); ctx.rotate(-0.85);
+      ctx.fillStyle = "#3a3a42"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(34, -15); ctx.lineTo(34, 15); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = o.acc; rr(ctx, 34, -17, w * 0.62, 34, 9); ctx.fill(); ctx.fillStyle = hex("#000000", 0.18); ctx.fillRect(34, 5, w * 0.6, 12); ctx.restore();
+    } });
+
   N.add("mclinpsy-tests", { layout: "top", bg: ["#f6efe2", "#e6dccb"], ink: "#1d1b19", acc: "#c2412d",
     kicker: "M.Clin.Psy  ·  Test cards", title: "The 21 Core Tests", sub: "What each one measures, how it is given and scored",
     foot: "From the WAIS to the Rorschach", art: function (ctx, R, b, o) {
