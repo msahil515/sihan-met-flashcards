@@ -275,6 +275,26 @@
       L.glowDot(ctx, ex, ey, w * 0.2, o.acc, 0.6); ctx.fillStyle = o.acc; circle(ctx, ex, ey, w * 0.05); ctx.fill();
     } });
 
+  N.add("mclinpsy-seasonal", { layout: "top", bg: ["#24406b", "#0a1226"], ink: "#f2f7ff", acc: "#ffc861",
+    kicker: "M.Clin.Psy  ·  6A80.4", title: "Seasonal Affective Disorder", sub: "The same low mood, the same months, every year",
+    foot: "ICD-11, in coloured boxes", art: function (ctx, R, b, o) {
+      // the year as a ring of 12 months: cold blue ones with snow, warm ones, and a low sun in the middle
+      var cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = Math.min(b.w, b.h) * 0.47, k = r * 0.62;
+      var col = ["#3f74c9", "#5b93dd", "#8fbfe6", "#a9d6a0", "#e8d06a", "#ffb64a", "#ff9a3c", "#f58a3e", "#e0875a", "#b98a8f", "#7f86b8", "#4f78c4"];
+      col.forEach(function (c, i) {
+        var a = -Math.PI / 2 + (i - 0.5) * Math.PI / 6, g = 0.035;
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, a + g, a + Math.PI / 6 - g); ctx.arc(cx, cy, k, a + Math.PI / 6 - g * 1.5, a + g * 1.5, true); ctx.closePath(); ctx.fill();
+      });
+      ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(3, r * 0.018);
+      [11, 0, 1].forEach(function (i) {
+        var a = -Math.PI / 2 + i * Math.PI / 6, x = cx + Math.cos(a) * (r + k) / 2, y = cy + Math.sin(a) * (r + k) / 2, s = r * 0.11;
+        for (var j = 0; j < 3; j++) { var t = j * Math.PI / 3 + a; line(ctx, x - Math.cos(t) * s, y - Math.sin(t) * s, x + Math.cos(t) * s, y + Math.sin(t) * s); }
+      });
+      L.glowDot(ctx, cx, cy, k * 0.95, o.acc, 0.55); ctx.fillStyle = o.acc; circle(ctx, cx, cy, k * 0.34); ctx.fill();
+      ctx.strokeStyle = o.acc; ctx.lineWidth = r * 0.035;
+      for (var n = 0; n < 12; n++) { var t = n * Math.PI / 6; line(ctx, cx + Math.cos(t) * k * 0.46, cy + Math.sin(t) * k * 0.46, cx + Math.cos(t) * k * 0.62, cy + Math.sin(t) * k * 0.62); }
+    } });
+
   N.add("mclinpsy-perception", { layout: "top", bg: ["#2a1b4a", "#0c0718"], ink: "#f5f0ff", acc: "#ffb45e",
     kicker: "M.Clin.Psy  ·  Fish, chapter 3", title: "Distortions, Illusions & Hallucinations", sub: "Tell them apart, with clinical examples",
     foot: "Every type, in coloured boxes", art: function (ctx, R, b, o) {
