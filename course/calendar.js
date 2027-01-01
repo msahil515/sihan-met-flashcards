@@ -6,6 +6,8 @@
    - real dates: the ones he adds himself (internals, postings, deadlines) or sets on a working one.
    Home counts down to the next real date (main.js reads CAL.upcoming()). Reminders: "Put on phone calendar" saves an
    .ics file with alarms, which the phone's own calendar app keeps and rings with no internet.
+   The weekly posting (31 Dec 2026) is the same seven days over and over: WEEK below, or his own once he edits it. Home
+   shows today's line (main.js reads CAL.duty()). His edit is kept as set.week, so Drive sync carries it like the rest.
    Everything stays in this phone's localStorage under one key; nothing is sent anywhere.
    main.js calls CAL.view(parts) and wraps it in its own header, the same way as the logbook. */
 (function () {
@@ -44,6 +46,8 @@
     { id: "p-rec2", d: "2028-10", k: "rec", t: "Five therapy records due", n: "Two months before the Year 2 exam (RGUHS M.Phil rule). Ask DIMHANS for its own date.", src: RULES },
     { id: "p-y2", d: "2028-12", k: "exam", t: "Year 2 exams and practical viva", n: "Estimate from the course start; RGUHS notifies the real dates. Ask when the thesis viva is.", src: RULES }
   ];
+  /* Unit B, as he gave it on 31 Dec 2026. Sunday first; "" = nothing set. to: the last day, "" until he knows it. */
+  var WEEK = { name: "Unit B", days: ["", "Follow-up OPD", "Fresh case OPD", "Rounds", "Follow-up OPD", "Fresh case OPD", "Rounds"], n: "", to: "" };
   /* Public holidays 2027 for RGUHS and its affiliated colleges: RGUHS circular RGUHSB/EST/GEN/90/2026, posted
      21 Dec 2026. Kept out of the main list and out of Home's countdown. */
   var HOLSRC = "https://rguhs.ac.in/uploads/notifications/1797927066144-662902222.pdf";
@@ -70,6 +74,7 @@
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var WDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -121,6 +126,46 @@
     return Math.round(Date.UTC(p[0], p[1], 1) / DAY) <= t;
   }
 
+  /* ---------- the weekly posting ---------- */
+  function week(d) {
+    var w = d.set.week;
+    return w && Array.isArray(w.days) && w.days.length === 7 ? w : WEEK;
+  }
+  function over(w, t) { return !!w.to && dayNo(w.to) < t; }
+  function wdOf(t) { return new Date(t * DAY).getUTCDay(); }
+  function weekBox(d, t) {
+    var w = week(d), now = wdOf(t);
+    return '<section class="lb-box cal-week"><h2>' + esc(w.name) + ", every week</h2>" +
+      (over(w, t) ? '<p class="small">This posting ended on ' + esc(nice(w.to)) + ". Tap Change to put in the next one.</p>" : "") +
+      "<ul>" + [1, 2, 3, 4, 5, 6, 0].map(function (i) {
+        return "<li" + (i === now && !over(w, t) ? ' class="on"' : "") + "><span>" + WDAY[i] + "</span><b>" + (esc(w.days[i]) || "Not set") + "</b></li>";
+      }).join("") + "</ul>" + (w.n ? '<p class="small">' + esc(w.n) + "</p>" : "") +
+      (w.to && !over(w, t) ? '<p class="small">Until ' + esc(nice(w.to)) + ".</p>" : "") +
+      '<div class="lb-acts"><a class="btn ghost" href="#/tools/cal/week">Change</a></div></section>';
+  }
+  function weekForm() {
+    var w = week(load());
+    var h = '<section class="calc lb-form"><label>Posting<input id="w-name" maxlength="40" autocomplete="off" value="' + esc(w.name) + '"></label>' +
+      [1, 2, 3, 4, 5, 6, 0].map(function (i) {
+        return "<label>" + WDAY[i] + '<input id="w-' + i + '" maxlength="60" autocomplete="off" value="' + esc(w.days[i]) + '"' + (i ? "" : ' placeholder="e.g. Off, or duty"') + "></label>";
+      }).join("") +
+      '<label>Note<input id="w-n" maxlength="160" autocomplete="off" placeholder="e.g. OPD 9 to 1, rounds at 8.30" value="' + esc(w.n) + '"></label>' +
+      '<label>Last day, if you know it<input type="date" id="w-to" value="' + esc(w.to) + '"></label>' +
+      '<p class="lb-err" id="c-err" role="alert" hidden></p><div class="lb-acts"><button type="button" class="btn" id="w-save">Save</button>' +
+      '<a class="btn ghost" href="#/tools/cal">Cancel</a></div></section>';
+    setTimeout(function () {
+      $("w-save").addEventListener("click", function () {
+        var d = load(), p = $("c-err"), name = $("w-name").value.trim();
+        p.hidden = true;
+        if (!name) { p.textContent = "Write the posting's name."; p.hidden = false; return; }
+        d.set.week = { name: name, days: WDAY.map(function (x, i) { return $("w-" + i).value.trim(); }), n: $("w-n").value.trim(), to: $("w-to").value };
+        if (!store(d)) { p.textContent = "Couldn't save on this phone. Is the storage full?"; p.hidden = false; return; }
+        location.replace("#/tools/cal");
+      });
+    }, 0);
+    return { title: "Your week", lead: "New unit or new days? Change them here and Home follows.", html: h };
+  }
+
   /* ---------- the list ---------- */
   function item(e, t) {
     var K = KINDS[e.k], tag = e.w ? "Working date" : until(e, t), href = e.fix ? "" : "#/tools/cal/edit/" + esc(e.id);
@@ -135,7 +180,8 @@
     var d = load(), t = today(), es = all(d), up = [], past = [], hid = [];
     es.forEach(function (e) { (e.hid ? hid : done(e, t) ? past : up).push(e); });
     var h = '<div class="lb-add"><a class="btn" href="#/tools/cal/add">+ Add a date</a></div>';
-    if (!d.own.length && !Object.keys(d.set).length)
+    h += weekBox(d, t);
+    if (!d.own.length && !Object.keys(d.set).filter(function (k) { return k !== "week"; }).length)
       h += '<p class="lb-priv"><b>Dates in grey are working dates</b> from the Thesis kit and Course rules, estimated from the course start. ' +
         "When DIMHANS or RGUHS gives you a real date, tap the row and put it in. Add internals, postings and deadlines with + Add a date.</p>";
     var month = "";
@@ -282,14 +328,22 @@
   }
 
   window.CAL = {
-    /* parts after #/tools/cal: [] = the list, ["add"], ["edit", id] */
+    /* parts after #/tools/cal: [] = the list, ["add"], ["edit", id], ["week"] */
     view: function (parts) {
       if (parts[0] === "add") return formView(null);
+      if (parts[0] === "week") return weekForm();
       if (parts[0] === "edit") {
         var e = all(load()).filter(function (x) { return x.id === parts[1] && !x.fix; })[0];
         if (e) return formView(e);
       }
       return listView();
+    },
+    /* for Home: today's line of the weekly posting, or null when it's over or today and tomorrow are both blank */
+    duty: function () {
+      var t = today(), w = week(load()), a = w.days[wdOf(t)], b = over(w, t + 1) ? "" : w.days[wdOf(t + 1)];
+      if (over(w, t) || !a && !b) return null;
+      var hol = HOLS.filter(function (h) { return dayNo(h.d) === t; })[0];
+      return { name: w.name, day: WDAY[wdOf(t)], now: a, next: b, hol: hol ? hol.name : "" };
     },
     /* for Home: dates not over yet and not hidden, in order, as { t, d, kind, n, w, m } */
     upcoming: function () {

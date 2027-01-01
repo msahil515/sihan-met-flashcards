@@ -100,7 +100,7 @@
       '<p class="when" id="h-eb">&nbsp;</p><h1 id="h-h">&nbsp;</h1><p class="when" id="h-w"></p>' +
       '<div class="clock" id="clock" role="timer" aria-live="off" hidden><span><b id="k-d"></b><i id="k-dl">days</i></span><span><b id="k-h"></b>hours</span>' +
       '<span><b id="k-m"></b>min</span><span><b id="k-s"></b>sec</span></div></div></section>';
-    h += '<div class="in-w front">' + contHTML() + backupCard("", "") +
+    h += '<div class="in-w front">' + '<div id="duty">' + dutyHTML() + "</div>" + contHTML() + backupCard("", "") +
       '<h2 class="fh">With a patient</h2><nav class="quick" aria-label="With a patient">' + QUICK.map(function (x) {
         return '<a style="' + col(x.c) + '" href="' + x.u + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + '><svg viewBox="0 0 24 24" aria-hidden="true">' + x.i + "</svg><span>" + x.t + "</span></a>";
       }).join("") + '</nav><h2 class="fh">What are you studying?</h2><nav class="tiles" aria-label="Topics">' + C.topics.map(tile).join("") + "</nav>" +
@@ -180,6 +180,16 @@
   /* Continue reading: the last page in Notes and in Textbooks, the later one first (both apps keep their place in this
      browser's storage: Notes nfe:last + nfe:place, Textbooks pn-last) */
   function stored(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  /* what he's posted to today, off the weekly posting in the course calendar */
+  var dutyDay;
+  function dutyHTML() {
+    dutyDay = new Date().getDate();
+    var w = CAL.duty();
+    if (!w) return "";
+    return '<a class="duty" href="#/tools/cal"><small>' + esc(w.day + ", " + w.name) + "</small><b>" + esc(w.now || "Nothing set for today") + "</b>" +
+      (w.hol ? "<span>Public holiday today: " + esc(w.hol) + ". Check if it's on.</span>" : "") +
+      (w.next ? "<span>Tomorrow: " + esc(w.next) + "</span>" : "") + "</a>";
+  }
   function contHTML() {
     var out = [], slug = localStorage.getItem("nfe:last"), pl = (stored("nfe:place") || {})[slug] || {}, tb = stored("pn-last"), B = {};
     if (slug && C.names[slug]) out.push({ at: pl.t || 0, href: notesLink(slug), ext: true, cv: slug, k: "Notes", t: C.names[slug],
@@ -239,6 +249,7 @@
   function tick() {
     var h1 = $("h-h");
     if (!h1) { clearInterval(ticker); return; }
+    if (new Date().getDate() !== dutyDay) $("duty").innerHTML = dutyHTML();   /* left open past midnight */
     var now = Date.now(), next = null, eb, line, when, ms = 0;
     DUE.some(function (x) { if (Date.parse(x.to) > now) { next = x; return true; } return false; });
     if (next && Date.parse(next.from) > now) {
@@ -437,7 +448,7 @@
       { id: "th", t: "Thesis kit", d: "RCI's rules and a month-by-month plan, 40 topic ideas, finding papers, methods and ethics, SPSS step by step, writing it up" }] },
     { g: "Course admin", l: [
       { id: "log", t: "Logbook", d: "Cases, tests and therapy hours with your supervisor's sign-off, and your count of records and core tests" },
-      { id: "cal", t: "Course calendar", d: "Exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
+      { id: "cal", t: "Course calendar", d: "Your weekly posting, then exams, records due, internals and the thesis steps in date order, with reminders on your phone's calendar" },
       { id: "ru", t: "Course rules", d: "Attendance, the minimum cases and hours, internal marks, the pass mark, resits and attempts, with an attendance and a pass-mark calculator" },
       { id: "files", t: "Your files", d: "Every file you've sent me on WhatsApp, sorted by type. Books and your documents open with the passphrase. Needs internet, unless you've saved everything offline" },
       { id: "offline", t: "Save everything offline", d: "One tap on wifi saves this app, every Notes book, Textbooks and your files on this device. After that it updates itself once a day" }]
