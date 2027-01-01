@@ -39,5 +39,11 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Auto-refresh trackers: $(TZ=Asia/Kolkata date '+%-d %b %Y %H:%M IST')"
-            git push
+            # the refresh takes about 10 minutes, so something else has often been pushed by now
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
+            exit 1
           fi
