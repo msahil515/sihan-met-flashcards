@@ -163,13 +163,13 @@ dropped = {}
 def link(m):
     """a link to another included page is pointed at it; one to a page that isn't here becomes plain text"""
     tag, href, body = m[1], m[2], m[3]
-    b = re.match(r"\.\./#/(?:read|b)/([\w.-]+)", href)
+    b = re.match(r"(?:\.\./|/sihan-met-flashcards/notes-app/)(#/(?:read|b)/([\w.-]+).*)", href)
     maps = re.match(r"/sihan-met-flashcards/notes-app/#/maps(?:/([a-z-]+))?$", href)
     kn = re.match(r"/sihan-met-flashcards/course/(#/tools/kn/.*)", href)
     if href.startswith("#") or "' +" in href or (href.startswith("https://") and "github.io" not in href):
         return m[0]
-    if b and b[1] in slugs:
-        new = "index.html" + href[3:]
+    if b and b[2] in slugs:
+        new = "index.html" + b[1]
     elif maps:
         new = "../maps/index.html" + ("#" + maps[1] if maps[1] else "")
     elif kn:
