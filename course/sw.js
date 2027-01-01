@@ -2,11 +2,11 @@
    DIMHANS has no internet (Sihan, 12 Dec), so the app loads from the phone first: every file it needs is saved at
    install, each open shows the saved copy straight away, and a fresh copy is fetched in the background for next time.
    Every app on msahil515.github.io shares one CacheStorage, so this only ever reads and deletes its own "mclinpsy-" caches. */
-var CACHE = "mclinpsy-v63";
+var CACHE = "mclinpsy-v64";
 importScripts("covers.js");   // COVERS: the topic covers
 var BASE = new URL("./", self.location).pathname;
-var SHELL = ["", "index.html", "style.css", "main.js", "marks.js", "drive-sync.js", "brain.js", "offline.js", "allsearch.js", "data.js", "covers.js", "logbook.js", "calendar.js", "geno.js",
-  "manifest.webmanifest", "fonts/inter-var.woff2", "icons/icon-192.png"].concat(self.COVERS.map(function (k) { return "covers/" + k + ".webp"; })).map(function (p) { return BASE + p; });
+var SHELL = ["", "index.html", "style.css", "main.js", "marks.js", "drive-sync.js", "brain.js", "offline.js", "allsearch.js", "data.js", "hx.js", "covers.js", "logbook.js", "calendar.js", "geno.js",
+  "manifest.webmanifest", "fonts/inter-var.woff2", "fonts/cabin-normal-latin.woff2", "fonts/literata-normal-latin.woff2", "icons/icon-192.png"].concat(self.COVERS.map(function (k) { return "covers/" + k + ".webp"; })).map(function (p) { return BASE + p; });
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();

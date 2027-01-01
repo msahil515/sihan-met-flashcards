@@ -754,7 +754,8 @@
       '</div></header><div class="in-w body lb gn">' + v.html + "</div></div>";
   }
   /* case history tick list (Sihan, 31 Dec: "realize instantly what the next thing to do is"). Few words, nothing else on
-     the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place. */
+     the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place.
+     The icon at the end of a line opens how to ask it in Kannada and how to report it (HXD, from hx.py), one line at a time. */
   var HX = [
     ["Basics", ["Name, age, sex", "Education, job", "Married? Children?", "Language, place", "Who came along, how long they've known the patient"]],
     ["Complaints", ["What brings you here?", "Since when? (each one)", "Which troubles you most?"]],
@@ -768,12 +769,41 @@
   ];
   var HXKEY = "mclinpsy-hx", hxOn = [];   /* the ticked lines, in the order they were ticked */
   try { hxOn = JSON.parse(localStorage.getItem(HXKEY)) || []; } catch (e) { /* private mode */ }
+  var HXF = [["Inter", '"Inter", system-ui, sans-serif'], ["Cabin", '"Cabin", sans-serif'], ["Literata", '"Literata", serif'], ["Phone font", "system-ui, sans-serif"]], HXS = [13, 14, 15, 16, 18, 20, 22];
+  var hxLook = { f: 0, s: 2 };   /* font and size, as places in HXF and HXS */
+  try { hxLook = Object.assign(hxLook, JSON.parse(localStorage.getItem(HXKEY + "-look"))); } catch (e) { /* private mode */ }
+  function hxLooks() {
+    var d = main.querySelector(".hx");
+    d.style.setProperty("--hf", HXF[hxLook.f][1]); d.style.setProperty("--hs", HXS[hxLook.s] + "px");
+    d.querySelectorAll("[data-hxf]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.hxf === hxLook.f); });
+    d.querySelectorAll("[data-hxs]").forEach(function (b) { b.disabled = !HXS[hxLook.s + +b.dataset.hxs]; });
+  }
+  function hxHow(t) {
+    var x = HXD[t];
+    return x.ask.map(function (q) {
+      return '<div class="hx-q"><h3>Ask' + (q.who ? " <span>" + esc(q.who) + "</span>" : "") + '</h3><p class="k" lang="kn">' + esc(q.kn) + "</p><p>" + esc(q.ro) + "</p>" +
+        (q.dwro ? '<p class="d"><b>Dharwad:</b> ' + esc(q.dwro) + "</p>" : "") + "</div>";
+    }).join("") + (x.see ? '<p class="see">' + esc(x.see) + "</p>" : "") +
+      '<div class="hx-q"><h3>Report</h3>' + x.say.map(function (s) { return "<p>\u201c" + esc(s) + "\u201d</p>"; }).join('<p class="or">or</p>') + "</div>";
+  }
+  function hxOpen(b) {   /* b = the icon to open; none = close */
+    main.querySelectorAll(".hx-how").forEach(function (d) { d.remove(); });
+    main.querySelectorAll("[data-hxi]").forEach(function (i) { i.setAttribute("aria-expanded", i === b); });
+    if (!b) return;
+    b.parentNode.insertAdjacentHTML("afterend", '<div class="hx-how">' + hxHow(b.dataset.hxi) + "</div>");
+    var r = b.parentNode.getBoundingClientRect(), over = b.parentNode.nextSibling.getBoundingClientRect().bottom - innerHeight + 90;
+    var by = r.top < 110 ? r.top - 110 : Math.min(over, r.top - 110);   /* show the whole box, but never push its line off the top */
+    if (r.top < 110 || over > 0) window.scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
+  }
   function hxView() {
     return '<div class="hx" style="' + col(TABC.tools) + '"><div class="hx-top"><div class="in-w"><a class="back" href="#/tools">&#8249; Tools</a>' +
-      '<button type="button" id="hx-new">New patient</button></div></div><div class="in-w body"><h1 class="hx-t">Case history</h1>' +
+      '<span><button type="button" id="hx-aa" aria-expanded="false" aria-label="Font and text size">Aa</button><button type="button" id="hx-new">New patient</button></span></div>' +
+      '<div class="in-w hx-look" hidden><div>' + HXF.map(function (f, i) { return '<button type="button" data-hxf="' + i + '" style="font-family:' + esc(f[1]) + '">' + f[0] + "</button>"; }).join("") + "</div>" +
+      '<div><button type="button" data-hxs="-1" aria-label="Smaller text">A&#8722;</button><button type="button" data-hxs="1" aria-label="Bigger text">A+</button></div></div></div><div class="in-w body"><h1 class="hx-t">Case history</h1>' +
       HX.map(function (g) {
         return "<section><h2>" + esc(g[0]) + "</h2>" + g[1].map(function (t) {
-          return '<button type="button" class="hx-l" role="checkbox" aria-checked="' + (hxOn.indexOf(t) >= 0) + '" data-hx="' + esc(t) + '"><i></i><span>' + esc(t) + "</span></button>";
+          return '<div class="hx-r"><button type="button" class="hx-l" role="checkbox" aria-checked="' + (hxOn.indexOf(t) >= 0) + '" data-hx="' + esc(t) + '"><i></i><span>' + esc(t) + '</span></button><button type="button" class="hx-i" data-hxi="' + esc(t) + '" aria-expanded="false" aria-label="How to ask and report: ' + esc(t) + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 9.5h8M8 12.7h5"/></svg></button></div>';
         }).join("") + "</section>";
       }).join("") + "</div></div>";
   }
@@ -793,11 +823,19 @@
     if (jump || y < 110 || y > innerHeight * .6) window.scrollTo({ top: scrollY + y - innerHeight * .35, behavior: jump || still ? "instant" : "smooth" });
   }
   main.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-hx]"), i;
+    var b = e.target.closest("[data-hx]"), i, c = e.target.closest("[data-hxi], [data-hxf], [data-hxs], #hx-aa");
+    if (c && c.dataset.hxi) return hxOpen(c.getAttribute("aria-expanded") === "true" ? null : c);
+    if (c && c.id) { i = main.querySelector(".hx-look"); i.hidden = !i.hidden; c.setAttribute("aria-expanded", !i.hidden); return; }
+    if (c) {
+      if (c.dataset.hxf) hxLook.f = +c.dataset.hxf; else hxLook.s += +c.dataset.hxs;
+      try { localStorage.setItem(HXKEY + "-look", JSON.stringify(hxLook)); } catch (x) { /* private mode */ }
+      return hxLooks();
+    }
     if (b) { i = hxOn.indexOf(b.dataset.hx); if (i >= 0) hxOn.splice(i, 1); else hxOn.push(b.dataset.hx); }
     else if (e.target.id === "hx-new" && (!hxOn.length || confirm("Clear all the ticks?"))) { hxOn = []; window.scrollTo({ top: 0, behavior: "instant" }); }
     else return;
     try { localStorage.setItem(HXKEY, JSON.stringify(hxOn)); } catch (x) { /* private mode */ }
+    hxOpen();
     hxNext();
   });
   function calc() {
@@ -1395,7 +1433,7 @@
       if (r.opts.g) openFold(tab.charAt(0) + "-" + r.opts.g, true); else if (was) openFold(was, true);
     }
     else if (location.hash !== lastHash && !r.opts.u && !r.opts.b && !r.opts.s && !r.opts.f) window.scrollTo({ top: 0, behavior: "instant" });
-    if (main.querySelector(".hx")) hxNext(hxOn.length > 0);
+    if (main.querySelector(".hx")) { hxLooks(); hxNext(hxOn.length > 0); }
     if (isHome && /^#\/(t\/|exams)/.test(lastHash)) window.scrollTo({ top: homeY, behavior: "instant" });   // back from a topic: the tile he tapped
   }
   main.addEventListener("click", function (e) {
