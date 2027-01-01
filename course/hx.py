@@ -37,14 +37,20 @@ def N(kn, ro, who=""):
 
 A = [0]
 FAM = "To the family"
-# The headings and their order are Sihan's own case history format (9 handwritten pages, 31 Dec 2026). Added to it, and told:
+# The headings and their order are Sihan's own case history format (9 handwritten pages, 31 Dec 2026).
+# Since 1 Jan 2027 the lines down to HOPI follow page 1 of the DIMHANS Out-Patient Brief Work-Up form. Added to the 9 pages:
 # age and sex, sleep to self-care, suicide and harm, substances by name, family illness, affect, cognition, judgment, insight.
 X = {  # line: (questions, what to watch, ways to report it)
     "Name, age, sex": ([P("id", "What is your full name?", who="Name"), P("id", "How old are you?", A, "Age")], "", ["35-year-old man."]),
-    "Education, occupation": ([P("pers", "Up to which class", who="Studies"), P("id", "What work are you doing now?", who="Job")], "", ["Studied till 10th, works as a farmer."]),
+    "Top of the form: date, unit, hospital number": ([], "Nothing to ask. Copy the hospital number from the file. Worked up by is you. Fill in Discussed with after you talk to your senior.", []),
     "Marital status": ([P("id", "Are you married?", A)], "", ["Married."]),
-    "Place, language": ([P("id", "Which village", who="Place"), P("id", "What language do you speak", A, "Language")], "", ["From a village in Haveri district, speaks Kannada."]),
-    "Phone number": ([P("id", "Could you give me a mobile")], "", ["Write whose number it is."]),
+    "Education, years studied": ([P("pers", "Up to which class")], "The form wants the years too. Leave out the years they repeated.", ["Studied till 10th, 10 years of education."]),
+    "Occupation": ([P("id", "What work are you doing now?")], "", ["Works as a farmer."]),
+    "Monthly income": ([P("id", "Roughly how much does the family earn")], "This asks for the whole family's income, so write that. Farmers may only know the yearly amount. Divide it by 12.", ["Family income is about 15,000 rupees a month."]),
+    "Religion, language": ([P("id", "If you don't mind my asking", who="Religion"), P("id", "What language do you speak", A, "Language")], "", ["Hindu, speaks Kannada."]),
+    "Place: urban or rural": ([P("id", "Which village", who="Place"), P("id", "Which taluk", who="Taluk, district")], "A village is rural, a town or city is urban.", ["Rural, from a village in Haveri district."]),
+    "Who sent them here?": ([N("ನಿಮ್ಮನ್ನ ಇಲ್ಲಿಗೆ ಯಾರು ಕಳಿಸಿದ್ರು?", "nimmanna illige yaaru kalisidru?")], "The form gives: self, physician, neurologist, neurosurgeon, GP, others. Self means they came on their own or the family brought them.", ["Self.", "Referred by a GP."]),
+    "Contact number": ([P("id", "Could you give me a mobile", who=FAM)], "The form wants the informant's number. Write whose it is.", []),
     "Name, relationship": ([P("id", "(To the patient) Who has come", who="To the patient"), P("id", "(To the informant) How are you related", who=FAM)], "", ["Informant: his wife."]),
     "How long they've known the patient": ([P("id", "(To the informant) How many years", who=FAM)], "", ["Has lived with him for 12 years and sees him every day."]),
     "Reliable? Enough information?": ([], "Nothing to ask. Judge it from how they talk: do they notice things, understand your questions, and seem concerned about the patient?",
@@ -58,8 +64,8 @@ X = {  # line: (questions, what to watch, ways to report it)
     "Precipitating factors": ([P("cc", "Did anything happen shortly", who="Start with this"), P("cc", "Around that time, did anyone", who="Then ask")],
         "Check: money, family, relationship, job, legal trouble, recent childbirth, physical illness.", ["It started after a crop loss.", "No precipitating factor found."]),
     "Each complaint in detail": ([P("cc", "When does it get worse?", who="For each complaint"), P("cc", "(To the family) How was he/she before", who=FAM)], "Go one by one: when it started, how often, how bad, and what it stops them doing.", ["Sad most of the day, worse in the morning. Cries 2 to 3 times a week. Has stopped meeting friends."]),
-    "Sleep, appetite, weight": ([P("bio", "How has your sleep", who="Sleep"), P("bio", "How is your appetite?", A, "Appetite"), P("bio", "Has your weight", A, "Weight")], "", ["Sleep and appetite are reduced. Lost 4 kg in 2 months."]),
-    "Work, self-care": ([P("cc", "Since this started, are you able", who="Work"), P("bio", "Do you bathe every day?", A, "Bathing")], "", ["Stopped going to work 1 month ago. Bathes only when told."]),
+    "Biological: sleep, appetite, weight": ([P("bio", "How has your sleep", who="Sleep"), P("bio", "How is your appetite?", A, "Appetite"), P("bio", "Has your weight", A, "Weight")], "", ["Sleep and appetite are reduced. Lost 4 kg in 2 months."]),
+    "Social: work, self-care": ([P("cc", "Since this started, are you able", who="Work"), P("bio", "Do you bathe every day?", A, "Bathing")], "", ["Stopped going to work 1 month ago. Bathes only when told."]),
     "Low or very high mood": ([P("dep", "For most of the day", A, "Low"), P("mania", "Has there been a time", who="High")], "", ["Sad most of the day for 3 months. Never had a high mood phase."]),
     "Voices, suspicion": ([P("psy", "Do you sometimes hear", who="Voices"), P("psy", "Do you feel someone is trying to harm", A, "Suspicion")], "", ["Hears voices when alone. Feels his neighbours want to harm him.", "No voices or suspicion."]),
     "Suicidal thoughts, self-harm": (
@@ -68,14 +74,14 @@ X = {  # line: (questions, what to watch, ways to report it)
         "Any yes: tell your senior before they leave.", ["Has thoughts of dying. No plan, no attempt.", "No suicidal thoughts when asked."]),
     "Harm to others": ([P("risk", "Have you had thoughts of hitting")], "Any yes: tell your senior before they leave.", ["No thoughts of harming others.", "Has thoughts of hitting his brother."]),
     "Fits, head injury, fever": ([P("past", "Have you ever had fits", A, "Fits"), P("past", "Have you ever had a head injury", who="Head injury"), N("ಇತ್ತೀಚೆಗೆ ಜ್ವರ ಬಂದಿತ್ತಾ?", "itteechege jvara bandittaa?", "Fever")], "", ["No fits, head injury or recent fever."]),
-    "Legal problems": ([N("ಪೊಲೀಸ್ ಕೇಸ್, ಕೋರ್ಟ್ ಕೇಸ್ ಏನಾದ್ರೂ ಇದೆಯಾ?", "polees kes, kort kes enaadroo ideyaa?")], "", ["No legal problems.", "Has a court case about land since 2024."]),
+    "Legal: police or court case": ([N("ಪೊಲೀಸ್ ಕೇಸ್, ಕೋರ್ಟ್ ಕೇಸ್ ಏನಾದ್ರೂ ಇದೆಯಾ?", "polees kes, kort kes enaadroo ideyaa?")], "", ["No legal problems.", "Has a court case about land since 2024."]),
     "Negative history": ([], "Nothing new to ask. Write down what you asked about and they said no to.", ["No history of voices, suspicion, high mood phase, fits, head injury or substance use."]),
-    "Medicines: dose, how taken, how long": ([P("cc", "What treatment", who="Treatment"), P("past", "Which medicines", who="Names"), P("past", "Are you still taking them?", who="Still taking them"), P("past", "Did the tablets cause", who="Side effects")],
+    "Treatment: medicines, dose, how long": ([P("cc", "What treatment", who="Treatment"), P("past", "Which medicines", who="Names"), P("past", "Are you still taking them?", who="Still taking them"), P("past", "Did the tablets cause", who="Side effects")],
         "Copy the name and dose from the strip or prescription. How taken means tablet or injection. Write ECT here too if it was for this episode.", ["On tablets for 2 months, takes them daily, no side effects.", "Stopped his tablets 1 month ago."]),
     "Temple or healer visits": ([P("past", "For this, did you go to a temple", who="Visits"), P("past", "What did they do there?", who="What was done")], "", ["Went to a temple twice for this. Was not beaten or tied up."]),
     "Same problem before?": ([P("past", "Has anything like this")], "", ["Same problem 2 years ago, lasted 3 months.", "This is the first time."]),
     "Fully well in between?": ([N("ನಡುವೆ ಪೂರ್ತಿ ಚೆನ್ನಾಗಿ ಇದ್ರಾ?", "naduve poorti chennaagi idraa?")], "", ["Fully well between episodes, went back to work.", "Never fully well after the first episode."]),
-    "Past admissions, medicines, ECT": ([P("past", "Have you ever been admitted", who="Admission"), P("past", "Have you ever had shock", who="ECT")], "Only earlier episodes. Anything for this episode goes in Treatment history.", ["Admitted once, in 2024. Took tablets for 6 months. No ECT."]),
+    "Past admissions, medicines, ECT": ([P("past", "Have you ever been admitted", who="Admission"), P("past", "Have you ever had shock", who="ECT")], "Only earlier episodes. Anything for this episode goes under Treatment in HOPI.", ["Admitted once, in 2024. Took tablets for 6 months. No ECT."]),
     "Past suicide attempts": ([P("risk", "Have you ever tried to end")], "", ["One attempt in 2023, swallowed tablets, was admitted.", "No past attempts."]),
     "Medical: BP, sugar, thyroid, surgery": ([P("past", "Do you have, or have you had, sugar", who="Illnesses"), P("past", "Have you had any operation", who="Surgery")], "", ["Has high BP, on tablets. No sugar or thyroid problem, no surgery."]),
     "Drug allergies": ([P("past", "Has any tablet or injection")], "", ["No known drug allergy."]),

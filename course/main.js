@@ -756,13 +756,14 @@
   /* case history tick list (Sihan, 31 Dec: "realize instantly what the next thing to do is"). Few words, nothing else on
      the page. Only the ticks are kept, on this device, so a locked screen doesn't lose the place.
      The icon at the end of a line opens how to ask it in Kannada and how to report it (HXD, from hx.py), one line at a time. */
-  /* [heading, lines, what belongs under it]: Sihan's own case history format, in their order */
+  /* [heading, lines, what belongs under it]. Down to HOPI it follows page 1 of the DIMHANS Out-Patient Brief Work-Up form
+     (1 Jan); from Past history on it is Sihan's own case history format, until the rest of the form is here */
   var HX = [
-    ["Details", ["Name, age, sex", "Education, occupation", "Marital status", "Place, language", "Phone number"], "Who the patient is"],
-    ["Informant", ["Name, relationship", "How long they've known the patient", "Reliable? Enough information?"], "Who is telling you, and how far to trust it"],
+    ["Details", ["Top of the form: date, unit, hospital number", "Name, age, sex", "Marital status", "Education, years studied", "Occupation", "Monthly income", "Religion, language", "Place: urban or rural"], "Who the patient is"],
+    ["Source of referral", ["Who sent them here?"], ""],
+    ["Informants", ["Name, relationship", "Contact number", "How long they've known the patient", "Reliable? Enough information?"], "Who is telling you, and how far to trust it"],
     ["Chief complaints", ["Patient: what brings you here?", "Family: what have you seen?", "Since when? (each one)"], "Their words, oldest first"],
-    ["HOPI", ["Last completely well", "Onset: sudden or slow", "Course: constant or in episodes", "Precipitating factors", "Each complaint in detail", "Sleep, appetite, weight", "Work, self-care", "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Legal problems", "Negative history"], "This episode only, from the first change till today"],
-    ["Treatment history", ["Medicines: dose, how taken, how long", "Temple or healer visits"], "Treatment for this episode only"],
+    ["HOPI", ["Last completely well", "Onset: sudden or slow", "Course: constant or in episodes", "Precipitating factors", "Each complaint in detail", "Low or very high mood", "Voices, suspicion", "Suicidal thoughts, self-harm", "Harm to others", "Fits, head injury, fever", "Biological: sleep, appetite, weight", "Social: work, self-care", "Legal: police or court case", "Treatment: medicines, dose, how long", "Temple or healer visits", "Negative history"], "This episode only, from the first change till today"],
     ["Past history", ["Same problem before?", "Fully well in between?", "Past admissions, medicines, ECT", "Past suicide attempts", "Medical: BP, sugar, thyroid, surgery", "Drug allergies"], "Earlier episodes and other illnesses"],
     ["Family history", ["Genogram: parents, siblings", "Parents related by blood?", "Mental illness, suicide, alcohol", "Who's at home, any conflict", "What the family thinks caused it"], "About relatives, not the patient"],
     ["Personal history", ["Birth, milestones", "Childhood: night terrors, sleep walking, breath holding", "Childhood: inattention, fighting, bullying", "Childhood health: infections, fits, chorea", "School", "Work history", "Periods, if relevant", "Sexual history, in private", "Marriage", "Children", "Habits: alcohol, tobacco, other drugs, last use"], "Their life in order, from birth"],
