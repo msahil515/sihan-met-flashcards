@@ -268,8 +268,9 @@ for s in VV["sets"]:
                                                        for q, a in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", m.group(3), re.S)])
                        for m in re.finditer(r'<h3 id="(sc-[a-z0-9]+)">(.*?)</h3>(.*?)(?=<h[23] id=|\Z)', (ROOT / "notes-app/merged/mclinpsy-scales.html").read_text(), re.S)
                        if "<dt>" in m.group(3)]
-        if len(s["groups"]) != 31:
-            raise SystemExit("rating scale cards: expected 31 with viva questions, found %d" % len(s["groups"]))
+        s["groups"].sort(key=lambda g: "DIVA-5" in g["t"])  # added later: last, so the ids his marks are saved under stay the same
+        if len(s["groups"]) != 32:
+            raise SystemExit("rating scale cards: expected 32 with viva questions, found %d" % len(s["groups"]))
     n = 0
     for g in s["groups"]:
         for it in g["items"]:

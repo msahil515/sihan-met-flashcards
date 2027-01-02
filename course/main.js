@@ -434,7 +434,7 @@
       { id: "maps", t: "ICD-11 Maps and audio", d: "A picture for every group and every disorder. Tap a group and its types branch out, tap a type for WHO's full list of symptoms, specifiers and codes. 94 disorders have a map with audio. For a viva, send viva on WhatsApp" },
       { u: "/sihan-met-flashcards/cases/", t: "ICD-11 Cases", d: "Learn ICD-11 with hardly any reading: a short story, pick the answer, see what decides it. 110 cases on psychosis, mood, anxiety, OCD and trauma. The ones you get wrong come back. Works offline once opened" },
       { id: "tests", t: "Test cards: the 21 core tests", d: "How to give, score and read each one, the usual mistakes and the viva questions" },
-      { n: ["mclinpsy-scales"], t: "Rating scale cards: 31 scales", d: "HAM-D, Y-BOCS, PANSS, AUDIT, CIWA-Ar and the rest of your PDF: how to give and score each one, cut-offs, mistakes and viva questions. Opens in Notes" },
+      { n: ["mclinpsy-scales"], t: "Rating scale cards: 32 scales", d: "HAM-D, Y-BOCS, PANSS, AUDIT, CIWA-Ar and the rest of your PDF, plus DIVA-5: how to give and score each one, cut-offs, mistakes and viva questions. Opens in Notes" },
       { id: "calc", t: "Age and quotient calculators", d: "Chronological age from date of birth, then ratio IQ, VSMS social quotient or developmental quotient" },
       { id: "kn", t: "Kannada phrasebook", d: "What to say for the history, the MSE and the test room, and what patients mean, with the Dharwad way of saying it" },
       { n: ["mclinpsy-proforma"], t: "DIMHANS IDD proforma in Kannada", d: "The 7-page child work-up in the form's order: what to say, what to write, what to ask next and what to watch for. Opens in Notes" },
