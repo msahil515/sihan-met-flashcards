@@ -68,7 +68,7 @@
       acc: "#3E7C45", ink: "#2F6436", night: "#8FC795",
       sub: "The 21 test cards, 31 rating scales, psychometrics and every test",
       tb: [],
-      books: ["mclinpsy-tests", "mclinpsy-spm", "mclinpsy-scales", "psych-tests", "assessment", "unit3-psychometrics"] },
+      books: ["mclinpsy-tests", "mclinpsy-spm", "mclinpsy-vsms", "mclinpsy-scales", "psych-tests", "assessment", "unit3-psychometrics"] },
     { key: "therapy", name: "Therapy", short: "Therapy",
       acc: "#1C7684", ink: "#155F6B", night: "#72C3CF",
       sub: "The therapy kit, and every school of therapy",

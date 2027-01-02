@@ -872,7 +872,7 @@
     var NAMES = { iq: ["Mental age", "MA", "Ratio IQ"], sq: ["Social age", "SA", "Social quotient"], dq: ["Developmental age", "DA", "Developmental quotient"] };
     var NOTE = {
       iq: "Ratio IQ = MA / CA x 100, the formula behind Binet-type tests such as the Binet-Kamat. ICD-10 IQ ranges for intellectual disability: mild 50 to 69, moderate 35 to 49, severe 20 to 34, profound under 20. An IQ alone never makes the diagnosis: adaptive functioning (the VSMS) has to be low too.",
-      sq: "SQ = SA / CA x 100, as on Malin's Indian adaptation of the Vineland Social Maturity Scale.",
+      sq: "SQ = SA / CA x 100, as on Malin's Indian adaptation of the Vineland Social Maturity Scale. Older than 15? Enter 15 years 0 months: the scale stops there.",
       dq: "DQ = DA / CA x 100, for developmental schedules such as Gesell's."
     };
     $("dot").value = ymd(new Date());

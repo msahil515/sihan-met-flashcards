@@ -402,6 +402,18 @@
       }
     } });
 
+  N.add("mclinpsy-vsms", { layout: "top", bg: ["#3a2a5c", "#140d24"], ink: "#f6f0ff", acc: "#ffc857",
+    kicker: "M.Clin.Psy  \u00b7  Adaptive behaviour", title: "VSMS", sub: "How to give it, score it and write it up",
+    foot: "Birth to 15 years, in coloured boxes", art: function (ctx, R, b, o) {
+      // the 8 areas as 8 columns of steps, each filled up to a different height like a child's profile
+      var col = ["#7fd6e8", "#9be7a8", "#ffc857", "#ff9f7a", "#c9a2ff", "#7fb2ff", "#f48fb8", "#e3e36b"], up = [6, 7, 5, 3, 5, 4, 6, 4];
+      var w = b.w * 0.92, g = w * 0.022, c = (w - g * 7) / 8, n = 8, h = b.h * 0.94, v = (h - g * (n - 1)) / n, x0 = b.x + (b.w - w) / 2, y0 = b.y + (b.h - h) / 2 + h;
+      for (var i = 0; i < 8; i++) for (var k = 0; k < n; k++) {
+        ctx.beginPath(); ctx.roundRect(x0 + i * (c + g), y0 - (k + 1) * v - k * g, c, v, Math.min(c, v) * 0.22);
+        ctx.fillStyle = k < up[i] ? hex(col[i], 0.5 + 0.5 * (k + 1) / up[i]) : hex("#f6f0ff", 0.08); ctx.fill();
+      }
+    } });
+
   N.add("mclinpsy-scales", { layout: "top", bg: ["#2a1b4a", "#0d0819"], ink: "#f4efff", acc: "#ffd166",
     kicker: "M.Clin.Psy  ·  Rating scales", title: "Rating Scale Cards", sub: "All 31 scales in your PDF, how to give and score each",
     foot: "HAM-D to CIWA-B, in coloured boxes", art: function (ctx, R, b, o) {
