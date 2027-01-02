@@ -40,7 +40,7 @@ NOTES = {
     "y1p1": ["mclinpsy-y1p1", "mclinpsy-perception", "mclinpsy-oldpapers", "mclinpsy-workup", "abnormal", "social", "personality", "developmental"],
     "y1p2": ["mclinpsy-y1p2", "mclinpsy-icd11", "mclinpsy-adult-adhd", "mclinpsy-seasonal", "mclinpsy-pathways", "mclinpsy-oldpapers", "abnormal"],
     "y1p3": ["mclinpsy-y1p3", "mclinpsy-oldpapers", "research"],
-    "y1prac": ["mclinpsy-tests", "mclinpsy-scales", "mclinpsy-workup", "mclinpsy-casewriting", "mclinpsy-proforma", "mclinpsy-icd11", "mclinpsy-adult-adhd", "mclinpsy-seasonal", "mclinpsy-perception", "psych-tests", "assessment", "unit3-psychometrics"],
+    "y1prac": ["mclinpsy-tests", "mclinpsy-spm", "mclinpsy-scales", "mclinpsy-workup", "mclinpsy-casewriting", "mclinpsy-proforma", "mclinpsy-icd11", "mclinpsy-adult-adhd", "mclinpsy-seasonal", "mclinpsy-perception", "psych-tests", "assessment", "unit3-psychometrics"],
     "y2p1": ["mclinpsy-y2p1", "mclinpsy-pathways", "mclinpsy-oldpapers", "pinel-figures", "biopsychology"],
     "y2p2": ["mclinpsy-y2p2", "mclinpsy-oldpapers", "therapy"],
     "y2p3": ["mclinpsy-y2p3", "mclinpsy-oldpapers", "mclinpsy-therapy", "therapy", "unit9-development"],

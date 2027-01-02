@@ -383,6 +383,25 @@
       ctx.globalCompositeOperation = "source-atop"; L.glowDot(ctx, W / 2, b.y + b.h * 0.42, 160, "#c2412d", 0.55); ctx.globalCompositeOperation = "source-over";
     } });
 
+  N.add("mclinpsy-spm", { layout: "top", bg: ["#0f3a4a", "#05131b"], ink: "#eefaff", acc: "#ffb340",
+    kicker: "M.Clin.Psy  \u00b7  Core test 2", title: "Raven's SPM", sub: "How to give it, score it and write it up",
+    foot: "A1 to E12, in coloured boxes", art: function (ctx, R, b, o) {
+      // a made-up 3 by 3 pattern (not one from the test): the dots grow across and the colour changes down, last piece missing
+      var s = Math.min(b.w, b.h) * 0.94, g = s * 0.045, c = (s - g * 2) / 3, x0 = b.x + (b.w - s) / 2, y0 = b.y + (b.h - s) / 2;
+      var col = ["#7fd6e8", "#9be7a8", "#ffb340"];
+      for (var r = 0; r < 3; r++) for (var k = 0; k < 3; k++) {
+        var x = x0 + k * (c + g), y = y0 + r * (c + g);
+        ctx.beginPath(); ctx.roundRect(x, y, c, c, c * 0.14);
+        if (r === 2 && k === 2) {
+          L.glowDot(ctx, x + c / 2, y + c / 2, c * 0.7, o.acc, 0.4);
+          ctx.setLineDash([c * 0.09, c * 0.07]); ctx.strokeStyle = o.acc; ctx.lineWidth = c * 0.035; ctx.stroke(); ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = hex("#eefaff", 0.09); ctx.fill();
+          ctx.fillStyle = col[r]; circle(ctx, x + c / 2, y + c / 2, c * (0.13 + k * 0.1)); ctx.fill();
+        }
+      }
+    } });
+
   N.add("mclinpsy-scales", { layout: "top", bg: ["#2a1b4a", "#0d0819"], ink: "#f4efff", acc: "#ffd166",
     kicker: "M.Clin.Psy  ·  Rating scales", title: "Rating Scale Cards", sub: "All 31 scales in your PDF, how to give and score each",
     foot: "HAM-D to CIWA-B, in coloured boxes", art: function (ctx, R, b, o) {
